@@ -7,9 +7,11 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"feluqa/content"
 	"feluqa/i18n"
+	"feluqa/simplesite"
 	"feluqa/site"
 	"go.laravel.com/head"
 	"go.laravel.com/routing"
@@ -23,11 +25,31 @@ type PageData struct {
 	Locale       string
 	Nav          []content.Page
 	Translations []content.Page
+	Items        []content.Page
+	Collection   []content.CollectionItem
+	Locales      []string
+	DocumentMS   float64
+	BuildMS      float64
 }
 
 type settingsKey struct{}
 
-func RegisterPages(route *routing.Router, index *content.Index, settings site.Settings) {
+func RegisterPages(route *routing.Router, index *content.Index, settings site.Settings, collections content.Collections) {
+	route.Post(simplesite.LocaleRoute, func(r *web.Request) *web.Response {
+		form, err := r.Bind[simplesite.LocaleChange]()
+		if err != nil {
+			return web.Fail(err)
+		}
+		if !supported(settings.Locales, form.Locale) {
+			return web.Abort(http.StatusUnprocessableEntity)
+		}
+		location, err := simplesite.LocaleDestination(index, form)
+		if err != nil {
+			return web.Abort(http.StatusNotFound)
+		}
+		return web.Redirect(location)
+	})
+
 	for _, page := range index.Pages() {
 		page := page
 		route.Get(page.Route, func(r *web.Request) *web.Response {
@@ -41,16 +63,30 @@ func RegisterPages(route *routing.Router, index *content.Index, settings site.Se
 			} else {
 				head.Merge(r, head.Head{Title: viewPage.Title, Description: viewPage.Description, Canonical: head.CanonicalURL(page.Route), Links: headLinks})
 			}
-			if page.Template {
-				viewPage.Locale = page.RequestedLocale
+			data := PageData{
+				Page:         viewPage,
+				Settings:     settings,
+				Locale:       page.RequestedLocale,
+				Nav:          index.GroupFor(page.RequestedLocale, "navigation"),
+				Translations: index.Translations(page),
+				Locales:      settings.Locales,
+				BuildMS:      float64(index.BuildDuration.Microseconds()) / 1000,
+				Collection:   collections.For(collectionName(page.Path), page.RequestedLocale, index.DefaultLocale()),
 			}
-			data := PageData{Page: viewPage, Settings: settings, Locale: viewPage.Locale, Nav: index.GroupFor(page.RequestedLocale, "navigation"), Translations: index.Translations(page)}
+			if page.Path == "projects" {
+				data.Items = index.GroupFor(page.RequestedLocale, "projects")
+			}
+			if page.Path == "services" {
+				data.Items = index.GroupFor(page.RequestedLocale, "services")
+			}
 			if page.Template {
+				started := time.Now()
 				body, err := index.RenderTemplate(page, TemplateFuncs(page.RequestedLocale, nil, settings), data)
 				if err != nil {
 					return web.Fail(err)
 				}
 				data.Content = body
+				data.DocumentMS = float64(time.Since(started).Microseconds()) / 1000
 			} else {
 				data.Content = page.HTML
 			}
@@ -80,6 +116,16 @@ func RegisterPages(route *routing.Router, index *content.Index, settings site.Se
 		return web.Text("User-agent: *\nAllow: /\nSitemap: " + base + "/sitemap.xml\n")
 	})
 	route.Fallback(func(*web.Request) *web.Response { return web.Abort(http.StatusNotFound) })
+}
+
+func collectionName(pagePath string) string {
+	if strings.HasPrefix(pagePath, "policies/") {
+		return "policies"
+	}
+	if strings.HasPrefix(pagePath, "legal/") {
+		return "legal"
+	}
+	return pagePath
 }
 
 func localizePage(page content.Page, locale string) content.Page {

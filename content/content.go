@@ -9,8 +9,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
-
-	"github.com/yuin/goldmark"
+	"time"
 )
 
 type Page struct {
@@ -42,6 +41,7 @@ type Index struct {
 	byLocalePath  map[string]Page
 	translations  map[string]map[string]Page
 	pages         []Page
+	BuildDuration time.Duration
 }
 
 type Config struct {
@@ -50,6 +50,7 @@ type Config struct {
 }
 
 func Build(files fs.FS, config Config) (*Index, error) {
+	started := time.Now()
 	if config.DefaultLocale == "" {
 		config.DefaultLocale = "en"
 	}
@@ -177,6 +178,7 @@ func Build(files fs.FS, config Config) (*Index, error) {
 		}
 	}
 	sort.Slice(index.pages, func(i, j int) bool { return index.pages[i].Route < index.pages[j].Route })
+	index.BuildDuration = time.Since(started)
 	return index, nil
 }
 
@@ -184,6 +186,10 @@ func (i *Index) Page(route string) (Page, bool) { p, ok := i.byRoute[route]; ret
 func (i *Index) Pages() []Page                  { return append([]Page(nil), i.pages...) }
 func (i *Index) Locales() []string              { return append([]string(nil), i.locales...) }
 func (i *Index) DefaultLocale() string          { return i.defaultLocale }
+func (i *Index) LocalizedRoute(pagePath, locale string) (string, bool) {
+	page, ok := i.byLocalePath[locale+"\x00"+pagePath]
+	return page.Route, ok
+}
 func (i *Index) Group(group string) []Page {
 	return i.GroupFor(i.defaultLocale, group)
 }
