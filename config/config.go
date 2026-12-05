@@ -9,6 +9,56 @@ import (
 // Config is a dotted-key tree built during startup and then read by the app.
 type Config map[string]any
 
+// Source is one configuration fragment. Name is the dot-separated prefix
+// contributed by its filename, such as "site.site" for config/site.site.go.
+type Source struct {
+	Name   string
+	Values Config
+}
+
+// Build combines named source fragments into one dotted-key tree. Nested maps
+// merge recursively, so a source can extend a value declared in another file.
+func Build(sources ...Source) (Config, error) {
+	result := Config{}
+	for _, source := range sources {
+		if strings.TrimSpace(source.Name) == "" {
+			return nil, fmt.Errorf("config: source name is empty")
+		}
+		parts := strings.Split(source.Name, ".")
+		for _, part := range parts {
+			if part == "" || strings.ContainsAny(part, `/\\`) {
+				return nil, fmt.Errorf("config: invalid source name %q", source.Name)
+			}
+		}
+		branch := map[string]any(cloneMap(map[string]any(source.Values)))
+		for index := len(parts) - 1; index >= 0; index-- {
+			branch = map[string]any{parts[index]: branch}
+		}
+		if err := mergeMaps(map[string]any(result), branch); err != nil {
+			return nil, fmt.Errorf("config: source %q: %w", source.Name, err)
+		}
+	}
+	return result, nil
+}
+
+func mergeMaps(destination, source map[string]any) error {
+	for key, value := range source {
+		if prior, exists := destination[key]; exists {
+			priorMap, priorIsMap := prior.(map[string]any)
+			valueMap, valueIsMap := value.(map[string]any)
+			if priorIsMap && valueIsMap {
+				if err := mergeMaps(priorMap, valueMap); err != nil {
+					return err
+				}
+				continue
+			}
+			return fmt.Errorf("key %q is defined with incompatible or duplicate values", key)
+		}
+		destination[key] = value
+	}
+	return nil
+}
+
 func (c Config) Get(key string) (any, bool) {
 	var current any = map[string]any(c)
 	for _, part := range strings.Split(key, ".") {

@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"feluqa/components"
 	feluqaConfig "feluqa/config"
 	"feluqa/content"
 	"feluqa/i18n"
@@ -36,8 +37,8 @@ type PageData struct {
 }
 
 func RegisterPages(route *routing.Router, index *content.Index, values feluqaConfig.Config, collections content.Collections) {
-	locales := values.Strings("site.locales")
-	canonicalURL := strings.TrimSuffix(values.String("site.canonical_url"), "/")
+	locales := values.Strings("site.site.locales")
+	canonicalURL := strings.TrimSuffix(values.String("site.site.canonical_url"), "/")
 	route.Post(simplesite.LocaleRoute, func(r *web.Request) *web.Response {
 		form, err := r.Bind[simplesite.LocaleChange]()
 		if err != nil {
@@ -92,6 +93,9 @@ func RegisterPages(route *routing.Router, index *content.Index, values feluqaCon
 			if page.Template {
 				started := time.Now()
 				functions := view.Funcs(r)
+				for name, function := range ComponentFuncs(r) {
+					functions[name] = function
+				}
 				for name, function := range requestTemplateFuncs(r) {
 					functions[name] = function
 				}
@@ -204,8 +208,8 @@ func collectionName(pagePath string) string {
 }
 
 func selectedCurrency(r *web.Request, values feluqaConfig.Config) string {
-	selected := values.String("site.currency.default")
-	if saved, err := r.Cookie("numerimondes_currency"); err == nil && supported(values.Strings("site.currency.options"), saved.Value) {
+	selected := values.String("site.site.currency.default")
+	if saved, err := r.Cookie("numerimondes_currency"); err == nil && supported(values.Strings("site.site.currency.options"), saved.Value) {
 		return saved.Value
 	}
 	return selected
@@ -224,6 +228,8 @@ func localizePage(page content.Page, locale string) content.Page {
 func TemplateFuncs(locale string, catalog *i18n.Catalog, values feluqaConfig.Config) template.FuncMap {
 	functions := template.FuncMap{
 		"config": func(key string) any { return values.MustGet(key) },
+		"cmpID":  components.ID,
+		"trim":   components.Trim,
 	}
 	functions["t"] = func(key string, pairs ...any) string {
 		arguments := arguments(pairs...)
@@ -248,6 +254,20 @@ func TemplateFuncs(locale string, catalog *i18n.Catalog, values feluqaConfig.Con
 	return functions
 }
 
+// ComponentFuncs makes namespaced .go.html views renderable from page
+// templates while preserving the Go struct passed as their component props.
+func ComponentFuncs(ctx context.Context) template.FuncMap {
+	return template.FuncMap{
+		"component": func(name string, props any) (template.HTML, error) {
+			if !strings.Contains(name, "::") {
+				return "", fmt.Errorf("component %q must include its view namespace", name)
+			}
+			rendered, err := view.Render(ctx, name, props)
+			return template.HTML(rendered), err
+		},
+	}
+}
+
 func LocaleMiddleware(locales []string, defaultLocale string) web.MiddlewareFunc {
 	return func(r *web.Request, next web.Next) *web.Response {
 		locale := defaultLocale
@@ -264,6 +284,9 @@ func ViewFuncs(values feluqaConfig.Config, catalog *i18n.Catalog) func(context.C
 	return func(ctx context.Context) template.FuncMap {
 		functions := i18n.ViewFuncs(ctx)
 		for name, function := range TemplateFuncs(i18n.Locale(ctx), catalog, values) {
+			functions[name] = function
+		}
+		for name, function := range ComponentFuncs(ctx) {
 			functions[name] = function
 		}
 		return functions

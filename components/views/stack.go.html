@@ -1,0 +1,6 @@
+{{$gap := .Gap | default "md"}}
+{{$attributes := dict "class" (printf "f-stack f-stack--%s" $gap) "id" (cmpID $gap)}}
+
+<div {{merge .Attrs $attributes}}>
+    {{.Slot}}
+</div>
