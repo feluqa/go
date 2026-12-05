@@ -2,4 +2,4 @@ module feluqa
 
 go 1.27
 
-require go.laravel.com v0.2.0
+require github.com/yuin/goldmark v1.7.13

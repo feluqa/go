@@ -2,28 +2,41 @@ package i18n
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"html/template"
 	"slices"
 	"strings"
 	"unicode"
-
-	"go.laravel.com/web"
 )
 
 type localeKey struct{}
-
-func Middleware() web.MiddlewareFunc {
-	return func(r *web.Request, next web.Next) *web.Response {
-		return next(r.WithContext(context.WithValue(r.Context(), localeKey{}, LocaleFromPath(r.URL.Path))))
-	}
-}
 
 func Locale(ctx context.Context) string {
 	if locale, ok := ctx.Value(localeKey{}).(string); ok && locale != "" {
 		return locale
 	}
 	return "en"
+}
+
+func TranslateJSON(source, locale string, replacements map[string]any) string {
+	var messages map[string]string
+	if err := json.Unmarshal([]byte(source), &messages); err != nil || len(messages) == 0 {
+		return replace(source, replacements)
+	}
+	return Translate(messages, locale, replacements)
+}
+
+func TranslatePluralJSON(source, locale string, count int64) string {
+	var messages map[string]string
+	if err := json.Unmarshal([]byte(source), &messages); err != nil || len(messages) == 0 {
+		return replace(source, map[string]any{"count": count})
+	}
+	return TranslatePlural(messages, locale, count)
+}
+
+func WithLocale(ctx context.Context, locale string) context.Context {
+	return context.WithValue(ctx, localeKey{}, locale)
 }
 
 func LocaleFromPath(path string) string {
@@ -82,6 +95,24 @@ func Translate(value any, locale string, replacements map[string]any) string {
 	return replace(text, replacements)
 }
 
+func TranslatePlural(messages map[string]string, locale string, count int64) string {
+	category := PluralCategory(locale, count)
+	text := messages[locale+"."+category]
+	if text == "" && strings.Contains(locale, "-") {
+		text = messages[strings.SplitN(locale, "-", 2)[0]+"."+category]
+	}
+	if text == "" {
+		text = messages["en."+category]
+	}
+	if text == "" {
+		text = messages[locale+".other"]
+	}
+	if text == "" {
+		text = messages["en.other"]
+	}
+	return replace(text, map[string]any{"count": count})
+}
+
 func ViewFuncs(ctx context.Context) template.FuncMap {
 	return template.FuncMap{
 		"locale": func() string { return Locale(ctx) },
@@ -98,6 +129,7 @@ func ViewFuncs(ctx context.Context) template.FuncMap {
 func replace(text string, replacements map[string]any) string {
 	for key, value := range replacements {
 		text = strings.ReplaceAll(text, ":"+key, fmt.Sprint(value))
+		text = strings.ReplaceAll(text, "{"+key+"}", fmt.Sprint(value))
 	}
 	return text
 }

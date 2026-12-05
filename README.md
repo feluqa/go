@@ -1,25 +1,21 @@
 # Feluqa for Go
 
-This Go module holds reusable Feluqa packages. The app imports them as
-`feluqa/i18n` and `feluqa/simplesite`; the root `go.mod` points those imports at
-this local module so changes are available immediately.
+Feluqa is the reusable content and catalog toolkit behind Numerimondes. It is a standalone Go module, intentionally kept separate from its Laravel for Go host so other sites can consume the catalog API and reuse the framework-neutral packages.
 
-## SimpleSite pages
+## Packages
 
-`simplesite` discovers `.vue` pages in an `fs.FS` and derives routes from their
-paths. For example:
+- `content` discovers, parses, renders, indexes, and serves multilingual Markdown pages.
+- `i18n` loads JSON catalogs and provides locale fallback and pluralization.
+- `layout` supplies overridable Go templates, slots, tokens, variants, and navigation data.
+- `site` defines typed site settings.
+- `catalog` contains entry type definitions, validation, publish rules, and the storage boundary.
+- `catalogapi` serves the versioned read-only catalog API; `catalogclient` consumes it.
+- `admin` provides minimal server-rendered catalog CRUD.
+- `laravelgo` is the only package coupled to Laravel for Go and wires the framework-neutral packages into a host application.
+- `testing` contains reusable fakes and package test helpers.
 
-```text
-resources/pages/index.go.vue       -> /
-resources/pages/contact.go.vue     -> /contact
-resources/pages/services.go.vue    -> /services
-resources/pages/services/audit.vue -> /services/audit
-```
+The host app uses a local `replace` during development. Feluqa's public package contracts do not depend on the host app, and `simplesite` has been superseded by `content`.
 
-The discovered component names and URLs are also returned for building links.
+## Develop
 
-## I18n
-
-`i18n` provides request locale middleware, locale lookup, translated values with
-English fallback, and the `__t` and `locale` Go view helpers.
-# go
+From the host application, run `go test ./...` and `go vet ./...`. From this module, run `go test ./...`. Public site files live in the host app's `resources/pages/`; app template overrides live in `resources/views/`.
