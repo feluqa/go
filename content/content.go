@@ -71,7 +71,7 @@ func Build(files fs.FS, config Config) (*Index, error) {
 		}
 		pagePath, locale, ok := pageName(name, locales, config.DefaultLocale)
 		if !ok {
-			return fmt.Errorf("content: %q must use <name>.html or <name>.<locale>.html", name)
+			return fmt.Errorf("content: %q must be a physical <path>.html page; put language variants in <x-page> JSON props", name)
 		}
 		data, err := fs.ReadFile(files, name)
 		if err != nil {
@@ -160,21 +160,23 @@ func Build(files fs.FS, config Config) (*Index, error) {
 				page = defaultPage
 				page.Fallback = true
 			} else {
-				page.Route = routeFor(pagePath, locale, config.DefaultLocale)
+				page.Route = routeFor(pagePath)
 				page.RequestedLocale = locale
 				index.translations[pagePath][locale] = page
 			}
 			if page.Draft {
 				continue
 			}
-			page.Route = routeFor(pagePath, locale, config.DefaultLocale)
+			page.Route = routeFor(pagePath)
 			page.RequestedLocale = locale
-			if prior, exists := index.byRoute[page.Route]; exists {
-				return nil, fmt.Errorf("content: duplicate route %q from %s and %s", page.Route, prior.Source, page.Source)
-			}
-			index.byRoute[page.Route] = page
 			index.byLocalePath[locale+"\x00"+pagePath] = page
-			index.pages = append(index.pages, page)
+			if locale == config.DefaultLocale {
+				if prior, exists := index.byRoute[page.Route]; exists {
+					return nil, fmt.Errorf("content: duplicate route %q from %s and %s", page.Route, prior.Source, page.Source)
+				}
+				index.byRoute[page.Route] = page
+				index.pages = append(index.pages, page)
+			}
 		}
 	}
 	sort.Slice(index.pages, func(i, j int) bool { return index.pages[i].Route < index.pages[j].Route })
@@ -190,6 +192,9 @@ func (i *Index) LocalizedRoute(pagePath, locale string) (string, bool) {
 	page, ok := i.byLocalePath[locale+"\x00"+pagePath]
 	return page.Route, ok
 }
+func (i *Index) CanonicalRoute(pagePath string) (string, bool) {
+	return i.LocalizedRoute(pagePath, i.defaultLocale)
+}
 func (i *Index) Group(group string) []Page {
 	return i.GroupFor(i.defaultLocale, group)
 }
@@ -201,7 +206,7 @@ func (i *Index) GroupFor(locale, group string) []Page {
 			page, ok = translations[i.defaultLocale]
 		}
 		if ok && !page.Draft && page.Group == group {
-			page.Route = routeFor(pagePath, locale, i.defaultLocale)
+			page.Route = routeFor(pagePath)
 			page.RequestedLocale = locale
 			pages = append(pages, page)
 		}
@@ -257,14 +262,9 @@ func (i *Index) RenderTemplate(page Page, functions template.FuncMap, data any) 
 func pageName(name string, locales []string, defaultLocale string) (string, string, bool) {
 	extension := path.Ext(name)
 	base := strings.TrimSuffix(name, extension)
-	locale := path.Ext(base)
-	locale = strings.TrimPrefix(locale, ".")
-	if contains(locales, locale) {
-		base = strings.TrimSuffix(base, "."+locale)
-	} else if extension == ".md" {
+	fileLocale := strings.TrimPrefix(path.Ext(base), ".")
+	if contains(locales, fileLocale) {
 		return "", "", false
-	} else {
-		locale = defaultLocale
 	}
 	pagePath := base
 	if pagePath == "index" {
@@ -276,7 +276,7 @@ func pageName(name string, locales []string, defaultLocale string) (string, stri
 	if pagePath == "." {
 		pagePath = ""
 	}
-	return pagePath, locale, true
+	return pagePath, defaultLocale, true
 }
 
 func RenderTemplate(page Page, functions template.FuncMap, data any) (template.HTML, error) {
@@ -293,23 +293,20 @@ func RenderTemplate(page Page, functions template.FuncMap, data any) (template.H
 
 func templateFuncs() template.FuncMap {
 	return template.FuncMap{
-		"__t":  func(any, ...map[string]any) string { return "" },
-		"__tn": func(any, string) string { return "" },
-		"t":    func(string, ...any) string { return "" },
-		"tn":   func(string, any) string { return "" },
-		"site": func() any { return nil },
-		"dict": func(...any) map[string]any { return nil },
+		"t":         func(string, ...any) string { return "" },
+		"tn":        func(string, any) string { return "" },
+		"config":    func(string) any { return nil },
+		"csrfField": func() template.HTML { return "" },
+		"old":       func(string, ...any) string { return "" },
+		"error":     func(string, ...string) string { return "" },
+		"session":   func(string) any { return nil },
 	}
 }
-func routeFor(pagePath, locale, defaultLocale string) string {
-	prefix := ""
-	if locale != defaultLocale {
-		prefix = "/" + locale
-	}
+func routeFor(pagePath string) string {
 	if pagePath == "" {
-		return prefix + "/"
+		return "/"
 	}
-	return prefix + "/" + pagePath + "/"
+	return "/" + pagePath + "/"
 }
 func parseFrontMatter(source string) (map[string]string, string, error) {
 	lines := strings.Split(strings.ReplaceAll(source, "\r\n", "\n"), "\n")

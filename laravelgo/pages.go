@@ -9,79 +9,96 @@ import (
 	"strings"
 	"time"
 
+	feluqaConfig "feluqa/config"
 	"feluqa/content"
 	"feluqa/i18n"
 	"feluqa/simplesite"
-	"feluqa/site"
+	"go.laravel.com/cookie"
 	"go.laravel.com/head"
 	"go.laravel.com/routing"
+	"go.laravel.com/session"
+	"go.laravel.com/view"
 	"go.laravel.com/web"
 )
 
 type PageData struct {
 	Page         content.Page
 	Content      template.HTML
-	Settings     site.Settings
 	Locale       string
 	Nav          []content.Page
 	Translations []content.Page
 	Items        []content.Page
 	Collection   []content.CollectionItem
 	Locales      []string
+	Currency     string
 	DocumentMS   float64
 	BuildMS      float64
 }
 
-type settingsKey struct{}
-
-func RegisterPages(route *routing.Router, index *content.Index, settings site.Settings, collections content.Collections) {
+func RegisterPages(route *routing.Router, index *content.Index, values feluqaConfig.Config, collections content.Collections) {
+	locales := values.Strings("site.locales")
+	canonicalURL := strings.TrimSuffix(values.String("site.canonical_url"), "/")
 	route.Post(simplesite.LocaleRoute, func(r *web.Request) *web.Response {
 		form, err := r.Bind[simplesite.LocaleChange]()
 		if err != nil {
 			return web.Fail(err)
 		}
-		if !supported(settings.Locales, form.Locale) {
+		if !supported(locales, form.Locale) {
 			return web.Abort(http.StatusUnprocessableEntity)
 		}
 		location, err := simplesite.LocaleDestination(index, form)
 		if err != nil {
 			return web.Abort(http.StatusNotFound)
 		}
-		return web.Redirect(location)
+		return web.Redirect(location).WithCookie(cookie.New("locale", form.Locale, 365*24*time.Hour))
 	})
 
 	for _, page := range index.Pages() {
+		if page.RequestedLocale != index.DefaultLocale() {
+			continue
+		}
 		page := page
 		route.Get(page.Route, func(r *web.Request) *web.Response {
-			viewPage := localizePage(page, page.RequestedLocale)
-			headLinks := make([]head.Link, 0)
-			for _, alternate := range index.Translations(page) {
-				headLinks = append(headLinks, head.Link{Rel: "alternate", Href: alternate.Route, Hreflang: alternate.Locale})
+			locale := i18n.Locale(r.Context())
+			viewPage := localizePage(page, locale)
+			viewPage.RequestedLocale = locale
+			if len(viewPage.Locales) > 0 && !supported(viewPage.Locales, locale) {
+				viewPage.Locale = page.Locale
+			} else {
+				viewPage.Locale = locale
 			}
-			if settings.CanonicalURL != "" {
-				head.Merge(r, head.Head{Title: viewPage.Title, Description: viewPage.Description, Canonical: head.CanonicalURL(settings.CanonicalURL + page.Route), Links: headLinks})
+			headLinks := []head.Link{}
+			if canonicalURL != "" {
+				head.Merge(r, head.Head{Title: viewPage.Title, Description: viewPage.Description, Canonical: head.CanonicalURL(canonicalURL + page.Route), Links: headLinks})
 			} else {
 				head.Merge(r, head.Head{Title: viewPage.Title, Description: viewPage.Description, Canonical: head.CanonicalURL(page.Route), Links: headLinks})
 			}
 			data := PageData{
 				Page:         viewPage,
-				Settings:     settings,
-				Locale:       page.RequestedLocale,
-				Nav:          index.GroupFor(page.RequestedLocale, "navigation"),
+				Locale:       locale,
+				Nav:          navigation(index, locale),
 				Translations: index.Translations(page),
-				Locales:      settings.Locales,
+				Locales:      locales,
+				Currency:     selectedCurrency(r, values),
 				BuildMS:      float64(index.BuildDuration.Microseconds()) / 1000,
-				Collection:   collections.For(collectionName(page.Path), page.RequestedLocale, index.DefaultLocale()),
+				Collection:   collections.For(collectionName(page.Path), locale, index.DefaultLocale()),
 			}
 			if page.Path == "projects" {
-				data.Items = index.GroupFor(page.RequestedLocale, "projects")
+				data.Items = group(index, locale, "projects")
 			}
 			if page.Path == "services" {
-				data.Items = index.GroupFor(page.RequestedLocale, "services")
+				data.Items = group(index, locale, "services")
 			}
 			if page.Template {
 				started := time.Now()
-				body, err := index.RenderTemplate(page, TemplateFuncs(page.RequestedLocale, nil, settings), data)
+				functions := view.Funcs(r)
+				for name, function := range requestTemplateFuncs(r) {
+					functions[name] = function
+				}
+				for name, function := range TemplateFuncs(locale, nil, values) {
+					functions[name] = function
+				}
+				body, err := index.RenderTemplate(page, functions, data)
 				if err != nil {
 					return web.Fail(err)
 				}
@@ -90,7 +107,7 @@ func RegisterPages(route *routing.Router, index *content.Index, settings site.Se
 			} else {
 				data.Content = page.HTML
 			}
-			return web.View("site.page", data)
+			return web.View("templates.site-layout", data)
 		})
 		if page.Route != "/" {
 			trimmed := strings.TrimSuffix(page.Route, "/")
@@ -98,24 +115,82 @@ func RegisterPages(route *routing.Router, index *content.Index, settings site.Se
 		}
 	}
 	route.Get("/sitemap.xml", func(r *web.Request) *web.Response {
-		base := strings.TrimSuffix(settings.CanonicalURL, "/")
+		base := canonicalURL
 		if base == "" {
 			base = "https://example.invalid"
 		}
 		var out strings.Builder
-		if err := index.WriteSitemap(&out, base); err != nil {
+		if err := index.WriteCanonicalSitemap(&out, base); err != nil {
 			return web.Fail(err)
 		}
 		return web.HTML(out.String()).WithHeader("Content-Type", "application/xml; charset=utf-8")
 	})
 	route.Get("/robots.txt", func(*web.Request) *web.Response {
-		base := strings.TrimSuffix(settings.CanonicalURL, "/")
+		base := canonicalURL
 		if base == "" {
 			base = "https://example.invalid"
 		}
 		return web.Text("User-agent: *\nAllow: /\nSitemap: " + base + "/sitemap.xml\n")
 	})
 	route.Fallback(func(*web.Request) *web.Response { return web.Abort(http.StatusNotFound) })
+}
+
+// requestTemplateFuncs adapts Laravel's request-bound view helpers for page
+// templates rendered before the outer site layout. The layout itself still
+// uses Laravel's normal request-aware rendering context.
+func requestTemplateFuncs(r *web.Request) template.FuncMap {
+	return template.FuncMap{
+		"csrfField": func() template.HTML {
+			if !r.HasSession() {
+				return ""
+			}
+			return template.HTML(`<input type="hidden" name="_token" value="` + template.HTMLEscapeString(r.Session().Token()) + `" autocomplete="off">`)
+		},
+		"old": func(field string, fallback ...any) string {
+			if r.HasSession() {
+				if value, ok := r.Session().OldInput(field); ok {
+					return fmt.Sprint(value)
+				}
+			}
+			if len(fallback) > 0 {
+				return fmt.Sprint(fallback[0])
+			}
+			return ""
+		},
+		"error": func(field string, bags ...string) string {
+			if !r.HasSession() {
+				return ""
+			}
+			bag := session.DefaultBag
+			if len(bags) > 0 && bags[0] != "" {
+				bag = bags[0]
+			}
+			messages := r.Session().Errors(bag).Messages(field)
+			if len(messages) > 0 {
+				return messages[0]
+			}
+			return ""
+		},
+		"session": func(key string) any {
+			if !r.HasSession() {
+				return nil
+			}
+			return r.Session().Get(key)
+		},
+	}
+}
+
+func navigation(index *content.Index, locale string) []content.Page {
+	return group(index, locale, "navigation")
+}
+
+func group(index *content.Index, locale, name string) []content.Page {
+	pages := index.GroupFor(locale, name)
+	for i := range pages {
+		pages[i] = localizePage(pages[i], locale)
+		pages[i].Route, _ = index.CanonicalRoute(pages[i].Path)
+	}
+	return pages
 }
 
 func collectionName(pagePath string) string {
@@ -128,6 +203,14 @@ func collectionName(pagePath string) string {
 	return pagePath
 }
 
+func selectedCurrency(r *web.Request, values feluqaConfig.Config) string {
+	selected := values.String("site.currency.default")
+	if saved, err := r.Cookie("numerimondes_currency"); err == nil && supported(values.Strings("site.currency.options"), saved.Value) {
+		return saved.Value
+	}
+	return selected
+}
+
 func localizePage(page content.Page, locale string) content.Page {
 	if value := page.TitleTranslations[locale]; value != "" {
 		page.Title = value
@@ -138,34 +221,27 @@ func localizePage(page content.Page, locale string) content.Page {
 	return page
 }
 
-func TemplateFuncs(locale string, catalog *i18n.Catalog, settings site.Settings) template.FuncMap {
+func TemplateFuncs(locale string, catalog *i18n.Catalog, values feluqaConfig.Config) template.FuncMap {
 	functions := template.FuncMap{
-		"__t": func(value any, replacements ...map[string]any) string {
-			var values map[string]any
-			if len(replacements) > 0 {
-				values = replacements[0]
-			}
-			if source, ok := value.(string); ok {
-				return i18n.TranslateJSON(source, locale, values)
-			}
-			return i18n.Translate(value, locale, values)
-		},
-		"site": func() site.Settings { return settings },
-		"__tn": func(count any, source string) string {
-			amount, _ := strconv.ParseInt(fmt.Sprint(count), 10, 64)
-			return i18n.TranslatePluralJSON(source, locale, amount)
-		},
+		"config": func(key string) any { return values.MustGet(key) },
 	}
 	functions["t"] = func(key string, pairs ...any) string {
-		if catalog == nil {
-			return i18n.Translate(key, locale, arguments(pairs...))
+		arguments := arguments(pairs...)
+		if strings.HasPrefix(strings.TrimSpace(key), "{") {
+			return i18n.TranslateJSON(key, locale, arguments)
 		}
-		return catalog.T(locale, key, arguments(pairs...))
+		if catalog == nil {
+			return i18n.Translate(key, locale, arguments)
+		}
+		return catalog.T(locale, key, arguments)
 	}
 	functions["tn"] = func(key string, count any) string {
 		amount, _ := strconv.ParseInt(fmt.Sprint(count), 10, 64)
+		if strings.HasPrefix(strings.TrimSpace(key), "{") {
+			return i18n.TranslatePluralJSON(key, locale, amount)
+		}
 		if catalog == nil {
-			return fmt.Sprint(amount)
+			return i18n.TranslatePlural(map[string]string{"en.other": key}, locale, amount)
 		}
 		return catalog.TN(locale, key, amount)
 	}
@@ -174,31 +250,20 @@ func TemplateFuncs(locale string, catalog *i18n.Catalog, settings site.Settings)
 
 func LocaleMiddleware(locales []string, defaultLocale string) web.MiddlewareFunc {
 	return func(r *web.Request, next web.Next) *web.Response {
-		locale := i18n.LocaleFromPath(r.URL.Path)
-		if !supported(locales, locale) {
-			if cookie, err := r.Cookie("locale"); err == nil && supported(locales, cookie.Value) {
-				locale = cookie.Value
-			} else if accepted := language(r.Header.Get("Accept-Language"), locales); accepted != "" {
-				locale = accepted
-			} else {
-				locale = defaultLocale
-			}
+		locale := defaultLocale
+		if preferred, err := r.Cookie("locale"); err == nil && supported(locales, preferred.Value) {
+			locale = preferred.Value
+		} else if accepted := language(r.Header.Get("Accept-Language"), locales); accepted != "" {
+			locale = accepted
 		}
 		return next(r.WithContext(i18n.WithLocale(r.Context(), locale)))
 	}
 }
 
-func SettingsMiddleware(settings site.Settings) web.MiddlewareFunc {
-	return func(r *web.Request, next web.Next) *web.Response {
-		return next(r.WithContext(context.WithValue(r.Context(), settingsKey{}, settings)))
-	}
-}
-
-func ViewFuncs(catalog *i18n.Catalog) func(context.Context) template.FuncMap {
+func ViewFuncs(values feluqaConfig.Config, catalog *i18n.Catalog) func(context.Context) template.FuncMap {
 	return func(ctx context.Context) template.FuncMap {
 		functions := i18n.ViewFuncs(ctx)
-		settings, _ := ctx.Value(settingsKey{}).(site.Settings)
-		for name, function := range TemplateFuncs(i18n.Locale(ctx), catalog, settings) {
+		for name, function := range TemplateFuncs(i18n.Locale(ctx), catalog, values) {
 			functions[name] = function
 		}
 		return functions
@@ -206,6 +271,11 @@ func ViewFuncs(catalog *i18n.Catalog) func(context.Context) template.FuncMap {
 }
 
 func arguments(values ...any) map[string]any {
+	if len(values) == 1 {
+		if named, ok := values[0].(map[string]any); ok {
+			return named
+		}
+	}
 	result := map[string]any{}
 	for n := 0; n+1 < len(values); n += 2 {
 		if key, ok := values[n].(string); ok {

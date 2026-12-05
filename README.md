@@ -4,18 +4,18 @@ Feluqa is the reusable content and catalog toolkit behind Numerimondes. It is a 
 
 ## Packages
 
-- `content` discovers, parses, renders, indexes, and serves multilingual Markdown pages.
+- `content` discovers physical `.html` pages, excludes `*.disabled.html`, renders Go templates, and parses Markdown collection records without creating routes.
 - `i18n` loads JSON catalogs and provides locale fallback and pluralization.
+- `config` provides a framework-neutral immutable dotted-key configuration tree.
 - `layout` supplies overridable Go templates, slots, tokens, variants, and navigation data.
-- `site` defines typed site settings.
 - `catalog` contains entry type definitions, validation, publish rules, and the storage boundary.
-- `catalogapi` serves the versioned read-only catalog API; `catalogclient` consumes it.
+- Numerimondes-specific catalog HTTP packages live in the host app's `packages/` tree.
 - `admin` provides minimal server-rendered catalog CRUD.
 - `laravelgo` is the only package coupled to Laravel for Go and wires the framework-neutral packages into a host application.
 - `testing` contains reusable fakes and package test helpers.
 
-The host app uses a local `replace` during development. Feluqa's public package contracts do not depend on the host app, and `simplesite` has been superseded by `content`.
+The host app owns its settings in `config/*.go` and passes the dotted-key tree to Feluqa. Templates read values with `{{config "site.contact.phone"}}`. The host app uses a local `replace` during development. Feluqa's public package contracts do not depend on the host app.
 
 ## Develop
 
-From the host application, run `go test ./...` and `go vet ./...`. From this module, run `go test ./...`. Public site files live in the host app's `resources/pages/`; app template overrides live in `resources/views/`.
+From the host application, run `go test ./...` and `go vet ./...`. From this module, run `go test ./...`. Public site files live in the host app's `resources/content/pages/`, collection Markdown in `resources/content/collections/`, and Go-template views in `resources/app/html/`.

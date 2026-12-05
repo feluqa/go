@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"html/template"
 	"slices"
+	"strconv"
 	"strings"
 	"unicode"
 )
@@ -21,7 +22,7 @@ func Locale(ctx context.Context) string {
 
 func TranslateJSON(source, locale string, replacements map[string]any) string {
 	var messages map[string]string
-	if err := json.Unmarshal([]byte(source), &messages); err != nil || len(messages) == 0 {
+	if err := json.Unmarshal([]byte(normalizeJSONLines(source)), &messages); err != nil || len(messages) == 0 {
 		return replace(source, replacements)
 	}
 	return Translate(messages, locale, replacements)
@@ -29,10 +30,45 @@ func TranslateJSON(source, locale string, replacements map[string]any) string {
 
 func TranslatePluralJSON(source, locale string, count int64) string {
 	var messages map[string]string
-	if err := json.Unmarshal([]byte(source), &messages); err != nil || len(messages) == 0 {
+	if err := json.Unmarshal([]byte(normalizeJSONLines(source)), &messages); err != nil || len(messages) == 0 {
 		return replace(source, map[string]any{"count": count})
 	}
 	return TranslatePlural(messages, locale, count)
+}
+
+// normalizeJSONLines makes formatter-wrapped Go raw string literals valid JSON.
+// Newlines inside JSON strings become spaces; indentation after them is dropped.
+func normalizeJSONLines(source string) string {
+	var normalized strings.Builder
+	insideString := false
+	escaped := false
+	for index := 0; index < len(source); index++ {
+		char := source[index]
+		if insideString && (char == '\n' || char == '\r') {
+			if normalized.Len() > 0 {
+				last := normalized.String()[normalized.Len()-1]
+				if last != ' ' {
+					normalized.WriteByte(' ')
+				}
+			}
+			for index+1 < len(source) && (source[index+1] == ' ' || source[index+1] == '\t') {
+				index++
+			}
+			escaped = false
+			continue
+		}
+		normalized.WriteByte(char)
+		if escaped {
+			escaped = false
+			continue
+		}
+		if char == '\\' && insideString {
+			escaped = true
+		} else if char == '"' {
+			insideString = !insideString
+		}
+	}
+	return normalized.String()
 }
 
 func WithLocale(ctx context.Context, locale string) context.Context {
@@ -116,14 +152,36 @@ func TranslatePlural(messages map[string]string, locale string, count int64) str
 func ViewFuncs(ctx context.Context) template.FuncMap {
 	return template.FuncMap{
 		"locale": func() string { return Locale(ctx) },
-		"__t": func(value any, replacements ...map[string]any) string {
-			var values map[string]any
-			if len(replacements) > 0 {
-				values = replacements[0]
+		"t": func(key string, pairs ...any) string {
+			values := namedValues(pairs...)
+			if strings.HasPrefix(strings.TrimSpace(key), "{") {
+				return TranslateJSON(key, Locale(ctx), values)
 			}
-			return Translate(value, Locale(ctx), values)
+			return Translate(key, Locale(ctx), values)
+		},
+		"tn": func(source string, count any) string {
+			amount, _ := strconv.ParseInt(fmt.Sprint(count), 10, 64)
+			if strings.HasPrefix(strings.TrimSpace(source), "{") {
+				return TranslatePluralJSON(source, Locale(ctx), amount)
+			}
+			return TranslatePlural(map[string]string{"en.other": source}, Locale(ctx), amount)
 		},
 	}
+}
+
+func namedValues(pairs ...any) map[string]any {
+	if len(pairs) == 1 {
+		if values, ok := pairs[0].(map[string]any); ok {
+			return values
+		}
+	}
+	values := make(map[string]any, len(pairs)/2)
+	for index := 0; index+1 < len(pairs); index += 2 {
+		if key, ok := pairs[index].(string); ok {
+			values[key] = pairs[index+1]
+		}
+	}
+	return values
 }
 
 func replace(text string, replacements map[string]any) string {

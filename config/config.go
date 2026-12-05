@@ -47,3 +47,27 @@ func (c Config) MustGet(key string) any {
 	}
 	return value
 }
+
+// Clone returns a detached config tree for passing across package boundaries.
+func (c Config) Clone() Config {
+	return Config(cloneMap(map[string]any(c)))
+}
+
+func cloneMap(values map[string]any) map[string]any {
+	clone := make(map[string]any, len(values))
+	for key, value := range values {
+		clone[key] = cloneValue(value)
+	}
+	return clone
+}
+
+func cloneValue(value any) any {
+	switch value := value.(type) {
+	case map[string]any:
+		return cloneMap(value)
+	case []string:
+		return append([]string(nil), value...)
+	default:
+		return value
+	}
+}

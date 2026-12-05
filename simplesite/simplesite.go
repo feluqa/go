@@ -21,10 +21,10 @@ func LocaleDestination(index *content.Index, change LocaleChange) (string, error
 	if index == nil {
 		return "", errors.New("simplesite: content index is unavailable")
 	}
-	if change.Page == "" || change.Locale == "" {
-		return "", errors.New("simplesite: page and locale are required")
+	if change.Locale == "" {
+		return "", errors.New("simplesite: locale is required")
 	}
-	if route, ok := index.LocalizedRoute(change.Page, change.Locale); ok {
+	if route, ok := index.CanonicalRoute(change.Page); ok {
 		return route, nil
 	}
 	return "", errors.New("simplesite: page or locale is not available")

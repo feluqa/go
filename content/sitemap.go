@@ -47,3 +47,26 @@ func (i *Index) WriteSitemap(w io.Writer, baseURL string) error {
 	}
 	return nil
 }
+
+// WriteCanonicalSitemap writes one stable URL per page for hosts that select
+// the visitor's language with a cookie rather than a locale path prefix.
+func (i *Index) WriteCanonicalSitemap(w io.Writer, baseURL string) error {
+	set := URLSet{XMLNS: "http://www.sitemaps.org/schemas/sitemap/0.9"}
+	seen := map[string]bool{}
+	for _, page := range i.pages {
+		if page.RequestedLocale != i.defaultLocale || seen[page.Path] {
+			continue
+		}
+		seen[page.Path] = true
+		set.URLs = append(set.URLs, SitemapURL{Location: baseURL + page.Route})
+	}
+	encoder := xml.NewEncoder(w)
+	encoder.Indent("", "  ")
+	if _, err := io.WriteString(w, xml.Header); err != nil {
+		return err
+	}
+	if err := encoder.Encode(set); err != nil {
+		return fmt.Errorf("content: encode canonical sitemap: %w", err)
+	}
+	return nil
+}
