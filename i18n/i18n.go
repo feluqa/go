@@ -1,3 +1,4 @@
+// Package i18n provides locale-aware translation helpers and catalogs.
 package i18n
 
 import (

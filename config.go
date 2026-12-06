@@ -1,6 +1,6 @@
 package feluqa
 
-import "feluqa/config"
+import "go.feluqa.numerimondes.com/config"
 
 type Config = config.Config
 type Source = config.Source

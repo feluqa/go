@@ -3,7 +3,7 @@ package feluqa
 import (
 	"io/fs"
 
-	"feluqa/components"
+	"go.feluqa.numerimondes.com/components"
 )
 
 type AttributeBag = components.AttributeBag

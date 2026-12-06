@@ -1,3 +1,4 @@
+// Package feluqa provides helpers for applications built with Laravel for Go.
 package feluqa
 
 import laravel "go.laravel.com"

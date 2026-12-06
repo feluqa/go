@@ -1,4 +1,4 @@
-module feluqa
+module go.feluqa.numerimondes.com
 
 go 1.27
 

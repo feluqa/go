@@ -5,7 +5,7 @@ import (
 	"html/template"
 	"io/fs"
 
-	"feluqa/i18n"
+	"go.feluqa.numerimondes.com/i18n"
 )
 
 type Catalog = i18n.Catalog
