@@ -93,13 +93,13 @@ func RegisterPages(route *routing.Router, index *content.Index, values feluqaCon
 			if page.Template {
 				started := time.Now()
 				functions := view.Funcs(r)
-				for name, function := range ComponentFuncs(r) {
-					functions[name] = function
-				}
 				for name, function := range requestTemplateFuncs(r) {
 					functions[name] = function
 				}
 				for name, function := range TemplateFuncs(locale, nil, values) {
+					functions[name] = function
+				}
+				for name, function := range ComponentFuncs(r, functions) {
 					functions[name] = function
 				}
 				body, err := index.RenderTemplate(page, functions, data)
@@ -254,17 +254,33 @@ func TemplateFuncs(locale string, catalog *i18n.Catalog, values feluqaConfig.Con
 	return functions
 }
 
-// ComponentFuncs makes namespaced .go.html views renderable from page
-// templates while preserving the Go struct passed as their component props.
-func ComponentFuncs(ctx context.Context) template.FuncMap {
+// ComponentFuncs renders a discovered .go.html component with its props,
+// passthrough attributes, caller slot and caller data.
+func ComponentFuncs(ctx context.Context, renderFuncs template.FuncMap) template.FuncMap {
+	functions := template.FuncMap{}
+	for name, function := range renderFuncs {
+		functions[name] = function
+	}
+	functions["componentBag"] = components.Bag
+	functions["component"] = func(name string, props, attrs map[string]any, slot string, caller any) (template.HTML, error) {
+		slotTemplate, err := template.New("component-slot").Funcs(functions).Parse(slot)
+		if err != nil {
+			return "", fmt.Errorf("component %s: parse slot: %w", name, err)
+		}
+		var renderedSlot strings.Builder
+		if err := slotTemplate.Execute(&renderedSlot, caller); err != nil {
+			return "", fmt.Errorf("component %s: render slot: %w", name, err)
+		}
+		data := components.FromAttributes(props, attrs, template.HTML(renderedSlot.String()))
+		rendered, err := view.Render(ctx, name, data)
+		if err != nil {
+			return "", err
+		}
+		return template.HTML(rendered), nil
+	}
 	return template.FuncMap{
-		"component": func(name string, props any) (template.HTML, error) {
-			if !strings.Contains(name, "::") {
-				return "", fmt.Errorf("component %q must include its view namespace", name)
-			}
-			rendered, err := view.Render(ctx, name, props)
-			return template.HTML(rendered), err
-		},
+		"componentBag": functions["componentBag"],
+		"component":    functions["component"],
 	}
 }
 
@@ -286,7 +302,7 @@ func ViewFuncs(values feluqaConfig.Config, catalog *i18n.Catalog) func(context.C
 		for name, function := range TemplateFuncs(i18n.Locale(ctx), catalog, values) {
 			functions[name] = function
 		}
-		for name, function := range ComponentFuncs(ctx) {
+		for name, function := range ComponentFuncs(ctx, functions) {
 			functions[name] = function
 		}
 		return functions

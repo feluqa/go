@@ -10,6 +10,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"feluqa/components"
 )
 
 type Page struct {
@@ -47,6 +49,7 @@ type Index struct {
 type Config struct {
 	DefaultLocale string
 	Locales       []string
+	Components    *components.Library
 }
 
 func Build(files fs.FS, config Config) (*Index, error) {
@@ -112,6 +115,10 @@ func Build(files fs.FS, config Config) (*Index, error) {
 			return fmt.Errorf("content: %s: title is required", name)
 		}
 		if page.Template {
+			body, err = config.Components.Compile(body)
+			if err != nil {
+				return fmt.Errorf("content: %s: compile components: %w", name, err)
+			}
 			page.TemplateSource = body
 			if front["locales"] != "" {
 				page.Locales = append(page.Locales, strings.Split(front["locales"], ",")...)
@@ -293,19 +300,20 @@ func RenderTemplate(page Page, functions template.FuncMap, data any) (template.H
 
 func templateFuncs() template.FuncMap {
 	return template.FuncMap{
-		"t":         func(string, ...any) string { return "" },
-		"tn":        func(string, any) string { return "" },
-		"config":    func(string) any { return nil },
-		"component": func(string, any) (template.HTML, error) { return "", nil },
-		"cmpID":     func(any) string { return "" },
-		"trim":      func(any) string { return "" },
-		"default":   func(fallback, value any) any { return value },
-		"dict":      func(...any) (map[string]any, error) { return map[string]any{}, nil },
-		"merge":     func(map[string]any, map[string]any) (template.HTMLAttr, error) { return "", nil },
-		"csrfField": func() template.HTML { return "" },
-		"old":       func(string, ...any) string { return "" },
-		"error":     func(string, ...string) string { return "" },
-		"session":   func(string) any { return nil },
+		"t":            func(string, ...any) string { return "" },
+		"tn":           func(string, any) string { return "" },
+		"config":       func(string) any { return nil },
+		"component":    func(string, map[string]any, map[string]any, string, any) (template.HTML, error) { return "", nil },
+		"componentBag": func(...any) (map[string]any, error) { return map[string]any{}, nil },
+		"cmpID":        func(any) string { return "" },
+		"trim":         func(any) string { return "" },
+		"default":      func(fallback, value any) any { return value },
+		"dict":         func(...any) (map[string]any, error) { return map[string]any{}, nil },
+		"merge":        func(map[string]any, map[string]any) (template.HTMLAttr, error) { return "", nil },
+		"csrfField":    func() template.HTML { return "" },
+		"old":          func(string, ...any) string { return "" },
+		"error":        func(string, ...string) string { return "" },
+		"session":      func(string) any { return nil },
 	}
 }
 func routeFor(pagePath string) string {

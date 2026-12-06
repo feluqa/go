@@ -19,15 +19,41 @@ var library embed.FS
 // an alias so it works directly with html/template view helpers such as merge.
 type AttributeBag = map[string]any
 
+// Data is the generic component context. Its fields are created from the
+// component's props at the call site; applications do not declare a Go struct
+// for every component.
+type Data map[string]any
+
 // Slot is trusted HTML rendered inside a component. Build it from templates,
 // not from untrusted input.
 type Slot = template.HTML
 
-// StackProps are the typed inputs for the reusable stack component.
-type StackProps struct {
-	Gap   string
-	Attrs AttributeBag
-	Slot  Slot
+// FromAttributes turns component props and passthrough HTML attributes into
+// the template context used by a .go.html component.
+func FromAttributes(props, attrs AttributeBag, slot Slot) Data {
+	data := make(Data, len(props)+2)
+	for name, value := range props {
+		data[name] = value
+	}
+	data["Attrs"] = attrs
+	data["Slot"] = slot
+	return data
+}
+
+// Bag turns alternating attribute names and values into an attribute bag.
+func Bag(values ...any) (AttributeBag, error) {
+	if len(values)%2 != 0 {
+		return nil, fmt.Errorf("components: attribute pairs need a name and value")
+	}
+	bag := make(AttributeBag, len(values)/2)
+	for index := 0; index < len(values); index += 2 {
+		name, ok := values[index].(string)
+		if !ok {
+			return nil, fmt.Errorf("components: attribute name %d must be a string", index/2+1)
+		}
+		bag[name] = values[index+1]
+	}
+	return bag, nil
 }
 
 // Views exposes the reusable component templates for registration as a
