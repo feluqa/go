@@ -1,0 +1,5 @@
+{
+  "title": "Views",
+  "summary": "Expose .go.html files through Laravel's standard view registry.",
+  "icon": "lucide/file-code-2"
+}

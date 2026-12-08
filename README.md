@@ -1,6 +1,6 @@
 # Feluqa
 
-Feluqa is a set of Go packages for applications built with Laravel for Go. The `feluqa` root package provides a small application entry point, while `components`, `config`, and `i18n` contain the implementations and remain importable on their own.
+Feluqa is a set of Go packages for applications built with Laravel for Go. The `feluqa` root package provides a small application entry point, while `views`, `config`, and `i18n` contain focused helpers.
 
 Feluqa `v0.2.x` targets Laravel for Go `v0.2.x`.
 
@@ -32,7 +32,7 @@ func main() {
 ## Packages
 
 - `go.feluqa.numerimondes.com` — application runner and root-level helpers.
-- `go.feluqa.numerimondes.com/components` — Go template component discovery and rendering helpers.
+- `go.feluqa.numerimondes.com/views` — maps `.go.html` files to Laravel's normal `.html` view names.
 - `go.feluqa.numerimondes.com/config` — typed configuration tree and source merging.
 - `go.feluqa.numerimondes.com/i18n` — locale context, translation helpers, and catalogs.
 
