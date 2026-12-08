@@ -32,7 +32,7 @@ type FrontendSource struct {
 
 var registry = struct {
 	sync.RWMutex
-	configs []Config
+	configs []ViewConfig
 }{}
 
 // Expose declares views or frontend sources from an imported Feluqa package.
@@ -87,7 +87,9 @@ type viewsPackage struct{ configs []ViewConfig }
 // Register adds the package's templates to the application's view set.
 func (p *viewsPackage) Register(app *laravel.Registrar) error {
 	seen := make(map[string]struct{}, len(p.configs))
+	var frontend []FrontendSource
 	for _, config := range p.configs {
+		frontend = append(frontend, config.Frontend...)
 		if config.Templates == nil {
 			continue
 		}
@@ -95,9 +97,10 @@ func (p *viewsPackage) Register(app *laravel.Registrar) error {
 			return errors.New("feluqa: duplicate view namespace " + config.Namespace)
 		}
 		seen[config.Namespace] = struct{}{}
-		if config.Templates != nil {
-			app.Views(config.Namespace, config.Templates)
-		}
+		app.Views(config.Namespace, config.Templates)
+	}
+	if len(frontend) > 0 {
+		app.Commands(&frontendBuildCommand{sources: frontend})
 	}
 	return nil
 }

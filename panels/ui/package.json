@@ -1,11 +1,6 @@
 {
   "name": "@feluqa/panels-ui",
   "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build && tsc --project tsconfig.build.json",
-    "typecheck": "tsc --noEmit"
-  },
   "types": "./dist/types/index.d.ts",
   "exports": {
     ".": {

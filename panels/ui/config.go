@@ -1,10 +1,10 @@
 package ui
 
-import "go.feluqa.numerimondes.com/view"
+import "go.feluqa.numerimondes.com"
 
 func init() {
-	err := view.Expose(view.Config{
-		Frontend: []view.FrontendSource{{
+	err := feluqa.ExposeViews(feluqa.ViewConfig{
+		Frontend: []feluqa.FrontendSource{{
 			Framework: "react",
 			Package:   "go.feluqa.numerimondes.com/panels/ui",
 			Entry:     "src/index.ts",

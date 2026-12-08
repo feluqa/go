@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	_ "go.feluqa.numerimondes.com/panels/ui"
 	"go.feluqa.numerimondes.com"
+	_ "go.feluqa.numerimondes.com/panels/ui"
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
 	"go.laravel.com/inertia"

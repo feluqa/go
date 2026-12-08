@@ -1,5 +1,0 @@
-{
-  "title": "Internationalization",
-  "summary": "Resolve locale-aware messages from catalogs and request context.",
-  "icon": "lucide/languages"
-}

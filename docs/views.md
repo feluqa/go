@@ -30,18 +30,17 @@ package catalog
 
 import (
 	"embed"
-
-	"go.feluqa.numerimondes.com/view"
+	"go.feluqa.numerimondes.com"
 )
 
 //go:embed views
 var files embed.FS
 
 func init() {
-	if err := view.Expose(view.Config{
+	if err := feluqa.ExposeViews(feluqa.ViewConfig{
 		Namespace: "catalog",
 		Templates: files,
-		Frontend: []view.FrontendSource{{
+		Frontend: []feluqa.FrontendSource{{
 			Framework: "react",
 			Package:   "example.com/catalog",
 			Entry:     "frontend/index.tsx",
@@ -54,8 +53,8 @@ func init() {
 
 Import the extension package (often with a blank import) in the application so
 Go links it into the binary. Its views are then available as
-`catalog::view-name`; frontend entries are available from `view.Configurations`
-to Feluqa's build pipeline. Framework-specific compilation remains the job of
-Vite and its framework plugin. Feluqa keeps the shared TypeScript settings and
-Vite library-build defaults under `view/frontend`; packages declare only their
-framework plugins and package-specific options.
+`catalog::view-name`; frontend entries are available from `feluqa.ViewConfigs`
+to Feluqa's build pipeline. Run `laravel frontend:build` to build each
+contributing package from its Go module directory. Feluqa owns the TypeScript
+settings, framework plugins, Vite defaults, and build orchestration under
+`frontend/`. Dependencies must already be installed in each frontend package.
