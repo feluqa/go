@@ -41,8 +41,6 @@ type ComponentSet struct {
 	slotTemplates sync.Map
 }
 
-const prefixlessComponentNamespace = "feluqa-components"
-
 // NewComponentSet creates a component registry from application directories.
 func NewComponentSet(directories ...ComponentDirectory) *ComponentSet {
 	return &ComponentSet{directories: append([]ComponentDirectory(nil), directories...)}
@@ -69,14 +67,10 @@ func (s *ComponentSet) Register(app *laravel.Registrar) error {
 	var namespaces []string
 	sources := make([]components.Source, 0, len(directories))
 	for _, directory := range directories {
-		if directory.Path == "" || !fs.ValidPath(directory.Path) {
-			return fmt.Errorf("feluqa: component directories need a valid base-path-relative path")
+		if directory.Namespace == "" || directory.Path == "" || !fs.ValidPath(directory.Path) {
+			return fmt.Errorf("feluqa: component directories need a namespace and a valid base-path-relative path")
 		}
-		prefixless := directory.Namespace == ""
 		namespace := directory.Namespace
-		if prefixless {
-			namespace = prefixlessComponentNamespace
-		}
 		if pathsByNamespace[namespace] == nil {
 			pathsByNamespace[namespace] = map[string]bool{}
 			namespaces = append(namespaces, namespace)
@@ -94,7 +88,7 @@ func (s *ComponentSet) Register(app *laravel.Registrar) error {
 			return fmt.Errorf("feluqa: read component directory %q: %w", directory.Path, err)
 		}
 		filesByNamespace[namespace] = append(filesByNamespace[namespace], root)
-		sources = append(sources, components.Source{Namespace: namespace, Prefixless: prefixless, Files: root})
+		sources = append(sources, components.Source{Namespace: namespace, Files: root})
 	}
 
 	library, err := components.Discover(sources...)
@@ -162,11 +156,8 @@ func discoverComponentConfiguration(basePath string) ([]ComponentDirectory, []Vi
 	}
 	var components []ComponentDirectory
 	for _, component := range config.Components {
-		if component.Namespace == nil || len(component.Paths) == 0 {
-			return nil, nil, fmt.Errorf("feluqa: each component declaration in %s needs a namespace key and at least one path; use an empty namespace for prefixless tags", configPath)
-		}
-		if *component.Namespace == prefixlessComponentNamespace {
-			return nil, nil, fmt.Errorf("feluqa: component namespace %q is reserved for declarations with an empty namespace", prefixlessComponentNamespace)
+		if component.Namespace == nil || *component.Namespace == "" || len(component.Paths) == 0 {
+			return nil, nil, fmt.Errorf("feluqa: each component declaration in %s needs a non-empty namespace and at least one path", configPath)
 		}
 		for _, path := range component.Paths {
 			path = filepath.ToSlash(path)

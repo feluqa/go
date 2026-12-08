@@ -20,7 +20,7 @@ func TestDiscoverAndCompileComponentTags(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{`component "site::label.go"`, `componentBag "Something" "hello"`, `componentBag "class" "wide"`, `<strong>slot</strong>`} {
+	for _, want := range []string{`component "site::label"`, `componentBag "Something" "hello"`, `componentBag "class" "wide"`, `<strong>slot</strong>`} {
 		if !strings.Contains(compiled, want) {
 			t.Errorf("compiled component is missing %q: %s", want, compiled)
 		}
