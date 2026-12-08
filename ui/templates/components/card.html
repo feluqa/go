@@ -1,0 +1,9 @@
+<article {{merge .Attrs (dict "class" "fu-card")}}>
+  {{if or .Title .Description}}
+    <header class="fu-card-header">
+      {{with .Title}}<h2 class="fu-card-title">{{.}}</h2>{{end}}
+      {{with .Description}}<p class="fu-card-description">{{.}}</p>{{end}}
+    </header>
+  {{end}}
+  {{with .Content}}<div class="fu-card-content">{{.}}</div>{{end}}
+</article>

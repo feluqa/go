@@ -1,0 +1,7 @@
+{{- $class := "fu-button" -}}
+{{- if .Variant -}}{{- $class = printf "%s fu-button--%s" $class .Variant -}}{{- end -}}
+{{- if .Href -}}
+<a {{merge .Attrs (dict "class" $class "href" .Href)}}>{{.Label}}</a>
+{{- else -}}
+<button {{merge .Attrs (dict "class" $class "type" "button")}}>{{.Label}}</button>
+{{- end -}}

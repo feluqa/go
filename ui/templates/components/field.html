@@ -1,0 +1,5 @@
+<div class="fu-field">
+  <label class="fu-field-label" for="{{.ID}}">{{.Label}}</label>
+  <input {{merge .Attrs (dict "id" .ID "name" .Name "type" (default "text" .Type) "class" "fu-input")}} />
+  {{with .Description}}<p class="fu-field-description">{{.}}</p>{{end}}
+</div>

@@ -1,0 +1,154 @@
+{{/*
+  Shared, slot-based website shell.
+
+  Override layout-width (contained, wide, full), layout-content (fluid,
+  contained, prose), layout-scroll (app, page), layout-nav (bar, floating),
+  or layout-frame (bordered, plain) in a page.
+
+  Slots: lang, title, description, head, banner, header, subnav, left-aside,
+  left-aside-label, topbar, content, right-aside, right-aside-label, footer,
+  bottom-nav and overlays.
+
+  Example page:
+    {{template "feluqa::layouts.website" .}}
+    {{define "title"}}Services · {{end}}
+    {{define "content"}}<h1>Services</h1>{{end}}
+*/}}
+<!doctype html>
+<html lang="{{block "lang" .}}en{{end}}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{{block "title" .}}{{end}}</title>
+    {{block "description" .}}{{end}}
+    <style>
+      :root {
+        color-scheme: light dark;
+        --website-background: #fff;
+        --website-foreground: #171717;
+        --website-muted: #737373;
+        --website-line: #d4d4d4;
+        --website-surface: #fafafa;
+        --website-accent: #171717;
+        --background: #fff;
+        --foreground: #171717;
+        --card: #fff;
+        --card-foreground: #171717;
+        --primary: #18181b;
+        --primary-foreground: #fafafa;
+        --secondary: #f4f4f5;
+        --secondary-foreground: #18181b;
+        --muted-foreground: #71717a;
+        --border: #e4e4e7;
+        --input: #e4e4e7;
+        --ring: #71717a;
+        --radius: .5rem;
+        --website-width-contained: 76rem;
+        --website-width-wide: 100rem;
+        --website-page-gutter: clamp(1rem, 4vw, 3rem);
+        --website-rail-width: 16rem;
+        font-family: ui-sans-serif, system-ui, sans-serif;
+        color: var(--website-foreground);
+        background: var(--website-background);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --website-background: #101010;
+          --website-foreground: #f5f5f5;
+          --website-muted: #a3a3a3;
+          --website-line: #404040;
+          --website-surface: #171717;
+          --website-accent: #f5f5f5;
+          --background: #101010;
+          --foreground: #f5f5f5;
+          --card: #171717;
+          --card-foreground: #f5f5f5;
+          --primary: #f5f5f5;
+          --primary-foreground: #18181b;
+          --secondary: #27272a;
+          --secondary-foreground: #f5f5f5;
+          --muted-foreground: #a3a3a3;
+          --border: #404040;
+          --input: #404040;
+          --ring: #a3a3a3;
+        }
+      }
+      *, *::before, *::after { box-sizing: border-box; }
+      html { min-height: 100%; overflow-x: clip; }
+      body { min-width: 320px; min-height: 100vh; min-height: 100dvh; margin: 0; }
+      a { color: inherit; }
+      button { color: inherit; font: inherit; }
+      .feluqa-site { display: flex; flex-direction: column; width: min(calc(100% - 2rem), var(--website-width-contained)); min-height: 100vh; min-height: 100dvh; margin-inline: auto; }
+      .feluqa-site[data-width="wide"] { width: min(calc(100% - 2rem), var(--website-width-wide)); }
+      .feluqa-site[data-width="full"] { width: 100%; }
+      .feluqa-site[data-frame="bordered"] .feluqa-main-frame { border-inline: 1px solid var(--website-line); }
+      .feluqa-site[data-frame="bordered"] .feluqa-main-frame { border-top: 1px solid var(--website-line); }
+      .feluqa-site[data-nav="floating"] .feluqa-header { position: sticky; z-index: 5; top: 0; background: var(--website-background); }
+      .feluqa-banner, .feluqa-header, .feluqa-subnav, .feluqa-layout, .feluqa-footer, .feluqa-bottom-nav { min-width: 0; }
+      .feluqa-main-frame { display: flex; flex: 1 0 auto; flex-direction: column; min-width: 0; }
+      .feluqa-layout { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1 0 auto; min-width: 0; }
+      .feluqa-column { display: flex; min-width: 0; flex-direction: column; }
+      .feluqa-main { flex: 1 0 auto; min-width: 0; padding: var(--website-page-gutter); }
+      .feluqa-site[data-content="contained"] .feluqa-main > * { width: min(100%, 76rem); margin-inline: auto; }
+      .feluqa-site[data-content="prose"] .feluqa-main > * { width: min(100%, 72ch); margin-inline: auto; }
+      .feluqa-aside { display: none; min-width: 0; }
+      .feluqa-aside:popover-open { position: fixed; inset: 1rem auto 1rem 1rem; display: block; width: min(22rem, calc(100vw - 2rem)); overflow: auto; border: 1px solid var(--website-line); padding: 1rem; background: var(--website-background); color: var(--website-foreground); box-shadow: 0 1rem 3rem rgb(0 0 0 / .18); }
+      .feluqa-aside--right:popover-open { inset-inline: auto 1rem; }
+      .feluqa-toggles { display: flex; justify-content: space-between; gap: .75rem; padding: .5rem var(--website-page-gutter); }
+      .feluqa-toggles button { border: 1px solid var(--website-line); padding: .4rem .65rem; background: var(--website-background); }
+      .feluqa-subnav { border-top: 1px solid var(--website-line); }
+      .feluqa-skip-link { position: absolute; z-index: 10; top: 1rem; left: 1rem; transform: translateY(-180%); border: 1px solid var(--website-line); padding: .65rem .9rem; background: var(--website-background); color: var(--website-foreground); }
+      .feluqa-skip-link:focus { transform: translateY(0); }
+      .feluqa-overlays { position: relative; z-index: 20; }
+      @media (min-width: 64rem) {
+        .feluqa-layout { grid-template-columns: minmax(0, var(--website-rail-width)) minmax(0, 1fr) minmax(0, var(--website-rail-width)); }
+        .feluqa-aside { display: block; padding: var(--website-page-gutter) 1rem; }
+        .feluqa-toggles { display: none; }
+        .feluqa-site[data-scroll="app"] { height: 100vh; height: 100dvh; overflow: clip; }
+        .feluqa-site[data-scroll="app"] .feluqa-main-frame { min-height: 0; overflow: auto; }
+        .feluqa-site[data-scroll="app"] .feluqa-layout { min-height: 0; }
+        .feluqa-site[data-scroll="app"] .feluqa-column { min-height: 0; }
+        .feluqa-site[data-scroll="app"] .feluqa-main { min-height: 0; }
+        .feluqa-site[data-frame="bordered"] .feluqa-main-frame { margin-bottom: 1rem; }
+      }
+      @media (max-width: 40rem) {
+        .feluqa-site { width: calc(100% - .5rem); }
+        .feluqa-site[data-width="full"] { width: 100%; }
+      }
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+    </style>
+    {{template "feluqa::components.styles" .}}
+    {{block "head" .}}{{end}}
+  </head>
+  <body>
+    <a class="feluqa-skip-link" href="#feluqa-main">Skip to content</a>
+    <div class="feluqa-site"
+      data-width="{{block "layout-width" .}}contained{{end}}"
+      data-content="{{block "layout-content" .}}fluid{{end}}"
+      data-scroll="{{block "layout-scroll" .}}app{{end}}"
+      data-nav="{{block "layout-nav" .}}bar{{end}}"
+      data-frame="{{block "layout-frame" .}}bordered{{end}}">
+      <div class="feluqa-banner">{{block "banner" .}}{{end}}</div>
+      <div class="feluqa-header">{{block "header" .}}{{end}}</div>
+      <div class="feluqa-subnav">{{block "subnav" .}}{{end}}</div>
+      <div class="feluqa-main-frame">
+        <div class="feluqa-layout">
+          <aside id="feluqa-left-aside" class="feluqa-aside feluqa-aside--left" popover>{{block "left-aside" .}}{{end}}</aside>
+          <div class="feluqa-column">
+            <div class="feluqa-toggles">
+              <button type="button" popovertarget="feluqa-left-aside">{{block "left-aside-label" .}}Menu{{end}}</button>
+              <button type="button" popovertarget="feluqa-right-aside">{{block "right-aside-label" .}}Details{{end}}</button>
+            </div>
+            <div class="feluqa-topbar">{{block "topbar" .}}{{end}}</div>
+            <main id="feluqa-main" class="feluqa-main">{{block "content" .}}{{end}}</main>
+          </div>
+          <aside id="feluqa-right-aside" class="feluqa-aside feluqa-aside--right" popover>{{block "right-aside" .}}{{end}}</aside>
+        </div>
+        <footer class="feluqa-footer">{{block "footer" .}}{{end}}</footer>
+      </div>
+      <div class="feluqa-bottom-nav">{{block "bottom-nav" .}}{{end}}</div>
+    </div>
+    <div class="feluqa-overlays">{{block "overlays" .}}{{end}}</div>
+  </body>
+</html>

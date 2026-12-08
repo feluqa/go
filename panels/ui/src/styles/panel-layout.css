@@ -1,0 +1,42 @@
+.fu-panel-shell {
+  --fu-panel-sidebar-width: 16rem;
+  display: grid;
+  grid-template-columns: var(--fu-panel-sidebar-width) minmax(0, 1fr);
+  min-height: 100dvh;
+  color: var(--foreground);
+  background: var(--background);
+}
+.fu-panel-sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  height: 100dvh;
+  min-width: 0;
+  padding: 1rem;
+  border-inline-end: 1px solid var(--border);
+}
+.fu-panel-brand,
+.fu-panel-account { flex: 0 0 auto; }
+.fu-panel-navigation { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.fu-panel-workspace { display: flex; min-width: 0; flex-direction: column; }
+.fu-panel-toolbar {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  display: flex;
+  min-height: 3.5rem;
+  align-items: center;
+  padding-inline: 1.5rem;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--background) 92%, transparent);
+  backdrop-filter: blur(12px);
+}
+.fu-panel-content { width: 100%; min-width: 0; padding: clamp(1rem, 3vw, 2rem); }
+@media (max-width: 48rem) {
+  .fu-panel-shell { grid-template-columns: minmax(0, 1fr); }
+  .fu-panel-sidebar { position: relative; height: auto; border-inline-end: 0; border-bottom: 1px solid var(--border); }
+  .fu-panel-navigation { overflow: visible; }
+  .fu-panel-toolbar { padding-inline: 1rem; }
+}
