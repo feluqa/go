@@ -3,12 +3,15 @@ package feluqa
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"html/template"
 	"io/fs"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
+	"sync"
 
 	"go.feluqa.numerimondes.com/components"
 	laravel "go.laravel.com"
@@ -26,8 +29,9 @@ type ComponentDirectory struct {
 // system.
 type ComponentSet struct {
 	directories []ComponentDirectory
-	library     *components.Library
 }
+
+var componentSlots sync.Map
 
 // NewComponentSet creates a component registry from application directories.
 func NewComponentSet(directories ...ComponentDirectory) *ComponentSet {
@@ -37,16 +41,22 @@ func NewComponentSet(directories ...ComponentDirectory) *ComponentSet {
 // Register discovers the component templates below the application's base
 // path and registers their namespaces with Laravel.
 func (s *ComponentSet) Register(app *laravel.Registrar) error {
-	directories := make(map[string]bool, len(s.directories))
+	directories := make(map[string]map[string]bool, len(s.directories))
+	filesByNamespace := make(map[string][]fs.FS, len(s.directories))
+	var namespaces []string
 	sources := make([]components.Source, 0, len(s.directories))
 	for _, directory := range s.directories {
 		if directory.Namespace == "" || directory.Path == "" || !fs.ValidPath(directory.Path) {
 			return fmt.Errorf("feluqa: component directories need a namespace and a valid base-path-relative path")
 		}
-		if directories[directory.Namespace] {
-			return fmt.Errorf("feluqa: component namespace %q is configured more than once", directory.Namespace)
+		if directories[directory.Namespace] == nil {
+			directories[directory.Namespace] = map[string]bool{}
+			namespaces = append(namespaces, directory.Namespace)
 		}
-		directories[directory.Namespace] = true
+		if directories[directory.Namespace][directory.Path] {
+			return fmt.Errorf("feluqa: path %q is configured more than once for component namespace %q", directory.Path, directory.Namespace)
+		}
+		directories[directory.Namespace][directory.Path] = true
 
 		root, err := fs.Sub(os.DirFS(app.Config().App.BasePath), filepath.ToSlash(directory.Path))
 		if err != nil {
@@ -55,6 +65,7 @@ func (s *ComponentSet) Register(app *laravel.Registrar) error {
 		if _, err := fs.ReadDir(root, "."); err != nil {
 			return fmt.Errorf("feluqa: read component directory %q: %w", directory.Path, err)
 		}
+		filesByNamespace[directory.Namespace] = append(filesByNamespace[directory.Namespace], root)
 		sources = append(sources, components.Source{Namespace: directory.Namespace, Files: root})
 	}
 
@@ -62,11 +73,57 @@ func (s *ComponentSet) Register(app *laravel.Registrar) error {
 	if err != nil {
 		return err
 	}
-	s.library = library
-	for _, source := range sources {
-		app.Views(source.Namespace, library.Files(source.Files))
+	for _, namespace := range namespaces {
+		app.Views(namespace, library.Files(mergedFS(filesByNamespace[namespace])))
 	}
+	app.ViewFuncs(s.ViewFuncs)
 	return nil
+}
+
+type mergedFS []fs.FS
+
+func (files mergedFS) Open(name string) (fs.File, error) {
+	for _, source := range files {
+		file, err := source.Open(name)
+		if err == nil {
+			return file, nil
+		}
+		if !errors.Is(err, fs.ErrNotExist) {
+			return nil, err
+		}
+	}
+	return nil, &fs.PathError{Op: "open", Path: name, Err: fs.ErrNotExist}
+}
+
+func (files mergedFS) ReadDir(name string) ([]fs.DirEntry, error) {
+	entries := make(map[string]fs.DirEntry)
+	for _, source := range files {
+		children, err := fs.ReadDir(source, name)
+		if err != nil {
+			if errors.Is(err, fs.ErrNotExist) {
+				continue
+			}
+			return nil, err
+		}
+		for _, child := range children {
+			if prior, exists := entries[child.Name()]; exists {
+				if !prior.IsDir() || !child.IsDir() {
+					return nil, fmt.Errorf("feluqa: duplicate file %q in merged component directories", child.Name())
+				}
+				continue
+			}
+			entries[child.Name()] = child
+		}
+	}
+	if len(entries) == 0 {
+		return nil, &fs.PathError{Op: "readdir", Path: name, Err: fs.ErrNotExist}
+	}
+	children := make([]fs.DirEntry, 0, len(entries))
+	for _, entry := range entries {
+		children = append(children, entry)
+	}
+	sort.Slice(children, func(i, j int) bool { return children[i].Name() < children[j].Name() })
+	return children, nil
 }
 
 // ViewFuncs returns the template functions used by compiled component tags.
@@ -78,14 +135,22 @@ func (s *ComponentSet) ViewFuncs(ctx context.Context) template.FuncMap {
 	functions["component"] = func(name string, props, attrs components.AttributeBag, slot string, data any) (template.HTML, error) {
 		var renderedSlot bytes.Buffer
 		if strings.TrimSpace(slot) != "" {
-			slotFuncs := view.Funcs(ctx)
-			for name, function := range functions {
-				slotFuncs[name] = function
-			}
-			tmpl, err := template.New("component-slot").Funcs(slotFuncs).Parse(slot)
+			parsed, err := componentSlotTemplate(s, slot)
 			if err != nil {
 				return "", fmt.Errorf("feluqa: parse slot for %s: %w", name, err)
 			}
+			tmpl, err := parsed.Clone()
+			if err != nil {
+				return "", fmt.Errorf("feluqa: clone slot for %s: %w", name, err)
+			}
+			slotFuncs := view.Funcs(ctx)
+			if _, exists := slotFuncs["dict"]; !exists {
+				slotFuncs["dict"] = componentDict
+			}
+			for name, function := range s.ViewFuncs(ctx) {
+				slotFuncs[name] = function
+			}
+			tmpl.Funcs(slotFuncs)
 			if err := tmpl.Execute(&renderedSlot, data); err != nil {
 				return "", fmt.Errorf("feluqa: render slot for %s: %w", name, err)
 			}
@@ -96,4 +161,36 @@ func (s *ComponentSet) ViewFuncs(ctx context.Context) template.FuncMap {
 		return template.HTML(output), err
 	}
 	return functions
+}
+
+func componentSlotTemplate(set *ComponentSet, source string) (*template.Template, error) {
+	if cached, ok := componentSlots.Load(source); ok {
+		return cached.(*template.Template), nil
+	}
+	functions := view.Funcs(context.Background())
+	functions["dict"] = componentDict
+	for name, function := range set.ViewFuncs(context.Background()) {
+		functions[name] = function
+	}
+	parsed, err := template.New("component-slot").Funcs(functions).Parse(source)
+	if err != nil {
+		return nil, err
+	}
+	cached, _ := componentSlots.LoadOrStore(source, parsed)
+	return cached.(*template.Template), nil
+}
+
+func componentDict(pairs ...any) (map[string]any, error) {
+	if len(pairs)%2 != 0 {
+		return nil, fmt.Errorf("dict takes names and values in pairs, but has %d arguments", len(pairs))
+	}
+	values := make(map[string]any, len(pairs)/2)
+	for i := 0; i < len(pairs); i += 2 {
+		name, ok := pairs[i].(string)
+		if !ok {
+			return nil, fmt.Errorf("dict's argument %d is a name, so it must be a string, not %T", i+1, pairs[i])
+		}
+		values[name] = pairs[i+1]
+	}
+	return values, nil
 }

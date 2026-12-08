@@ -161,6 +161,10 @@ func (f compiledFS) Open(name string) (fs.File, error) {
 	return compiledFile{Reader: bytes.NewReader([]byte(compiled)), info: info}, nil
 }
 
+func (f compiledFS) ReadDir(name string) ([]fs.DirEntry, error) {
+	return fs.ReadDir(f.files, name)
+}
+
 type compiledFile struct {
 	*bytes.Reader
 	info fs.FileInfo
