@@ -32,7 +32,6 @@ func main() {
 ## Packages
 
 - `go.feluqa.numerimondes.com` — application runner and root-level helpers.
-- `go.feluqa.numerimondes.com/views` — maps `.go.html` files to Laravel's normal `.html` view names.
 - `go.feluqa.numerimondes.com/config` — typed configuration tree and source merging.
 - `go.feluqa.numerimondes.com/i18n` — locale context, translation helpers, and catalogs.
 
