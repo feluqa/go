@@ -44,6 +44,7 @@ func New(panels ...*Panel) *Admin {
 
 			break
 		}
+		p.installAuthPages()
 	}
 
 	return a
@@ -235,7 +236,11 @@ func (p *Panel) routes(route *routing.Router) {
 	}
 	route.Middleware(p.Middleware...).Group(func(route *routing.Router) {
 		for _, page := range p.Pages {
-			route.Get(p.pageURL(page.Path), p.dispatch).Name(p.id() + "." + page.routeName())
+			name := page.RouteName
+			if name == "" {
+				name = p.id() + "." + page.routeName()
+			}
+			route.Get(p.pageURL(page.Path), p.dispatch).Name(name)
 		}
 		route.Any(p.prefix()+"/{tbtopPath...}", p.dispatch)
 		if p.prefix() != "" && !p.hasHome() {

@@ -18,6 +18,9 @@ type Page struct {
 	// the path's literal segments joined by dots ("posts.edit"), ".show" after a
 	// trailing {param} ("posts.show") and "home" for the root page.
 	Name string
+	// RouteName overrides the fully qualified route name. Most panel pages use
+	// "{panel}.{page}"; integrations can request a conventional global name.
+	RouteName string
 	// Middleware runs inside Panel.Middleware for the page and every endpoint of
 	// its cluster (forms, tables, actions, uploads…).
 	Middleware []web.Middleware
@@ -180,6 +183,8 @@ type Panel struct {
 	User func(r *web.Request) any
 	// LoginPath is where guests visiting a non-public page go.
 	LoginPath string
+	// PasswordReset enables the built-in forgot/reset password pages.
+	PasswordReset *PasswordReset
 	// Home is the page path the bare prefix opens ("dashboard" → /admin/dashboard)
 	// when no page sits at the root; empty opens the first sidebar link.
 	Home string
@@ -284,6 +289,13 @@ type Panel struct {
 	extending bool
 	extendErr error
 	mods      []pageMod
+}
+
+// PasswordReset connects the built-in forgot/reset password pages to the
+// application's user model and mail delivery.
+type PasswordReset struct {
+	Send  func(r *web.Request, email string) error
+	Reset func(r *web.Request, email, token, password string) error
 }
 
 var pathParam = regexp.MustCompile(`^\{([A-Za-z_][A-Za-z0-9_]*)\}$`)
