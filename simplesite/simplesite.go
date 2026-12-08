@@ -98,7 +98,7 @@ func (s *Site) Serve(r *web.Request) *web.Response {
 		return web.Abort(404)
 	}
 	if entry.view != "" {
-		return web.View(entry.view, nil)
+		return web.View(entry.view, map[string]any{"CurrentPath": uri})
 	}
 
 	content, err := fs.ReadFile(s.pages, entry.file)
