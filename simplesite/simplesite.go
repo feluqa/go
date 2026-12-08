@@ -1,4 +1,4 @@
-// Package simplesite maps files in a views/pages directory to HTTP routes.
+// Package simplesite maps files in a pages directory to HTTP routes.
 package simplesite
 
 import (
@@ -17,9 +17,8 @@ import (
 // Site discovers pages from the application's view filesystem and serves
 // them through routes named after this package's Serve handler.
 type Site struct {
-	pages   fs.FS
-	routes  map[string]page
-	initErr error
+	pages  fs.FS
+	routes map[string]page
 }
 
 type page struct {
@@ -27,20 +26,14 @@ type page struct {
 	view string
 }
 
-// New creates a site using the application's Laravel view filesystem.
-// Files belong in its pages directory, for example pages/about.html or
-// pages/llm.txt.
-func New(views fs.FS) *Site {
-	pages, err := fs.Sub(views, "pages")
-	return &Site{pages: pages, initErr: err}
+// New creates a site using a filesystem rooted at the site's pages directory.
+// Files such as index.html and llm.txt are discovered automatically.
+func New(pages fs.FS) *Site {
+	return &Site{pages: pages}
 }
 
 // Register discovers files in pages and registers one GET route for each.
 func (s *Site) Register(app *laravel.Registrar) error {
-	if s.initErr != nil {
-		return s.initErr
-	}
-
 	routes := make(map[string]page)
 	err := fs.WalkDir(s.pages, ".", func(name string, entry fs.DirEntry, err error) error {
 		if err != nil || entry.IsDir() {
@@ -60,7 +53,7 @@ func (s *Site) Register(app *laravel.Registrar) error {
 			if _, exists := routes[uri]; exists {
 				return fs.ErrExist
 			}
-			routes[uri] = page{file: name, view: "pages." + strings.ReplaceAll(view, "/", ".")}
+			routes[uri] = page{file: name, view: "simplesite::" + strings.ReplaceAll(view, "/", ".")}
 			return nil
 		}
 
@@ -78,6 +71,7 @@ func (s *Site) Register(app *laravel.Registrar) error {
 	}
 
 	s.routes = routes
+	app.Views("simplesite", s.pages)
 	app.Web(func(route *routing.Router, _ *config.Config) {
 		uris := make([]string, 0, len(routes))
 		for uri := range routes {
