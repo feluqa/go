@@ -22,8 +22,8 @@ type ViewConfig struct {
 	Frontend  []FrontendSource
 }
 
-// FrontendSource identifies a Go package's frontend entry. Entry is relative
-// to the package directory; Framework selects the matching compiler.
+// FrontendSource identifies frontend code contributed by a Go package.
+// Entry is optional; Feluqa generates a package-root index when it is empty.
 type FrontendSource struct {
 	Framework string
 	Package   string
@@ -46,8 +46,8 @@ func ExposeViews(config ViewConfig) error {
 		return errors.New("feluqa: package view config needs templates or frontend sources")
 	}
 	for _, source := range config.Frontend {
-		if source.Framework == "" || source.Package == "" || source.Entry == "" {
-			return errors.New("feluqa: frontend source needs a framework, Go package and entry")
+		if source.Framework == "" || source.Package == "" {
+			return errors.New("feluqa: frontend source needs a framework and Go package")
 		}
 	}
 	config.Frontend = slices.Clone(config.Frontend)

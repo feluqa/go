@@ -1,20 +1,22 @@
-import { readFile } from 'node:fs/promises'
+import { readFile, readdir, writeFile } from 'node:fs/promises'
+import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { libraryConfig, readPackage } from './vite.library.mjs'
+import { libraryConfig } from './vite.library.mjs'
 
-const [packageDirArg, framework, entry] = process.argv.slice(2)
-if (!packageDirArg || !framework || !entry) {
-  throw new Error('usage: node frontend/build.mjs <package-directory> <framework> <entry>')
+const [packageDirArg, framework, configuredEntry = ''] = process.argv.slice(2)
+if (!packageDirArg || !framework) {
+  throw new Error('usage: node frontend/build.mjs <package-directory> <framework> [entry]')
 }
 
 const packageDir = resolve(packageDirArg)
-const packageJSON = readPackage(packageDir)
+const packageJSON = JSON.parse(readFileSync(resolve(packageDir, 'package.json'), 'utf8'))
 const require = createRequire(resolve(packageDir, 'package.json'))
 const resolvePackage = (name) => pathToFileURL(require.resolve(name)).href
 const typescript = await import(resolvePackage('typescript'))
 const ts = typescript.default
+const entry = configuredEntry || await generateEntry(packageDir)
 
 const frontendDir = dirname(fileURLToPath(import.meta.url))
 const configPath = resolve(frontendDir, 'typescript.json')
@@ -27,7 +29,7 @@ function compile(options, emit = false) {
   const program = ts.createProgram([sourceFile], {
     ...sharedCompilerOptions,
     baseUrl: packageDir,
-    paths: { '@/*': ['src/*'] },
+    paths: { '@/*': ['*'] },
     ...options,
   })
   const diagnostics = ts.getPreEmitDiagnostics(program)
@@ -67,6 +69,35 @@ await vite.build(libraryConfig({ root: packageDir, entry, plugins, packageJSON }
 compile({
   ...declarationOptions,
   noEmit: false,
-  rootDir: resolve(packageDir, 'src'),
+  rootDir: packageDir,
   outDir: resolve(packageDir, 'dist/types'),
 }, true)
+
+async function generateEntry(root) {
+  const files = await sourceFiles(root)
+  const styles = files.includes('styles/index.css') ? ["import './styles/index.css'"] : []
+  const exports = files
+    .filter((file) => /\.(?:ts|tsx)$/.test(file) && file !== 'index.ts')
+    .map((file) => `export * from './${file.replace(/\.(?:ts|tsx)$/, '')}'`)
+  const generated = [...styles, ...exports].join('\n') + '\n'
+  await writeFile(resolve(root, 'index.ts'), generated)
+  return 'index.ts'
+}
+
+async function sourceFiles(root, current = '') {
+  const files = []
+  for (const item of await readdir(resolve(root, current), { withFileTypes: true })) {
+    if (item.name === 'node_modules' || item.name === 'dist' || item.name === '.git') continue
+    const relative = current ? `${current}/${item.name}` : item.name
+    if (item.isDirectory()) {
+      files.push(...await sourceFiles(root, relative))
+    } else if (
+      /\.(?:ts|tsx|css)$/.test(item.name) &&
+      !/\.(?:d\.ts|test\.ts|test\.tsx|spec\.ts|spec\.tsx)$/.test(item.name) &&
+      !/^vite\.config\./.test(item.name)
+    ) {
+      files.push(relative)
+    }
+  }
+  return files.sort()
+}

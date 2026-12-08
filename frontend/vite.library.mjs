@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 export function libraryConfig({ root, entry, plugins, packageJSON }) {
@@ -11,7 +10,7 @@ export function libraryConfig({ root, entry, plugins, packageJSON }) {
     root,
     base: './',
     plugins,
-    resolve: { alias: { '@': resolve(root, 'src') } },
+    resolve: { alias: { '@': root } },
     build: {
       manifest: true,
       outDir: 'dist',
@@ -28,8 +27,4 @@ export function libraryConfig({ root, entry, plugins, packageJSON }) {
       },
     },
   }
-}
-
-export function readPackage(root) {
-  return JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'))
 }

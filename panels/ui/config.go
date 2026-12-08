@@ -7,7 +7,6 @@ func init() {
 		Frontend: []feluqa.FrontendSource{{
 			Framework: "react",
 			Package:   "go.feluqa.numerimondes.com/panels/ui",
-			Entry:     "src/index.ts",
 		}},
 	})
 	if err != nil {

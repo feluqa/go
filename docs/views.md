@@ -55,6 +55,8 @@ Import the extension package (often with a blank import) in the application so
 Go links it into the binary. Its views are then available as
 `catalog::view-name`; frontend entries are available from `feluqa.ViewConfigs`
 to Feluqa's build pipeline. Run `laravel frontend:build` to build each
-contributing package from its Go module directory. Feluqa owns the TypeScript
-settings, framework plugins, Vite defaults, and build orchestration under
-`frontend/`. Dependencies must already be installed in each frontend package.
+contributing package from its Go module directory. `Entry` may be omitted when
+Feluqa should generate a barrel entry from that package's TypeScript sources.
+Feluqa owns the TypeScript settings, framework plugins, Vite defaults, and
+build orchestration under `frontend/`. Dependencies must already be installed
+in each frontend package.
