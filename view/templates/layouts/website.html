@@ -1,0 +1,133 @@
+{{/*
+  Full-document, slot-based Go HTML layout.
+
+  A host can provide a "styles" block after the structural defaults, then
+  replace individual slots. The block names are shared with native
+  html/template layouts: lang, styles, head, banner, header, subnav,
+  left-aside, left-aside-label, topbar, content, right-aside,
+  right-aside-label, footer, bottom-nav and overlays.
+*/}}
+<!doctype html>
+<html lang="{{block "lang" .}}en{{end}}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg-surface: #fff;
+        --bg-raised: #fff;
+        --fg-primary: #171717;
+        --fg-secondary: #52525b;
+        --fg-muted: #71717a;
+        --fg-subtle: #52525b;
+        --line: #e4e4e7;
+        --surface: #fff;
+        --site-max: 76rem;
+        --content-max: 100%;
+        --gutter: 0px;
+        --nav-height: 4rem;
+        --left-width: 16rem;
+        --right-width: 15rem;
+        --website-background: var(--bg-surface);
+        --website-foreground: var(--fg-primary);
+        --website-muted: var(--fg-muted);
+        --website-line: var(--line);
+        --background: var(--bg-surface);
+        --foreground: var(--fg-primary);
+        --card: var(--bg-raised);
+        --card-foreground: var(--fg-primary);
+        --primary: var(--fg-primary);
+        --primary-foreground: var(--bg-surface);
+        --secondary: var(--bg-raised);
+        --secondary-foreground: var(--fg-primary);
+        --muted-foreground: var(--fg-muted);
+        --border: var(--line);
+        --input: var(--line);
+        --ring: var(--fg-muted);
+        --radius: .5rem;
+        font: 16px/1.6 ui-sans-serif, system-ui, sans-serif;
+        color: var(--fg-primary);
+        background: var(--bg-surface);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg-surface: #101010;
+          --bg-raised: #171717;
+          --fg-primary: #f5f5f5;
+          --fg-secondary: #d4d4d8;
+          --fg-muted: #a1a1aa;
+          --fg-subtle: #d4d4d8;
+          --line: #3f3f46;
+          --surface: #101010;
+        }
+      }
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body { min-height: 100%; }
+      html { overflow-x: clip; }
+      body { min-width: 320px; margin: 0; }
+      a { color: inherit; }
+      button { color: inherit; font: inherit; }
+      .site { display:flex; flex-direction:column; width:min(100% - 2rem, var(--site-max)); min-height:100vh; min-height:100dvh; margin-inline:auto; }
+      .site[data-width="wide"] { --site-max: 96rem; }
+      .site[data-width="full"] { width:100%; }
+      .site[data-content="contained"] { --content-max:64rem; --gutter:1rem; }
+      .site[data-content="prose"] { --content-max:70ch; --gutter:1rem; }
+      .site-banner:empty, .site-header-region:empty, .site-subnav-region:empty,
+      .site-topbar:empty, .site-aside:empty, .site-bottom-nav:empty { display:none; }
+      .site-frame { display:flex; flex:1 1 auto; flex-direction:column; min-width:0; min-height:0; border:1px solid var(--line); }
+      .site-layout { display:flex; flex:1 0 auto; min-width:0; }
+      .site-column { display:flex; flex:1; flex-direction:column; min-width:0; }
+      .site-topbar { position:sticky; z-index:10; top:0; background:var(--surface); border-bottom:1px solid var(--line); }
+      main { display:grid; flex:1; align-content:start; grid-template-columns:[full-start] minmax(var(--gutter),1fr) [content-start] min(var(--content-max),100% - 2 * var(--gutter)) [content-end] minmax(var(--gutter),1fr) [full-end]; }
+      main > * { grid-column:content; min-width:0; }
+      main > .bleed { grid-column:full; }
+      .site-aside:not(:empty) { display:block; position:sticky; top:0; flex:none; align-self:flex-start; width:var(--left-width); height:100vh; margin:0; padding:0; overflow-y:auto; }
+      .site-aside--right:not(:empty) { width:var(--right-width); }
+      .site-toggles { display:none; gap:.5rem; padding:.5rem; }
+      .site-toggles button { display:none; }
+      .site[data-scroll="page"] { min-height:100dvh; }
+      .site[data-scroll="page"] .site-frame { flex:1 0 auto; }
+      .site[data-frame="plain"] .site-frame { border:0; }
+      .site-bottom-nav { position:sticky; z-index:20; bottom:0; }
+      .site-overlay-root { position:fixed; z-index:30; inset:0; pointer-events:none; }
+      .site-overlay-root > * { pointer-events:auto; }
+      @media (max-width:64rem) { .site-aside--right:not(:empty):not(:popover-open) { display:none; } }
+      @media (max-width:48rem) { .site-aside--left:not(:empty):not(:popover-open) { display:none; } }
+      @media (max-width:42rem) { .site { width:calc(100% - 1rem); } .site[data-width="full"] { width:100%; } }
+    </style>
+    {{template "feluqa::components.styles" .}}
+    {{block "styles" .}}{{end}}
+    {{block "head" .}}{{end}}
+  </head>
+  <body>
+    <div class="site"
+      data-width="{{block "layout-width" .}}contained{{end}}"
+      data-content="{{block "layout-content" .}}fluid{{end}}"
+      data-scroll="{{block "layout-scroll" .}}app{{end}}"
+      data-nav="{{block "layout-nav" .}}bar{{end}}"
+      data-frame="{{block "layout-frame" .}}bordered{{end}}">
+      <div class="site-banner">{{block "banner" .}}{{end}}</div>
+      <div class="site-header-region">{{block "header" .}}{{end}}</div>
+      <div class="site-subnav-region">{{block "subnav" .}}{{end}}</div>
+      <div class="site-frame">
+        <div class="site-layout">
+          <aside id="site-left" class="site-aside site-aside--left" popover>{{block "left-aside" .}}{{end}}</aside>
+          <div class="site-column">
+            <div class="site-toggles">
+              <button type="button" class="site-toggle--left" popovertarget="site-left">{{block "left-aside-label" .}}Menu{{end}}</button>
+              <button type="button" class="site-toggle--right" popovertarget="site-right">{{block "right-aside-label" .}}Details{{end}}</button>
+            </div>
+            <div class="site-topbar">{{block "topbar" .}}{{end}}</div>
+            <main id="site-main">{{block "content" .}}{{end}}</main>
+          </div>
+          <aside id="site-right" class="site-aside site-aside--right" popover>{{block "right-aside" .}}{{end}}</aside>
+        </div>
+        <footer class="site-footer">{{block "footer" .}}{{end}}</footer>
+      </div>
+      <div class="site-bottom-nav">{{block "bottom-nav" .}}{{end}}</div>
+    </div>
+    <div class="site-overlay-root">{{block "overlays" .}}{{end}}</div>
+  </body>
+</html>

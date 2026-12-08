@@ -10,4 +10,8 @@ import { Button, Card, Input, PanelShell } from '@feluqa/panels-ui'
 
 The site-wide website layout is Go `html/template`, registered by `feluqa.Run` as `feluqa::layouts.website`. React's `PanelShell` is only for interactive panels.
 
-Build from this directory with `pnpm install` and `pnpm build`.
+The Go package in this directory declares its React entry to Feluqa's view
+registry. The shared TypeScript settings and Vite library defaults live under
+`view/frontend`; this package keeps the React and Tailwind plugins and its
+dependency manifest. Build from this directory with `pnpm install` and
+`pnpm build`.

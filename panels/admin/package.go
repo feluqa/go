@@ -4,10 +4,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"net/url"
 	"strings"
 	"time"
 
+	_ "go.feluqa.numerimondes.com/panels/ui"
+	"go.feluqa.numerimondes.com"
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
 	"go.laravel.com/inertia"
@@ -95,7 +98,9 @@ func (a *Admin) Register(app *laravel.Registrar) error {
 		return err
 	}
 	a.zone = app.Env().Value("APP_TIMEZONE", time.UTC, time.LoadLocation)
-	if err := registerClients(a.panels, app.Assets, app.Views); err != nil {
+	if err := registerClients(a.panels, app.Assets, func(files fs.FS) error {
+		return feluqa.RegisterViews(app, clientViewsConfig(files))
+	}); err != nil {
 		return err
 	}
 	app.Services(a)

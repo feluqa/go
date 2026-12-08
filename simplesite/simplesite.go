@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 
+	"go.feluqa.numerimondes.com"
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
 	"go.laravel.com/routing"
@@ -71,7 +72,9 @@ func (s *Site) Register(app *laravel.Registrar) error {
 	}
 
 	s.routes = routes
-	app.Views("simplesite", s.pages)
+	if err := feluqa.RegisterViews(app, viewsConfig(s.pages)); err != nil {
+		return err
+	}
 	app.Web(func(route *routing.Router, _ *config.Config) {
 		uris := make([]string, 0, len(routes))
 		for uri := range routes {

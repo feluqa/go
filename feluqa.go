@@ -5,7 +5,6 @@ import (
 	"log"
 
 	"go.feluqa.numerimondes.com/permissions"
-	"go.feluqa.numerimondes.com/ui"
 	laravel "go.laravel.com"
 )
 
@@ -16,6 +15,6 @@ func Run(options laravel.Options) {
 		log.Panicf("feluqa: load application config: %v", err)
 	}
 	withConfigViewFuncs(&options, values)
-	options.Packages = append(options.Packages, ui.New(), permissions.New())
+	options.Packages = append(options.Packages, newViewsPackage(), permissions.New())
 	laravel.Run(options)
 }

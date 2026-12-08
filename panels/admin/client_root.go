@@ -101,7 +101,7 @@ func (m clientRoot) assets(r *web.Request) (template.HTML, error) {
 
 // registerClients checks every panel's client and plugins and serves their
 // files, and the root view they render through; HostClient panels need neither.
-func registerClients(panels []*Panel, assets func(string, fs.FS), views func(string, fs.FS)) error {
+func registerClients(panels []*Panel, assets func(string, fs.FS), registerViews func(fs.FS) error) error {
 	byNamespace := map[string]*Client{}
 	serve := func(c *Client) error {
 		if other, taken := byNamespace[c.Namespace]; taken {
@@ -126,7 +126,9 @@ func registerClients(panels []*Panel, assets func(string, fs.FS), views func(str
 		if err != nil {
 			return err
 		}
-		views(clientViewNamespace, root)
+		if err := registerViews(root); err != nil {
+			return err
+		}
 	}
 
 	return nil

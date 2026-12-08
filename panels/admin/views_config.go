@@ -1,0 +1,16 @@
+package admin
+
+import (
+	"io/fs"
+
+	"go.feluqa.numerimondes.com"
+)
+
+const clientViewNamespace = "tbtop-admin-client"
+
+func clientViewsConfig(files fs.FS) feluqa.ViewConfig {
+	return feluqa.ViewConfig{
+		Namespace: clientViewNamespace,
+		Templates: files,
+	}
+}

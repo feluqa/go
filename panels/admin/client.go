@@ -55,9 +55,6 @@ var defaultBundle embed.FS
 //go:embed client/views
 var clientViews embed.FS
 
-// clientViewNamespace holds the root view panels with a bundle render through.
-const clientViewNamespace = "tbtop-admin-client"
-
 var defaultClient = sync.OnceValue(func() *Client {
 	files, err := fs.Sub(defaultBundle, "client/bundle")
 	if err != nil {

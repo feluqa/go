@@ -8,6 +8,7 @@ require (
 	github.com/microcosm-cc/bluemonday v1.0.27
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
 	github.com/yuin/goldmark v1.8.7
+	go.feluqa.numerimondes.com v0.2.0
 	go.laravel.com v0.2.0
 	golang.org/x/image v0.48.0
 )
@@ -55,3 +56,5 @@ require (
 	modernc.org/memory v1.12.1 // indirect
 	modernc.org/sqlite v1.62.0 // indirect
 )
+
+replace go.feluqa.numerimondes.com => ..
