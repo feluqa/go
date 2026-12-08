@@ -3,20 +3,19 @@ package feluqa
 
 import laravel "go.laravel.com"
 
-// Run starts a Laravel for Go application configured by the caller.
+// Run starts a Laravel for Go application and registers its configured views.
 func Run(options laravel.Options) {
-	laravel.Run(WithComponents(options))
+	laravel.Run(WithViews(options))
 }
 
-// WithComponents adds Feluqa's automatically discovered component sources to
-// Laravel options. It's useful when building an application through
-// laraveltest instead of starting it with [Run].
-func WithComponents(options laravel.Options) laravel.Options {
+// WithViews registers configured .go.html application views. It is useful when
+// building an application through laraveltest instead of starting it with Run.
+func WithViews(options laravel.Options) laravel.Options {
 	for _, registered := range options.Packages {
-		if _, ok := registered.(*ComponentSet); ok {
+		if _, ok := registered.(*ViewSet); ok {
 			return options
 		}
 	}
-	options.Packages = append(options.Packages, NewComponentSet())
+	options.Packages = append(options.Packages, NewViewSet())
 	return options
 }
