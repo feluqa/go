@@ -22,17 +22,26 @@ import (
 // ComponentDirectory maps a template namespace to a directory below the
 // application's base path.
 type ComponentDirectory struct {
-	Namespace  string
-	Path       string
-	Prefixless bool
+	Namespace string
+	Path      string
+}
+
+// ViewDirectory maps an application view namespace to a directory below the
+// application's base path. It remains separate from component namespaces.
+type ViewDirectory struct {
+	Namespace string `json:"namespace"`
+	Path      string `json:"path"`
 }
 
 // ComponentSet registers filesystem-backed components with Laravel's view
 // system.
 type ComponentSet struct {
 	directories   []ComponentDirectory
+	views         []ViewDirectory
 	slotTemplates sync.Map
 }
+
+const prefixlessComponentNamespace = "feluqa-components"
 
 // NewComponentSet creates a component registry from application directories.
 func NewComponentSet(directories ...ComponentDirectory) *ComponentSet {
@@ -43,14 +52,15 @@ func NewComponentSet(directories ...ComponentDirectory) *ComponentSet {
 // path and registers their namespaces with Laravel.
 func (s *ComponentSet) Register(app *laravel.Registrar) error {
 	directories := s.directories
+	views := s.views
 	if len(directories) == 0 {
 		var err error
-		directories, err = discoverComponentDirectories(app.Config().App.BasePath)
+		directories, views, err = discoverComponentConfiguration(app.Config().App.BasePath)
 		if err != nil {
 			return err
 		}
 	}
-	if len(directories) == 0 {
+	if len(directories) == 0 && len(views) == 0 {
 		return nil
 	}
 
@@ -59,17 +69,22 @@ func (s *ComponentSet) Register(app *laravel.Registrar) error {
 	var namespaces []string
 	sources := make([]components.Source, 0, len(directories))
 	for _, directory := range directories {
-		if directory.Namespace == "" || directory.Path == "" || !fs.ValidPath(directory.Path) {
-			return fmt.Errorf("feluqa: component directories need a namespace and a valid base-path-relative path")
+		if directory.Path == "" || !fs.ValidPath(directory.Path) {
+			return fmt.Errorf("feluqa: component directories need a valid base-path-relative path")
 		}
-		if pathsByNamespace[directory.Namespace] == nil {
-			pathsByNamespace[directory.Namespace] = map[string]bool{}
-			namespaces = append(namespaces, directory.Namespace)
+		prefixless := directory.Namespace == ""
+		namespace := directory.Namespace
+		if prefixless {
+			namespace = prefixlessComponentNamespace
 		}
-		if pathsByNamespace[directory.Namespace][directory.Path] {
-			return fmt.Errorf("feluqa: path %q is configured more than once for component namespace %q", directory.Path, directory.Namespace)
+		if pathsByNamespace[namespace] == nil {
+			pathsByNamespace[namespace] = map[string]bool{}
+			namespaces = append(namespaces, namespace)
 		}
-		pathsByNamespace[directory.Namespace][directory.Path] = true
+		if pathsByNamespace[namespace][directory.Path] {
+			return fmt.Errorf("feluqa: path %q is configured more than once for component namespace %q", directory.Path, namespace)
+		}
+		pathsByNamespace[namespace][directory.Path] = true
 
 		root, err := fs.Sub(os.DirFS(app.Config().App.BasePath), filepath.ToSlash(directory.Path))
 		if err != nil {
@@ -78,8 +93,8 @@ func (s *ComponentSet) Register(app *laravel.Registrar) error {
 		if _, err := fs.ReadDir(root, "."); err != nil {
 			return fmt.Errorf("feluqa: read component directory %q: %w", directory.Path, err)
 		}
-		filesByNamespace[directory.Namespace] = append(filesByNamespace[directory.Namespace], root)
-		sources = append(sources, components.Source{Namespace: directory.Namespace, Prefixless: directory.Prefixless, Files: root})
+		filesByNamespace[namespace] = append(filesByNamespace[namespace], root)
+		sources = append(sources, components.Source{Namespace: namespace, Prefixless: prefixless, Files: root})
 	}
 
 	library, err := components.Discover(sources...)
@@ -89,110 +104,85 @@ func (s *ComponentSet) Register(app *laravel.Registrar) error {
 	for _, namespace := range namespaces {
 		app.Views(namespace, library.Files(mergedFS(filesByNamespace[namespace])))
 	}
+
+	viewFiles := make(map[string][]fs.FS, len(views))
+	viewNamespaces := make([]string, 0, len(views))
+	viewPaths := make(map[string]map[string]bool, len(views))
+	for _, directory := range views {
+		if directory.Namespace == "" || directory.Path == "" || !fs.ValidPath(directory.Path) {
+			return fmt.Errorf("feluqa: view directories need a namespace and a valid base-path-relative path")
+		}
+		if pathsByNamespace[directory.Namespace] != nil {
+			return fmt.Errorf("feluqa: view namespace %q conflicts with a component namespace; keep view and component namespaces separate", directory.Namespace)
+		}
+		if viewPaths[directory.Namespace] == nil {
+			viewPaths[directory.Namespace] = map[string]bool{}
+			viewNamespaces = append(viewNamespaces, directory.Namespace)
+		}
+		if viewPaths[directory.Namespace][directory.Path] {
+			return fmt.Errorf("feluqa: path %q is configured more than once for view namespace %q", directory.Path, directory.Namespace)
+		}
+		viewPaths[directory.Namespace][directory.Path] = true
+		root, err := fs.Sub(os.DirFS(app.Config().App.BasePath), filepath.ToSlash(directory.Path))
+		if err != nil {
+			return fmt.Errorf("feluqa: open view directory %q: %w", directory.Path, err)
+		}
+		if _, err := fs.ReadDir(root, "."); err != nil {
+			return fmt.Errorf("feluqa: read view directory %q: %w", directory.Path, err)
+		}
+		viewFiles[directory.Namespace] = append(viewFiles[directory.Namespace], root)
+	}
+	for _, namespace := range viewNamespaces {
+		app.Views(namespace, library.Files(mergedFS(viewFiles[namespace])))
+	}
 	app.ViewFuncs(s.ViewFuncs)
 	return nil
 }
 
-func discoverComponentDirectories(basePath string) ([]ComponentDirectory, error) {
+func discoverComponentConfiguration(basePath string) ([]ComponentDirectory, []ViewDirectory, error) {
 	configPath := filepath.Join(basePath, "config", "components.json")
 	contents, err := os.ReadFile(configPath)
-	if err == nil {
-		var config struct {
-			Namespaces []struct {
-				Name       string   `json:"name"`
-				Paths      []string `json:"paths"`
-				Views      string   `json:"views"`
-				Prefixless bool     `json:"prefixless"`
-			} `json:"namespaces"`
-		}
-		if err := json.Unmarshal(contents, &config); err != nil {
-			return nil, fmt.Errorf("feluqa: decode %s: %w", configPath, err)
-		}
-		var directories []ComponentDirectory
-		for _, namespace := range config.Namespaces {
-			if namespace.Name == "" || len(namespace.Paths) == 0 && namespace.Views == "" {
-				return nil, fmt.Errorf("feluqa: each namespace in %s needs a name and at least one path or views directory", configPath)
-			}
-			paths := append([]string(nil), namespace.Paths...)
-			if namespace.Views != "" {
-				paths = append(paths, namespace.Views)
-			}
-			for _, path := range paths {
-				if path == "" {
-					continue
-				}
-				path = filepath.ToSlash(path)
-				if !fs.ValidPath(path) {
-					return nil, fmt.Errorf("feluqa: path %q in %s must be a valid relative path", path, configPath)
-				}
-				directories = append(directories, ComponentDirectory{
-					Namespace:  namespace.Name,
-					Path:       path,
-					Prefixless: namespace.Prefixless,
-				})
-			}
-		}
-		return directories, nil
-	}
-	if !errors.Is(err, fs.ErrNotExist) {
-		return nil, fmt.Errorf("feluqa: read %s: %w", configPath, err)
-	}
-
-	// Folder names provide a predictable default when no explicit config exists.
-	root := filepath.Join(basePath, "resources", "components")
-	entries, err := os.ReadDir(root)
 	if errors.Is(err, fs.ErrNotExist) {
-		return nil, nil
+		return nil, nil, nil
 	}
 	if err != nil {
-		return nil, fmt.Errorf("feluqa: read resources/components: %w", err)
+		return nil, nil, fmt.Errorf("feluqa: read %s: %w", configPath, err)
 	}
-
-	directories := []ComponentDirectory{}
-	for _, entry := range entries {
-		path := filepath.Join(root, entry.Name())
-		if entry.IsDir() {
-			if hasComponentTemplates(path) {
-				directories = append(directories, ComponentDirectory{
-					Namespace: entry.Name(),
-					Path:      filepath.ToSlash(filepath.Join("resources", "components", entry.Name())),
-				})
+	var config struct {
+		Components []struct {
+			Namespace *string  `json:"namespace"`
+			Paths     []string `json:"paths"`
+		} `json:"components"`
+		Views []ViewDirectory `json:"views"`
+	}
+	decoder := json.NewDecoder(bytes.NewReader(contents))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&config); err != nil {
+		return nil, nil, fmt.Errorf("feluqa: decode %s: %w", configPath, err)
+	}
+	var components []ComponentDirectory
+	for _, component := range config.Components {
+		if component.Namespace == nil || len(component.Paths) == 0 {
+			return nil, nil, fmt.Errorf("feluqa: each component declaration in %s needs a namespace key and at least one path; use an empty namespace for prefixless tags", configPath)
+		}
+		if *component.Namespace == prefixlessComponentNamespace {
+			return nil, nil, fmt.Errorf("feluqa: component namespace %q is reserved for declarations with an empty namespace", prefixlessComponentNamespace)
+		}
+		for _, path := range component.Paths {
+			path = filepath.ToSlash(path)
+			if path == "" || !fs.ValidPath(path) {
+				return nil, nil, fmt.Errorf("feluqa: component path %q in %s must be a valid relative path", path, configPath)
 			}
+			components = append(components, ComponentDirectory{Namespace: *component.Namespace, Path: path})
 		}
 	}
-
-	viewNamespaces := make(map[string]bool)
-	for _, directory := range directories {
-		viewPath := filepath.Join(basePath, "resources", "views", directory.Namespace)
-		info, err := os.Stat(viewPath)
-		if errors.Is(err, fs.ErrNotExist) || err == nil && !info.IsDir() {
-			continue
+	for index := range config.Views {
+		config.Views[index].Path = filepath.ToSlash(config.Views[index].Path)
+		if config.Views[index].Namespace == "" || config.Views[index].Path == "" || !fs.ValidPath(config.Views[index].Path) {
+			return nil, nil, fmt.Errorf("feluqa: each view in %s needs a namespace and valid relative path", configPath)
 		}
-		if err != nil {
-			return nil, fmt.Errorf("feluqa: inspect resources/views/%s: %w", directory.Namespace, err)
-		}
-		if viewNamespaces[directory.Namespace] {
-			continue
-		}
-		viewNamespaces[directory.Namespace] = true
-		directories = append(directories, ComponentDirectory{
-			Namespace: directory.Namespace,
-			Path:      filepath.ToSlash(filepath.Join("resources", "views", directory.Namespace)),
-		})
 	}
-
-	return directories, nil
-}
-
-func hasComponentTemplates(root string) bool {
-	found := false
-	_ = fs.WalkDir(os.DirFS(root), ".", func(name string, entry fs.DirEntry, err error) error {
-		if err == nil && !entry.IsDir() && strings.HasSuffix(name, ".go.html") {
-			found = true
-		}
-		return err
-	})
-	return found
+	return components, config.Views, nil
 }
 
 type mergedFS []fs.FS
