@@ -1,0 +1,25 @@
+package admin
+
+import (
+	"encoding/json"
+	"strings"
+	"testing"
+)
+
+func TestAnAlertCanHideOnFormState(t *testing.T) {
+	ctx := NewCtx(nil)
+	alert := NewS(ctx).DisplayAlert("Scheduled posts go out at 9:00").Color("warning").HiddenIf(CondNeq("status", "scheduled"))
+	wired, err := alert.Wire(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	encoded, _ := json.Marshal(wired)
+	if !strings.Contains(string(encoded), `"meta":{"hiddenIf":`) {
+		t.Fatalf("hiddenIf missing from the wire: %s", encoded)
+	}
+	plain, _ := NewS(ctx).DisplayAlert("Hi").Wire(ctx)
+	encoded, _ = json.Marshal(plain)
+	if !strings.Contains(string(encoded), `"meta":{}`) {
+		t.Fatalf("a plain alert keeps empty meta: %s", encoded)
+	}
+}

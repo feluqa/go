@@ -1,0 +1,5 @@
+{
+  "title": "Admin panels",
+  "summary": "Panel definitions, forms, tables and actions for Laravel for Go applications.",
+  "icon": "lucide/layout-dashboard"
+}
