@@ -1,7 +1,9 @@
 package components
 
 import (
+	"bytes"
 	"fmt"
+	"io"
 	"io/fs"
 	"regexp"
 	"sort"
@@ -121,6 +123,51 @@ func (l *Library) Compile(source string) (string, error) {
 	}
 	return output.String(), nil
 }
+
+// Files returns a filesystem that compiles component tags as templates are read.
+func (l *Library) Files(files fs.FS) fs.FS {
+	return compiledFS{files: files, library: l}
+}
+
+type compiledFS struct {
+	files   fs.FS
+	library *Library
+}
+
+func (f compiledFS) Open(name string) (fs.File, error) {
+	file, err := f.files.Open(name)
+	if err != nil {
+		return nil, err
+	}
+	info, err := file.Stat()
+	if err != nil {
+		_ = file.Close()
+		return nil, err
+	}
+	if info.IsDir() || !strings.HasSuffix(name, ".html") {
+		return file, nil
+	}
+
+	source, err := io.ReadAll(file)
+	_ = file.Close()
+	if err != nil {
+		return nil, err
+	}
+	compiled, err := f.library.Compile(string(source))
+	if err != nil {
+		return nil, fmt.Errorf("components: compile %s: %w", name, err)
+	}
+
+	return compiledFile{Reader: bytes.NewReader([]byte(compiled)), info: info}, nil
+}
+
+type compiledFile struct {
+	*bytes.Reader
+	info fs.FileInfo
+}
+
+func (f compiledFile) Stat() (fs.FileInfo, error) { return f.info, nil }
+func (compiledFile) Close() error                 { return nil }
 
 type componentTag struct {
 	name        string
