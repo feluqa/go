@@ -2,7 +2,13 @@
 package config
 
 import (
+	"bytes"
+	"encoding/json"
+	"errors"
 	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
 	"strings"
 )
 
@@ -14,6 +20,50 @@ type Config map[string]any
 type Source struct {
 	Name   string
 	Values Config
+}
+
+// LoadDir reads JSON configuration files beneath dir once and builds the
+// application's dotted-key configuration tree. A file's relative path is its
+// prefix: config/mail/smtp.json contributes keys under mail.smtp.
+func LoadDir(dir string) (Config, error) {
+	var sources []Source
+	err := filepath.WalkDir(dir, func(path string, entry fs.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			if errors.Is(walkErr, os.ErrNotExist) && path == dir {
+				return fs.SkipAll
+			}
+			return walkErr
+		}
+		if entry.IsDir() || filepath.Ext(path) != ".json" {
+			return nil
+		}
+
+		relative, err := filepath.Rel(dir, path)
+		if err != nil {
+			return err
+		}
+		name := strings.TrimSuffix(filepath.ToSlash(relative), ".json")
+		contents, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+
+		var values Config
+		decoder := json.NewDecoder(bytes.NewReader(contents))
+		decoder.UseNumber()
+		if err := decoder.Decode(&values); err != nil {
+			return fmt.Errorf("config: decode %s: %w", path, err)
+		}
+		if values == nil {
+			return fmt.Errorf("config: %s must contain a JSON object", path)
+		}
+		sources = append(sources, Source{Name: strings.ReplaceAll(name, "/", "."), Values: values})
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return Build(sources...)
 }
 
 // Build combines named source fragments into one dotted-key tree. Nested maps
@@ -117,6 +167,12 @@ func cloneValue(value any) any {
 		return cloneMap(value)
 	case []string:
 		return append([]string(nil), value...)
+	case []any:
+		clone := make([]any, len(value))
+		for index, item := range value {
+			clone[index] = cloneValue(item)
+		}
+		return clone
 	default:
 		return value
 	}
