@@ -16,13 +16,17 @@ var fieldReference = regexp.MustCompile(`\.([A-Za-z_][A-Za-z0-9_]*)(?:\.[A-Za-z_
 // Source is one filesystem-backed component library, exposed under Namespace.
 type Source struct {
 	Namespace string
-	Files     fs.FS
+	// Prefixless enables <x-name> aliases in addition to <x-namespace:name>.
+	// A prefixless name must be unique across all sources in the library.
+	Prefixless bool
+	Files      fs.FS
 }
 
 // Library discovers .go.html components and compiles x-component tags into
 // calls that pass props, passthrough attributes, and slots to the renderer.
 type Library struct {
 	definitions map[string]definition
+	aliases     map[string]string
 }
 
 type definition struct {
@@ -32,7 +36,7 @@ type definition struct {
 
 // Discover indexes every .go.html component in the supplied sources.
 func Discover(sources ...Source) (*Library, error) {
-	library := &Library{definitions: map[string]definition{}}
+	library := &Library{definitions: map[string]definition{}, aliases: map[string]string{}}
 	for _, source := range sources {
 		if source.Namespace == "" || source.Files == nil {
 			return nil, fmt.Errorf("components: each source needs a namespace and filesystem")
@@ -57,6 +61,13 @@ func Discover(sources ...Source) (*Library, error) {
 				}
 			}
 			library.definitions[name] = definition{name: name, props: props}
+			if source.Prefixless {
+				alias := strings.TrimSuffix(strings.TrimSuffix(strings.ReplaceAll(file, "/", "."), ".html"), ".go") + ".go"
+				if previous, exists := library.aliases[alias]; exists {
+					return fmt.Errorf("components: prefixless component %q is ambiguous between %q and %q", alias, previous, name)
+				}
+				library.aliases[alias] = name
+			}
 			return nil
 		})
 		if err != nil {
@@ -90,7 +101,11 @@ func (l *Library) Compile(source string) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		component, ok := l.definitions[tag.name]
+		name := tag.name
+		if !strings.Contains(name, "::") {
+			name = l.aliases[name]
+		}
+		component, ok := l.definitions[name]
 		if !ok {
 			return "", fmt.Errorf("components: no component registered as %q", tag.name)
 		}
@@ -115,7 +130,7 @@ func (l *Library) Compile(source string) (string, error) {
 				attrs[key] = value
 			}
 		}
-		expression, err := componentExpression(tag.name, props, attrs, slot)
+		expression, err := componentExpression(name, props, attrs, slot)
 		if err != nil {
 			return "", err
 		}
@@ -192,10 +207,18 @@ func parseComponentTag(source string) (componentTag, error) {
 	tag.tagName = source[:position]
 	pathName := strings.TrimPrefix(tag.tagName, "x-")
 	namespace, name, ok := strings.Cut(pathName, ":")
-	if !ok || namespace == "" || name == "" {
-		return tag, fmt.Errorf("components: use a namespace in component tag <%s>", tag.tagName)
+	if !ok {
+		name = pathName
+		if name == "" {
+			return tag, fmt.Errorf("components: invalid component tag <%s>", tag.tagName)
+		}
+		tag.name = name + ".go"
+	} else {
+		if namespace == "" || name == "" {
+			return tag, fmt.Errorf("components: invalid namespaced component tag <%s>", tag.tagName)
+		}
+		tag.name = namespace + "::" + name + ".go"
 	}
-	tag.name = namespace + "::" + name + ".go"
 	for position < len(source) {
 		position = skipComponentSpace(source, position)
 		if position >= len(source) {

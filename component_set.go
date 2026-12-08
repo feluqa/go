@@ -3,13 +3,13 @@ package feluqa
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"html/template"
 	"io/fs"
 	"os"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strings"
 	"sync"
@@ -22,18 +22,17 @@ import (
 // ComponentDirectory maps a template namespace to a directory below the
 // application's base path.
 type ComponentDirectory struct {
-	Namespace string
-	Path      string
+	Namespace  string
+	Path       string
+	Prefixless bool
 }
 
 // ComponentSet registers filesystem-backed components with Laravel's view
 // system.
 type ComponentSet struct {
-	directories []ComponentDirectory
+	directories   []ComponentDirectory
+	slotTemplates sync.Map
 }
-
-var componentSlots sync.Map
-var componentNamespacePattern = regexp.MustCompile(`<x-([A-Za-z][A-Za-z0-9_-]*):`)
 
 // NewComponentSet creates a component registry from application directories.
 func NewComponentSet(directories ...ComponentDirectory) *ComponentSet {
@@ -80,7 +79,7 @@ func (s *ComponentSet) Register(app *laravel.Registrar) error {
 			return fmt.Errorf("feluqa: read component directory %q: %w", directory.Path, err)
 		}
 		filesByNamespace[directory.Namespace] = append(filesByNamespace[directory.Namespace], root)
-		sources = append(sources, components.Source{Namespace: directory.Namespace, Files: root})
+		sources = append(sources, components.Source{Namespace: directory.Namespace, Prefixless: directory.Prefixless, Files: root})
 	}
 
 	library, err := components.Discover(sources...)
@@ -95,6 +94,51 @@ func (s *ComponentSet) Register(app *laravel.Registrar) error {
 }
 
 func discoverComponentDirectories(basePath string) ([]ComponentDirectory, error) {
+	configPath := filepath.Join(basePath, "config", "components.json")
+	contents, err := os.ReadFile(configPath)
+	if err == nil {
+		var config struct {
+			Namespaces []struct {
+				Name       string   `json:"name"`
+				Paths      []string `json:"paths"`
+				Views      string   `json:"views"`
+				Prefixless bool     `json:"prefixless"`
+			} `json:"namespaces"`
+		}
+		if err := json.Unmarshal(contents, &config); err != nil {
+			return nil, fmt.Errorf("feluqa: decode %s: %w", configPath, err)
+		}
+		var directories []ComponentDirectory
+		for _, namespace := range config.Namespaces {
+			if namespace.Name == "" || len(namespace.Paths) == 0 && namespace.Views == "" {
+				return nil, fmt.Errorf("feluqa: each namespace in %s needs a name and at least one path or views directory", configPath)
+			}
+			paths := append([]string(nil), namespace.Paths...)
+			if namespace.Views != "" {
+				paths = append(paths, namespace.Views)
+			}
+			for _, path := range paths {
+				if path == "" {
+					continue
+				}
+				path = filepath.ToSlash(path)
+				if !fs.ValidPath(path) {
+					return nil, fmt.Errorf("feluqa: path %q in %s must be a valid relative path", path, configPath)
+				}
+				directories = append(directories, ComponentDirectory{
+					Namespace:  namespace.Name,
+					Path:       path,
+					Prefixless: namespace.Prefixless,
+				})
+			}
+		}
+		return directories, nil
+	}
+	if !errors.Is(err, fs.ErrNotExist) {
+		return nil, fmt.Errorf("feluqa: read %s: %w", configPath, err)
+	}
+
+	// Folder names provide a predictable default when no explicit config exists.
 	root := filepath.Join(basePath, "resources", "components")
 	entries, err := os.ReadDir(root)
 	if errors.Is(err, fs.ErrNotExist) {
@@ -105,7 +149,6 @@ func discoverComponentDirectories(basePath string) ([]ComponentDirectory, error)
 	}
 
 	directories := []ComponentDirectory{}
-	var flatFiles bool
 	for _, entry := range entries {
 		path := filepath.Join(root, entry.Name())
 		if entry.IsDir() {
@@ -115,31 +158,7 @@ func discoverComponentDirectories(basePath string) ([]ComponentDirectory, error)
 					Path:      filepath.ToSlash(filepath.Join("resources", "components", entry.Name())),
 				})
 			}
-			continue
 		}
-		if strings.HasSuffix(entry.Name(), ".go.html") {
-			flatFiles = true
-		}
-	}
-
-	if flatFiles {
-		namespaces, err := componentNamespaces(filepath.Join(basePath, "resources", "views"))
-		if err != nil {
-			return nil, err
-		}
-		if len(namespaces) != 1 {
-			namespaces, err = componentNamespaces(filepath.Join(basePath, "resources", "components"))
-		}
-		if err != nil {
-			return nil, err
-		}
-		if len(namespaces) != 1 {
-			return nil, fmt.Errorf("feluqa: flat component files need one namespace in their x-tags; found %d, use resources/components/<namespace>/ for multiple namespaces", len(namespaces))
-		}
-		directories = append(directories, ComponentDirectory{
-			Namespace: namespaces[0],
-			Path:      "resources/components",
-		})
 	}
 
 	viewNamespaces := make(map[string]bool)
@@ -174,45 +193,6 @@ func hasComponentTemplates(root string) bool {
 		return err
 	})
 	return found
-}
-
-func componentNamespaces(roots ...string) ([]string, error) {
-	namespaces := map[string]bool{}
-	for _, root := range roots {
-		info, err := os.Stat(root)
-		if errors.Is(err, fs.ErrNotExist) {
-			continue
-		}
-		if err != nil {
-			return nil, fmt.Errorf("feluqa: inspect %s: %w", root, err)
-		}
-		if !info.IsDir() {
-			continue
-		}
-		files := os.DirFS(root)
-		err = fs.WalkDir(files, ".", func(name string, entry fs.DirEntry, err error) error {
-			if err != nil || entry.IsDir() || !strings.HasSuffix(name, ".html") {
-				return err
-			}
-			contents, err := fs.ReadFile(files, name)
-			if err != nil {
-				return err
-			}
-			for _, match := range componentNamespacePattern.FindAllSubmatch(contents, -1) {
-				namespaces[string(match[1])] = true
-			}
-			return nil
-		})
-		if err != nil {
-			return nil, fmt.Errorf("feluqa: inspect component namespaces in %s: %w", root, err)
-		}
-	}
-	result := make([]string, 0, len(namespaces))
-	for namespace := range namespaces {
-		result = append(result, namespace)
-	}
-	sort.Strings(result)
-	return result, nil
 }
 
 type mergedFS []fs.FS
@@ -299,7 +279,7 @@ func (s *ComponentSet) ViewFuncs(ctx context.Context) template.FuncMap {
 }
 
 func componentSlotTemplate(set *ComponentSet, source string) (*template.Template, error) {
-	if cached, ok := componentSlots.Load(source); ok {
+	if cached, ok := set.slotTemplates.Load(source); ok {
 		return cached.(*template.Template), nil
 	}
 	functions := view.Funcs(context.Background())
@@ -311,7 +291,7 @@ func componentSlotTemplate(set *ComponentSet, source string) (*template.Template
 	if err != nil {
 		return nil, err
 	}
-	cached, _ := componentSlots.LoadOrStore(source, parsed)
+	cached, _ := set.slotTemplates.LoadOrStore(source, parsed)
 	return cached.(*template.Template), nil
 }
 
