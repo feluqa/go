@@ -2,20 +2,18 @@
 package feluqa
 
 import laravel "go.laravel.com"
+import "go.feluqa.numerimondes.com/views"
 
-// Run starts a Laravel for Go application and registers its configured views.
+// Run starts Laravel with .go.html files exposed as ordinary .html views.
 func Run(options laravel.Options) {
 	laravel.Run(WithViews(options))
 }
 
-// WithViews registers configured .go.html application views. It is useful when
-// building an application through laraveltest instead of starting it with Run.
+// WithViews exposes .go.html application views through Laravel's normal view
+// names, so site/index.go.html is rendered as site.index.
 func WithViews(options laravel.Options) laravel.Options {
-	for _, registered := range options.Packages {
-		if _, ok := registered.(*ViewSet); ok {
-			return options
-		}
+	if options.Views != nil {
+		options.Views = views.Files(options.Views)
 	}
-	options.Packages = append(options.Packages, NewViewSet())
 	return options
 }
