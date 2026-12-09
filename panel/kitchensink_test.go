@@ -13,7 +13,7 @@ import (
 	panelpkg "go.feluqa.numerimondes.com/panel"
 )
 
-const contracts = "../contracts"
+const contracts = "../internal/e2e/testdata/contracts"
 
 // kitchenSink is a line-for-line port of packages/php/tests/Fixtures/KitchenSinkPage.php.
 func kitchenSink(s *panelpkg.S) any {
@@ -334,6 +334,15 @@ func TestKitchenSinkMatchesFixture(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := wireKitchenSink(t)
+	if os.Getenv("UPDATE_KITCHEN_SINK_CONTRACT") == "1" {
+		encoded, err := json.MarshalIndent(got, "", "  ")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(contracts, "fixtures", "kitchen-sink.json"), append(encoded, '\n'), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
 	diffs := []string{}
 	diffJSON("$", want, got, &diffs)
 	if len(diffs) > 0 {

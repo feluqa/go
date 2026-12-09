@@ -126,8 +126,8 @@ func (f *RelationField) FromUsing[T any](query func(ctx *Ctx, deps map[string]st
 const sourceRule = "feluqa_source"
 
 // bindSources adds the source check to every field read From a query. A key
-// the stored records already hold under the field passes unchecked, so a
-// saved choice the query no longer returns (archived, deleted) keeps saving.
+// the stored records already contain under the field passes unchecked, so a
+// saved choice the query does not return (archived, deleted) remains valid.
 func bindSources(ctx *Ctx, rules map[string][]string, children []any, records []any, hostRules map[string]HostRule) {
 	sources := map[string]*fieldCore{}
 	for key, field := range FieldsByKey(children, "") {
@@ -189,7 +189,7 @@ func inSource(ctx *Ctx, core *fieldCore, data any, value any, key string, stored
 	return true, "", nil
 }
 
-// storedKeys are the keys the records hold under a rule key: every row's
+// storedKeys are rule-key values from the records: every row's
 // value for a repeater row's field ("rows.*.products").
 func storedKeys(records []any, pattern string) map[string]bool {
 	out := map[string]bool{}

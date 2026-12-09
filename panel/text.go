@@ -5,7 +5,7 @@ builder made without a request (NewS(nil)) still shows the request's
 language. Only the display texts of the node itself are looked at, never its
 data: a form value or a record that equals a key stays as stored. */
 
-// textKeys are the node options that hold display text.
+// textKeys are the node options that contain display text.
 var textKeys = []string{"label", "helperText", "placeholder", "searchPlaceholder", "tooltip", "title", "heading", "description"}
 
 // textMaps are the options whose own text keys are display text too: an

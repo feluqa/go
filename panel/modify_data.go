@@ -227,7 +227,7 @@ func formFieldNames(ctx *Ctx, root any) map[*FormBuilder][]string {
 }
 
 // markAddedFields records the fields the edits added to each form: a typed
-// form's input type does not hold them, so its check and decode leave them out.
+// form's input type does not contain them, so validation and decoding omit them.
 // A field the edits took out of a typed form fails: the package's handler
 // would get its zero value and save it over the record's.
 func markAddedFields(ctx *Ctx, before map[*FormBuilder][]string, root any) error {

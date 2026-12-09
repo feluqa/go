@@ -81,7 +81,7 @@ func isNumeric(value any) bool {
 	}
 }
 
-// ParseCSV is str_getcsv for one line: quoted values may hold commas and doubled quotes.
+// ParseCSV is str_getcsv for one line: quoted values may contain commas and doubled quotes.
 func ParseCSV(line string) []string {
 	out := []string{}
 	at := 0

@@ -46,7 +46,7 @@ func TestAStoredChoiceTheSourceDroppedStillSaves(t *testing.T) {
 	}
 	errs := sourceForm(t, "en", record, map[string]any{
 		"product": 7,
-		// a row may hold a key another row stored: the repeater's values count together.
+		// a row may contain a key stored by another row: the repeater's values count together.
 		"rows": []any{map[string]any{"products": []any{9, 2}}, map[string]any{"products": []any{1, 7}}},
 	})
 	if len(errs) > 0 {

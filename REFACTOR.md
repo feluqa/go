@@ -1,5 +1,55 @@
 # EXECUTE NOW
 
+## Current continuation state (2026-12-09)
+
+This is the live refactor plan. Follow this status before the historical step text below.
+The user directed all ongoing work onto `main`; do not create or switch to a work branch.
+The restructuring commits through retrofit R2 are being merged into `main`. The current
+progress and commit hashes are in `RESTRUCTURE_LOG.md`.
+
+- Complete: Steps 0–5, Step 8 foundation, retrofit R0–R2.
+- Incomplete: Step 6 package extraction (only support metadata exists), Step 7 architecture
+  enforcement, frontend parity, Steps 9–14, and the self-review loop.
+- Required sequence from here: finish the package split below, complete frontend parity,
+  migrate the sibling app, then finish auth, modules, release tooling, documentation, final
+  verification, and self-review. Never mark completion with unchecked steps or blockers.
+
+### Updated package layout and extraction
+
+`panel/` is the assembly layer, not a god folder. Follow the Filament package shape: core
+concepts have their own Go packages. Extract in this order, gate and commit each concept:
+`support`, `schemas`, `data`, `forms`, `tables`, `actions`, `notifications`, `widgets`,
+`media`, `mcp`, and `agents/skills`. `panel/` keeps host/panel composition, routes, HTTP
+adapters, Inertia/frontend wiring, and package registration. Target no more than 25 non-test
+Go files there. Keep tests beside the code they test; put HTTP-stack tests in `internal/e2e`.
+Use lower-layer interfaces to break cycles; never duplicate implementations. Add package
+metadata and docs as each package is created. Architecture checks must also reject packages
+over 30 non-test Go files and tests placed outside the package they test.
+
+### Updated frontend parity
+
+Port and adapt the required MIT renderer areas from `../tbtop/packages/client`, with per-file
+license headers and the full MIT notice: interactive tables (sorting, search, pagination,
+row/bulk actions), media library and upload, rich text, charts, drag reorder, and Inertia
+form/effect helpers. Each feature is lazy-loaded and has feature-scoped optional dependencies
+with clear setup errors. Split `frontend/src/runtime/Renderer.tsx` into focused files. Keep
+fallback rendering only for unknown kinds. Preserve the coverage test and regenerate
+`panel/dist` through the build.
+
+### Sibling app migration
+
+After frontend parity, update `/home/yassine/Projects/Go/numerimondes_feluqa_new` on its
+current branch without stashing, committing, or overwriting pre-existing user changes. Use
+the single Feluqa module at v0.3.0, current `panel` and `site` APIs, `.Frontend(...)`, the
+auth builder, and the Vite plugin. Keep the app's `go.mod` free of a panels-module replace;
+use an untracked parent `go.work` for local development. Verify build, boot, panel serving,
+and an app page override, then record the migration here and in `RESTRUCTURE_LOG.md`.
+
+### Verification note
+
+The source-term guard excludes this live plan because it documents retired names and
+historical moves. Do not apply that exemption to Go, frontend, or runtime code.
+
 > You are **Luna**, executing a full restructuring of the Feluqa repository. Read this entire document once, then execute Steps 0 to 14 in order, then the self-review loop (section 13). Start now. Never ask questions.
 
 ## PART A: RESOLVED INPUTS (binding, already answered)
@@ -7,7 +57,7 @@
 | # | Item | Value |
 |---|------|-------|
 | A1 | Laravel for Go module path | `go.laravel.com` |
-| A2 | Laravel for Go series | `v0.2` |
+| A2 | Laravel for Go series | `v0.3` |
 | A3 | Feluqa version after this work | `0.3.0` |
 | A4 | npm package name | `@numerimondes/feluqa` |
 | A5 | Default panel URL prefix | `/panel` |
@@ -33,10 +83,10 @@ The refactor removes this ambiguity: one canonical checked-in frontend in `front
 
 ## DISCOVERY FACTS (from DISCOVERY.md; binding inputs, do NOT re-investigate)
 
-1. **Modules.** Root `go.mod`: `go.feluqa.numerimondes.com`, Go `1.27`, direct deps `github.com/spatie/laravel-permission-go v0.1.3`, `go.laravel.com v0.2.0`. `panels/go.mod`: module `.../panels`, also requires `go.laravel.com v0.2.0`, root Feluqa `v0.2.0` (local `replace` to `..`), plus `nativewebp v1.3.0`, `regexp2 v1.12.0`, `bluemonday v1.0.27`, `jsonschema/v6 v6.0.3`, `goldmark v1.8.7`, `x/image v0.48.0`. A `vendor/` directory exists (contains `go.laravel.com`).
+1. **Modules.** Root `go.mod`: `go.feluqa.numerimondes.com`, Go `1.27`, direct deps `github.com/spatie/laravel-permission-go v0.1.3`, `go.laravel.com v0.3.0`. `panels/go.mod`: module `.../panels`, also requires `go.laravel.com v0.3.0`, root Feluqa `v0.3.0` (local `replace` to `..`), plus `nativewebp v1.3.0`, `regexp2 v1.12.0`, `bluemonday v1.0.27`, `jsonschema/v6 v6.0.3`, `goldmark v1.8.7`, `x/image v0.48.0`. A `vendor/` directory exists (contains `go.laravel.com`).
 2. **Baseline.** Root: build/vet/test PASS. `panels`: build/vet PASS, **`go test ./...` FAILS**: many admin HTTP tests return 500 because template `feluqa::layouts.simple-page` is missing. Cause: view-registration contract mismatch. `panels/admin/client/views/app.html` references that layout and `client_root.go` registers views through root `feluqa.RegisterViews`; the layout lives in the root `view/` templates which the panels test binary does not register.
 3. **Auth today.** `panels/admin/auth_pages.go` builds login/register/forgot/reset as Go `Page` values using the `S` DSL (server-described forms). `Admin.New` calls `installAuthPages()`. Login enabled by `Panel.LoginPath` inside the prefix; register needs `Panel.Registration`; forgot/reset need `Panel.PasswordReset.Send` and `.Reset`. There is NO TSX auth page source. `panels/ui/primitives/input-otp.tsx` and `composites/password-input.tsx` exist.
-4. **Laravel for Go v0.2.0 auth primitives** (in `vendor/go.laravel.com`): `auth.Users[U]` (`Find`, `FindForLogin`, `UpdatePassword`, `UpdateRememberToken`), `auth.ModelUsers[U]`, optional `auth.EmailVerifier[U]`, registered via Laravel `Options.Users`; `auth.Session[U]`, `auth.User[U](ctx)`, `auth.Check`, `auth.ID`, `auth.Authenticated`, `auth.WithUser[U]`, `auth.Attempt`, `auth.Login[U]`, `auth.Logout`, `auth.CheckPassword`, `auth.Via[U]`, `auth.Authenticate`, `auth.RedirectIfAuthenticated`; `hash.Hasher`, `hash.From`, `hash.Make`, `hash.Check`, `hash.NeedsRehash`; `auth.SendResetLink[U,P]`, `auth.SendResetLinkWith[U]`, `auth.ValidateResetToken[U]`, `auth.ResetPassword[U]`, `auth.ResetPasswordEmail`; `mail.Send`, `mail.Mailer`, `mail.Mailable`; `rate.Limit`, `rate.PerSecond/PerMinute/PerHour/PerDay/Per`, `rate.Attempt`, `rate.Check`, `rate.Hit`, `rate.Clear`, `rate.Quota`, `rate.TooManyAttemptsError`. Laravel's package is also named `auth`: import it with the alias `lauth`.
+4. **Laravel for Go v0.3.0 auth primitives** (in `vendor/go.laravel.com`): `auth.Users[U]` (`Find`, `FindForLogin`, `UpdatePassword`, `UpdateRememberToken`), `auth.ModelUsers[U]`, optional `auth.EmailVerifier[U]`, registered via Laravel `Options.Users`; `auth.Session[U]`, `auth.User[U](ctx)`, `auth.Check`, `auth.ID`, `auth.Authenticated`, `auth.WithUser[U]`, `auth.Attempt`, `auth.Login[U]`, `auth.Logout`, `auth.CheckPassword`, `auth.Via[U]`, `auth.Authenticate`, `auth.RedirectIfAuthenticated`; `hash.Hasher`, `hash.From`, `hash.Make`, `hash.Check`, `hash.NeedsRehash`; `auth.SendResetLink[U,P]`, `auth.SendResetLinkWith[U]`, `auth.ValidateResetToken[U]`, `auth.ResetPassword[U]`, `auth.ResetPasswordEmail`; `mail.Send`, `mail.Mailer`, `mail.Mailable`; `rate.Limit`, `rate.PerSecond/PerMinute/PerHour/PerDay/Per`, `rate.Attempt`, `rate.Check`, `rate.Hit`, `rate.Clear`, `rate.Quota`, `rate.TooManyAttemptsError`. Laravel's package is also named `auth`: import it with the alias `lauth`.
 5. **File roles.** `s.go` = `S` page DSL builder. `package.go` = Laravel package `Admin` (constructs panels, validates/registers routes, services, commands, client assets, views). `hostrules_db.go` = `unique`/`exists` validation rules backed by the request DB (panel rules override defaults). `intended_test.go` = unauthenticated user returns to intended page after sign-in (KEEP, must pass with the new auth). `kitchensink_test.go` = broad DSL fixture, ported from a PHP KitchenSinkPage fixture (KEEP; preserve its attribution comment). `panels/ui/config.go` = `init` calling `feluqa.ExposeViews(...)` to expose `panels/ui` to the old build registry (DELETE with that mechanism). `internal/agent/agent.go` = private boundary types between tools and the MCP protocol package. `frontend_build.go` = registers the `frontend:build` console command that runs `frontend/build.mjs` (DELETE).
 6. **Old frontend build.** `frontend/build.mjs` + `vite.library.mjs` build library packages and produce `shared-*` chunks; `importmap.json` maps `react`, `react-dom`, `@inertiajs/react`, `@feluqa/inertia-admin` to them; `client.go` reads it with the Vite manifest and `client_root.go` rewrites assets to vendor URLs and emits the importmap. Apps today extend via Go `init` + `ExposeViews`/`FrontendSource` + `frontend:build` + `Panel.ClientPlugins`/`HostClient`.
 7. **"admin" volume** (excl. node_modules, icons, .git; vendor and generated assets included): ~1,034 Go identifiers, 187 paths, 854 strings, 146 comments, 4 JSON keys. The rename is large and must be mechanical.
@@ -408,7 +458,7 @@ type Plugin interface {
 ```json
 {
   "version": "0.3.0",
-  "laravelGo": { "module": "go.laravel.com", "series": "v0.2" }
+  "laravelGo": { "module": "go.laravel.com", "series": "v0.3" }
 }
 ```
 
@@ -420,7 +470,7 @@ Rules:
 
 ```
 releases/v0.3.0/
-├── release.json   {"version","date","title","summary","highlights":[],"breaking":[],"images":["assets/hero.png"],"laravelGo":{"series":"v0.2"}}
+├── release.json   {"version","date","title","summary","highlights":[],"breaking":[],"images":["assets/hero.png"],"laravelGo":{"series":"v0.3"}}
 ├── notes.md
 └── assets/
 ```
@@ -473,7 +523,7 @@ LG_VERSION="$(go list -m -f '{{.Version}}' "$LG_MODULE" 2>/dev/null)" \
 NPM_NAME="$(jq -r .name frontend/package.json)"
 NPM_VERSION="$(jq -r .version frontend/package.json)"
 
-# Guard 1: go.mod must satisfy the declared series (v0.2 matches v0.2.*, not v0.20.*).
+# Guard 1: go.mod must satisfy the declared series (v0.3 matches v0.3.*, not v0.30.*).
 case "$LG_VERSION" in
   "$LG_SERIES".*) ;;
   *) fail "go.mod resolves Laravel for Go $LG_VERSION but feluqa.json declares series $LG_SERIES" ;;

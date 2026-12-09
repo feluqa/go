@@ -1,6 +1,6 @@
 import React from 'react'
 
-export function ErrorPage({ component }: { component: string }) {
+export function UnsupportedPage({ component }: { component: string }) {
   return (
     <main role="alert" style={{ padding: '2rem', fontFamily: 'system-ui, sans-serif' }}>
       <h1>Page unavailable</h1>

@@ -14,7 +14,7 @@ func TestRenameMovesAFieldToAnotherKey(t *testing.T) {
 	}
 	keyed := FieldsByKey([]any{field}, "")
 	if _, ok := keyed["block_1_title"]; !ok {
-		t.Fatalf("the form keys the field by its old name: %v", keyed)
+		t.Fatalf("the form keys the field by its prior name: %v", keyed)
 	}
 }
 

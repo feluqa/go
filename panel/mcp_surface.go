@@ -180,7 +180,7 @@ func (c *endpointCtx) describeAction(id string, action *ActionBuilder, form *For
 	return entry, nil
 }
 
-// actionTables maps an action name to the table whose action lists hold it.
+// actionTables maps an action name to the table whose action lists include it.
 func (c *endpointCtx) actionTables() map[string]string {
 	out := map[string]string{}
 	wired, err := Materialize(c.ctx(), c.res.tree)
@@ -215,7 +215,7 @@ func (c *endpointCtx) actionTables() map[string]string {
 	return out
 }
 
-// bulkTableOf is the table whose bulk actions hold the action, as the browser names it.
+// bulkTableOf is the table whose bulk actions include the action, as the browser names it.
 func (c *endpointCtx) bulkTableOf(action string) string {
 	for _, name := range sortedKeys(c.res.s.Tables()) {
 		if table, ok := c.res.s.ReachableTable(c.ctx(), name); ok && table.HasBulkAction(c.ctx(), action) {

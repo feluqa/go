@@ -212,7 +212,7 @@ func filterOptions(c *endpointCtx) (any, error) {
 
 // withBulkSelection resolves a bulk action's selection against its table: the checked
 // keys, or with all every key matching the table's state (its query string replayed).
-// Only a table whose bulk actions hold the action may scope it.
+// Only a table whose bulk actions include the action may scope it.
 func (c *endpointCtx) withBulkSelection(name string, payload map[string]any, base *ActionCtx) (*ActionCtx, error) {
 	bulk, ok := payload["bulk"].(map[string]any)
 	tableName, _ := bulk["table"].(string)

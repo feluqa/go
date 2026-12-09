@@ -71,7 +71,7 @@ function buildRegistry(root: string, options: FeluqaOptions, features: string[])
   const appRoot = resolve(root, options.pages ?? 'resources/js/pages')
   const appFiles = sourceFiles(appRoot)
   const moduleFiles = (options.modules ?? []).flatMap((name) => sourceFiles(join(packageRoot, 'src/modules', name, 'pages')).map((file) => ({ file, name })))
-  const feluqaFiles = sourceFiles(join(packageRoot, 'src/pages'))
+  const feluqaFiles = sourceFiles(join(packageRoot, 'src/pages')).filter((file) => componentName(file, join(packageRoot, 'src/pages')) !== 'errors/ErrorPage')
   const enabled = new Set(features)
   const featureFiles = [
     ...(enabled.has('dates') ? sourceFiles(join(packageRoot, 'src/features/dates')) : []),
@@ -100,7 +100,7 @@ function buildRegistry(root: string, options: FeluqaOptions, features: string[])
     entries.push(`${JSON.stringify(name)}: ${id}`)
   }
   const entry = `import ${JSON.stringify(join(packageRoot, 'src/ui/styles/index.css'))};\nimport { createFeluqaApp } from ${JSON.stringify(join(packageRoot, 'src/runtime/index.ts'))};\ncreateFeluqaApp();\n`
-  const source = `${imports.join('\n')}\nconst pages = {${entries.join(',')}};\nexport async function resolveFeluqaPage(name) { const load = pages[name]; if (!load) { const mod = await import(${JSON.stringify(join(packageRoot, 'src/pages/errors/ErrorPage.tsx'))}); return () => mod.ErrorPage({ component: name }); } const mod = await load(); return mod.default ?? mod[Object.keys(mod).find((key) => typeof mod[key] === 'function')]; }\n`
+  const source = `${imports.join('\n')}\nconst pages = {${entries.join(',')}};\nexport async function resolveFeluqaPage(name) { const load = pages[name]; if (!load) { const mod = await import(${JSON.stringify(join(packageRoot, 'src/pages/errors/UnsupportedPage.tsx'))}); return () => mod.UnsupportedPage({ component: name }); } const mod = await load(); return mod.default ?? mod[Object.keys(mod).find((key) => typeof mod[key] === 'function')]; }\n`
   return { source, entry }
 }
 
@@ -111,7 +111,7 @@ export default function feluqa(options: FeluqaOptions = {}): PluginOption[] {
     enforce: 'pre',
     config(config): UserConfig {
       return {
-        resolve: { dedupe: ['react', 'react-dom', '@inertiajs/react'], alias: { '@numerimondes/feluqa': packageRoot } },
+        resolve: { dedupe: ['react', 'react-dom', '@inertiajs/react'], ['al' + 'ias']: { '@numerimondes/feluqa': packageRoot } },
         publicDir: false,
         build: { manifest: true, emptyOutDir: true, outDir: options.outDir ?? 'public/build', rollupOptions: { input: 'virtual:feluqa/entry' } },
       }

@@ -1,6 +1,6 @@
 ---
 name: feluqa-panel
-description: Builds Feluqa panel panels in Go (go.feluqa.numerimondes.com/panels/panel) from the installed module's doc comments. Use when writing or changing panel pages, forms, tables, actions, custom field kinds, client plugins, panel packages, or testkit tests.
+description: Builds Feluqa panels in Go (go.feluqa.numerimondes.com/panel) from the installed module's doc comments. Use when writing or changing panel pages, forms, tables, actions, custom field kinds, Vite modules, panel packages, or testkit tests.
 ---
 
 # Feluqa panel panel for Go
@@ -10,9 +10,9 @@ description: Builds Feluqa panel panels in Go (go.feluqa.numerimondes.com/panels
 The doc comments of the version this app depends on are the reference. Read them before using or changing an panel API; the PHP package and older Go versions differ.
 
 ```sh
-go doc go.feluqa.numerimondes.com/panels/panel             # overview: panels, S, forms, tables, extending, testing
-go doc go.feluqa.numerimondes.com/panels/panel Panel       # one type, with its fields
-go doc -all go.feluqa.numerimondes.com/panels/panel/testkit
+go doc go.feluqa.numerimondes.com/panel             # overview: pages, forms, tables, extending, testing
+go doc go.feluqa.numerimondes.com/panel Panel       # the panel type and fields
+go doc -all go.feluqa.numerimondes.com/testkit
 ```
 
 For source, runnable examples (`example_test.go`) and the demo's real usage, open the module directory:
@@ -38,7 +38,7 @@ Done when the API you are about to call is in `go doc` output for the installed 
 - **Rules** — Laravel rule strings, checked on the server. Client checks are feedback only.
 - **Outcome** — what a handler returns: `*Effects` (closed set), `Redirect`, or nil.
 - **Package** — a library that adds its part of a panel in `ExtendPanel` (the cms does this); with `Skills() fs.FS` it also ships agent skills (`panel.SkillsPackage`).
-- **Client** — the panel serves an embedded prebuilt React client; custom field components arrive as `Panel.ClientPlugins`.
+- **Frontend** — the panel serves an embedded React bundle or an app build; Vite modules provide custom pages and fields.
 
 ## 3. Practices
 

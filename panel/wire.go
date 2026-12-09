@@ -18,7 +18,7 @@ type includer interface {
 }
 
 // RawNode is an immutable wire node: kind, options, meta and an optional name.
-// Options may still hold builders; they serialize parent first.
+// Options may still contain builders; they serialize parent first.
 type RawNode struct {
 	Kind    string
 	Options map[string]any

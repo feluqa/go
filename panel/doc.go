@@ -96,8 +96,8 @@
 // Every exported name carries its doc comment; read them for the installed
 // version with go doc, for example:
 //
-//	go doc go.feluqa.numerimondes.com/panels/panel Panel
-//	go doc -all go.feluqa.numerimondes.com/panels/panel/testkit
+//	go doc go.feluqa.numerimondes.com/panel Panel
+//	go doc -all go.feluqa.numerimondes.com/testkit
 //
 // The source of that version is in the module cache:
 // go list -m -f '{{.Dir}}' go.feluqa.numerimondes.com/panels.

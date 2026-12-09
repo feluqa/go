@@ -19,7 +19,7 @@ type skilledPackage struct{ skills fs.FS }
 func (skilledPackage) ExtendPanel(*panelpkg.Panel) error { return nil }
 func (p skilledPackage) Skills() fs.FS                   { return p.skills }
 
-func skillsClient(t *testing.T, skills fstest.MapFS) *laraveltest.Client {
+func skillsHarness(t *testing.T, skills fstest.MapFS) *laraveltest.Client {
 	t.Helper()
 	panel := &panelpkg.Panel{Prefix: "/panel", Packages: []panelpkg.Package{skilledPackage{skills}}}
 
@@ -45,7 +45,7 @@ func TestSkillsInstallWritesAndUpdatesPackageSkills(t *testing.T) {
 		"shop-go/SKILL.md":               {Data: []byte("v1")},
 		"shop-go/scripts/source-path.sh": {Data: []byte("#!/bin/sh\n")},
 	}
-	client := skillsClient(t, shop)
+	client := skillsHarness(t, shop)
 
 	client.CommandArgs([]string{"skills:install", "--check", "--dir", dir}).AssertFailed().AssertErrorOutputContains("shop-go")
 	client.CommandArgs([]string{"skills:install", "--dir", dir}).AssertSuccessful()
@@ -94,8 +94,8 @@ func TestSkillsInstallWritesAndUpdatesPackageSkills(t *testing.T) {
 		t.Fatalf("the app's own skill was changed to %q", got)
 	}
 
-	// A package that no longer ships a skill: the installed copy goes away.
-	skillsClient(t, fstest.MapFS{}).CommandArgs([]string{"skills:install", "--dir", dir}).AssertSuccessful()
+	// A package without a skill: the installed copy goes away.
+	skillsHarness(t, fstest.MapFS{}).CommandArgs([]string{"skills:install", "--dir", dir}).AssertSuccessful()
 	if _, err := os.Stat(filepath.Join(dir, "shop-go")); !os.IsNotExist(err) {
 		t.Fatalf("shop-go is still installed: %v", err)
 	}

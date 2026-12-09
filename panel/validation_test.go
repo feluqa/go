@@ -186,7 +186,7 @@ func TestDistinctLooseStrictAndIgnoreCase(t *testing.T) {
 	}
 	expectErrors(t, errorsOf(t, map[string]any{"ids": []any{1.0, "1"}}, map[string][]string{"ids.*": {"distinct:strict"}}), panelpkg.ValidationErrors{})
 	if len(errorsOf(t, map[string]any{"t": []any{"A", "a"}}, map[string][]string{"t.*": {"distinct:ignore_case"}})) == 0 {
-		t.Fatal("ignore_case must fold case")
+		t.Fatal("ignore_case must normalize case")
 	}
 }
 

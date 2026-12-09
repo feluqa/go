@@ -18,7 +18,7 @@ import (
 
 // mediaClient reaches public addresses only and never follows a redirect: a
 // 3xx would leave the allowed-hosts check behind.
-var mediaClient = netguard.Client(0, func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse })
+var mediaClient = netguard.NewHTTP(0, func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse })
 
 func publicFetch(ctx context.Context, target string) (*http.Response, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, target, nil)

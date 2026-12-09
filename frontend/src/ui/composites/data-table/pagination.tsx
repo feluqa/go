@@ -83,7 +83,7 @@ export function DataTablePagination<TData>({
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
           >
-            <span className='sr-only'>Go to previous page</span>
+            <span className='sr-only'>Go back a page</span>
             <ChevronLeftIcon className='h-4 w-4' />
           </Button>
 

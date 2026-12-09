@@ -31,16 +31,16 @@ func TestTranslatableRecordsOpenFromAnyStringKeyedMap(t *testing.T) {
 			t.Errorf("%s: got %#v", name, got)
 		}
 	}
-	scalar := normalizeTranslatable(ctx, map[string]any{"title": "Legacy"}, children)["title"]
-	if !reflect.DeepEqual(scalar, map[string]any{"en": "Legacy", "uk": nil}) {
-		t.Errorf("a legacy scalar lands in the default locale, got %#v", scalar)
+	scalar := normalizeTranslatable(ctx, map[string]any{"title": "SingleLanguage"}, children)["title"]
+	if !reflect.DeepEqual(scalar, map[string]any{"en": "SingleLanguage", "uk": nil}) {
+		t.Errorf("a single-locale scalar lands in the default locale, got %#v", scalar)
 	}
 	if got := normalizeTranslatable(ctx, map[string]any{"title": missing}, children)["title"]; got != missing {
 		t.Errorf("a typed nil stays empty, got %#v", got)
 	}
 }
 
-// A key for a locale the site no longer edits passes and is handed on, so
+// A key for a locale the site does not edit passes and is handed on, so
 // the save keeps that translation; a key that is no locale code is dropped.
 func TestAnInactiveLocaleIsAcceptedAndKept(t *testing.T) {
 	ctx := NewCtx(nil)
@@ -60,7 +60,7 @@ func TestAnInactiveLocaleIsAcceptedAndKept(t *testing.T) {
 		t.Fatal(err)
 	}
 	if len(errs) != 0 {
-		t.Fatalf("a stored locale the site no longer has refused the field: %v", errs)
+		t.Fatalf("a stored locale the site does not have refused the field: %v", errs)
 	}
 	if want := map[string]any{"en": "Home", "uk": "Головна"}; !reflect.DeepEqual(out["title"], want) {
 		t.Errorf("validated title = %#v, want %#v", out["title"], want)

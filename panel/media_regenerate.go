@@ -20,7 +20,7 @@ type RegenerateResult struct {
 // RegenerateMedia builds the variants stored media lacks from their originals,
 // for media uploaded before a profile was added or changed (PHP's
 // feluqa:media-regenerate). only limits it to the named profiles; force rebuilds
-// existing variants too and deletes files the new set no longer uses. SVG and
+// existing variants too and deletes files the new set does not use. SVG and
 // rows whose original is missing or not decodable are skipped.
 func (p *Panel) RegenerateMedia(ctx context.Context, only []string, force bool) (RegenerateResult, error) {
 	if p.Media == nil {

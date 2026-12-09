@@ -170,7 +170,7 @@ func (p *Panel) createMedia(ctx context.Context, file incoming, folderID *int64,
 }
 
 // replaceMedia stores the new file first, points the row at it, and only then
-// deletes the old file and variants: a refused or failed replacement keeps the old one.
+// removes the replaced file and variants: a refused or failed replacement keeps the current one.
 func (p *Panel) replaceMedia(ctx context.Context, row mediaRow, file incoming) (mediaRow, error) {
 	stored, err := p.store(ctx, file)
 	if err != nil {
