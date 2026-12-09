@@ -53,7 +53,7 @@
 // Panel.HostRules ([DatabaseHostRules] for a SQL database).
 //
 // Show, hide, disable or require a field from other fields' values with
-// HiddenIf, DisabledIf and RequiredIf and a [Cond] built by [If]. The client
+// HiddenIf, DisabledIf and RequiredIf with conditions from the schemas package. The client
 // evaluates the condition; only RequiredIf also adds a server rule
 // (required_if and its kin, for =, !=, in, not in, empty, not empty and
 // truthy; any other condition panics), so a hidden field is not a safe field.

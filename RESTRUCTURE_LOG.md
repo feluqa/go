@@ -75,3 +75,5 @@
 | Charts | frontend/src/runtime/Renderer.tsx | missing | Feature implementation required in R4. |
 | Drag reorder | frontend/src/runtime/Renderer.tsx | missing | Feature implementation required in R4. |
 
+- `Cond` and its constructors move to `schemas` as declarative values; `schemas.Cond.SchemaValue()` is consumed by the panel materializer, avoiding a dependency on `panel.Ctx`. Callers import `schemas` directly; no panel alias remains.
+- Schema source moves are committed atomically with import and serializer edits so the Go gate stays green; separating a Go move from package/import edits would leave an uncompilable intermediate commit.

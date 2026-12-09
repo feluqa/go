@@ -2,6 +2,7 @@ package panel
 
 import (
 	"fmt"
+	"go.feluqa.numerimondes.com/schemas"
 	"reflect"
 	"slices"
 	"strings"
@@ -238,7 +239,7 @@ func (f *FieldBase[F]) Required() F {
 // RequiredIf requires the field while the condition holds: meta.requiredIf
 // for the client plus the matching server rule. Only =, !=, in, not in,
 // empty, not empty and truthy have one: any other condition panics.
-func (f *FieldBase[F]) RequiredIf(cond Cond) F {
+func (f *FieldBase[F]) RequiredIf(cond schemas.Cond) F {
 	f.meta.put("requiredIf", cond)
 
 	return f.Rules(condToRequiredRule(cond))
@@ -321,10 +322,10 @@ func (f *FieldBase[F]) DisabledUsing(fn func(ctx *Ctx) bool) F {
 }
 
 // HiddenIf hides the field on the client while the condition holds; the value still submits.
-func (f *FieldBase[F]) HiddenIf(cond Cond) F { return f.SetMeta("hiddenIf", cond) }
+func (f *FieldBase[F]) HiddenIf(cond schemas.Cond) F { return f.SetMeta("hiddenIf", cond) }
 
 // DisabledIf disables the field on the client while the condition holds.
-func (f *FieldBase[F]) DisabledIf(cond Cond) F { return f.SetMeta("disabledIf", cond) }
+func (f *FieldBase[F]) DisabledIf(cond schemas.Cond) F { return f.SetMeta("disabledIf", cond) }
 
 // When is the server-side existence gate: false drops the field and 404s its endpoints.
 func (f *FieldBase[F]) When(condition bool) F {

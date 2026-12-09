@@ -2,6 +2,7 @@ package panel
 
 import (
 	"fmt"
+	"go.feluqa.numerimondes.com/schemas"
 	supportformat "go.feluqa.numerimondes.com/support/format"
 	"regexp"
 	"slices"
@@ -136,10 +137,10 @@ func barePattern(value string) string {
 }
 
 // condToRequiredRule is the Laravel rule that reproduces a field-comparison Cond.
-func condToRequiredRule(cond Cond) string {
-	f := cond.field()
-	value := cond.data["value"]
-	switch cond.op() {
+func condToRequiredRule(cond schemas.Cond) string {
+	f := cond.Field()
+	value := cond.Data()["value"]
+	switch cond.Operator() {
 	case "eq":
 		return "required_if:" + f + "," + ruleValue(value)
 	case "in":
@@ -155,7 +156,7 @@ func condToRequiredRule(cond Cond) string {
 	case "empty":
 		return "required_without:" + f
 	}
-	panic(fmt.Sprintf("panel: RequiredIf: operator %q is not supported server-side", cond.op()))
+	panic(fmt.Sprintf("panel: RequiredIf: operator %q is not supported server-side", cond.Operator()))
 }
 
 func ruleValue(value any) string {

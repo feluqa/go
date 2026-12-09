@@ -1,0 +1,9 @@
+{
+  "id": "schemas",
+  "name": "Schemas",
+  "description": "Declarative conditions and shared page schema values.",
+  "icon": "lucide:workflow",
+  "status": "beta",
+  "layer": 1,
+  "since": "0.3.0"
+}

@@ -2,13 +2,14 @@ package panel
 
 import (
 	"encoding/json"
+	"go.feluqa.numerimondes.com/schemas"
 	"strings"
 	"testing"
 )
 
 func TestAnAlertCanHideOnFormState(t *testing.T) {
 	ctx := NewCtx(nil)
-	alert := NewS(ctx).DisplayAlert("Scheduled posts go out at 9:00").Color("warning").HiddenIf(CondNeq("status", "scheduled"))
+	alert := NewS(ctx).DisplayAlert("Scheduled posts go out at 9:00").Color("warning").HiddenIf(schemas.CondNeq("status", "scheduled"))
 	wired, err := alert.Wire(ctx)
 	if err != nil {
 		t.Fatal(err)

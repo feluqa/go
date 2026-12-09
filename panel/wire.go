@@ -174,6 +174,8 @@ func materialize(ctx *Ctx, value any) (any, error) {
 		return out, nil
 	case []any:
 		return materializeList(ctx, v)
+	case interface{ SchemaValue() any }:
+		return materialize(ctx, v.SchemaValue())
 	case string, bool, int, int64, float64, json.Number:
 		return v, nil
 	}

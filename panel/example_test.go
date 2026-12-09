@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	panelpkg "go.feluqa.numerimondes.com/panel"
+	"go.feluqa.numerimondes.com/schemas"
 )
 
 // A panel lists its pages; a page builds its tree on every request. The
@@ -62,8 +63,8 @@ func ExampleS_FormFor() {
 func ExampleIf() {
 	s := panelpkg.NewS(panelpkg.NewCtx(context.Background()))
 	field := s.Text("company").Label("Company").
-		HiddenIf(panelpkg.If("kind", "=", "person")).
-		RequiredIf(panelpkg.If("kind", "=", "business"))
+		HiddenIf(schemas.If("kind", "=", "person")).
+		RequiredIf(schemas.If("kind", "=", "business"))
 
 	ctx := panelpkg.NewCtx(context.Background())
 	wired, _ := panelpkg.Materialize(ctx, field)

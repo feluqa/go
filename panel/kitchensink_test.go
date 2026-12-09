@@ -11,6 +11,7 @@ import (
 	"github.com/santhosh-tekuri/jsonschema/v6"
 
 	panelpkg "go.feluqa.numerimondes.com/panel"
+	"go.feluqa.numerimondes.com/schemas"
 )
 
 const contracts = "../internal/e2e/testdata/contracts"
@@ -40,7 +41,7 @@ func kitchenSink(s *panelpkg.S) any {
 			Icon("monitor").Collapsible().Columns(panelpkg.Cols(2)),
 		s.Grid(panelpkg.Breakpoints{SM: 1, MD: 2, LG: 4},
 			s.Stat("Revenue").Value(42).Delta("+8%", "up").Icon("dollar-sign").Tooltip("Monthly revenue").
-				URL("/panel/orders").HiddenIf(panelpkg.If("period", "=", "all")),
+				URL("/panel/orders").HiddenIf(schemas.If("period", "=", "all")),
 			s.Stat("Signups").Value(func(*panelpkg.Ctx, map[string]any) (any, error) { return 7, nil }).Params(
 				s.Select("range").Set("options", []map[string]any{
 					{"value": "7d", "label": "7 days"}, {"value": "30d", "label": "30 days"},
@@ -48,7 +49,7 @@ func kitchenSink(s *panelpkg.S) any {
 			),
 			s.Chart("byMonth", "line").Data([]map[string]any{{"month": "Jan", "count": 3}}).
 				Series(map[string]any{"dataKey": "count", "label": "Posts"}).XKey("month"),
-			s.Chart("byStatus", "donut").NameKey("status").Query(noRows).HiddenIf(panelpkg.If("view", "!=", "status")),
+			s.Chart("byStatus", "donut").NameKey("status").Query(noRows).HiddenIf(schemas.If("view", "!=", "status")),
 			s.Chart("byInterval", "bar").XKey("period").Query(noRows).Params(
 				s.Select("interval").Set("options", []map[string]any{
 					{"value": "day", "label": "Day"}, {"value": "week", "label": "Week"}, {"value": "month", "label": "Month"},
@@ -116,7 +117,7 @@ func postForm(s *panelpkg.S) *panelpkg.FormBuilder {
 			panelpkg.Choice{Value: "high", Label: "High", Description: "Time sensitive", Disabled: true},
 		),
 		s.Radio("archived").Label("Archived").Boolean(),
-		s.Date("publishedAt").HiddenIf(panelpkg.If("published", "=", false)),
+		s.Date("publishedAt").HiddenIf(schemas.If("published", "=", false)),
 		s.Daterange("promo_window").Label("Promo window").DependsOn("title").
 			DisabledRanges(func(_ *panelpkg.Ctx, deps map[string]string) ([]panelpkg.DayRange, error) {
 				from := "2026-11-01"
@@ -128,9 +129,9 @@ func postForm(s *panelpkg.S) *panelpkg.FormBuilder {
 			}),
 		s.Time("opensAt").Label("Opening time").MinuteStep(15),
 		s.Time("closesAt").Label("Closing time").Seconds().SecondStep(5),
-		s.Text("video_url").InputMode("url").HiddenIf(panelpkg.If("type", "!=", "video")),
-		s.Text("company_name").Label("Company name").RequiredIf(panelpkg.If("type", "=", "company")),
-		s.Text("caption").DisabledIf(panelpkg.CondAll(panelpkg.CondEq("status", "archived"), panelpkg.CondEmpty("published_at"))),
+		s.Text("video_url").InputMode("url").HiddenIf(schemas.If("type", "!=", "video")),
+		s.Text("company_name").Label("Company name").RequiredIf(schemas.If("type", "=", "company")),
+		s.Text("caption").DisabledIf(schemas.CondAll(schemas.CondEq("status", "archived"), schemas.CondEmpty("published_at"))),
 		s.Select("role").Prefix("Role").Set("options", []map[string]any{{"value": "panel", "label": "Host"}}).Rules("in:panel,editor"),
 		s.Select("permissions").Options(panelpkg.Opt("read", "Read"), panelpkg.Opt("write", "Write"), panelpkg.Opt("delete", "Delete")).
 			Multiple().Rules("in:read,write,delete").
@@ -247,12 +248,12 @@ func postsTable(s *panelpkg.S) *panelpkg.TableBuilder {
 		).
 		RowActions(
 			s.Action("edit").Label("Edit").Icon("pencil").Tooltip("Edit this record").
-				HiddenIf(panelpkg.If("published", "=", true)).Authorize("kitchen-sink-edit").Handle(noEffects, panelpkg.NeedRow),
+				HiddenIf(schemas.If("published", "=", true)).Authorize("kitchen-sink-edit").Handle(noEffects, panelpkg.NeedRow),
 			s.Action("delete").Label("Delete").Color("danger").Icon("trash").
-				DisabledIf(panelpkg.If("locked", "truthy")).Confirm("Delete?", "No undo.").Handle(noEffects, panelpkg.NeedRow),
+				DisabledIf(schemas.If("locked", "truthy")).Confirm("Delete?", "No undo.").Handle(noEffects, panelpkg.NeedRow),
 		).
 		BulkActions(
-			s.Action("bulk-delete").Label("Delete selected").HiddenIf(panelpkg.If("role", "=", "manager")).
+			s.Action("bulk-delete").Label("Delete selected").HiddenIf(schemas.If("role", "=", "manager")).
 				Handle(noEffects, panelpkg.NeedSelection),
 		).
 		SimplePagination().
