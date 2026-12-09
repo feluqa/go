@@ -12,6 +12,7 @@
 - [x] step6 media/image processing d47d37f
 - [x] step6 media/storage models e8fd5e2
 - [x] step8 R4 interactive table batch 2691db7
+- [x] step8 R4 media library and upload fields 9f5858e
 
 - [x] step0 3096dc1
 - [x] step1 branch restructure/v0.3; no dirty snapshot was needed
@@ -52,7 +53,7 @@
 - Step 2 retained the existing package directory paths for now; their module-relative imports resolve under the root module until the Step 3 move.
 - The shared `internal/agent` boundary package remains at module-root `internal/agent`: Go's `internal` boundary prevents root `mcp` importing `panel/internal`.
 - Public API mapping: `admin.New`/`Admin` -> `panel.New`/`panel.Host`; `admintest` -> `testkit`; default URL prefix is `/panel`.
-- The initial renderer rebuild used visible fallback cards for advanced table, chart, rich-text, and media kinds. R4 now requires feature implementations before accepting parity.
+- The initial renderer rebuild used visible fallback cards for advanced table, chart, rich-text, and media kinds. R4 rebuilt the interactive table and media/upload feature; chart, rich-text display/editor, and drag-reorder remain open.
 - `react-hook-form` remains a regular dependency because `ui/primitives/form.tsx` imports it. Date and table feature dependencies are optional peers.
 - TypeScript 6 rejects deprecated `baseUrl`; aliases use relative `paths` targets.
 - The standalone build emits `virtual:feluqa/entry`; the embedded default client resolves that entry.
@@ -94,7 +95,7 @@
 | Structure/table | frontend/src/features/tables/index.tsx | rebuilt | Optional TanStack feature now loads server rows and implements sorting, search, pagination, row actions, and bulk actions against Feluqa's API. |
 | Field renderers | frontend/src/runtime/Renderer.tsx | rebuilt | Common input fields render; rich text and upload need full feature work. |
 | Inertia form/effect/data helpers | frontend/src/runtime/index.ts, frontend/src/runtime/Renderer.tsx | rebuilt | Basic Inertia posting; advanced effects incomplete. |
-| Media | frontend/src/runtime/Renderer.tsx | missing | Upload/library implementation required in R4. |
+| Media and upload fields | frontend/src/features/media/{MediaLibrary,UploadField}.tsx | rebuilt | Lazy-loaded UI uses `/api/media` for browsing and upload routes attached to the current page for upload fields; selection updates form data. |
 | UI | frontend/src/ui/ | rebuilt | Existing checked-in UI primitives retained and assembled. |
 | Theme styles | frontend/src/ui/styles/ | rebuilt | Existing styles plus runtime theme rules. |
 | Charts | frontend/src/runtime/Renderer.tsx | missing | Feature implementation required in R4. |
@@ -122,3 +123,5 @@
 - `media.MediaFile`, `MediaImport`, `MediaItem`, `MediaRefusal`, and the idempotent-import migration now live in `media`; `Panel.AddMedia` and `Panel.ImportMedia` return the package-owned item/refusal types. The former panel migration symbol is `media.KeyMigration`, with no panel wrapper.
 - Raster size checks, decompression-bounded decoding, profile resizing, and image encoding now live in `media`; `panel` retains only storage writes and variant cleanup, delegating the pixel processing to the owning package.
 - Media/folder row and variant models, SQL selection queries, JSON persistence helpers, missing-item error, and folder/item projections without URL resolution now live in `media`. The panel adds Laravel disk URLs at its request boundary.
+
+- The R4 media batch is rebuilt against Feluqa Go endpoints and wire props; it does not reuse tbtop code. `media` is lazy-loaded without an optional peer dependency; standalone bundle includes it. Upload field submissions and media-library uploads preserve the Go request contracts. Typecheck, renderer coverage (55 kinds, two visible fallbacks), standalone build, and Go build/vet/test passed.
