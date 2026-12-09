@@ -36,6 +36,8 @@ export function TableRenderer({ node, apiBase }: Props) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [reload, setReload] = useState(0)
+  const [dragged, setDragged] = useState<string | null>(null)
+  const [reordering, setReordering] = useState(false)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -125,6 +127,31 @@ export function TableRenderer({ node, apiBase }: Props) {
   const bulkSelection = selectedRows.map((item) => item.original._key ?? item.id)
   const pageCount = Math.max(1, Math.ceil(total / perPage))
 
+  async function moveRow(from: string, to: string) {
+    if (!options.reorder || from === to || reordering) return
+    const before = rows
+    const next = [...rows]
+    const source = next.findIndex((row) => String(row._key ?? row.id) === from)
+    const target = next.findIndex((row) => String(row._key ?? row.id) === to)
+    if (source < 0 || target < 0) return
+    const [item] = next.splice(source, 1)
+    next.splice(target, 0, item)
+    setRows(next)
+    setReordering(true)
+    try {
+      const response = await fetch(`${apiBase}/tables/${encodeURIComponent(name)}/reorder`, {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        body: JSON.stringify({ ids: next.map((row) => row._key ?? row.id) }),
+      })
+      const payload = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(messageOf(payload))
+    } catch (reason) {
+      setRows(before)
+      setError(reason instanceof Error ? reason.message : 'The row order could not be saved.')
+    } finally { setReordering(false); setDragged(null) }
+  }
+
   return <section className="fu-table" aria-label={String(options.label ?? name)}>
     <div className="fu-table-toolbar">
       {options.searchInput !== false && <input aria-label="Search rows" placeholder={options.searchPlaceholder ?? 'Search…'} value={search} onChange={(event) => { setSearch(event.target.value); setPage(1) }} />}
@@ -140,7 +167,7 @@ export function TableRenderer({ node, apiBase }: Props) {
       {(options.rowActions ?? []).length > 0 && <th>Actions</th>}
     </tr>)}</thead><tbody>
       {loading && <tr><td colSpan={columns.length + 2}>Loading…</td></tr>}
-      {!loading && table.getRowModel().rows.map((row) => <tr key={row.id}>
+      {!loading && table.getRowModel().rows.map((row) => <tr key={row.id} draggable={Boolean(options.reorder)} onDragStart={() => setDragged(row.id)} onDragOver={(event) => { if (options.reorder) event.preventDefault() }} onDrop={(event) => { event.preventDefault(); if (dragged) void moveRow(dragged, row.id) }} aria-busy={reordering || undefined}>
         <td><input type="checkbox" aria-label={`Select row ${row.id}`} checked={row.getIsSelected()} onChange={row.getToggleSelectedHandler()} /></td>
         {row.getVisibleCells().map((cell) => <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>)}
         {(options.rowActions ?? []).length > 0 && <td>{actions(options.rowActions, row.original)}</td>}

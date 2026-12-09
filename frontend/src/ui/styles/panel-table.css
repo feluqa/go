@@ -9,3 +9,6 @@
 .fu-table-sort { border: 0; padding: 0; background: transparent; font: inherit; font-weight: inherit; }
 .fu-table-pagination { justify-content: flex-end; font-size: .875rem; }
 .fu-table-bulk { padding: .5rem .75rem; border-radius: .375rem; background: hsl(var(--muted)); }
+.fu-table tbody tr[draggable='true'] { cursor: grab; }
+.fu-table tbody tr[draggable='true']:active { cursor: grabbing; }
+.fu-table tbody tr[aria-busy='true'] { opacity: .65; }

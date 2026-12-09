@@ -1,79 +1,79 @@
 {
-  "_jsx-runtime-FDOezLQL.js": {
-    "file": "assets/jsx-runtime-FDOezLQL.js",
+  "_jsx-runtime-BU85WV2A.js": {
+    "file": "assets/jsx-runtime-BU85WV2A.js",
     "name": "jsx-runtime",
     "imports": [
       "virtual:feluqa/entry"
     ]
   },
   "src/features/charts/index.tsx": {
-    "file": "assets/charts-C-Z3xP2v.js",
+    "file": "assets/charts-fi7IKXkY.js",
     "name": "charts",
     "src": "src/features/charts/index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "virtual:feluqa/entry",
-      "_jsx-runtime-FDOezLQL.js"
+      "_jsx-runtime-BU85WV2A.js"
     ]
   },
   "src/features/media/index.tsx": {
-    "file": "assets/media-T81UqZlK.js",
+    "file": "assets/media-j_4Yk2P3.js",
     "name": "media",
     "src": "src/features/media/index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "virtual:feluqa/entry",
-      "_jsx-runtime-FDOezLQL.js"
+      "_jsx-runtime-BU85WV2A.js"
     ]
   },
   "src/features/richtext/index.tsx": {
-    "file": "assets/richtext-D-0lzIpJ.js",
+    "file": "assets/richtext-BGR7sYLs.js",
     "name": "richtext",
     "src": "src/features/richtext/index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "virtual:feluqa/entry",
-      "_jsx-runtime-FDOezLQL.js"
+      "_jsx-runtime-BU85WV2A.js"
     ]
   },
   "src/features/tables/index.tsx": {
-    "file": "assets/tables-BaXqJUO0.js",
+    "file": "assets/tables-CISuDC_O.js",
     "name": "tables",
     "src": "src/features/tables/index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "virtual:feluqa/entry",
-      "_jsx-runtime-FDOezLQL.js"
+      "_jsx-runtime-BU85WV2A.js"
     ]
   },
   "src/pages/errors/UnsupportedPage.tsx": {
-    "file": "assets/UnsupportedPage-Ddsyc08M.js",
+    "file": "assets/UnsupportedPage-D5qFjrH6.js",
     "name": "UnsupportedPage",
     "src": "src/pages/errors/UnsupportedPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "virtual:feluqa/entry",
-      "_jsx-runtime-FDOezLQL.js"
+      "_jsx-runtime-BU85WV2A.js"
     ]
   },
   "src/pages/panel/ErrorPage.tsx": {
-    "file": "assets/ErrorPage-DmKiS03T.js",
+    "file": "assets/ErrorPage-By65ppyv.js",
     "name": "ErrorPage",
     "src": "src/pages/panel/ErrorPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "virtual:feluqa/entry",
-      "_jsx-runtime-FDOezLQL.js"
+      "_jsx-runtime-BU85WV2A.js"
     ]
   },
   "src/pages/panel/Page.tsx": {
-    "file": "assets/Page-DqtQ3rGq.js",
+    "file": "assets/Page-CJakBzPr.js",
     "name": "Page",
     "src": "src/pages/panel/Page.tsx",
     "isDynamicEntry": true,
     "imports": [
       "virtual:feluqa/entry",
-      "_jsx-runtime-FDOezLQL.js"
+      "_jsx-runtime-BU85WV2A.js"
     ],
     "dynamicImports": [
       "src/features/tables/index.tsx",
@@ -83,7 +83,7 @@
     ]
   },
   "virtual:feluqa/entry": {
-    "file": "assets/entry-CgwlAMXP.js",
+    "file": "assets/entry-chk83046.js",
     "name": "entry",
     "src": "virtual:feluqa/entry",
     "isEntry": true,
@@ -93,7 +93,7 @@
       "src/pages/panel/Page.tsx"
     ],
     "css": [
-      "assets/entry-X-j5Qsm7.css"
+      "assets/entry-CLSRjCQ6.css"
     ]
   }
 }
