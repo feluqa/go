@@ -10,6 +10,7 @@ import (
 	querydata "go.feluqa.numerimondes.com/data"
 	"go.feluqa.numerimondes.com/schemas"
 	"go.feluqa.numerimondes.com/support/enum"
+	tablepkg "go.feluqa.numerimondes.com/tables"
 )
 
 // Row is one table row as the driver loaded it.
@@ -23,16 +24,6 @@ type SortUsing func(ctx *Ctx, query any, direction string) (any, error)
 
 // SaveCell saves an inline edit; nil Effects means the default refreshTable.
 type SaveCell func(ctx *ActionCtx, row Row, value any) (*Effects, error)
-
-// ColumnExport is how a column lands in an ExportAction file.
-type ColumnExport struct {
-	// Label is the file's header for this column.
-	Label string
-	// As replaces the on-screen value: (value, row) → cell, value before formatting.
-	As func(value any, row Row) any
-	// Disabled leaves the column unticked in the export dialog.
-	Disabled bool
-}
 
 // Column is one table column: kind sugar sets the kind and its format metadata;
 // values are formatted server-side when rows are projected.
@@ -74,7 +65,7 @@ type Column struct {
 	editOptions   []any
 	editRules     []string
 	onSave        SaveCell
-	export        *ColumnExport
+	export        *tablepkg.ColumnExport
 	summaries     []*Summary
 	related       *querydata.RelatedColumn
 	computed      bool
@@ -308,7 +299,7 @@ func (c *Column) FormatUsing[T any](fn func(value any, row T) any) *Column {
 }
 
 // Export is how the column lands in an ExportAction file.
-func (c *Column) Export(spec ColumnExport) *Column {
+func (c *Column) Export(spec tablepkg.ColumnExport) *Column {
 	c.export = &spec
 
 	return c
@@ -641,7 +632,7 @@ func (c *Column) EditAs() string { return c.editAs }
 func (c *Column) SaveClosure() SaveCell { return c.onSave }
 
 // ExportSpec is Export, nil when unset.
-func (c *Column) ExportSpec() *ColumnExport { return c.export }
+func (c *Column) ExportSpec() *tablepkg.ColumnExport { return c.export }
 
 // Summaries are the column's summaries.
 func (c *Column) Summaries() []*Summary { return c.summaries }

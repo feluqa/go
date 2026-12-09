@@ -14,6 +14,7 @@ import (
 	panelpkg "go.feluqa.numerimondes.com/panel"
 	"go.feluqa.numerimondes.com/schemas"
 	supportformat "go.feluqa.numerimondes.com/support/format"
+	tablepkg "go.feluqa.numerimondes.com/tables"
 )
 
 const contracts = "../internal/e2e/testdata/contracts"
@@ -204,7 +205,7 @@ func postsTable(s *panelpkg.S) *panelpkg.TableBuilder {
 		panelpkg.Col("published_at").Time("H:i").Label("Published time"),
 		panelpkg.Col("cover").Image().Circular().Alt("Avatar"),
 		panelpkg.Col("brand_color").Color().Rounded().Label("Color"),
-		panelpkg.Col("excerpt").Label("Excerpt").LineClamp(2).Export(panelpkg.ColumnExport{Label: "Summary", Disabled: true}),
+		panelpkg.Col("excerpt").Label("Excerpt").LineClamp(2).Export(tablepkg.ColumnExport{Label: "Summary", Disabled: true}),
 		panelpkg.Col("amount").Money("USD").Summarize(
 			panelpkg.SummarySum("Total"), panelpkg.SummaryCount(),
 			panelpkg.SummaryCustom(func(*panelpkg.Ctx, any) (any, error) { return "n/a", nil }, "Note"),
