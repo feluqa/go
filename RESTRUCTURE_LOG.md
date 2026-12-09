@@ -1,6 +1,13 @@
 ## Progress
 
+- [x] step0 3096dc1
+- [x] step1 branch `restructure/v0.3` created and tag `pre-restructure` set (no dirty snapshot was needed)
+- [x] step2 5ecaebb single Go module; panels/go.mod and panels/go.sum removed; vendor regenerated
+
 ## Decisions
+
+- Keep the tracked root `vendor/` directory and regenerate it after module changes, as required by the vendor rule.
+- Step 2 retained the existing package directory paths for now; their module-relative imports resolve under the root module until the Step 3 move.
 
 ## Blockers
 
