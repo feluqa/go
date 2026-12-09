@@ -2,6 +2,7 @@ package panel
 
 import (
 	"fmt"
+	authpkg "go.feluqa.numerimondes.com/auth"
 	querydata "go.feluqa.numerimondes.com/data"
 	formspkg "go.feluqa.numerimondes.com/forms"
 	mediapkg "go.feluqa.numerimondes.com/media"
@@ -41,7 +42,7 @@ type Page struct {
 	Authorize func(ctx *PageCtx) bool
 	// Breadcrumbs overrides the crumbs built from Nav (group, then the page title).
 	Breadcrumbs func(ctx *PageCtx) []Crumb
-	// Public pages are reachable without a user when the panel has a LoginPath.
+	// Public pages are reachable without a user when authentication is configured.
 	Public bool
 	// HideFromMCP keeps the page off the panel's MCP server; public pages always are.
 	HideFromMCP   bool
@@ -182,25 +183,18 @@ type Panel struct {
 	Dashboard      func(s *S, ctx *PageCtx) (Node, error)
 	frontendBuild  *FrontendBuild
 	frontendAssets *frontendAssets
+	authConfig     *authpkg.Config
 	// User reads the signed-in user; nil (or a nil result) is a guest.
 	User func(r *web.Request) any
-	// LoginPath is where guests visiting a non-public page go.
-	LoginPath string
-	// Registration installs the built-in registration page at {prefix}/register.
-	// The callback creates the application user; the panel then signs them in
-	// with Laravel's configured auth provider. Nil disables public registration.
-	Registration RegistrationHandler
 	// AuthPage customizes the shared simple-page layout for login, registration
 	// and password recovery. Set Layout to "center" or "split"; Image is optional.
 	AuthPage *AuthPageLayout
-	// PasswordReset enables the built-in forgot/reset password pages.
-	PasswordReset *PasswordReset
 	// Home is the page path the bare prefix opens ("dashboard" → /panel/dashboard)
 	// when no page sits at the root; empty opens the first sidebar link.
 	Home string
-	// AllowGuests opens the panel to guests when there is no LoginPath.
+	// AllowGuests opens the panel to guests when no login flow is configured.
 	AllowGuests bool
-	// Logout runs on POST {prefix}/logout before the redirect to LoginPath.
+	// Logout runs on POST {prefix}/logout before the redirect to the login flow.
 	Logout func(r *web.Request) error
 	// Driver runs table, relation and reorder queries; data.DefaultDriver when nil.
 	Driver querydata.QueryDriver
@@ -302,17 +296,17 @@ type Panel struct {
 	mods      []pageMod
 }
 
-// RegistrationInput is the validated data submitted to Panel.Registration.
-// The application owns persistence and password hashing for its user model.
-type RegistrationInput struct {
-	Name     string
-	Email    string
-	Password string
-}
+// Auth installs replaceable authentication flows on this panel.
+func (p *Panel) Auth(config *authpkg.Config) *Panel { p.authConfig = config; return p }
 
-// RegistrationHandler creates a user through the application's own model and
-// password hasher. The panel validates the input before calling it.
-type RegistrationHandler func(r *web.Request, input RegistrationInput) error
+func hasPage(pages []*Page, path string) bool {
+	for _, page := range pages {
+		if page != nil && strings.Trim(page.Path, "/") == strings.Trim(path, "/") {
+			return true
+		}
+	}
+	return false
+}
 
 // AuthPageLayout configures the visual slots around built-in authentication
 // pages. Application styles may further customize the app-simple-page classes.
@@ -322,13 +316,6 @@ type AuthPageLayout struct {
 	ImageAlt    string
 	Title       string
 	Description string
-}
-
-// PasswordReset connects the built-in forgot/reset password pages to the
-// application's user model and mail delivery.
-type PasswordReset struct {
-	Send  func(r *web.Request, email string) error
-	Reset func(r *web.Request, email, token, password string) error
 }
 
 var pathParam = regexp.MustCompile(`^\{([A-Za-z_][A-Za-z0-9_]*)\}$`)
@@ -436,8 +423,21 @@ func (a Appearance) check() error {
 
 // check fails at startup on a panel the client cannot render.
 func (p *Panel) check() error {
-	if p.Registration != nil && p.LoginPath == "" {
-		return fmt.Errorf("panel: Panel.Registration needs LoginPath so new users can sign in")
+	if p.authConfig != nil {
+		if err := p.authConfig.Validate(); err != nil {
+			return fmt.Errorf("panel: authentication: %w", err)
+		}
+		paths := map[string]bool{}
+		for _, flow := range p.authConfig.Flows() {
+			path := strings.Trim(flow.Path(), "/")
+			if paths[path] {
+				return fmt.Errorf("panel: authentication flows share path %q", path)
+			}
+			paths[path] = true
+			if page, _ := findPage(p.Pages, path); page != nil {
+				return fmt.Errorf("panel: authentication flow %q conflicts with page %q", flow.ID(), path)
+			}
+		}
 	}
 	if err := allowed(string(p.Navigation), navigations, "navigation"); err != nil {
 		return err

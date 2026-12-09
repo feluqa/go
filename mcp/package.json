@@ -1,0 +1,17 @@
+{
+  "name": "@feluqa/mcp",
+  "version": "0.3.0",
+  "description": "MCP access to Feluqa resources and operations.",
+  "license": "EPL-2.0",
+  "private": true,
+  "feluqa": {
+    "id": "mcp",
+    "icon": "lucide:bot",
+    "status": "beta",
+    "layer": 3,
+    "since": "0.3.0",
+    "dependsOn": [],
+    "frontendFeatures": [],
+    "title": "Model Context Protocol"
+  }
+}

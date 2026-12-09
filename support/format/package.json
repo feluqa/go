@@ -1,0 +1,17 @@
+{
+  "name": "@feluqa/format",
+  "version": "0.3.0",
+  "description": "Numeric, date, and money formatting for serialized values.",
+  "license": "EPL-2.0",
+  "private": true,
+  "feluqa": {
+    "id": "format",
+    "icon": "lucide:whole-word",
+    "status": "beta",
+    "layer": 0,
+    "since": "0.3.0",
+    "dependsOn": [],
+    "frontendFeatures": [],
+    "title": "Formatting"
+  }
+}

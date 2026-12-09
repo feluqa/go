@@ -1,9 +1,0 @@
-{
-  "id": "feluqa",
-  "name": "Feluqa",
-  "description": "Application entry point and framework wiring.",
-  "icon": "lucide:layers-3",
-  "status": "beta",
-  "layer": 6,
-  "since": "0.3.0"
-}

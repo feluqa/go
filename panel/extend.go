@@ -34,7 +34,7 @@ type Package interface {
 // (403 renders the panel's error page on a visit); any other error fails the
 // request. Gates run on every route of the panel except POST logout, so a
 // refused user can still sign out; guests never reach them (they go to
-// LoginPath, or AllowGuests lets them in).
+// configured login flow, or AllowGuests lets them in).
 type PanelGate func(r *web.Request, user any) error
 
 // extend runs the panel's packages once; a failure is kept, so a panel that

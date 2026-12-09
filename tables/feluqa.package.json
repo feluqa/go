@@ -1,9 +1,0 @@
-{
-  "id": "tables",
-  "name": "Tables",
-  "description": "Table columns, query behavior and export contracts.",
-  "icon": "lucide:table",
-  "status": "beta",
-  "layer": 2,
-  "since": "0.3.0"
-}

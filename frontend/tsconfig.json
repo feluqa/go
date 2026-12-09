@@ -9,8 +9,21 @@
     "skipLibCheck": true,
     "esModuleInterop": true,
     "allowImportingTsExtensions": true,
-    "paths": { "@/*": ["./src/*"] },
+    "paths": {
+      "@/*": ["./src/*"],
+      "@feluqa/frontend/ui/*": ["./src/ui/*"],
+      "@feluqa/frontend/runtime/*": ["./src/runtime/*"]
+    },
     "types": ["vite/client"]
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "vite/**/*.ts"]
+  "include": [
+    "src/**/*.ts", "src/**/*.tsx", "vite/**/*.ts",
+    "../auth/frontend/**/*.ts", "../auth/frontend/**/*.tsx",
+    "../forms/frontend/**/*.ts", "../forms/frontend/**/*.tsx",
+    "../tables/frontend/**/*.ts", "../tables/frontend/**/*.tsx",
+    "../media/frontend/**/*.ts", "../media/frontend/**/*.tsx",
+    "../widgets/frontend/**/*.ts", "../widgets/frontend/**/*.tsx",
+    "../panel/frontend/**/*.ts", "../panel/frontend/**/*.tsx",
+    "../modules/**/*.ts", "../modules/**/*.tsx"
+  ]
 }

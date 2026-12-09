@@ -1,53 +1,53 @@
 ---
 name: feluqa-panel
-description: Builds Feluqa panels in Go (go.feluqa.numerimondes.com/panel) from the installed module's doc comments. Use when writing or changing panel pages, forms, tables, actions, custom field kinds, Vite modules, panel packages, or testkit tests.
+description: Builds Feluqa panels in Go from the installed module's documentation. Use when changing panel pages, forms, tables, actions, Vite modules, plugins, auth integration, or testkit tests.
 ---
 
-# Feluqa panel panel for Go
+# Feluqa panel
 
-## 1. Read the installed version first
+Before editing the repository, read [`../../../RULES.md`](../../../RULES.md). It is binding.
 
-The doc comments of the version this app depends on are the reference. Read them before using or changing an panel API; the PHP package and older Go versions differ.
+## Read the installed API
+
+The installed version's Go documentation is the API reference. Read it before using or changing a
+panel API:
 
 ```sh
-go doc go.feluqa.numerimondes.com/panel             # overview: pages, forms, tables, extending, testing
-go doc go.feluqa.numerimondes.com/panel Panel       # the panel type and fields
+go doc go.feluqa.numerimondes.com/panel
+go doc go.feluqa.numerimondes.com/panel Panel
 go doc -all go.feluqa.numerimondes.com/testkit
 ```
 
-For source, runnable examples (`example_test.go`) and the demo's real usage, open the module directory:
+The module's source and runnable examples are available from its repository directory:
 
 ```sh
 .agents/skills/feluqa-panel/scripts/source-path.sh
 ```
 
 | Need | Where |
-| --- | --- |
-| Whole surface, by topic | `go doc <panel>` overview, then `go doc <panel> S` for every builder |
-| A builder's options | `go doc <panel> TextField`, `go doc <panel> FieldBase`, `go doc <panel> TableBuilder` |
-| Client side of the panel, plugins | `README.md` in the module directory |
-| Agent access over MCP | `go doc <panel>/mcp` |
+|---|---|
+| Pages, forms, tables, actions | `go doc go.feluqa.numerimondes.com/panel S` and the builder docs |
+| Auth flows and verification | `go doc go.feluqa.numerimondes.com/auth` |
+| Agent protocol | `go doc go.feluqa.numerimondes.com/mcp` |
+| Test helpers | `go doc -all go.feluqa.numerimondes.com/testkit` |
+| Shared frontend and Vite | `docs/frontend-build.md` and `@feluqa/frontend` README |
+| Simple HTML sites | `docs/views.md` |
 
-Done when the API you are about to call is in `go doc` output for the installed version.
+## Concepts
 
-## 2. Concepts
+- **Panel** assembles pages, routes, plugins, user access and the Inertia integration.
+- **S** is the page builder for fields, layouts, forms, tables, actions and widgets.
+- **Flow** is an auth package workflow; apps customize it through `.Auth(...)`.
+- **Outcome** is a handler result such as effects or a redirect.
+- **Plugin** registers module resources before all plugins boot.
+- **Frontend** uses the shared Vite runtime. App pages override enabled module pages, which override Feluqa pages.
+- **Site** renders simple content through Go `html/template`; it is independent from the React frontend.
 
-- **Panel** — one panel area under a prefix. The host owns auth: the panel only reads `Panel.User`; `Gates` decide who may enter.
-- **Page** — a path with `View(s, page)`. View runs on every request with a fresh `S`; closures are found again by **name**, never serialized. Names stay stable and unique within a page.
-- **S** — the builder: fields, layout, forms, tables, actions, widgets. Fluent options.
-- **Rules** — Laravel rule strings, checked on the server. Client checks are feedback only.
-- **Outcome** — what a handler returns: `*Effects` (closed set), `Redirect`, or nil.
-- **Package** — a library that adds its part of a panel in `ExtendPanel` (the cms does this); with `Skills() fs.FS` it also ships agent skills (`panel.SkillsPackage`).
-- **Frontend** — the panel serves an embedded React bundle or an app build; Vite modules provide custom pages and fields.
+## Practices
 
-## 3. Practices
-
-- Typed forms: `s.FormFor[Input]` + `OnSubmit(func(ctx, in Input) …)`. Field names must match the struct's JSON names; a mismatch panics when the page is built.
-- Scope tables with `Scope(...)`: it narrows rows, counts, tabs, export and actions together. Per-row authorization goes there, not in the column list.
-- `RequiredIf` adds a server rule only for `=`, `!=`, `in`, `not in`, `empty`, `not empty`, `truthy`; `HiddenIf`/`DisabledIf` change only the screen, so validate hidden fields as if they were visible.
-- `unique`/`exists` need `Panel.HostRules` (`panel.DatabaseHostRules()` for SQL).
-- A new client behaviour is a custom client handler or a server redirect; the effect set stays closed.
-- Change a package's page with `panel.Modify("cms.dashboard", func(p *panel.Page) { p.EditView(...) })`, not a copy of the page and not a new slot in the package. Address nodes by key (`v.Section("seo")`, `v.Field("slug")`, `v.Table("posts").Columns()`), keep the host's data in its own table (`Form.Fill`, `AfterSubmit`), and give `Optional()` to a node only some records show. A section you want hosts to reach gets `.Key(...)`, and that key is API.
-- A DSL misuse panics at build time. Every panel gets one test with `testkit.New(...).CheckPages(panel, params)` so it fails in `go test`, not in a request.
-- Test through `testkit` (visit, fill, submit, run actions): it hits the real endpoints, so gates, `authorize()` and validation run.
-- This skill is installed by `skills:install`; rerun it after upgrading the module, never edit the installed copy.
+- Typed forms use the JSON field names declared by their input types.
+- Server-side validation remains authoritative; client validation is immediate feedback.
+- Scope table queries so rows, counts, tabs, exports and actions share the same data boundary.
+- Test pages with `testkit`; tests should exercise the real endpoints, gates and validation.
+- Keep module pages, components, hooks and styles inside `modules/<name>/frontend/`.
+- This skill is installed by `skills:install`; rerun the installer after upgrading the Go module.

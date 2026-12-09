@@ -1,0 +1,20 @@
+{
+  "name": "@feluqa/forms",
+  "version": "0.3.0",
+  "description": "Field options, validation, form schemas and data decoding.",
+  "license": "EPL-2.0",
+  "private": true,
+  "feluqa": {
+    "id": "forms",
+    "icon": "lucide:text-cursor-input",
+    "status": "beta",
+    "layer": 2,
+    "since": "0.3.0",
+    "dependsOn": [],
+    "frontendFeatures": [
+      "richtext"
+    ],
+    "title": "Forms",
+    "frontend": "frontend"
+  }
+}

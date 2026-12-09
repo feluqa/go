@@ -13,6 +13,7 @@ import (
 	"log/slog"
 	"math/big"
 	"net"
+	"strings"
 	"sync"
 	"time"
 
@@ -94,6 +95,10 @@ func (v *OTPVerifier) StartFrom(ctx context.Context, target, ip string) (string,
 	if err := v.ready(); err != nil {
 		return "", err
 	}
+	target = canonicalTarget(target)
+	if target == "" {
+		return "", errors.New("auth: OTP target is required")
+	}
 	targetDigest := targetKey(v.Secret, target)
 	if err := v.limitIP(ctx, "otp-start", ip); err != nil {
 		return "", err
@@ -131,12 +136,14 @@ func (v *OTPVerifier) CheckFrom(ctx context.Context, id, code, ip, target string
 	if err := v.ready(); err != nil {
 		return err
 	}
-	if err := v.limitIP(ctx, "otp-check", ip); err != nil { return err }
+	if err := v.limitIP(ctx, "otp-check", ip); err != nil {
+		return err
+	}
 	challenge, err := v.Store.Load(ctx, id)
 	if err != nil {
 		return err
 	}
-	if target != "" && targetKey(v.Secret, target) != challenge.TargetKey {
+	if target != "" && targetKey(v.Secret, canonicalTarget(target)) != challenge.TargetKey {
 		return ErrChallengeNotFound
 	}
 	if err := v.limitTarget(ctx, "otp-check", challenge.TargetKey); err != nil {
@@ -188,9 +195,11 @@ func (v *OTPVerifier) limitIP(ctx context.Context, operation, ip string) error {
 	}
 	return nil
 }
-func (v *OTPVerifier) limitTarget(ctx context.Context,operation,target string)error{
-	limiter:=v.Limiter
-	if limiter==nil {limiter=LaravelRateLimiter{}}
+func (v *OTPVerifier) limitTarget(ctx context.Context, operation, target string) error {
+	limiter := v.Limiter
+	if limiter == nil {
+		limiter = LaravelRateLimiter{}
+	}
 	if target == "" {
 		return errors.New("auth: OTP rate limit requires a target")
 	}
@@ -240,6 +249,11 @@ func targetKey(secret []byte, target string) string {
 	_, _ = io.WriteString(m, target)
 	return hex.EncodeToString(m.Sum(nil))
 }
+
+// canonicalTarget makes case-insensitive identifiers and surrounding
+// whitespace share one cooldown and rate-limit bucket. Phone numbers remain
+// otherwise unchanged so applications can apply their own numbering rules.
+func canonicalTarget(target string) string { return strings.ToLower(strings.TrimSpace(target)) }
 func token(r io.Reader) (string, error) {
 	b := make([]byte, 32)
 	if _, err := io.ReadFull(r, b); err != nil {

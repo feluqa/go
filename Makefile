@@ -1,10 +1,13 @@
-.PHONY: web package test check
+.PHONY: web package manifest test sync check
 
 web:
 	npm --prefix frontend run build
 
 package:
 	npm --prefix frontend run build:plugin
+
+manifest:
+	./build-manifest.sh
 
 test:
 	go build ./...
@@ -13,5 +16,9 @@ test:
 	npm --prefix frontend run typecheck
 	npm --prefix frontend run test:renderers
 
-check: test web
+sync:
+	npm --prefix frontend pkg set version="$$(jq -r .version feluqa.json)"
+
+check: sync test web
 	git diff --exit-code panel/dist
+	./build-manifest.sh

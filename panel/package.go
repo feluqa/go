@@ -60,7 +60,6 @@ func New(panels ...*Panel) *Host {
 			break
 		}
 		p.installDashboardPage()
-		p.installAuthPages()
 	}
 	for _, p := range panels {
 		p.bootPlugins()
@@ -113,7 +112,7 @@ func (p *Panel) defaultDashboard(s *S, _ *PageCtx) (Node, error) {
 		locales = 1
 	}
 	authStatus, authDescription := "Open", "Guest access is enabled"
-	if p.LoginPath != "" {
+	if p.loginPath() != "" {
 		authStatus, authDescription = "Protected", "Sign-in is required"
 	}
 	stats := s.Grid(schemas.Breakpoints{SM: 2, LG: 4},

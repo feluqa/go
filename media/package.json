@@ -1,0 +1,20 @@
+{
+  "name": "@feluqa/media",
+  "version": "0.3.0",
+  "description": "Uploads, image conversion, and media library storage.",
+  "license": "EPL-2.0",
+  "private": true,
+  "feluqa": {
+    "id": "media",
+    "icon": "lucide:images",
+    "status": "beta",
+    "layer": 2,
+    "since": "0.3.0",
+    "dependsOn": [],
+    "frontendFeatures": [
+      "media"
+    ],
+    "title": "Media",
+    "frontend": "frontend"
+  }
+}

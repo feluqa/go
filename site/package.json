@@ -1,0 +1,17 @@
+{
+  "name": "@feluqa/site",
+  "version": "0.3.0",
+  "description": "HTML templates and static pages served by a Feluqa application.",
+  "license": "EPL-2.0",
+  "private": true,
+  "feluqa": {
+    "id": "site",
+    "icon": "lucide:panels-top-left",
+    "status": "beta",
+    "layer": 0,
+    "since": "0.3.0",
+    "dependsOn": [],
+    "frontendFeatures": [],
+    "title": "Site"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "@feluqa/widgets",
+  "version": "0.3.0",
+  "description": "Dashboard widget value contracts and serialized models.",
+  "license": "EPL-2.0",
+  "private": true,
+  "feluqa": {
+    "id": "widgets",
+    "icon": "lucide:layout-dashboard",
+    "status": "beta",
+    "layer": 2,
+    "since": "0.3.0",
+    "dependsOn": [],
+    "frontendFeatures": [
+      "charts"
+    ],
+    "title": "Widgets",
+    "frontend": "frontend"
+  }
+}

@@ -29,10 +29,12 @@
   ],
   "exports": {
     ".": "./src/runtime/index.ts",
+    "./runtime/*": "./src/runtime/*",
     "./ui": "./src/ui/index.ts",
     "./ui/*": "./src/ui/*",
     "./pages/*": "./src/pages/*",
     "./modules/*": "./dist/modules/*",
+    "./packages/*/frontend/*": "./dist/packages/*/frontend/*",
     "./styles.css": "./src/ui/styles/index.css",
     "./vite": {
       "types": "./dist/vite/index.d.ts",
@@ -42,7 +44,7 @@
   "scripts": {
     "build": "vite build --config vite/standalone.config.ts",
     "build:plugin": "tsc -p vite/tsconfig.json",
-    "prepack": "npm run build:plugin && node ./scripts/package-modules.mjs",
+    "prepack": "npm run build:plugin && node ./scripts/package-extensions.mjs",
     "typecheck": "tsc --noEmit",
     "test:smoke": "node ./scripts/smoke.mjs",
     "test:renderers": "node ./scripts/check-renderers.mjs"

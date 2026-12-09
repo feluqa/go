@@ -1,9 +1,0 @@
-{
-  "id": "data",
-  "name": "Data",
-  "description": "Database query operations and record persistence drivers.",
-  "icon": "lucide:database",
-  "status": "beta",
-  "layer": 1,
-  "since": "0.3.0"
-}

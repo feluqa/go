@@ -1,0 +1,20 @@
+{
+  "name": "@feluqa/modules-erp",
+  "version": "0.3.0",
+  "description": "Optional enterprise resource planning module plugin.",
+  "license": "EPL-2.0",
+  "private": true,
+  "feluqa": {
+    "id": "modules-erp",
+    "icon": "lucide:boxes",
+    "status": "experimental",
+    "layer": 5,
+    "since": "0.3.0",
+    "dependsOn": [
+      "modules/common"
+    ],
+    "frontendFeatures": [],
+    "frontend": "frontend",
+    "title": "ERP module"
+  }
+}

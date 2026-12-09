@@ -306,11 +306,6 @@ func (st tableStep) requestedSort() (string, string) {
 	return field, dir
 }
 
-var (
-	equalityKinds = []string{"select", "radio", "number", "date", "datetime", "time"}
-	likeKinds     = []string{"text", "textarea", "slug", "password"}
-)
-
 // applyFilters: declared filter fields only, so a table without filters ignores the param.
 func (st tableStep) applyFilters(query any, values map[string]any) (any, error) {
 	q := query
@@ -331,7 +326,7 @@ func (st tableStep) applyFilters(query any, values map[string]any) (any, error) 
 
 			continue
 		}
-		clauses, err := filterClauses(field, value)
+		clauses, err := tables.FilterClauses(field.FieldName(), field.FieldKind(), value)
 		if err != nil {
 			return nil, err
 		}
@@ -351,82 +346,7 @@ func emptyValue(v any) bool {
 		return true
 	}
 	list, ok := v.([]any)
-
 	return ok && len(list) == 0
-}
-
-func isScalar(v any) bool {
-	switch v.(type) {
-	case string, float64, int, bool:
-		return true
-	}
-
-	return false
-}
-
-func filterClauses(field Field, value any) ([]querydata.Clause, error) {
-	name := field.FieldName()
-	kind := field.FieldKind()
-	inClause := func(values []any) []querydata.Clause {
-		scalars := []any{}
-		for _, v := range values {
-			if isScalar(v) {
-				scalars = append(scalars, v)
-			}
-		}
-		if len(scalars) == 0 {
-			return nil
-		}
-
-		return []querydata.Clause{{Target: querydata.Target{Field: name}, Op: "in", Value: scalars}}
-	}
-	switch {
-	case slices.Contains(likeKinds, kind):
-		if !isScalar(value) {
-			return nil, nil
-		}
-
-		return []querydata.Clause{{Target: querydata.Target{Field: name}, Op: "contains", Value: phpString(value)}}, nil
-	case slices.Contains(equalityKinds, kind):
-		if list, ok := value.([]any); ok {
-			return inClause(list), nil
-		}
-
-		return []querydata.Clause{{Target: querydata.Target{Field: name}, Op: "=", Value: value}}, nil
-	case kind == "boolean":
-		if !isScalar(value) {
-			return nil, nil
-		}
-
-		return []querydata.Clause{{Target: querydata.Target{Field: name}, Op: "=", Value: toBoolean(value)}}, nil
-	case kind == "tags" || kind == "in":
-		if list, ok := value.([]any); ok {
-			return inClause(list), nil
-		}
-
-		return inClause([]any{value}), nil
-	case kind == "daterange":
-		r := bag(value)
-		out := []querydata.Clause{}
-		if from, ok := r["from"].(string); ok && from != "" {
-			out = append(out, querydata.Clause{Target: querydata.Target{Field: name}, Op: ">=", Value: from})
-		}
-		if to, ok := r["to"].(string); ok && to != "" {
-			out = append(out, querydata.Clause{Target: querydata.Target{Field: name}, Op: "dateLte", Value: to})
-		}
-
-		return out, nil
-	}
-
-	return nil, fmt.Errorf("panel: no default filter mapping for field kind %q (field %q); add FilterUsing", kind, name)
-}
-
-func toBoolean(v any) bool {
-	if b, ok := v.(bool); ok {
-		return b
-	}
-
-	return slices.Contains([]string{"1", "true", "yes"}, strings.ToLower(phpString(v)))
 }
 
 // projectRows is the rows as the client receives them: an allowlist of the key and

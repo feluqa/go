@@ -1,9 +1,0 @@
-{
-  "id": "names",
-  "name": "Names",
-  "description": "Deterministic duplicate-key checks for schema registries.",
-  "icon": "lucide:tags",
-  "status": "beta",
-  "layer": 0,
-  "since": "0.3.0"
-}

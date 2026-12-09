@@ -1,9 +1,0 @@
-{
-  "id": "config",
-  "name": "Configuration",
-  "description": "Application configuration loading and validation.",
-  "icon": "lucide:settings-2",
-  "status": "beta",
-  "layer": 0,
-  "since": "0.3.0"
-}

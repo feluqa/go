@@ -14,6 +14,13 @@ type allowAll struct{}
 
 func (allowAll) Allow(context.Context, string) error { return nil }
 
+type recordingLimiter struct{ keys []string }
+
+func (l *recordingLimiter) Allow(_ context.Context, key string) error {
+	l.keys = append(l.keys, key)
+	return nil
+}
+
 func (s *capturedSender) Send(_ context.Context, _ string, code string) error {
 	s.code = code
 	return nil
@@ -81,6 +88,19 @@ func TestOTPVerifierResendCooldownAndConsume(t *testing.T) {
 	}
 }
 
+func TestOTPVerifierCanonicalizesTargetForCooldown(t *testing.T) {
+	ctx := context.Background()
+	store := &MemoryChallengeStore{}
+	sender := &capturedSender{}
+	v := &OTPVerifier{Store: store, Sender: sender, Limiter: allowAll{}, Secret: []byte(strings.Repeat("c", 32))}
+	if _, err := v.Start(ctx, " User@Example.test "); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := v.Start(ctx, "user@example.test"); !errors.Is(err, ErrResendCooldown) {
+		t.Fatalf("case/space variation bypassed resend cooldown: %v", err)
+	}
+}
+
 func TestOTPVerifierExpires(t *testing.T) {
 	ctx := context.Background()
 	now := time.Now()
@@ -94,5 +114,28 @@ func TestOTPVerifierExpires(t *testing.T) {
 	now = now.Add(ChallengeTTL)
 	if err = v.Check(ctx, id, sender.code); !errors.Is(err, ErrChallengeExpired) {
 		t.Fatalf("expired check = %v", err)
+	}
+}
+
+func TestOTPVerifierLimitsByIPAndTarget(t *testing.T) {
+	ctx := context.Background()
+	limiter := &recordingLimiter{}
+	sender := &capturedSender{}
+	v := &OTPVerifier{Store: &MemoryChallengeStore{}, Sender: sender, Limiter: limiter, Secret: []byte(strings.Repeat("r", 32))}
+	id, err := v.StartFrom(ctx, "person@example.test", "192.0.2.8")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := v.CheckFrom(ctx, id, sender.code, "192.0.2.8", "person@example.test"); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"otp-start:ip:192.0.2.8", "otp-start:target:" + targetKey(v.Secret, "person@example.test"), "otp-check:ip:192.0.2.8", "otp-check:target:" + targetKey(v.Secret, "person@example.test")}
+	if len(limiter.keys) != len(want) {
+		t.Fatalf("limiter keys = %#v", limiter.keys)
+	}
+	for i, key := range want {
+		if limiter.keys[i] != key {
+			t.Errorf("limiter key %d = %q, want %q", i, limiter.keys[i], key)
+		}
 	}
 }

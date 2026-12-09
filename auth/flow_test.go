@@ -2,6 +2,16 @@ package auth
 
 import "testing"
 
+type testStep struct{ ran bool }
+
+func (s *testStep) ID() string             { return "test" }
+func (s *testStep) Needed(r *Request) bool { return r.FlowID == "register" }
+func (s *testStep) Run(_ *Request, state *State) (Outcome, error) {
+	s.ran = true
+	state.Values["step"] = true
+	return Outcome{Redirect: "/verify-phone"}, nil
+}
+
 func TestDefaultsAndUnknownFlowMutations(t *testing.T) {
 	c := New()
 	if err := c.Validate(); err != nil {
@@ -43,5 +53,11 @@ func TestDefaultsAndUnknownFlowMutations(t *testing.T) {
 	}
 	if err := c.Replace("missing", &builtinFlow{id: "missing"}); err == nil {
 		t.Fatal("Replace accepted unknown ID")
+	}
+	step := &testStep{}
+	c.With(step)
+	out, handled, err := c.RunSteps(&Request{FlowID: "register"}, &State{Values: map[string]any{"email": "e"}})
+	if err != nil || !handled || out.Redirect != "/verify-phone" || !step.ran {
+		t.Fatalf("step pipeline = %#v, %v, %v", out, handled, err)
 	}
 }

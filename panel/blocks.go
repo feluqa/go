@@ -1,15 +1,10 @@
 package panel
 
 import (
-	"bytes"
 	"fmt"
 	"go.feluqa.numerimondes.com/schemas"
 	"go.feluqa.numerimondes.com/support"
-	"unicode/utf8"
-
-	"github.com/microcosm-cc/bluemonday"
-	"github.com/yuin/goldmark"
-	"github.com/yuin/goldmark/renderer/html"
+	"go.feluqa.numerimondes.com/support/markup"
 )
 
 // TextBlock is static display text; a heading is Variant("heading").
@@ -67,35 +62,10 @@ func (h *HtmlBlock) Trusted() *HtmlBlock {
 func (h *HtmlBlock) Wire(ctx *Ctx) (any, error) {
 	out := h.html
 	if !h.trusted {
-		out = SanitizeHTML(out)
+		out = markup.SanitizeHTML(out)
 	}
 
 	return newNode("displayHtml", map[string]any{"html": out}, "", nil).Wire(ctx)
-}
-
-const maxSanitizeBytes = 1_000_000
-
-var htmlPolicy = func() *bluemonday.Policy {
-	p := bluemonday.UGCPolicy()
-	p.AllowURLSchemes("http", "https", "mailto", "tel")
-	p.AllowRelativeURLs(true)
-	p.AllowElements("figure", "figcaption", "mark", "small", "time", "details", "summary", "section", "article", "header", "footer", "main", "nav", "aside")
-	p.AllowAttrs("datetime").OnElements("time")
-	p.AllowAttrs("open").OnElements("details")
-
-	return p
-}()
-
-// SanitizeHTML drops everything off the safe baseline; input over 1 MB is cut first.
-func SanitizeHTML(input string) string {
-	if len(input) > maxSanitizeBytes {
-		input = input[:maxSanitizeBytes]
-		for !utf8.ValidString(input) {
-			input = input[:len(input)-1]
-		}
-	}
-
-	return htmlPolicy.Sanitize(input)
 }
 
 // MarkdownBlock is Markdown rendered to HTML server-side, shipped as displayHtml.
@@ -122,16 +92,12 @@ func (m *MarkdownBlock) AllowHTML() *MarkdownBlock {
 
 // Wire implements Node.
 func (m *MarkdownBlock) Wire(ctx *Ctx) (any, error) {
-	var options []goldmark.Option
-	if m.allowHTML {
-		options = append(options, goldmark.WithRendererOptions(html.WithUnsafe()))
-	}
-	var buf bytes.Buffer
-	if err := goldmark.New(options...).Convert([]byte(m.source), &buf); err != nil {
+	content, err := markup.MarkdownHTML(m.source, m.allowHTML)
+	if err != nil {
 		return nil, err
 	}
 
-	return newNode("displayHtml", map[string]any{"html": buf.String()}, "", nil).Wire(ctx)
+	return newNode("displayHtml", map[string]any{"html": content}, "", nil).Wire(ctx)
 }
 
 // AlertBlock is an inline alert/callout; HiddenIf shows it only for some form state.

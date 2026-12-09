@@ -1,9 +1,0 @@
-{
-  "id": "i18n",
-  "name": "Internationalization",
-  "description": "Localized messages and language catalogs.",
-  "icon": "lucide:languages",
-  "status": "beta",
-  "layer": 0,
-  "since": "0.3.0"
-}

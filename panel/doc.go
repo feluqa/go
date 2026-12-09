@@ -23,7 +23,7 @@
 // # Panels and pages
 //
 // A [Panel] is one panel area under a URL prefix: its pages, its sign-in
-// (User, LoginPath, Logout, Gates), its locales and its shell (navigation,
+// (User, auth flows, Logout, Gates), its locales and its shell (navigation,
 // brand, appearance). The host owns authentication: the panel only reads the
 // signed-in user through Panel.User.
 //
@@ -50,7 +50,7 @@
 // built, and OnSubmit receives the validated input as F. A handler returns an
 // actions.Outcome: an actions.Effects sequence or an actions.Redirect,
 // or nil. Rules only the host can check, such as unique and exists, come from
-// Panel.HostRules ([DatabaseHostRules] for a SQL database).
+// Panel.HostRules (with forms.DatabaseHostRules defaults for SQL databases).
 //
 // Show, hide, disable or require a field from other fields' values with
 // HiddenIf, DisabledIf and RequiredIf with conditions from the schemas package. The client

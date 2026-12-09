@@ -1,9 +1,0 @@
-{
-  "id": "mcp",
-  "name": "Model Context Protocol",
-  "description": "MCP access to Feluqa resources and operations.",
-  "icon": "lucide:bot",
-  "status": "beta",
-  "layer": 3,
-  "since": "0.3.0"
-}

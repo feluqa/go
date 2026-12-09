@@ -1,8 +1,9 @@
 # @feluqa/frontend
 
 The shared React and Inertia frontend for Feluqa implementations in Go, Rust, and other
-languages. It provides a language-neutral page runtime, UI SDK components, feature renderers,
-and one Vite plugin for compiling application pages together with Feluqa pages.
+languages. It provides a language-neutral page runtime, shared UI SDK components, and one Vite
+plugin that discovers frontend extensions from each owning Go package and compiles them with
+application pages.
 
 ## Install
 
@@ -13,6 +14,14 @@ npm install @feluqa/frontend
 The consuming app supplies React, React DOM, Inertia React, Vite, and Tailwind as peer
 dependencies. Feluqa's common UI SDK dependencies are installed with this package. Optional
 features are included only when their dependencies are available or when enabled explicitly.
+
+| Feature | Optional dependencies |
+|---|---|
+| `dates` | `react-day-picker`, `date-fns` |
+| `tables` | none |
+| `media` | none |
+| `richtext` | none |
+| `charts` | none |
 
 ## Build with Vite
 
@@ -25,10 +34,13 @@ export default defineConfig({
 })
 ```
 
-Run `vite` or `vite build` from the application root. App pages override module pages, which
-override built-in Feluqa pages with the same component name. Module pages are authored in their
-own language package under `modules/<name>/frontend/pages/` and included in the npm package when
-Feluqa is packed.
+Run `vite` or `vite build` from the application root. App pages override enabled module pages,
+which override package-owned Feluqa pages with the same component name. Go packages keep their
+own pages, components, blocks, templates, feature renderers, hooks, and styles under
+`<package>/frontend/`; for example, auth pages live in `auth/frontend/pages/` and table renderers
+in `tables/frontend/features/`. Each Go package's root `package.json` holds standard npm metadata
+and one nested `feluqa` object for its catalog data. Prepack discovers and includes these sources
+under `dist/packages/`.
 
 The Vite plugin does not require Go. When the app root contains `go.mod`, it also checks that the
 Go module version matches this package version; other language implementations use the same

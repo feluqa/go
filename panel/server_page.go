@@ -10,6 +10,7 @@ import (
 	"sort"
 	"strings"
 
+	"go.laravel.com/auth"
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/web"
@@ -865,8 +866,8 @@ func (p *Panel) fallback(r *web.Request, path string) *web.Response {
 		return jsonStatus(http.StatusNotFound, "Not found")
 	}
 	if path == "" {
-		if p.LoginPath != "" && p.user(r) == nil {
-			return redirectVisit(p.LoginPath)
+		if p.loginPath() != "" && p.user(r) == nil {
+			return redirectVisit(p.loginPath())
 		}
 		if home := strings.Trim(p.Home, "/"); home != "" {
 			return redirectVisit(p.prefix() + "/" + home)
@@ -906,9 +907,13 @@ func (p *Panel) panelRoute(r *web.Request, path string) *web.Response {
 			if err := p.Logout(r); err != nil {
 				return web.Fail(err)
 			}
+		} else if p.authConfig != nil {
+			if err := auth.Logout(r); err != nil {
+				return web.Fail(err)
+			}
 		}
 
-		return redirectVisit(fallbackTo(p.LoginPath, p.prefix()+"/"))
+		return redirectVisit(fallbackTo(p.loginPath(), p.prefix()+"/"))
 	case "locale":
 		return p.switchLocale(r)
 	}

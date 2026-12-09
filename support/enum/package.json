@@ -1,0 +1,17 @@
+{
+  "name": "@feluqa/support-enum",
+  "version": "0.3.0",
+  "description": "Labels and colors for common enumerated values.",
+  "license": "EPL-2.0",
+  "private": true,
+  "feluqa": {
+    "id": "support/enum",
+    "icon": "lucide:list-checks",
+    "status": "beta",
+    "layer": 0,
+    "since": "0.3.0",
+    "dependsOn": [],
+    "frontendFeatures": [],
+    "title": "Enums"
+  }
+}

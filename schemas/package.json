@@ -1,0 +1,17 @@
+{
+  "name": "@feluqa/schemas",
+  "version": "0.3.0",
+  "description": "Declarative conditions and shared page schema values.",
+  "license": "EPL-2.0",
+  "private": true,
+  "feluqa": {
+    "id": "schemas",
+    "icon": "lucide:workflow",
+    "status": "beta",
+    "layer": 1,
+    "since": "0.3.0",
+    "dependsOn": [],
+    "frontendFeatures": [],
+    "title": "Schemas"
+  }
+}

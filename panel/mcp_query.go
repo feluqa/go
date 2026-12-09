@@ -5,28 +5,16 @@ import (
 	"slices"
 	"sort"
 	"strings"
+
+	"go.feluqa.numerimondes.com/tables"
 )
 
 // filterValueShape tells an agent what value a filter takes.
 func filterValueShape(field Field) string {
-	kind := field.FieldKind()
-	switch {
-	case field.core().Filter() != nil:
+	if field.core().Filter() != nil {
 		return "custom filter: value is passed as-is to the page's closure"
-	case slices.Contains(likeKinds, kind):
-		return "string, matched as a substring"
-	case slices.Contains(equalityKinds, kind):
-		return "exact value, or an array of values a row matches any of"
 	}
-	shapes := map[string]string{
-		"boolean": "boolean", "tags": "array of values, a row matches any of them",
-		"in": "array of values, a row matches any of them", "daterange": `{"from": "Y-m-d", "to": "Y-m-d"}, either bound optional`,
-	}
-	if shape, ok := shapes[kind]; ok {
-		return shape
-	}
-
-	return fmt.Sprintf("unsupported kind %q", kind)
+	return tables.FilterValueShape(field.FieldKind())
 }
 
 // describeTable is search()'s description of a table; sortable includes the default-sort field.

@@ -1,9 +1,0 @@
-{
-  "id": "permissions",
-  "name": "Permissions",
-  "description": "Permission services for Feluqa applications.",
-  "icon": "lucide:shield-check",
-  "status": "beta",
-  "layer": 0,
-  "since": "0.3.0"
-}

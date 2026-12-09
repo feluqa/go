@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	actionspkg "go.feluqa.numerimondes.com/actions"
+	authpkg "go.feluqa.numerimondes.com/auth"
 
 	panelpkg "go.feluqa.numerimondes.com/panel"
 	"go.feluqa.numerimondes.com/schemas"
@@ -14,10 +15,9 @@ import (
 // host installs the panel with panelpkg.New(panel) in bootstrap/app.go.
 func Example() {
 	panel := &panelpkg.Panel{
-		ID:        "panel",
-		Prefix:    "/panel",
-		Brand:     "My Host",
-		LoginPath: "/login",
+		ID:     "panel",
+		Prefix: "/panel",
+		Brand:  "My Host",
 		Pages: []*panelpkg.Page{{
 			Path:  "contact",
 			Title: "Contact",
@@ -32,6 +32,7 @@ func Example() {
 			},
 		}},
 	}
+	panel.Auth(authpkg.New())
 
 	fmt.Println(len(panel.Pages), panel.Pages[0].Path)
 	// Output: 1 contact

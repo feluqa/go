@@ -2,34 +2,36 @@
 
 ## Current continuation state (2026-12-09)
 
-This is the live refactor plan. Follow this status before the historical step text below.
-The user directed all ongoing work onto `main`; do not create or switch to a work branch.
-The restructure branch has been integrated into `main` at `a5dbf5b`. Continue directly on
-`main`; do not switch branches. The current progress and commit hashes are in
-`RESTRUCTURE_LOG.md`.
+This is the live refactor plan. Stay on `main`, do not create a branch or commit, and preserve
+pre-existing changes in the sibling app. Avoid repeating the full suite for each small batch; use
+focused checks and run the complete gate at Step 14. See `RESTRUCTURE_LOG.md` for current details.
 
-- Complete: Steps 0–5, Step 8 foundation, retrofit R0–R2.
-- Complete: Step 6 `support` package family. Partial: `schemas` owns conditions and rule
-  operations; `data` owns related-column/query contracts, SQL query and soft-delete drivers,
-  nested data paths, and literal substring operations; `forms` owns option values, record
-  serialization, and the rich-text state schema; `tables` owns the export contract; `actions`
-  owns action outcomes and client effects; `notifications` owns payloads, storage contracts,
-  builder, and storage implementations; `widgets` owns the stat result contract; `media`
-  owns upload sanitizing, image-conversion, library configuration, item contracts, migrations,
-  raster processing, and storage models. These are
-  partial package extractions, not completion of the full Step 6
-  mappings. Latest implementation commits are recorded in
-  `RESTRUCTURE_LOG.md`; work remains on `main`.
-- In progress: remaining Step 6 package extraction. Pending: Step 7 architecture enforcement,
-  frontend parity, sibling-app migration, Steps 9–14, and the self-review loop.
-- Required sequence from here: finish the package split below, complete frontend parity,
-  migrate the sibling app, then finish auth, modules, release tooling, documentation, final
-  verification, and self-review. Never mark completion with unchecked steps or blockers.
+- Complete: Steps 0–5, frontend build foundation, retrofit R0–R2.
+- Partial Step 6: support, schemas, data, forms, tables, actions, notifications, widgets, media,
+  MCP boundaries, and skills have begun moving to concept packages. Panel-coupled builders and
+  HTTP adapters remain; `panel/` still exceeds the 30-file architecture limit.
+- Frontend: UI SDK replaced Radix/TanStack; table, media, rich-text, charts, drag reorder, and
+  Inertia helpers are present. Auth pages are schema-driven. `@feluqa/frontend@0.3.0` is published
+  and is intended for Go, Rust, and future Feluqa backends. CRM/ERP frontend source belongs inside
+  each module's own tree. Simple sites use native HTML templates.
+- The sibling app's Vite setup and `platform` workspace/standalone mode are updated. Go discovers
+  `public/build` automatically; there is no app embed Go file or `.feluqa.dev` marker. Auth app
+  migration and the full Step 14 gate remain open.
+- New package-ownership contract: every Go package owns an npm `package.json`, using npm-standard
+  identity/version/description/license fields plus nested `feluqa` catalog metadata (`id`, display
+  `name`, icon, status, layer, release, dependencies). Remove the separate `feluqa.package.json` and avoid
+  duplicating npm-standard fields. Package-specific frontend sources live at
+  `<go-package>/frontend/{pages,components,blocks,templates,features,styles}` as needed. The
+  shared `frontend/` package owns only common UI/runtime/build tooling and discovers/aggregates
+  these extensions. The generated manifest and website `PackageCatalog` use the same metadata.
+- Remaining: finish package extraction and architecture checks; complete panel auth integration,
+  app migration, modules/release tooling/docs, final verification, and self-review. Never report
+  completion while any step or blocker remains.
 
 ### Updated package layout and extraction
 
 `panel/` is the assembly layer, not a god folder. Follow the Filament package shape: core
-concepts have their own Go packages. Extract in this order, gate and commit each concept:
+concepts have their own Go packages. Extract in this order:
 `support`, `schemas`, `data`, `forms`, `tables`, `actions`, `notifications`, `widgets`,
 `media`, `mcp`, and `agents/skills`. `panel/` keeps host/panel composition, routes, HTTP
 adapters, Inertia/frontend wiring, and package registration. Target no more than 25 non-test
@@ -40,22 +42,20 @@ over 30 non-test Go files and tests placed outside the package they test.
 
 ### Updated frontend parity
 
-The table feature uses Feluqa's typed client implementation and UI SDK controls.
-Remaining work: port or rebuild media library/upload, rich text, charts, drag reorder, and
-Inertia form/effect helpers from the audited tbtop areas, with per-file MIT headers when
-source is adapted and the full notice. Keep each feature lazy with feature-scoped dependencies
-and clear setup errors. Split `frontend/src/runtime/Renderer.tsx` into focused files. Keep
-fallback rendering only for unknown kinds. Preserve the coverage test and regenerate
-`panel/dist` through the build.
+The table, media/upload, rich-text, charts, drag reorder, and Inertia form/effect renderers are
+implemented as lazy features. UI primitives use UI SDK. `Renderer.tsx` is split by concern, and
+auth pages consume `forms.Schema`. Keep module source under `modules/<name>/frontend/`; preserve
+the renderer-coverage and Vite smoke checks, then regenerate `panel/dist` through the build.
 
 ### Sibling app migration
 
-After frontend parity, update `/home/yassine/Projects/Go/numerimondes_feluqa_new` on its
-current branch without stashing, committing, or overwriting pre-existing user changes. Use
-the single Feluqa module at v0.3.0, current `panel` and `site` APIs, `.Frontend(...)`, the
-auth builder, and the Vite plugin. Keep the app's `go.mod` free of a panels-module replace;
-use an untracked parent `go.work` for local development. Verify build, boot, panel serving,
-and an app page override, then record the migration here and in `RESTRUCTURE_LOG.md`.
+After frontend parity, update `/home/yassine/Projects/Go/numerimondes_feluqa_new` on `main`
+without stashing, committing, or overwriting pre-existing user changes. Use the single Feluqa
+module at v0.3.0, current `panel` and `site` APIs, `.Auth(...)` when integrated, and the Vite
+plugin. Keep the app's `go.mod` free of a panels-module replace; use the workspace for local
+development and make `platform` work in both workspace and standalone module mode. Go discovers
+`public/build` without app embedding code. Verify build, boot, panel serving, and an app page
+override, then record the migration here and in `RESTRUCTURE_LOG.md`.
 
 ### Verification note
 
@@ -118,15 +118,15 @@ The refactor removes this ambiguity: one canonical checked-in frontend in `front
 2. **No backward compatibility.** No shims, aliases, deprecated wrappers, re-exports, old paths. Delete, don't deprecate.
 3. **No per-step commits in this run.** Keep work on `main` and group related changes for review. Pure moves should remain mechanically identifiable in the diff.
 4. **Focused checks while editing; full gate at Step 14.** Avoid repeating the full Go/npm suites after every small change. Record any known failures and run the full Go, npm, architecture, and manifest checks together at the end.
-5. **If a gate fails**: fix it (up to 3 attempts). If still red, write the blocker under `## Blockers`, commit nothing broken, stop with a short report.
+5. **If a gate fails**: fix it (up to 3 attempts). If still red, write the blocker under `## Blockers`, leave the work uncommitted, and report the blocker without claiming completion.
 6. **Never edit compiled files** in `panel/dist/`. Regenerate them.
 7. **Never copy code** to break an import cycle (section 4).
 8. **API spellings here are illustrative; shapes are binding.** If the repo already has a public name (Discovery fact 8), keep it and log the mapping. Planned mapping: package `admin` -> `panel`; type `Admin` -> `panel.Host`; `admin.New` -> `panel.New`; `admin.From` -> `panel.From`; constructors move with their concept (`NewAction` -> `actions.NewAction`, `NewNotification` -> `notifications.NewNotification`, `NewTab/NewNode/NewEmbed` -> `schemas`, `NewCustomField` -> `forms`). Removed by design (replaced, not aliased): `Panel.LoginPath`, `Panel.Registration`, `Panel.PasswordReset` (-> `.Auth(...)`), `Client`, `DefaultClient`, `HostClient`, `Panel.ClientPlugins` (-> `.Frontend(...)` and Vite modules), `ExposeViews`, `ViewConfig`, `FrontendSource`, `frontend:build`.
-9. **Dirty working tree**: commit it first on the new branch as `chore: snapshot before restructure`. Never discard anything. Never run destructive git commands.
+9. **Dirty working tree**: stay on `main`; do not create a branch or commit in this run. Preserve all existing user changes. Never run destructive git commands.
 10. **Vendor directory**: if `vendor/` is committed, keep it consistent after every `go.mod` change (`go mod tidy && go mod vendor`); delete `panels/vendor` if it exists. `vendor/` is always excluded from greps, the architecture test, and the "admin" rule.
 11. **Output style**: no long console dumps in replies. Details go to `RESTRUCTURE_LOG.md`. Final report format: section 14.
 12. **Resumable**: append completed work under `## Progress` in `RESTRUCTURE_LOG.md`; this run does not require an intermediate commit hash. If the session restarts, read the log and continue from the first unchecked step; never redo a checked step.
-13. **Self-feedback**: after every step, before committing, run the step's own checklist in section 12 ("Verify") and write any deviation in the log. After Step 14 run the self-review loop (section 13).
+13. **Self-feedback**: after each work batch, run its checklist in section 12 ("Verify") and write any deviation in the log. After Step 14 run the self-review loop (section 13).
 
 ---
 
@@ -158,7 +158,7 @@ feluqa/
 ├── build-manifest.sh          # generates dist/feluqa.manifest*.json
 ├── go.mod / go.sum  (+ vendor/ if it was committed)   # ONE module: go.feluqa.numerimondes.com
 ├── feluqa.go                  # ONLY feluqa.Run(...). Nothing else at root.
-├── feluqa.package.json        # root package metadata (layer 6, entry point)
+├── package.json               # npm metadata + nested feluqa catalog metadata
 │
 ├── support/                   # L0: enum mime names svg text netguard
 ├── config/  i18n/  icons/  permissions/      # L0
@@ -178,7 +178,7 @@ feluqa/
 │
 ├── frontend/                  # ALL frontend source = ONE npm package (section 5)
 │   ├── package.json
-│   ├── src/{ui,runtime,fields,pages,modules}/
+│   ├── src/{ui,runtime}/       # shared frontend only
 │   ├── vite/                  # the Vite plugin (compiled to frontend/dist/vite, gitignored)
 │   └── tsconfig*.json
 │
@@ -187,7 +187,7 @@ feluqa/
 └── internal/e2e/              # architecture_test.go, kitchensink, app/ (sample app)
 ```
 
-Every Go package directory contains `doc.go`, `feluqa.package.json`, `lang/` if it has strings, tests next to the code. Packages under `internal/` are exempt from `doc.go`/metadata but inherit their parent's layer for import checks.
+Every Go package directory contains `doc.go`, `package.json` with `feluqa` catalog metadata, `lang/` if it has strings, tests next to the code, and an optional package-owned `frontend/` tree. Packages under `internal/` are exempt from `doc.go`/metadata but inherit their parent's layer for import checks.
 
 ---
 
@@ -236,16 +236,16 @@ L2  forms tables actions notifications
     widgets media auth                      imports: L0, L1, plus ONLY these L2 edges:
                                             tables->forms, actions->forms, media->forms, auth->forms
 L3  mcp                                     imports: L0-L2
-L4  panel testkit                           imports: L0-L3
+L4  panel testkit                           panel imports L0-L3; testkit imports L0-L3 + declared panel edge
 L5  modules/*                               imports: L0-L4; no module imports another except via a declared dependency
 L6  root feluqa (entry)                     imports: anything
 ```
 
-`auth` must NOT import `panel`. Core never imports `modules/*`. Third-party imports (including `go.laravel.com/...`) are unrestricted at any layer.
+`auth` must NOT import `panel`. `testkit -> panel` is declared in `testkit/package.json` because tests exercise the real HTTP surface. Core never imports `modules/*`. Third-party imports (including `go.laravel.com/...`) are unrestricted at any layer.
 
-`internal/e2e/architecture_test.go` runs `go list -json ./...` (vendor is excluded by Go), maps each package to its layer (from `feluqa.package.json`), and fails on:
+`internal/e2e/architecture_test.go` runs `go list -json ./...` (vendor is excluded by Go), maps each package to its layer (from `package.json`), and fails on:
 - any upward or forbidden import;
-- any non-`internal` package missing `doc.go` or `feluqa.package.json`;
+- any non-`internal` package missing `doc.go` or `package.json`;
 - any path or Go identifier containing `admin` (case-insensitive; scan identifiers with `go/parser`);
 - any catch-all directory named `utils`, `helpers`, `misc`, `common` (except `modules/common`).
 
@@ -273,7 +273,7 @@ L6  root feluqa (entry)                     imports: anything
 |---|---|---|
 | `panels/ui/{primitives,composites,layouts,hooks,lib,styles}/` | `frontend/src/ui/` | Move checked-in React UI source (step 3, pure `git mv`). |
 | `panels/admin/client/bundle/` | generated `panel/dist/` | Output only. Never hand-edit minified assets. |
-| TSX sources named in `bundle/.vite/manifest.json` (`../src/...`), absent from the checkout | `frontend/src/runtime/`, `frontend/src/fields/`, `frontend/src/pages/` | **Use the old manifest's file names as the target layout** (renamed to drop "admin"). Port/rebuild from `tbtop/packages/client` (MIT) adapted to the Go-emitted Inertia props, with provenance recorded. |
+| TSX sources named in `bundle/.vite/manifest.json` (`../src/...`), absent from the checkout | owning Go package's `<package>/frontend/` tree | **Use the old manifest's file names as the target layout** (renamed to drop "admin"); place each page, feature, and renderer beside its Go concept. Port/rebuild from `tbtop/packages/client` (MIT) adapted to the Go-emitted Inertia props, with provenance recorded. |
 | `bundle/importmap.json`, `shared-*` chunks | none | Removed after the unified build passes. |
 
 **Provenance / license (MIT)**: any code reused from `tbtop` keeps its copyright and MIT notice. Add `THIRD_PARTY_NOTICES.md` (tbtop copyright + full MIT text) and a header comment `// Adapted from @tbtop/inertia-admin (MIT), see THIRD_PARTY_NOTICES.md` on every adapted file. Record in `RESTRUCTURE_LOG.md` a `## tbtop parity map` table: tbtop source area -> Feluqa file -> status (`ported`, `rebuilt`, `n/a`, `missing`) -> notes.
@@ -426,7 +426,7 @@ Translations: `auth/lang/{en,uk}.json`; every user-facing string goes through `i
 
 ## 7. AUTH PAGES (React, built from scratch)
 
-Location `frontend/src/pages/auth/`. Built only from `src/ui` primitives (`form`, `input`, `input-otp`, `button`, `card`, `alert`, `label`) and composites (`password-input`).
+Location `auth/frontend/pages/`. Built only from shared `frontend/src/ui` primitives (`form`, `input`, `input-otp`, `button`, `card`, `alert`, `label`) and composites (`password-input`).
 
 - `AuthLayout.tsx`: centered card, logo slot, locale switcher, dark mode.
 - `SchemaForm.tsx`: renders a serialized `forms.Schema` (text, email, password, tel, checkbox, select) with server errors.
@@ -463,7 +463,7 @@ type Plugin interface {
 }
 ```
 
-`modules/crm` and `modules/erp` each expose `func Plugin() panel.Plugin`; each module owns its frontend under `modules/<name>/frontend/`, bundled only when listed in `feluqa({ modules: [...] })`. The npm prepack includes generated copies of these canonical sources under `dist/modules/`; no module components are authored under `frontend/src/modules`. Shared primitives (Money, Address, Party, Tax) go in `modules/common`. **Empty skeletons only** (`doc.go`, `feluqa.package.json` with declared dependencies, `Plugin()` stub, empty frontend folder with a README line). No business logic.
+`modules/crm` and `modules/erp` each expose `func Plugin() panel.Plugin`; each module owns its frontend under `modules/<name>/frontend/`, bundled only when listed in `feluqa({ modules: [...] })`. The npm prepack includes generated copies of these canonical sources under `dist/packages/modules/<name>/frontend/`; no module components are authored under `frontend/src/modules`. Shared primitives (Money, Address, Party, Tax) go in `modules/common`. **Empty skeletons only** (`doc.go`, package `package.json` with nested `feluqa` metadata, `Plugin()` stub, empty frontend folder with a README line). No business logic.
 
 ---
 
@@ -495,11 +495,20 @@ Outputs (in `dist/`, deterministic: commit date only, no wall-clock time):
 - `feluqa.manifest.json`: schema version; Feluqa version/commit/dirty; Laravel for Go version (go.mod) + series; npm name/version; Go toolchain; **packages** (id, name, description, icon, status, layer, import path, dir, internal deps); **external Go dependencies**; optional dependency graph; frontend deps (regular + optional peers) and bundle hash; pointer to the timeline.
 - `feluqa.manifest.timeline.json`: all releases newest first, with notes, images (copied to `dist/timeline-assets/<version>/`), content digest per release. **Append-only**: with `PREVIOUS_TIMELINE=<published file>` the script fails if a published release disappeared or changed.
 
-Per-package `feluqa.package.json` (website icon comes from `icon`, using `icons/` sets):
+Per-package `package.json` (npm fields stay at the top level; Feluqa catalog metadata is nested):
 
 ```json
-{ "id": "forms", "name": "Forms", "description": "Field types, validation and decoding.",
-  "icon": "lucide:text-cursor-input", "status": "beta", "layer": 2, "since": "0.3.0" }
+{
+  "name": "@feluqa/forms",
+  "version": "0.3.0",
+  "description": "Field types, validation and decoding.",
+  "license": "EPL-2.0",
+  "private": true,
+  "feluqa": {
+    "id": "forms", "name": "Forms", "icon": "lucide:text-cursor-input",
+    "status": "beta", "layer": 2, "since": "0.3.0", "dependsOn": []
+  }
+}
 ```
 
 `status` is `stable | beta | experimental`. Give every package a sensible lucide icon. Modules also declare `"dependsOn": []`.
@@ -562,7 +571,7 @@ DIRTY=0; [[ -n "$(git status --porcelain)" ]] && DIRTY=1
 while IFS= read -r -d '' f; do
   dir="$(dirname "$f")"; dir="${dir#./}"
   jq --arg dir "$dir" '. + {dir: $dir}' "$f"
-done < <(find . -name feluqa.package.json -not -path '*/node_modules/*' -not -path './vendor/*' -print0) \
+done < <(find . -name package.json -not -path '*/node_modules/*' -not -path './vendor/*' -print0) \
   | jq -s '.' > "$TMP/meta.json"
 
 go list -json ./... | jq -s --arg mod "$MODULE" --arg root "$ROOT" --slurpfile metafile "$TMP/meta.json" '
@@ -571,17 +580,18 @@ go list -json ./... | jq -s --arg mod "$MODULE" --arg root "$ROOT" --slurpfile m
   | map(
       (if .Dir == $root then "." else (.Dir | ltrimstr($root + "/")) end) as $dir
       | ($byDir[$dir] // {}) as $m
+      | ($m.feluqa // {}) as $f
       | {
-          id: $m.id, name: $m.name, description: $m.description, icon: $m.icon,
-          status: $m.status, layer: $m.layer, since: $m.since,
+          id: $f.id, name: $f.name, description: ($m.description // ""), icon: $f.icon,
+          status: $f.status, layer: $f.layer, since: $f.since,
           importPath: .ImportPath, dir: $dir, goName: .Name, doc: (.Doc // ""),
-          dependsOn: ([(.Imports // [])[] | select(startswith($mod))] | unique)
+          dependsOn: ($f.dependsOn // [])
         }
     )
   | sort_by(.importPath)' > "$TMP/packages.json"
 
-MISSING="$(jq -r '.[] | select(.id == null) | .importPath' "$TMP/packages.json")"
-[[ -z "$MISSING" ]] || { echo "$MISSING" >&2; fail "packages above lack feluqa.package.json"; }
+MISSING="$(jq -r '.[] | select(.id == null or .name == null or .description == null or .icon == null or .status == null or .layer == null or .since == null) | .importPath' "$TMP/packages.json")"
+[[ -z "$MISSING" ]] || { echo "$MISSING" >&2; fail "packages above lack package.json"; }
 
 # ---- Go dependencies -------------------------------------------------------
 go list -m -json all | jq -s '[.[] | select(.Main != true)
@@ -662,7 +672,7 @@ The website (`https://go.feluqa.numerimondes.com/`) consumes `feluqa.manifest.js
 
 `Makefile` targets: `web` (build `panel/dist`), `package` (build the Vite plugin), `manifest` (`./build-manifest.sh`), `test` (`go build/vet/test` + `npm --prefix frontend run typecheck`), `sync` (`npm --prefix frontend pkg set version=$(jq -r .version feluqa.json)`), `check` (`sync`, `test`, `web`, `git diff --exit-code panel/dist`, `manifest`).
 
-`docs/releasing.md`: edit `feluqa.json` -> `make sync` -> write `releases/vX.Y.0/` -> `make check` -> tag `vX.Y.Z` -> `npm publish` from `frontend/` (manual, out of scope).
+`docs/releasing.md`: edit `feluqa.json` -> `make sync` -> write `releases/vX.Y.0/` -> `make check` -> tag `vX.Y.Z` -> publish the matching npm package. `@feluqa/frontend@0.3.0` is already published.
 
 ---
 
@@ -686,13 +696,13 @@ Never edit `panel/dist/`. Never run destructive git commands. One task = one com
 2. Layering: L0 support config i18n icons permissions; L1 schemas data; L2 forms tables actions notifications widgets media auth; L3 mcp; L4 panel testkit; L5 modules. A package imports only lower layers, plus the L2 edges tables->forms, actions->forms, media->forms, auth->forms. internal/e2e/architecture_test.go enforces this.
 3. Naming: the word "admin" is forbidden in identifiers, paths, routes and component names. Use "panel".
 4. File size: aim under 400 lines. One concept per file; the file name is the concept (field_text.go).
-5. Every Go package has doc.go and feluqa.package.json. New package = both files in the same commit.
+5. Every Go package has doc.go and package.json. New package = both files in the same commit.
 6. No backward compatibility: no shims, aliases, deprecated wrappers, old-path re-exports. Delete, don't deprecate.
 7. Moves and edits never share a commit. Moves use git mv. Import rewrites are mechanical and verified.
 8. Every commit passes: go build ./... && go vet ./... && go test ./...
 9. Frontend: edit frontend/ only. panel/dist is generated (make web). Pages are resolved app first, then module, then Feluqa, under the namespace feluqa/<package>/<Page>. There is ONE npm package and ONE build; never add a second build pipeline or an importmap.
 10. Auth customization goes through auth.Flow / auth.Step / auth.Verifier. Never hard-code an auth page or field in panel/.
-11. core never imports modules/*. Modules never import each other without a declared dependency in their feluqa.package.json.
+11. core never imports modules/*. Modules never import each other without a declared dependency in their package.json.
 12. Versions: edit only feluqa.json, then run make sync. Never hand-edit dist/ or the manifest. Minor/major releases require releases/vX.Y.0/ with notes.
 13. Tests live next to the code; cross-package tests live in internal/e2e.
 14. Import cycle: move the shared type down a layer or define an interface in the lower package. Never duplicate code.
@@ -762,7 +772,7 @@ Portions adapted from `@tbtop/inertia-admin` are documented in THIRD_PARTY_NOTIC
 **Step 0: Baseline (only `RESTRUCTURE_LOG.md` is created).**
 Create `RESTRUCTURE_LOG.md` with `## Progress`, `## Decisions`, `## Blockers`, `## Notes`, `## tbtop parity map`. DISCOVERY facts above are already known: do not re-investigate. Record the known baseline: root green; `panels` `go test` red with `feluqa::layouts.simple-page` (run `go test ./... 2>&1 | grep -E '^(--- FAIL|FAIL)'` in `panels/` and store the list of failing test names under `## Notes` as the baseline set). Verify: log file exists.
 
-**Step 1: Safety.** `git switch -c restructure/v0.3`; commit any dirty tree as `chore: snapshot before restructure`; `git tag pre-restructure`.
+**Step 1: Safety.** Stay on `main`. Do not create a branch, commit, or tag in this run. Preserve existing worktree changes.
 
 **Step 2: Single module.** Merge `panels/go.mod` requirements into root `go.mod` (`nativewebp`, `regexp2`, `bluemonday`, `jsonschema/v6`, `goldmark`, `x/image`; drop the self `require`/`replace` of Feluqa), delete `panels/go.mod`, `panels/go.sum`, `panels/vendor` if any, rewrite import paths from `.../panels/...` to the root module, `go mod tidy` (+ `go mod vendor` if `vendor/` is committed). Gate = no new failure versus baseline.
 
@@ -772,14 +782,14 @@ Create `RESTRUCTURE_LOG.md` with `## Progress`, `## Decisions`, `## Blockers`, `
 
 **Step 5: Remove "admin".** `grep -rniI admin .` excluding `vendor`, `node_modules`, `icons/`, `releases/`, `panel/dist` (regenerated in step 8), `LICENSE`, `THIRD_PARTY_NOTICES.md`, `RULES.md`, `AGENTS.md`, `RESTRUCTURE_LOG.md`, `DISCOVERY.md`. Mechanical, word-boundary-aware rename in this order: Go identifiers (use `gofmt -r` or `gopls rename`, never blind `sed` on identifiers inside vendored/third-party text), then paths, strings, comments, JSON keys, TSX/HTML. Apply the mapping in rule 0.8 (`Admin` -> `Host`, `AdminErrorPage` -> `ErrorPage`, skill `feluqa-admin` -> `feluqa-panel`, role names -> `owner`). Default route prefix per A5. Gate: grep empty, then build/vet/test.
 
-**Step 6: Extract packages bottom-up, one package per commit**, in order: `support`, `schemas`, `data`, `forms`, `tables`, `actions`, `notifications`, `widgets`, `media`, `mcp`. For each: `git mv` per section 3 (commit), then fix package names/imports, apply the Cycle procedure, add `doc.go` + `feluqa.package.json`, split `lang/*.json` keys into `<pkg>/lang/` (commit). Third-party imports move with their code. Gate after each.
+**Step 6: Extract packages bottom-up**, in order: `support`, `schemas`, `data`, `forms`, `tables`, `actions`, `notifications`, `widgets`, `media`, `mcp`. For each: move files, fix package names/imports, apply the Cycle procedure, add `doc.go` + `package.json`, and split `lang/*.json` keys into `<pkg>/lang/`. Keep moves mechanically identifiable. Third-party imports move with their code. Run focused checks during extraction and the full gate at Step 14.
 
 **Step 7: Architecture test.** Add `internal/e2e/architecture_test.go` (section 4), including the layer assignment for `site`, `agents/skills` and the root package. Fix every violation. Gate.
 
-**Step 8: Unified frontend build (sub-steps, each its own commit and gate).**
+**Step 8: Unified frontend build (sub-steps, focused checks; no commits in this run).**
 - **8a** workspace + `frontend/package.json` (merge `panels/ui` deps, apply the dependency boundaries of section 5, real peer ranges), tsconfigs, `.gitignore`, `.gitattributes`.
 - **8b** Vite plugin (`frontend/vite/`), runtime (`createFeluqaApp`, app-first resolver, virtual registry from a filesystem scan), `vite/standalone.config.ts`, `Makefile` `web`/`package`.
-- **8c** Renderer/fields/pages port: audit `../tbtop/packages/client` against the old bundle manifest; port/rebuild in feature batches (app shell + registry, structure/table, field renderers, Inertia form/effect/data helpers, media/upload, theme styles), one commit per batch, headers + `THIRD_PARTY_NOTICES.md`, `## tbtop parity map` filled, unsupported types use a visible fallback renderer. Add the parity tests from section 5 (Go dumps emitted types; TS test checks renderer coverage).
+- **8c** Renderer/fields/pages port: audit `../tbtop/packages/client` against the old bundle manifest; port/rebuild in feature batches (app shell + registry, structure/table, field renderers, Inertia form/effect/data helpers, media/upload, theme styles), headers + `THIRD_PARTY_NOTICES.md`, `## tbtop parity map` filled, unsupported types use a visible fallback renderer. Add the parity tests from section 5 (Go dumps emitted types; TS test checks renderer coverage).
 - **8d** Go side: `panel.Frontend(...)` with the three modes, rewrite `client.go`/`client_root.go` to use the Vite manifest, delete `Client`, `DefaultClient`, `HostClient`, `ClientPlugins`.
 - **8e** Sample app `internal/e2e/app/` + smoke test: `vite build` succeeds and a same-named app page overrides a Feluqa page; test that the version lock fires on mismatch.
 - **8f** Delete `frontend/_old/`, importmap, `shared-*`; run `make web` to regenerate `panel/dist`.
@@ -791,22 +801,22 @@ Do not import `@tbtop/inertia-admin`. Gate: `make web` succeeds, then build/vet/
 
 **Step 11: Plugin contract + module skeletons.** Section 8. Gate + architecture test.
 
-**Step 12: Versioning and releases.** `feluqa.json` (A1-A3), `releases/v0.3.0/` (`release.json`, `notes.md` describing this restructuring as **breaking**: every Go import path, package `admin` -> `panel`, single module, the npm package, the Vite-based build, removed `Client`/`ClientPlugins`/`ExposeViews`/`frontend:build`, the new auth package and `.Auth()` option), `build-manifest.sh` (`chmod +x`), `Makefile`, `docs/releasing.md`. `make sync`, then `./build-manifest.sh`. Gate: script exits 0, every package listed, none missing metadata.
+**Step 12: Versioning and releases.** `feluqa.json` (A1-A3), `releases/v0.3.0/` (`release.json`, `notes.md` describing this restructuring as **breaking**: every Go import path, package `admin` -> `panel`, single module, the npm package, the Vite-based build, removed `Client`/`ClientPlugins`/`ExposeViews`/`frontend:build`, the new auth package and `.Auth()` option), `build-manifest.sh` (`chmod +x`), `Makefile`, `docs/releasing.md`. `make sync`, then `./build-manifest.sh`. Gate: script exits 0, every package listed, none missing metadata. The first npm publication of `@feluqa/frontend@0.3.0` has already been completed and verified; do not publish a second time in this step.
 
 **Step 13: Docs and rules.** `AGENTS.md`, `RULES.md` (section 10), `docs/architecture.md` (tree, layers, rationale from section 1), replace `README.md` (section 11), fold `docs/README.en.md` and `docs/views.md` into `docs/` pages, point `agents/skills/feluqa-panel/SKILL.md` to `RULES.md`. Add `docs/custom-auth.md` and `docs/frontend-build.md` (include the feature/optional-dependency table and the three Go frontend modes).
 
-**Step 14: Final verification.** Full build/vet/test; `npm --prefix frontend run typecheck`; `make check`; architecture test green; admin-grep empty (same exclusions as Step 5 **except `panel/dist`, which must now be clean too**); `go list ./...` matches the target layout; `git status` clean.
+**Step 14: Final verification.** Full build/vet/test; `npm --prefix frontend run typecheck`; `make check`; architecture test green; admin-grep empty (same exclusions as Step 5 **except `panel/dist`, which must now be clean too**); `go list ./...` matches the target layout; verify the worktree contains only intentional restructuring changes and preserved user changes. No commits in this run.
 
 ---
 
 ## 13. SELF-REVIEW LOOP (run after Step 14, up to 3 iterations)
 
-Check each item; fix what fails with a new commit `restructure(review): <summary>`; stop when all pass or after 3 iterations (then list leftovers under `## Blockers`):
+Check each item; fix what fails in the shared worktree; stop when all pass or after 3 iterations (then list leftovers under `## Blockers`):
 
 1. No `admin` anywhere outside the exclusion list (including `panel/dist`).
 2. No file named or package named `utils|helpers|misc|common` except `modules/common`; no file over ~400 lines without a logged reason.
 3. No leftover of: `panels/`, `frontend/_old/`, `importmap`, `shared-`, `ExposeViews`, `ClientPlugins`, `HostClient`, `DefaultClient`, `auth_pages`, `@feluqa/inertia-admin`, `@tbtop/inertia-admin` as a dependency (mentions in `THIRD_PARTY_NOTICES.md`, comments and the log are fine).
-4. Every Go package has `doc.go` + `feluqa.package.json`; `./build-manifest.sh` lists them all.
+4. Every Go package has `doc.go` + `package.json`; `./build-manifest.sh` lists them all.
 5. Every public name in Discovery fact 8 is either kept (possibly in its new package) or mapped in `## Decisions`.
 6. Every security requirement in section 6 has a test that fails if the behavior is removed.
 7. The parity map has no unexplained `missing`; the renderer coverage test is green.

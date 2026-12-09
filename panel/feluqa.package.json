@@ -1,9 +1,0 @@
-{
-  "id": "panel",
-  "name": "Panel",
-  "description": "Panel assembly, routing, HTTP handlers and Inertia integration.",
-  "icon": "lucide:panels-top-left",
-  "status": "beta",
-  "layer": 4,
-  "since": "0.3.0"
-}

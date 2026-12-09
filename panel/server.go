@@ -79,6 +79,18 @@ func invalid(errs formspkg.ValidationErrors) error {
 
 func (p *Panel) prefix() string { return strings.TrimRight(p.Prefix, "/") }
 
+func (p *Panel) loginPath() string {
+	if p.authConfig == nil {
+		return ""
+	}
+	for _, flow := range p.authConfig.Flows() {
+		if flow.ID() == "login" {
+			return p.pageURL(flow.Path())
+		}
+	}
+	return ""
+}
+
 func (p *Panel) id() string {
 	if p.ID == "" {
 		return "panel"
@@ -128,6 +140,9 @@ func (p *Panel) owner(r *web.Request, path string) *Page {
 
 func (p *Panel) serve(r *web.Request, path string) *web.Response {
 	if res := p.gate(r, path); res != nil {
+		return res
+	}
+	if res := p.authRoute(r, path); res != nil {
 		return res
 	}
 	if res := p.panelRoute(r, path); res != nil {
@@ -188,7 +203,7 @@ func (p *Panel) denyGuest(r *web.Request, page *Page, jsonOnly bool) *web.Respon
 	if page.Public || p.user(r) != nil {
 		return nil
 	}
-	if p.LoginPath == "" {
+	if p.loginPath() == "" {
 		if p.AllowGuests {
 			return nil
 		}
@@ -200,7 +215,7 @@ func (p *Panel) denyGuest(r *web.Request, page *Page, jsonOnly bool) *web.Respon
 	}
 	rememberIntended(r, jsonOnly)
 
-	return redirectVisit(p.LoginPath)
+	return redirectVisit(p.loginPath())
 }
 
 // intendedKey is where Laravel (and laravel-go's auth) keep the URL a guest

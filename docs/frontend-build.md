@@ -26,10 +26,13 @@ export default defineConfig({
 ```
 
 Run `npm run build` from the app root. App pages take precedence over an enabled module page,
-which takes precedence over a Feluqa page with the same component name. In this Go repository,
-module pages, components, hooks, and styles live together under `modules/<name>/frontend/`; the
-npm package prepack copies those canonical files into its generated `dist/modules/` tree. No
-CRM/ERP source is authored under `frontend/src/modules/`.
+which takes precedence over a package-owned Feluqa page with the same component name. In this Go
+repository, each Go package owns its extensions under `<package>/frontend/` (for example,
+`auth/frontend/pages`, `tables/frontend/features`, and `media/frontend/components`). CRM and ERP
+own `modules/<name>/frontend/`. The root `package.json` in each Go package contains standard npm
+metadata and one `feluqa` object for catalog fields. The shared frontend prepack discovers these
+directories and copies them to generated `dist/packages/`; no package-specific UI is authored in
+`frontend/src/pages` or `frontend/src/modules`.
 
 When the app root contains a Go `go.mod`, the plugin checks that its Feluqa Go version matches the
 npm package. Other language implementations use the same plugin and runtime without a Go
@@ -48,6 +51,23 @@ the same Vite manifest from their own HTTP runtime.
 
 This compatibility is a protocol contract, not a claim that every language adapter has already
 been implemented in this repository.
+
+## Optional frontend features
+
+The plugin scans package-owned `frontend/features/` directories and lazy-loads their chunks. By
+default it enables available features; pass `features` to select a set explicitly. A feature with missing
+optional peers fails with an install message when explicitly selected.
+
+| Feature | Optional dependencies | Notes |
+|---|---|---|
+| `dates` | `react-day-picker`, `date-fns` | Calendar/date-picker UI. |
+| `tables` | none | Sorting, search, pagination, row and bulk actions, and reorder use Feluqa's table renderer and UI SDK controls. |
+| `media` | none | Media browser and upload field. |
+| `richtext` | none | Rich-text display and editor for the serialized Feluqa shape. |
+| `charts` | none | Native SVG renderer for the supported chart shapes. |
+
+React, React DOM, Inertia React, Vite and Tailwind are required peers shared by the app and Feluqa;
+UI SDK and small shell dependencies ship with `@feluqa/frontend`.
 
 ## Go asset handling
 
@@ -80,6 +100,6 @@ npm publish --access public
 The npm account must own or be a member of the `@feluqa` scope. npm requires public access
 to be explicit on the first publication of a scoped package; direct publishing also requires
 account two-factor authentication or an eligible granular token. The package `prepack` builds the
-Vite plugin and includes canonical module frontend files. Inspect the dry-run package contents
+Vite plugin and includes canonical package-owned frontend files. Inspect the dry-run package contents
 before publishing. Published name/version pairs cannot be reused, so use a new version for each
 release.

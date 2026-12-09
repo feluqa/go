@@ -3,6 +3,7 @@ package panel_test
 import (
 	"testing"
 
+	authpkg "go.feluqa.numerimondes.com/auth"
 	panelpkg "go.feluqa.numerimondes.com/panel"
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
@@ -19,7 +20,7 @@ import (
 func TestAGuestReturnsToThePageTheyOpened(t *testing.T) {
 	panel := postsPanel()
 	panel.AllowGuests = false
-	panel.LoginPath = "/login"
+	panel.Auth(authpkg.New())
 	panel.User = func(*web.Request) any { return nil }
 	client := laraveltest.New(t, laravel.Options{
 		Packages: []laravel.Package{panelpkg.New(panel)},
@@ -31,7 +32,7 @@ func TestAGuestReturnsToThePageTheyOpened(t *testing.T) {
 		}},
 	}, laraveltest.Env(map[string]string{"SESSION_DRIVER": "memory", "INERTIA_SSR": "false"})).WithoutRedirects()
 
-	client.Get("/panel/posts/7/edit").AssertRedirect("/login")
+	client.Get("/panel/posts/7/edit").AssertRedirect("/panel/login")
 	client.Get("/signed-in").AssertRedirectContains("/panel/posts/7/edit")
 
 	client.GetJSON("/panel/posts/data/posts").AssertUnauthorized()

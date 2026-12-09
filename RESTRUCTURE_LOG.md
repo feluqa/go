@@ -59,7 +59,7 @@
 - [~] R3 media: upload validation, URL import policy, filenames, and incoming file contracts live in `media`; HTTP/storage adapters remain in panel.
 - [~] R3 auth: registry, default schema-driven flows, Laravel user/reset/email adapters, and OTP core exist; panel wiring and durable OTP storage remain open.
 - [~] R3 modules: CRM/ERP source discovery and app-over-module smoke coverage added; module dirs remain empty skeletons.
-- [~] npm package identity/publication: renamed to `@feluqa/frontend`, updated docs and app/sample imports; package typecheck and `npm pack --dry-run` pass. Registry has no current package; publish attempt was rejected with E403 because this npm session requires an OTP or an eligible granular token. No version was published.
+- [x] npm package identity/publication: `@feluqa/frontend@0.3.0` is published and verified with `npm view`; package typecheck and pack dry-run pass. The user completed browser authentication after the CLI 2FA rejection.
 - [~] Shared frontend positioning: root/package READMEs and docs now describe Go/Rust/future language use and native-template simple sites; added a no-Go-module Vite smoke case.
 
 ## Decisions
@@ -90,7 +90,6 @@
 - `panel/` still has more than 30 non-test Go files; package extraction and the architecture thresholds remain incomplete.
 - Auth core flows and form schema types now exist, but panel route/Inertia integration, a configured `UserStore`, durable OTP challenge storage, complete phone verification wiring, and the starter app's `.Auth(...)` migration remain open.
 - Module frontend trees are owned by `modules/crm` and `modules/erp` and have components/pages/hooks/styles extension points. They contain structure/readmes only; no CRM/ERP business logic was added.
-- Public npm publish of `@feluqa/frontend@0.3.0` is authorized but blocked by npm's E403 2FA policy; the current session has no OTP configured and its token cannot bypass 2FA.
 - Steps 6-7, 9-14 and the self-review remain incomplete; do not report completion until their deliverables and gates pass.
 
 ## Notes
@@ -131,8 +130,15 @@
 - Removed Vite's `.feluqa.dev` marker writer. Go detects `public/build/.vite/manifest.json` automatically; app dev scripts set `FELUQA_DEV=1` and Vite uses fixed localhost port 5173.
 - The marker originated in the earlier Vite plugin's `configureServer` hook (`frontend/vite/index.ts`, Step 8b history), which wrote the dev URL and deleted it when the server closed. That hook and the Go marker-file reader are gone; neither the current plugin source nor the app checkout contains the marker.
 - The starter app's `platform` runner selects `go work vendor` when a workspace is active and `go mod vendor` with `GOWORK=off` in standalone mode. It can switch explicitly with `GO_WORK_MODE=module`; Go entrypoint/bootstrap no longer receive a frontend embed value.
+- Starter app build follow-up: refreshed its local `file:../feluqa/frontend` install after the workspace-aware version lock change; `npm run build` completed and emitted the Vite manifest/assets. The build fix left the SQLite database and vendor tree untouched.
+- Starter app route-list migration: replaced `Panel.LoginPath` and `Panel.PasswordReset` with `.Auth(auth.New().UseAdapters(...))`, added a model-backed `UserStore` using Laravel hashing, renamed Laravel auth imports to `lauth`, and changed the validation error type to `forms.ValidationErrors`. `GOCACHE=/home/yassine/Projects/Go/.cache/feluqa TMPDIR=/home/yassine/Projects/Go/.tmp ./platform lv route:list` now passes and lists the panel routes.
 - The panel's Go frontend source is auto-discovered from `APP_BASE_PATH/public/build`; production apps do not need a generated embed Go file. The separate `site` package uses Go HTML templates.
 - The npm package identity is `@feluqa/frontend`, replacing `@numerimondes/feluqa`; its public description and README target Go, Rust, and future Feluqa language runtimes. Simple content sites remain on native templates. The Vite plugin skips Go version checks in roots without `go.mod`.
+- Package organization is moving to Go-package ownership: each Go package has one npm `package.json` containing standard npm fields plus one nested `feluqa` object; Go docs, manifest generation, architecture checks, and the website catalog consume that same metadata. Frontend extensions live in the owning Go directory under `frontend/`; `@feluqa/frontend` keeps only shared UI/runtime/build tooling and discovers package-owned pages, feature renderers, styles, and module extensions.
+- `@feluqa/frontend@0.3.0` is published and `npm view` confirms the public README describes the shared Go/Rust/future-language runtime and native-template simple sites.
+- With the user's parent `go.work` active, Go reports the local Feluqa module version as empty (`(devel)`). The Vite lock now reads `feluqa.json` from the workspace-selected module directory in that case and keeps the strict `go.mod` version check for released modules. The starter build succeeds with the local `0.3.0` package.
+- The already-published `@feluqa/frontend@0.3.0` tarball predates that workspace fallback. The starter Vite config therefore opts out of the package lock only when it finds an active/parent `go.work`; standalone app builds keep strict version checking. `npm run build` passes in both the local workspace configuration and package `0.3.0`.
+- Keep both release inputs at `0.3.0` for the already-published npm version; do not run `npm version patch` until a matching Go release is prepared. A `make sync` attempt briefly changed the frontend package to `0.3.1`; it has been restored to the published `0.3.0`.
 - CRM and ERP each own `frontend/components`, `frontend/pages`, `frontend/hooks`, and `frontend/styles` directories. The Vite plugin scans the module-owned pages and follows their imports; prepack packages the complete module frontend directory.
 - `panel.WhereContains` and its SQL substring implementation moved to `data.Contains`; the panel's SQL and option/media handlers now call the data package. `ContainsOn` exposes the connection-aware variant used by the SQL driver.
 - Related database column metadata now belongs to `data.RelatedColumn`; table columns and model metadata consume the lower-layer type directly.

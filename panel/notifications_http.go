@@ -31,7 +31,7 @@ func (p *Panel) notificationsRoute(r *web.Request, path string) *web.Response {
 	}
 	user := p.user(r)
 	if user == nil {
-		if p.LoginPath != "" || !p.AllowGuests {
+		if p.loginPath() != "" || !p.AllowGuests {
 			return jsonStatus(http.StatusUnauthorized, "Unauthenticated.")
 		}
 

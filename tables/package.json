@@ -1,0 +1,20 @@
+{
+  "name": "@feluqa/tables",
+  "version": "0.3.0",
+  "description": "Table columns, query behavior and export contracts.",
+  "license": "EPL-2.0",
+  "private": true,
+  "feluqa": {
+    "id": "tables",
+    "icon": "lucide:table",
+    "status": "beta",
+    "layer": 2,
+    "since": "0.3.0",
+    "dependsOn": [],
+    "frontendFeatures": [
+      "tables"
+    ],
+    "title": "Tables",
+    "frontend": "frontend"
+  }
+}

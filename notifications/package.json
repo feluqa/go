@@ -1,0 +1,17 @@
+{
+  "name": "@feluqa/notifications",
+  "version": "0.3.0",
+  "description": "Notification payloads and storage contracts.",
+  "license": "EPL-2.0",
+  "private": true,
+  "feluqa": {
+    "id": "notifications",
+    "icon": "lucide:bell",
+    "status": "beta",
+    "layer": 2,
+    "since": "0.3.0",
+    "dependsOn": [],
+    "frontendFeatures": [],
+    "title": "Notifications"
+  }
+}

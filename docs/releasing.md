@@ -5,10 +5,11 @@ Laravel for Go is versioned independently. The npm package is language-neutral a
 by Go, Rust, and other implementations that emit Feluqa's Inertia contract. `go.mod` supplies the
 exact Laravel for Go version and `feluqa.json` declares its supported series.
 
-1. Edit `feluqa.json` and set `laravelGo.series` to the supported series.
-2. Run `make sync` to update the frontend package version from `feluqa.json`.
+1. Edit `feluqa.json`: set the Feluqa version and supported `laravelGo.series`.
+2. Run `make sync` so `frontend/package.json` uses the same version.
 3. For each `x.y.0`, write `releases/vX.Y.0/release.json` and `notes.md`.
-4. Run `make check` and inspect the generated package/manifest outputs.
+4. Run `make check`; it runs Go and frontend checks, builds `panel/dist`, checks that the
+   generated bundle is current, and creates the release manifests under `dist/`.
 5. Commit and tag the Go release as `vX.Y.Z`, then publish the Go module.
 6. From `frontend/`, verify `npm pack --dry-run`, then publish the scoped package:
 
@@ -18,16 +19,15 @@ exact Laravel for Go version and `feluqa.json` declares its supported series.
    npm publish --access public
    ```
 
-The first publication of `@feluqa/frontend` must request public access explicitly. Direct npm
-publishing requires two-factor authentication on the account or an eligible granular access
-token. If npm returns E403 for 2FA, publish with the current authenticator code:
+The first publication of `@feluqa/frontend` must request public access explicitly. Publishing
+may require browser authentication or two-factor authentication on the account. If npm requests
+an OTP, provide the current authenticator code:
 
 ```sh
 npm publish --access public --otp="<current six-digit code>"
 ```
 
-Do not put an OTP in a shell history or project file. An eligible granular token with publish and
-2FA-bypass permissions can be used instead.
+Do not put an OTP in a shell history or project file.
 Each published name/version pair is permanent; increment the version before another publish.
 
 For an app that was using `file:../feluqa/frontend`, change its dependency to
@@ -35,4 +35,6 @@ For an app that was using `file:../feluqa/frontend`, change its dependency to
 Go module version is available from the module proxy.
 
 Use `make sync` to set the npm version from `feluqa.json`; do not bump the npm version separately
-with `npm version patch`, since that would create version drift with the Go release.
+with `npm version patch`, since that would create version drift with the Go release. The shared
+frontend package is published as `@feluqa/frontend`; backend language implementations use the
+same package version when adopting its contract.

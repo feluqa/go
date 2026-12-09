@@ -1,0 +1,20 @@
+{
+  "name": "@feluqa/modules-crm",
+  "version": "0.3.0",
+  "description": "Optional customer relationship module plugin.",
+  "license": "EPL-2.0",
+  "private": true,
+  "feluqa": {
+    "id": "modules-crm",
+    "icon": "lucide:users-round",
+    "status": "experimental",
+    "layer": 5,
+    "since": "0.3.0",
+    "dependsOn": [
+      "modules/common"
+    ],
+    "frontendFeatures": [],
+    "frontend": "frontend",
+    "title": "CRM module"
+  }
+}

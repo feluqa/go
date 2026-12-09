@@ -1,0 +1,17 @@
+{
+  "name": "@feluqa/modules-common",
+  "version": "0.3.0",
+  "description": "Shared value types for optional Feluqa modules.",
+  "license": "EPL-2.0",
+  "private": true,
+  "feluqa": {
+    "id": "modules-common",
+    "icon": "lucide:shapes",
+    "status": "experimental",
+    "layer": 5,
+    "since": "0.3.0",
+    "dependsOn": [],
+    "frontendFeatures": [],
+    "title": "Module foundations"
+  }
+}

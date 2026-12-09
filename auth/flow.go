@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io/fs"
 	"net"
+	"net/mail"
 	"slices"
 	"strings"
 	"time"
@@ -45,10 +46,21 @@ func message(locale, key, fallback string) string {
 	return value
 }
 
+// FlowTitle returns the localized title for a built-in flow, or the flow ID
+// for an application-defined flow without a registered title.
+func FlowTitle(locale, id string) string {
+	key := map[string]string{"login": "title_login", "register": "title_register", "forgot-password": "title_forgot_password", "reset-password": "title_reset_password", "verify-email": "title_verify_email"}[id]
+	if key == "" {
+		return id
+	}
+	return message(locale, key, id)
+}
+
 // Request is the panel-independent input to an authentication flow.
 type Request struct {
 	Context context.Context
 	Web     *web.Request
+	FlowID  string
 	Values  map[string]string
 	IP      string
 	Locale  string
@@ -265,10 +277,14 @@ func (f *builtinFlow) Submit(req *Request, data forms.Data) (Outcome, error) {
 		if f.config != nil && f.config.loginIdentifier != "" {
 			identifier = f.config.loginIdentifier
 		}
-		if err := limit(req.Web, "auth:login", req.IP, data.String(identifier), rate.PerMinute(5)); err != nil {
+		login := strings.TrimSpace(data.String(identifier))
+		if identifier == "email" {
+			login = strings.ToLower(login)
+		}
+		if err := limit(req.Web, "auth:login", req.IP, login, rate.PerMinute(5)); err != nil {
 			return Outcome{}, err
 		}
-		if err := lauth.Attempt(req.Web, data.String(identifier), data.String("password"), false); err != nil {
+		if err := lauth.Attempt(req.Web, login, data.String("password"), false); err != nil {
 			var invalid *web.InputError
 			if errors.As(err, &invalid) {
 				return Outcome{Errors: map[string]string{"credentials": message(req.Locale, "invalid_credentials", "These credentials do not match our records.")}}, nil
@@ -280,13 +296,37 @@ func (f *builtinFlow) Submit(req *Request, data forms.Data) (Outcome, error) {
 		if f.config.adapters.Register == nil {
 			return Outcome{}, errors.New("auth: registration adapter is not configured")
 		}
+		if validation := validateRegister(req, data); len(validation) > 0 {
+			return Outcome{Errors: validation}, nil
+		}
 		if !sameSecret(data.String("password"), data.String("password_confirmation")) {
 			return Outcome{Errors: map[string]string{"password": message(req.Locale, "password_confirmation", "The password confirmation does not match.")}}, nil
 		}
-		if err := limit(req.Web, "auth:register", req.IP, data.String("email"), rate.PerMinute(5)); err != nil {
+		email := strings.ToLower(strings.TrimSpace(data.String("email")))
+		data["name"] = strings.TrimSpace(data.String("name"))
+		data["email"] = email
+		if err := limit(req.Web, "auth:register", req.IP, email, rate.PerMinute(5)); err != nil {
 			return Outcome{}, err
 		}
-		if err := f.config.adapters.Register(req.Web, data); err != nil {
+		state := &State{Values: map[string]any{}}
+		for key, value := range data {
+			state.Values[key] = value
+		}
+		state.Values["email"] = email
+		stepOutcome, handled, err := f.config.RunSteps(req, state)
+		if err != nil {
+			return Outcome{}, err
+		}
+		if handled {
+			return stepOutcome, nil
+		}
+		registration := forms.Data{}
+		for key, value := range data {
+			if key != "password_confirmation" {
+				registration[key] = value
+			}
+		}
+		if err := f.config.adapters.Register(req.Web, registration); err != nil {
 			return Outcome{}, err
 		}
 		return Outcome{Redirect: "/"}, nil
@@ -294,11 +334,18 @@ func (f *builtinFlow) Submit(req *Request, data forms.Data) (Outcome, error) {
 		if f.config.adapters.SendResetLink == nil {
 			return Outcome{}, errors.New("auth: password reset adapter is not configured")
 		}
-		if err := limit(req.Web, "auth:forgot", req.IP, data.String("email"), rate.PerMinute(3)); err != nil {
+		email := strings.ToLower(strings.TrimSpace(data.String("email")))
+		if email == "" {
+			return Outcome{Errors: map[string]string{"email": message(req.Locale, "required", "This field is required.")}}, nil
+		}
+		if !validEmail(email) {
+			return Outcome{Errors: map[string]string{"email": message(req.Locale, "invalid_email", "Enter a valid email address.")}}, nil
+		}
+		if err := limit(req.Web, "auth:forgot", req.IP, email, rate.PerMinute(3)); err != nil {
 			return Outcome{}, err
 		}
 		started := time.Now()
-		err := f.config.adapters.SendResetLink(req.Web, data.String("email"))
+		err := f.config.adapters.SendResetLink(req.Web, email)
 		minimum := f.config.adapters.ForgotMinimumDuration
 		if minimum == 0 {
 			minimum = 75 * time.Millisecond
@@ -312,13 +359,22 @@ func (f *builtinFlow) Submit(req *Request, data forms.Data) (Outcome, error) {
 			case <-timer.C:
 			}
 		}
+		// Laravel's reset broker skips unknown accounts. A delivery failure can
+		// therefore occur only for a known account; report it internally while
+		// preserving the same public response for both account states.
 		if err != nil {
-			return Outcome{}, err
+			req.Web.Report(err)
 		}
 		return Outcome{Status: message(req.Locale, "reset_sent", "If the account exists, a reset link has been sent.")}, nil
 	case "reset-password":
 		if f.config.adapters.ResetPassword == nil {
 			return Outcome{}, errors.New("auth: password reset adapter is not configured")
+		}
+		if req.Values["email"] == "" || req.Values["token"] == "" {
+			return Outcome{Errors: map[string]string{"email": message(req.Locale, "reset_invalid", "This password reset token is invalid.")}}, nil
+		}
+		if len(data.String("password")) < 12 {
+			return Outcome{Errors: map[string]string{"password": message(req.Locale, "password_minimum", "The password must be at least 12 characters.")}}, nil
 		}
 		if !sameSecret(data.String("password"), data.String("password_confirmation")) {
 			return Outcome{Errors: map[string]string{"password": message(req.Locale, "password_confirmation", "The password confirmation does not match.")}}, nil
@@ -347,10 +403,35 @@ func (f *builtinFlow) Submit(req *Request, data forms.Data) (Outcome, error) {
 func sameSecret(a, b string) bool {
 	return len(a) == len(b) && subtle.ConstantTimeCompare([]byte(a), []byte(b)) == 1
 }
+
+func validateRegister(req *Request, data forms.Data) map[string]string {
+	validation := map[string]string{}
+	for _, key := range []string{"name", "email", "password", "password_confirmation"} {
+		if strings.TrimSpace(data.String(key)) == "" {
+			validation[key] = message(req.Locale, "required", "This field is required.")
+		}
+	}
+	email := strings.TrimSpace(data.String("email"))
+	if email != "" && !validEmail(email) {
+		validation["email"] = message(req.Locale, "invalid_email", "Enter a valid email address.")
+	}
+	if password := data.String("password"); password != "" && len(password) < 12 {
+		validation["password"] = message(req.Locale, "password_minimum", "The password must be at least 12 characters.")
+	}
+	return validation
+}
+
+func validEmail(value string) bool {
+	address, err := mail.ParseAddress(value)
+	return err == nil && address.Address == value && !strings.ContainsAny(value, " \t\r\n")
+}
+
 func limit(r *web.Request, prefix, ip, target string, l rate.Limit) error {
 	if ip == "" {
 		ip = r.RemoteAddr
-		if host,_,err:=net.SplitHostPort(ip);err==nil{ip=host}
+		if host, _, err := net.SplitHostPort(ip); err == nil {
+			ip = host
+		}
 	}
 	if ip != "" {
 		if _, err := rate.Attempt(r, prefix+":ip:"+ip, l); err != nil {

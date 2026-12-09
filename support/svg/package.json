@@ -1,0 +1,17 @@
+{
+  "name": "@feluqa/svg",
+  "version": "0.3.0",
+  "description": "Safe SVG parsing and sanitization for uploaded media.",
+  "license": "EPL-2.0",
+  "private": true,
+  "feluqa": {
+    "id": "svg",
+    "icon": "lucide:shield-check",
+    "status": "beta",
+    "layer": 0,
+    "since": "0.3.0",
+    "dependsOn": [],
+    "frontendFeatures": [],
+    "title": "SVG"
+  }
+}

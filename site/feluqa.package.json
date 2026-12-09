@@ -1,9 +1,0 @@
-{
-  "id": "site",
-  "name": "Site",
-  "description": "HTML templates and static pages served by a Feluqa application.",
-  "icon": "lucide:panels-top-left",
-  "status": "beta",
-  "layer": 0,
-  "since": "0.3.0"
-}

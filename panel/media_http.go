@@ -34,7 +34,7 @@ func (p *Panel) mediaRoute(r *web.Request, path string) *web.Response {
 	if len(parts) < 2 || parts[0] != "api" || parts[1] != "media" || p.Media == nil {
 		return nil
 	}
-	if p.user(r) == nil && (p.LoginPath != "" || !p.AllowGuests) {
+	if p.user(r) == nil && (p.loginPath() != "" || !p.AllowGuests) {
 		return jsonStatus(http.StatusUnauthorized, "Unauthenticated.")
 	}
 	ctx, err := p.requestCtx(r)
@@ -232,7 +232,7 @@ func (c *mediaCall) show(id int64) (*web.Response, error) {
 
 // validate runs Laravel-style rules over the JSON body (or the given data).
 func (c *mediaCall) validate(data map[string]any, rules map[string][]string) (map[string]any, error) {
-	exists := DatabaseHostRules()["exists"]
+	exists := formspkg.DatabaseHostRules()["exists"]
 	out, errs, err := formspkg.Validate(c.ctx, data, rules, formspkg.ValidateOptions{HostRules: map[string]formspkg.HostRule{"exists": exists}})
 	if err != nil {
 		return nil, err
