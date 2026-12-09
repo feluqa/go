@@ -8,6 +8,7 @@
 - [x] step6 widgets/stat contract 5bad2f7
 - [x] step6 media/upload contracts 11ac131
 - [x] step6 media/library configuration 2cf54af
+- [x] step6 media/item contracts 63f6d93
 
 - [x] step0 3096dc1
 - [x] step1 branch restructure/v0.3; no dirty snapshot was needed
@@ -113,3 +114,4 @@
 - `widgets.StatResult` and its split/render data contract moved to `widgets`; the request-aware `StatBuilder` remains an HTTP/DSL adapter in `panel` until its context and field contracts are extracted.
 - `media.Uploads` and `media.ImageConverter` now own upload sanitizing and image-conversion configuration. `panel.Panel.Uploads` consumes that package contract, and the panel retains only calls through its exported sanitizer method.
 - `media.Config`, `media.Profile`, media table migration, profile validation/defaults, and public table/directory constants now belong to `media`. `panel.Panel.Media` uses `*media.Config`; request handlers remain adapters. The media-library page remains in `panel` because it builds the panel DSL.
+- `media.MediaFile`, `MediaImport`, `MediaItem`, `MediaRefusal`, and the idempotent-import migration now live in `media`; `Panel.AddMedia` and `Panel.ImportMedia` return the package-owned item/refusal types. The former panel migration symbol is `media.KeyMigration`, with no panel wrapper.
