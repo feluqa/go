@@ -27,12 +27,12 @@ func Run(options laravel.Options) {
 	if err != nil {
 		log.Panicf("feluqa: load application config: %v", err)
 	}
-	previous := options.ViewFuncs
+	earlier := options.ViewFuncs
 	configFuncs := config.ViewFuncs(values)
 	options.ViewFuncs = func(ctx context.Context) template.FuncMap {
 		functions := template.FuncMap{}
-		if previous != nil {
-			maps.Copy(functions, previous(ctx))
+		if earlier != nil {
+			maps.Copy(functions, earlier(ctx))
 		}
 		maps.Copy(functions, configFuncs(ctx))
 		return functions

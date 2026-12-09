@@ -119,7 +119,7 @@ func fields(tree any, name string) []entry {
 	return out
 }
 
-// bulkTable is the table whose bulk actions hold the action, as the client names it.
+// bulkTable is the table whose bulk actions include the action, as the browser names it.
 func bulkTable(tree any, action string) string {
 	for _, e := range ofKind(tree, "table") {
 		if len(named(e.options()["bulkActions"], "action", action)) > 0 {

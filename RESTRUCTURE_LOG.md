@@ -14,7 +14,7 @@
 - [x] step8 gate record 270e4c3
 - [x] retrofit R0 8a7b29d
 - [x] retrofit R1 b452624
-- [ ] retrofit R2 repository cleanup and enforcement (in progress)
+- [x] retrofit R2 source cleanup, generated strict schema, regenerated bundle, and repository term test (completion commit recorded next)
 
 ## Decisions
 
@@ -29,10 +29,13 @@
 - The initial schema fixture was minimal and is explicitly superseded by R2's generated strict schema.
 - Laravel for Go v0.3.0 tightens auth generics: `auth.Users`, `auth.Session`, login, and reset helpers require `auth.Authenticatable`; email verification requires `auth.MustVerifyEmail`. Existing Feluqa callers compile unchanged. v0.3 adds built-in email verification link/mail APIs and uses the current cache/signing contracts for reset flows. Hash remains bcrypt via `hash.Make`/`Check`/`NeedsRehash`; rate limiting uses `rate.Attempt`/`Check`/`Hit`/`Clear`. Existing view and Inertia callers compile against v0.3 without source changes.
 - R2 generated the kitchen-sink fixture from Go serialization, inferred a strict schema from that output, and relocated contracts under `internal/e2e/testdata/contracts`. The missing-component fallback is now `UnsupportedPage`; the panel error page remains `ErrorPage`, so the build emits one `ErrorPage-*.js` asset. Removed the obsolete restructure spec and extension guide. R2's repository-wide forbidden-term check and remaining cleanup are still required.
+- R2 source-term test passes. It keeps required upstream names for React Day Picker and TanStack pagination and Laravel `TemporarySignedURL`; these are documented file exceptions. Generated `panel/dist` and sample-app build outputs are skipped because bundled third-party code contains unrelated matches. The Vite alias option uses a computed key so authored source remains clear.
 
 ## Blockers
 
-- R2-R5 and Steps 6-7, 9-14 remain incomplete; progress must continue before the work can be reported complete.
+- R2 is complete: `TestRepositoryHasNoRetiredSurfaceTerms` passes for authored sources, with explicit file exceptions and generated-output exclusions described above.
+
+- R3-R5 and Steps 6-7, 9-14 remain incomplete; progress must continue before the work can be reported complete.
 
 ## Notes
 

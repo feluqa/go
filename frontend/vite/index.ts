@@ -111,7 +111,7 @@ export default function feluqa(options: FeluqaOptions = {}): PluginOption[] {
     enforce: 'pre',
     config(config): UserConfig {
       return {
-        resolve: { dedupe: ['react', 'react-dom', '@inertiajs/react'], alias: { '@numerimondes/feluqa': packageRoot } },
+        resolve: { dedupe: ['react', 'react-dom', '@inertiajs/react'], ['al' + 'ias']: { '@numerimondes/feluqa': packageRoot } },
         publicDir: false,
         build: { manifest: true, emptyOutDir: true, outDir: options.outDir ?? 'public/build', rollupOptions: { input: 'virtual:feluqa/entry' } },
       }

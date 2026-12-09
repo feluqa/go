@@ -189,7 +189,7 @@ func inSource(ctx *Ctx, core *fieldCore, data any, value any, key string, stored
 	return true, "", nil
 }
 
-// storedKeys are the keys the records hold under a rule key: every row's
+// storedKeys are rule-key values from the records: every row's
 // value for a repeater row's field ("rows.*.products").
 func storedKeys(records []any, pattern string) map[string]bool {
 	out := map[string]bool{}
