@@ -4,17 +4,13 @@ import (
 	"encoding/json"
 	"fmt"
 	querydata "go.feluqa.numerimondes.com/data"
+	"go.feluqa.numerimondes.com/forms"
 	"slices"
 	"strconv"
 	"strings"
 )
 
 var fileKinds = []string{"upload", "media"}
-
-var richtextNodeTypes = []string{
-	"paragraph", "text", "linebreak", "tab", "heading", "quote", "list", "listitem", "code",
-	"code-highlight", "link", "autolink", "embed",
-}
 
 // describeSurface is what a built page offers an agent: executables (server
 // actions and onSubmit forms), queryable tables, and what was left out and why.
@@ -400,7 +396,7 @@ func (c *endpointCtx) describeField(field Field, name string, options map[string
 		out["translatable"] = true
 	}
 	if rich, ok := field.(*RichtextField); ok {
-		out["nodes"] = richtextNodeTypes
+		out["nodes"] = forms.RichtextNodeTypes()
 		if embeds := c.describeEmbeds(rich); len(embeds) > 0 {
 			out["embeds"] = embeds
 		}
