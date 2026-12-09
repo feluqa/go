@@ -102,7 +102,7 @@
     {{block "styles" .}}{{end}}
     {{block "head" .}}{{end}}
   </head>
-  <body>
+  <body class="{{block "body-class" .}}{{end}}">
     <div class="site"
       data-width="{{block "layout-width" .}}contained{{end}}"
       data-content="{{block "layout-content" .}}fluid{{end}}"

@@ -1,0 +1,11 @@
+{
+	"file_types": {
+		"Go HTML Template": ["*.html"]
+	},
+	"languages": {
+		"Go HTML Template": {
+			"tab_size": 4,
+			"hard_tabs": true
+		}
+	}
+}

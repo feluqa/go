@@ -1,21 +1,21 @@
-<!DOCTYPE html>
-<html lang="{{.Data.lang}}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        {{- /* The theme the user picked (or the system's) before paint, so a dark panel does not flash light. */}}
-        <script{{with .Data.nonce}} nonce="{{.}}"{{end}}>
-            (function () {
-                var theme = document.cookie.match(/tbtop_theme=([^;]*)/);
-                var value = theme ? theme[1] : 'system';
-                var dark = value === 'dark' || (value === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-                document.documentElement.classList.toggle('dark', dark);
-            })();
-        </script>
-        {{.Data.assets}}
-        {{.Head}}
-    </head>
-    <body class="font-sans antialiased">
-        {{.Body}}
-    </body>
-</html>
+{{template "feluqa::layouts.website" .}}
+
+{{define "lang"}}{{.Data.lang}}{{end}}
+
+{{define "body-class"}}font-sans antialiased{{end}}
+
+{{define "head"}}
+    {{- /* Apply the saved theme before paint to avoid a flash of the wrong theme. */}}
+    <script{{with .Data.nonce}} nonce="{{.}}"{{end}}>
+        (function () {
+            var theme = document.cookie.match(/tbtop_theme=([^;]*)/);
+            var value = theme ? theme[1] : 'system';
+            var dark = value === 'dark' || (value === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            document.documentElement.classList.toggle('dark', dark);
+        })();
+    </script>
+    {{.Data.assets}}
+    {{.Head}}
+{{end}}
+
+{{define "content"}}{{.Body}}{{end}}
