@@ -1,11 +1,11 @@
-package admin
+package panel
 
 import (
 	"fmt"
 	"regexp"
 	"time"
 
-	"go.feluqa.numerimondes.com/panels/enum"
+	"go.feluqa.numerimondes.com/support/enum"
 )
 
 var dayPattern = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}$`)

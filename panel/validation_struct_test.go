@@ -1,10 +1,10 @@
-package admin_test
+package panel_test
 
 import (
 	"context"
 	"testing"
 
-	"go.feluqa.numerimondes.com/panels/admin"
+	admin "go.feluqa.numerimondes.com/panel"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 )

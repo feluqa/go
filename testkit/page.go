@@ -1,11 +1,11 @@
-package admintest
+package testkit
 
 import (
 	"html"
 	"regexp"
 	"strings"
 
-	"go.feluqa.numerimondes.com/panels/admin"
+	admin "go.feluqa.numerimondes.com/panel"
 )
 
 // Call is what an action call sends: form values, the clicked row (a row, a

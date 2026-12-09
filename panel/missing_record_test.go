@@ -1,11 +1,11 @@
-package admin_test
+package panel_test
 
 import (
 	"database/sql"
 	"fmt"
 	"testing"
 
-	"go.feluqa.numerimondes.com/panels/admin"
+	admin "go.feluqa.numerimondes.com/panel"
 	"go.laravel.com/db"
 )
 

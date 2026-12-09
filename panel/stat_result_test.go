@@ -1,10 +1,10 @@
-package admin_test
+package panel_test
 
 import (
 	"net/url"
 	"testing"
 
-	"go.feluqa.numerimondes.com/panels/admin"
+	admin "go.feluqa.numerimondes.com/panel"
 )
 
 // A polled stat whose value answers a StatResult sends the fresh sparkline

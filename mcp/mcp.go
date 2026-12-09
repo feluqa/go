@@ -31,8 +31,8 @@ import (
 	"slices"
 	"strings"
 
-	"go.feluqa.numerimondes.com/panels/admin"
-	"go.feluqa.numerimondes.com/panels/admin/internal/agent"
+	"go.feluqa.numerimondes.com/internal/agent"
+	admin "go.feluqa.numerimondes.com/panel"
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"

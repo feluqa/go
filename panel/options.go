@@ -1,11 +1,11 @@
-package admin
+package panel
 
 import (
 	"encoding/json"
 	"fmt"
 	"strconv"
 
-	"go.feluqa.numerimondes.com/panels/enum"
+	"go.feluqa.numerimondes.com/support/enum"
 )
 
 // Choice is one entry of a fixed option list. Values ship as strings, as form

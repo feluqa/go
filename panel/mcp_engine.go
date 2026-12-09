@@ -1,11 +1,11 @@
-package admin
+package panel
 
 import (
 	"context"
 	"fmt"
 	"log/slog"
 
-	"go.feluqa.numerimondes.com/panels/admin/internal/agent"
+	"go.feluqa.numerimondes.com/internal/agent"
 	"go.laravel.com/web"
 )
 

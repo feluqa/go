@@ -1,11 +1,11 @@
-package admin
+package panel
 
 import (
 	"bytes"
 	"context"
 	"errors"
 	"fmt"
-	"go.feluqa.numerimondes.com/panels/admin/internal/agent"
+	"go.feluqa.numerimondes.com/internal/agent"
 	"io"
 	"mime/multipart"
 	"net/http"

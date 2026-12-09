@@ -1,4 +1,4 @@
-package admin
+package panel
 
 import (
 	"encoding/json"
@@ -122,7 +122,7 @@ func registerClients(panels []*Panel, assets func(string, fs.FS), registerViews 
 		}
 	}
 	if len(byNamespace) > 0 {
-		root, err := fs.Sub(clientViews, "client/views")
+		root, err := fs.Sub(clientViews, "views")
 		if err != nil {
 			return err
 		}

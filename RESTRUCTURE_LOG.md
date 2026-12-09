@@ -3,11 +3,14 @@
 - [x] step0 3096dc1
 - [x] step1 branch `restructure/v0.3` created and tag `pre-restructure` set (no dirty snapshot was needed)
 - [x] step2 5ecaebb single Go module; panels/go.mod and panels/go.sum removed; vendor regenerated
+- [x] step3 291c8ec (moves) + pending content commit; monolith moved to `panel/`; frontend/UI, MCP, testkit, skills, enum, bundle and views relocated
 
 ## Decisions
 
 - Keep the tracked root `vendor/` directory and regenerate it after module changes, as required by the vendor rule.
 - Step 2 retained the existing package directory paths for now; their module-relative imports resolve under the root module until the Step 3 move.
+- The shared `internal/agent` boundary package is at module-root `internal/agent`: both `panel` and root `mcp` consume it, and Go's internal import boundary disallows `mcp` importing `panel/internal`.
+- Step 3 package rename keeps temporary import aliases (`admin`, `admintest`) in tests; Step 5 removes the forbidden naming throughout.
 
 ## Blockers
 

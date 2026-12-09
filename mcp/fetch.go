@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"time"
 
-	"go.feluqa.numerimondes.com/panels/admin/internal/netguard"
+	"go.feluqa.numerimondes.com/support/netguard"
 )
 
 var publicOnlyClient = netguard.Client(30*time.Second, nil)

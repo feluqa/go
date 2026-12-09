@@ -1,4 +1,4 @@
-package admin
+package panel
 
 import (
 	"encoding/json"
@@ -88,8 +88,8 @@ func TestTableForPanicsOnAnUnknownSearchOrSort(t *testing.T) {
 
 func TestATypedCallbackNeedsItsModelTable(t *testing.T) {
 	typed := func() *Column { return Col("title").FormatUsing(func(_ any, a article) any { return a.Title }) }
-	panicsWith(t, "must be S.TableFor[admin.article]", func() { NewS(nil).Table("x").Columns(typed()) })
-	panicsWith(t, "must be S.TableFor[admin.article]", func() {
+	panicsWith(t, "must be S.TableFor[panel.article]", func() { NewS(nil).Table("x").Columns(typed()) })
+	panicsWith(t, "must be S.TableFor[panel.article]", func() {
 		NewS(nil).TableFor[author]().Columns(Col("name").DescriptionUsing(func(a article) string { return "" }))
 	})
 	panicsWith(t, "RecordURL", func() { NewS(nil).Table("x").RecordURL(func(a article) string { return "" }) })

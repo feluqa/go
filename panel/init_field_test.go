@@ -1,11 +1,11 @@
-package admin_test
+package panel_test
 
 import (
 	"encoding/json"
 	"strings"
 	"testing"
 
-	"go.feluqa.numerimondes.com/panels/admin"
+	admin "go.feluqa.numerimondes.com/panel"
 )
 
 // picker is a field kind of another package, on the exported FieldBase.

@@ -1,4 +1,4 @@
-package admin
+package panel
 
 // parent is a builder with child nodes: layouts, tabs, container fields.
 type parent interface {

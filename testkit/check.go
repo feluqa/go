@@ -1,4 +1,4 @@
-package admintest
+package testkit
 
 import (
 	"fmt"
@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"go.feluqa.numerimondes.com/panels/admin"
+	admin "go.feluqa.numerimondes.com/panel"
 )
 
 // CheckPages renders every page of panel as the client's user, then loads every

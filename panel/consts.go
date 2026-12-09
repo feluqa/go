@@ -1,4 +1,4 @@
-package admin
+package panel
 
 // Color is a semantic color of the client's theme. A color the host registered
 // on the client (registerTableColor) is Color("brand"); each builder still

@@ -1,4 +1,4 @@
-package admintest
+package testkit
 
 import (
 	"encoding/json"
@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"testing"
 
-	"go.feluqa.numerimondes.com/panels/admin"
+	admin "go.feluqa.numerimondes.com/panel"
 )
 
 func itoa(i int) string { return strconv.Itoa(i) }

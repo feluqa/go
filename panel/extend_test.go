@@ -1,4 +1,4 @@
-package admin_test
+package panel_test
 
 import (
 	"errors"
@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.feluqa.numerimondes.com/panels/admin"
+	admin "go.feluqa.numerimondes.com/panel"
 	"go.laravel.com/web"
 )
 

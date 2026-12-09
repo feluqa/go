@@ -1,9 +1,9 @@
-package admin_test
+package panel_test
 
 import (
 	"testing"
 
-	"go.feluqa.numerimondes.com/panels/admin"
+	admin "go.feluqa.numerimondes.com/panel"
 )
 
 func TestReplaceFieldsReachesEveryDepth(t *testing.T) {

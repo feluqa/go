@@ -1,10 +1,10 @@
-package admin_test
+package panel_test
 
 import (
 	"testing"
 
-	"go.feluqa.numerimondes.com/panels/admin"
-	"go.feluqa.numerimondes.com/panels/admin/admintest"
+	admin "go.feluqa.numerimondes.com/panel"
+	admintest "go.feluqa.numerimondes.com/testkit"
 )
 
 // An action that needs its enclosing form gets the form validated and cut to

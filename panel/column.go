@@ -1,4 +1,4 @@
-package admin
+package panel
 
 import (
 	"fmt"
@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"go.feluqa.numerimondes.com/panels/enum"
+	"go.feluqa.numerimondes.com/support/enum"
 )
 
 // Row is one table row as the driver loaded it.

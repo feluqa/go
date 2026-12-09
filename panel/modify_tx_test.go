@@ -1,12 +1,12 @@
-package admin_test
+package panel_test
 
 import (
 	"errors"
 	"path/filepath"
 	"testing"
 
-	"go.feluqa.numerimondes.com/panels/admin"
-	"go.feluqa.numerimondes.com/panels/admin/admintest"
+	admin "go.feluqa.numerimondes.com/panel"
+	admintest "go.feluqa.numerimondes.com/testkit"
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
 	"go.laravel.com/db"

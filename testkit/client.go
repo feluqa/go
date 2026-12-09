@@ -1,4 +1,4 @@
-package admintest
+package testkit
 
 import (
 	"bytes"

@@ -107,4 +107,4 @@
 // every panel package that ships some into .agents/skills, matched to the
 // installed versions. Rerun it after an upgrade; --check fails in CI when they
 // are out of date. Folders the app wrote itself are never touched.
-package admin
+package panel

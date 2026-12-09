@@ -1,4 +1,4 @@
-package admin_test
+package panel_test
 
 import (
 	"strings"
@@ -10,8 +10,8 @@ import (
 	"go.laravel.com/inertia"
 	"go.laravel.com/laraveltest"
 
-	"go.feluqa.numerimondes.com/panels/admin"
-	"go.feluqa.numerimondes.com/panels/admin/admintest"
+	admin "go.feluqa.numerimondes.com/panel"
+	admintest "go.feluqa.numerimondes.com/testkit"
 )
 
 func zonedPanel() *admin.Panel {

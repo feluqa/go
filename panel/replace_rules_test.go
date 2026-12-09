@@ -1,11 +1,11 @@
-package admin_test
+package panel_test
 
 import (
 	"slices"
 	"testing"
 
-	"go.feluqa.numerimondes.com/panels/admin"
-	"go.feluqa.numerimondes.com/panels/admin/admintest"
+	admin "go.feluqa.numerimondes.com/panel"
+	admintest "go.feluqa.numerimondes.com/testkit"
 )
 
 // swapRequired turns required into required_if:kind,company.

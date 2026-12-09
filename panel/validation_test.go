@@ -1,4 +1,4 @@
-package admin_test
+package panel_test
 
 import (
 	"reflect"
@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.feluqa.numerimondes.com/panels/admin"
+	admin "go.feluqa.numerimondes.com/panel"
 )
 
 func errorsOf(t *testing.T, data map[string]any, rules map[string][]string) admin.ValidationErrors {

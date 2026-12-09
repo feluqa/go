@@ -1,4 +1,4 @@
-package admin
+package panel
 
 import (
 	"bytes"
@@ -17,7 +17,7 @@ import (
 
 	"go.laravel.com/console"
 
-	"go.feluqa.numerimondes.com/panels/skills"
+	"go.feluqa.numerimondes.com/agents/skills"
 )
 
 // SkillsPackage is a [Package] that ships agent skills: Skills returns a file

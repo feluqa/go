@@ -1,9 +1,9 @@
-package admintest
+package testkit
 
 import (
 	"sort"
 
-	"go.feluqa.numerimondes.com/panels/admin"
+	admin "go.feluqa.numerimondes.com/panel"
 )
 
 // Modal is an opened modal action: the data its query loaded, then a submit

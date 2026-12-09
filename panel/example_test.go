@@ -1,11 +1,11 @@
-package admin_test
+package panel_test
 
 import (
 	"context"
 	"encoding/json"
 	"fmt"
 
-	"go.feluqa.numerimondes.com/panels/admin"
+	admin "go.feluqa.numerimondes.com/panel"
 )
 
 // A panel lists its pages; a page builds its tree on every request. The

@@ -1,4 +1,4 @@
-package admin
+package panel
 
 // Tool descriptions and input schemas, as the PHP server (SearchTool/QueryTool/ExecuteTool) lists them.
 

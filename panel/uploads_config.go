@@ -1,4 +1,4 @@
-package admin
+package panel
 
 // ImageConverter converts an uploaded image for ConvertTo; nil keeps the original.
 type ImageConverter func(data []byte, format string, quality int) (out []byte, mimeType, ext string, err error)

@@ -1,11 +1,11 @@
-package admin_test
+package panel_test
 
 import (
 	"testing"
 	"time"
 
-	"go.feluqa.numerimondes.com/panels/admin"
-	"go.feluqa.numerimondes.com/panels/admin/admintest"
+	admin "go.feluqa.numerimondes.com/panel"
+	admintest "go.feluqa.numerimondes.com/testkit"
 )
 
 func datesPanel(fields func(s *admin.S) []admin.Node) *admin.Panel {

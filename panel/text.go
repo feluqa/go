@@ -1,4 +1,4 @@
-package admin
+package panel
 
 /* Host texts (Panel.Strings) are translated as a node is serialized, so a
 builder made without a request (NewS(nil)) still shows the request's

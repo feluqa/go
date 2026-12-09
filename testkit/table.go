@@ -1,10 +1,10 @@
-package admintest
+package testkit
 
 import (
 	"slices"
 	"strings"
 
-	"go.feluqa.numerimondes.com/panels/admin"
+	admin "go.feluqa.numerimondes.com/panel"
 )
 
 // Table is one table on the page. Search, Filter, Sort, Tab, Page and PerPage

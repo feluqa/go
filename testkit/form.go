@@ -1,10 +1,10 @@
-package admintest
+package testkit
 
 import (
 	"sort"
 	"strings"
 
-	"go.feluqa.numerimondes.com/panels/admin"
+	admin "go.feluqa.numerimondes.com/panel"
 )
 
 // Form is one form on the page: fill over its record, then submit or call one of its actions.

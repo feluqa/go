@@ -1,4 +1,4 @@
-package admin
+package panel
 
 import (
 	"cmp"
@@ -10,7 +10,7 @@ import (
 	"reflect"
 	"strings"
 
-	"go.feluqa.numerimondes.com/panels/admin/internal/agent"
+	"go.feluqa.numerimondes.com/internal/agent"
 	"go.laravel.com/auth"
 	"go.laravel.com/db"
 	"go.laravel.com/web"

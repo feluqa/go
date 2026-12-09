@@ -1,4 +1,4 @@
-package admin
+package panel
 
 import (
 	"slices"

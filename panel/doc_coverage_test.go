@@ -1,4 +1,4 @@
-package admin_test
+package panel_test
 
 import (
 	"go/ast"
@@ -13,7 +13,7 @@ import (
 // function, method, type, constant and variable of the module's packages
 // carries a doc comment (struct fields are left to judgment).
 func TestExportedNamesAreDocumented(t *testing.T) {
-	for _, dir := range []string{".", "admintest", "mcp", "../enum", "../skills"} {
+	for _, dir := range []string{".", "../testkit", "../mcp", "../support/enum", "../agents/skills"} {
 		for _, name := range undocumented(t, dir) {
 			t.Errorf("%s: %s has no doc comment", dir, name)
 		}

@@ -1,4 +1,4 @@
-package admin_test
+package panel_test
 
 import (
 	"encoding/json"
@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.feluqa.numerimondes.com/panels/admin"
+	admin "go.feluqa.numerimondes.com/panel"
 )
 
 // Two repeaters with a same-named field each answer for their own field:

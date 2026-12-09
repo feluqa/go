@@ -8,7 +8,7 @@
 //	page.Form("post").Fill(admintest.Bag{"slug": "taken"}).Submit().AssertHasErrors("slug")
 //
 // There is no implicit login: the webtest client acts as whoever it acts as.
-package admintest
+package testkit
 
 import (
 	"fmt"

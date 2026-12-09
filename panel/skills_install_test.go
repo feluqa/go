@@ -1,4 +1,4 @@
-package admin_test
+package panel_test
 
 import (
 	"io/fs"
@@ -11,7 +11,7 @@ import (
 	laravel "go.laravel.com"
 	"go.laravel.com/laraveltest"
 
-	"go.feluqa.numerimondes.com/panels/admin"
+	admin "go.feluqa.numerimondes.com/panel"
 )
 
 type skilledPackage struct{ skills fs.FS }

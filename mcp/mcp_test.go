@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"go.feluqa.numerimondes.com/panels/admin"
-	"go.feluqa.numerimondes.com/panels/admin/mcp"
+	"go.feluqa.numerimondes.com/mcp"
+	admin "go.feluqa.numerimondes.com/panel"
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"

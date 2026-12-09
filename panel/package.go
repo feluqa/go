@@ -1,4 +1,4 @@
-package admin
+package panel
 
 import (
 	"context"
@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"go.feluqa.numerimondes.com"
-	_ "go.feluqa.numerimondes.com/panels/ui"
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
 	"go.laravel.com/inertia"

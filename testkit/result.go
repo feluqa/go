@@ -1,11 +1,11 @@
-package admintest
+package testkit
 
 import (
 	"net/url"
 	"strings"
 	"testing"
 
-	"go.feluqa.numerimondes.com/panels/admin"
+	admin "go.feluqa.numerimondes.com/panel"
 )
 
 // Result is the outcome of a form submit or an action call. A form's Inertia

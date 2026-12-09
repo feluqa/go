@@ -1,4 +1,4 @@
-package admin
+package panel
 
 import (
 	"context"
@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"go.feluqa.numerimondes.com/panels/admin/internal/netguard"
+	"go.feluqa.numerimondes.com/support/netguard"
 )
 
 // mediaClient reaches public addresses only and never follows a redirect: a

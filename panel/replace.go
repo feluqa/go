@@ -1,4 +1,4 @@
-package admin
+package panel
 
 /* ReplaceFields swaps fields anywhere in a node tree: inside layouts, tabs
 and container fields (a repeater's row fields). The host's field adjusters

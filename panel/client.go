@@ -1,4 +1,4 @@
-package admin
+package panel
 
 import (
 	"embed"
@@ -49,14 +49,14 @@ type Client struct {
 	err       error
 }
 
-//go:embed all:client/bundle
+//go:embed all:dist
 var defaultBundle embed.FS
 
-//go:embed client/views
+//go:embed views
 var clientViews embed.FS
 
 var defaultClient = sync.OnceValue(func() *Client {
-	files, err := fs.Sub(defaultBundle, "client/bundle")
+	files, err := fs.Sub(defaultBundle, "dist")
 	if err != nil {
 		panic(err)
 	}

@@ -1,4 +1,4 @@
-package admin
+package panel
 
 /* The child lists a page edit can change. listOwner is the writable twin of
 walk.go's children(): each builder hands its lists to fn and keeps what fn
