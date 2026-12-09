@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"encoding/json"
 	"errors"
+	querydata "go.feluqa.numerimondes.com/data"
 	"io"
 	"net/http"
 	"net/url"
@@ -75,9 +76,9 @@ func (p *Panel) id() string {
 	return p.ID
 }
 
-func (p *Panel) driver(table *TableBuilder) QueryDriver {
+func (p *Panel) driver(table *TableBuilder) querydata.QueryDriver {
 	if table != nil {
-		if d, ok := table.DriverOverride().(QueryDriver); ok && d != nil {
+		if d, ok := table.DriverOverride().(querydata.QueryDriver); ok && d != nil {
 			return d
 		}
 	}

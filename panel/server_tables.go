@@ -2,6 +2,7 @@ package panel
 
 import (
 	"fmt"
+	querydata "go.feluqa.numerimondes.com/data"
 	"net/http"
 	"net/url"
 )
@@ -113,11 +114,11 @@ func (c *endpointCtx) findRow(st tableStep, id any) (Row, error) {
 	if err != nil {
 		return nil, err
 	}
-	scoped, err := st.driver.Where(base, Clause{Target: Target{Field: st.driver.KeyName()}, Op: "=", Value: id})
+	scoped, err := st.driver.Where(base, querydata.Clause{Target: querydata.Target{Field: st.driver.KeyName()}, Op: "=", Value: id})
 	if err != nil {
 		return nil, err
 	}
-	rows, err := st.driver.Rows(st.ctx, scoped, Window{Limit: 1, Records: true})
+	rows, err := st.driver.Rows(st.ctx, scoped, querydata.Window{Limit: 1, Records: true})
 	if err != nil {
 		return nil, err
 	}
@@ -167,7 +168,7 @@ func reorder(c *endpointCtx) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	scoped, err := st.driver.Where(query, Clause{Target: Target{Field: st.driver.KeyName()}, Op: "in", Value: ids})
+	scoped, err := st.driver.Where(query, querydata.Clause{Target: querydata.Target{Field: st.driver.KeyName()}, Op: "in", Value: ids})
 	if err != nil {
 		return nil, err
 	}
@@ -233,7 +234,7 @@ func (c *endpointCtx) withBulkSelection(name string, payload map[string]any, bas
 				return nil, err
 			}
 
-			return driver.Where(query, Clause{Target: Target{Field: keyName}, Op: "in", Value: keys})
+			return driver.Where(query, querydata.Clause{Target: querydata.Target{Field: keyName}, Op: "in", Value: keys})
 		}
 
 		return base, nil
@@ -259,7 +260,7 @@ func (c *endpointCtx) withBulkSelection(name string, payload map[string]any, bas
 	if err != nil {
 		return nil, err
 	}
-	rows, err := driver.Rows(c.ctx(), query, Window{Select: []Target{{Field: keyName}}})
+	rows, err := driver.Rows(c.ctx(), query, querydata.Window{Select: []querydata.Target{{Field: keyName}}})
 	if err != nil {
 		return nil, err
 	}

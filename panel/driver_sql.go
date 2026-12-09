@@ -1,12 +1,13 @@
 package panel
 
 import (
+	"context"
 	"database/sql"
 	"fmt"
 	"slices"
 	"strings"
 
-	"go.feluqa.numerimondes.com/data"
+	querydata "go.feluqa.numerimondes.com/data"
 	"go.laravel.com/db"
 )
 
@@ -19,9 +20,9 @@ type SQLDriver struct {
 }
 
 // DefaultDriver is the driver a panel uses when it names none.
-var DefaultDriver QueryDriver = SQLDriver{}
+var DefaultDriver querydata.QueryDriver = SQLDriver{}
 
-// KeyName implements QueryDriver.
+// KeyName implements querydata.QueryDriver.
 func (d SQLDriver) KeyName() string {
 	if d.Key == "" {
 		return "id"
@@ -39,8 +40,8 @@ func asQuery(query any) (*db.Query, error) {
 	return q, nil
 }
 
-// Where implements QueryDriver.
-func (d SQLDriver) Where(query any, clause Clause) (any, error) {
+// Where implements querydata.QueryDriver.
+func (d SQLDriver) Where(query any, clause querydata.Clause) (any, error) {
 	q, err := asQuery(query)
 	if err != nil {
 		return nil, err
@@ -66,7 +67,7 @@ func applyClause(q *db.Query, column, op string, value any) *db.Query {
 	case "<=":
 		return q.WhereLe(column, value)
 	case "contains":
-		return data.Contains(q, column, fmt.Sprint(value))
+		return querydata.Contains(q, column, fmt.Sprint(value))
 	case "dateLte":
 		return q.WhereDate(column, "<=", value)
 	case "in":
@@ -98,8 +99,8 @@ func whereIn(q *db.Query, column string, values []any) *db.Query {
 	})
 }
 
-// SearchAny implements QueryDriver.
-func (d SQLDriver) SearchAny(query any, targets []Target, text string) (any, error) {
+// SearchAny implements querydata.QueryDriver.
+func (d SQLDriver) SearchAny(query any, targets []querydata.Target, text string) (any, error) {
 	q, err := asQuery(query)
 	if err != nil {
 		return nil, err
@@ -118,12 +119,12 @@ func (d SQLDriver) SearchAny(query any, targets []Target, text string) (any, err
 	return q.WhereGroupOn(func(conn *db.DB, g *db.Query) *db.Query {
 		for i, target := range targets {
 			if !related[i] {
-				g = data.ContainsOn(conn, g, true, target.Field, text)
+				g = querydata.ContainsOn(conn, g, true, target.Field, text)
 
 				continue
 			}
 			sub, _ := d.relatedMatch(q, target, func(sub *db.Query, column string) *db.Query {
-				return data.ContainsOn(conn, sub, false, column, text)
+				return querydata.ContainsOn(conn, sub, false, column, text)
 			})
 			g = g.OrWhereGroup(func(e *db.Query) *db.Query { return e.WhereExists(sub) })
 		}
@@ -132,8 +133,8 @@ func (d SQLDriver) SearchAny(query any, targets []Target, text string) (any, err
 	}), nil
 }
 
-// OrderBy implements QueryDriver; a related column sorts by a correlated subquery.
-func (d SQLDriver) OrderBy(query any, target Target, dir string) (any, error) {
+// OrderBy implements querydata.QueryDriver; a related column sorts by a correlated subquery.
+func (d SQLDriver) OrderBy(query any, target querydata.Target, dir string) (any, error) {
 	q, err := asQuery(query)
 	if err != nil {
 		return nil, err
@@ -159,7 +160,7 @@ func (d SQLDriver) OrderBy(query any, target Target, dir string) (any, error) {
 }
 
 // relatedMatch is the related table correlated to the outer row, shaped by then.
-func (d SQLDriver) relatedMatch(_ *db.Query, target Target, then func(sub *db.Query, column string) *db.Query) (*db.Query, error) {
+func (d SQLDriver) relatedMatch(_ *db.Query, target querydata.Target, then func(sub *db.Query, column string) *db.Query) (*db.Query, error) {
 	rel := target.Related
 	local := target.Table
 	if local == "" {
@@ -175,8 +176,8 @@ func (d SQLDriver) relatedMatch(_ *db.Query, target Target, then func(sub *db.Qu
 	return then(sub, rel.Table+"."+rel.Column), nil
 }
 
-// Count implements QueryDriver.
-func (d SQLDriver) Count(ctx *Ctx, query any) (int, error) {
+// Count implements querydata.QueryDriver.
+func (d SQLDriver) Count(ctx context.Context, query any) (int, error) {
 	q, err := asQuery(query)
 	if err != nil {
 		return 0, err
@@ -186,7 +187,7 @@ func (d SQLDriver) Count(ctx *Ctx, query any) (int, error) {
 }
 
 // Rows implements QueryDriver: the projection, then related values in one whereIn each.
-func (d SQLDriver) Rows(ctx *Ctx, query any, window Window) ([]Row, error) {
+func (d SQLDriver) Rows(ctx context.Context, query any, window querydata.Window) ([]Row, error) {
 	q, err := asQuery(query)
 	if err != nil {
 		return nil, err
@@ -212,7 +213,7 @@ func (d SQLDriver) Rows(ctx *Ctx, query any, window Window) ([]Row, error) {
 	return rows, nil
 }
 
-func (d SQLDriver) projection(targets []Target) []string {
+func (d SQLDriver) projection(targets []querydata.Target) []string {
 	columns := []string{d.KeyName()}
 	add := func(column string) {
 		if column != "" && !slices.Contains(columns, column) {
@@ -236,7 +237,7 @@ func (d SQLDriver) projection(targets []Target) []string {
 	return columns
 }
 
-func (d SQLDriver) loadRelated(ctx *Ctx, rows []Row, target Target) error {
+func (d SQLDriver) loadRelated(ctx context.Context, rows []Row, target querydata.Target) error {
 	rel := target.Related
 	localKey, remoteKey := rel.ForeignKey, rel.OwnerKey
 	if rel.HasOne {
@@ -269,8 +270,8 @@ func (d SQLDriver) loadRelated(ctx *Ctx, rows []Row, target Target) error {
 	return nil
 }
 
-// Update implements QueryDriver.
-func (d SQLDriver) Update(ctx *Ctx, query any, key any, values Row) error {
+// Update implements querydata.QueryDriver.
+func (d SQLDriver) Update(ctx context.Context, query any, key any, values map[string]any) error {
 	q, err := asQuery(query)
 	if err != nil {
 		return err
@@ -280,8 +281,8 @@ func (d SQLDriver) Update(ctx *Ctx, query any, key any, values Row) error {
 	return err
 }
 
-// Aggregate implements QueryDriver.
-func (d SQLDriver) Aggregate(ctx *Ctx, query any, fn string, target Target) (any, error) {
+// Aggregate implements querydata.QueryDriver.
+func (d SQLDriver) Aggregate(ctx context.Context, query any, fn string, target querydata.Target) (any, error) {
 	q, err := asQuery(query)
 	if err != nil {
 		return nil, err
@@ -304,7 +305,7 @@ func (d SQLDriver) Aggregate(ctx *Ctx, query any, fn string, target Target) (any
 }
 
 // scanQuery runs q and scans every row into a map; text comes back as strings.
-func scanQuery(ctx *Ctx, q *db.Query) ([]Row, error) {
+func scanQuery(ctx context.Context, q *db.Query) ([]Row, error) {
 	statement, args, err := q.ToSQL(ctx)
 	if err != nil {
 		return nil, err

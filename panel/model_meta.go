@@ -8,7 +8,7 @@ import (
 	"strings"
 	"sync"
 
-	"go.feluqa.numerimondes.com/data"
+	querydata "go.feluqa.numerimondes.com/data"
 	"go.laravel.com/db"
 )
 
@@ -40,7 +40,7 @@ type modelRelation struct {
 	kind    string
 	index   []int
 	related *modelMeta
-	// foreignKey / ownerKey as RelatedColumn reads them.
+	// foreignKey / ownerKey as querydata.RelatedColumn reads them.
 	foreignKey, ownerKey string
 }
 
@@ -125,9 +125,9 @@ func relationsOfModel(m *modelMeta) map[string]modelRelation {
 
 func (m *modelMeta) hasColumn(name string) bool { return slices.Contains(m.columns, name) }
 
-// relatedColumn is the RelatedColumn a dotted name (author.name) reads, or a
+// relatedColumn is the querydata.RelatedColumn a dotted name (author.name) reads, or a
 // reason it can't.
-func (m *modelMeta) relatedColumn(name string) (*data.RelatedColumn, error) {
+func (m *modelMeta) relatedColumn(name string) (*querydata.RelatedColumn, error) {
 	relation, column, _ := strings.Cut(name, ".")
 	rel, ok := m.relations[relation]
 	if !ok {
@@ -137,7 +137,7 @@ func (m *modelMeta) relatedColumn(name string) (*data.RelatedColumn, error) {
 		return nil, fmt.Errorf("relation %q reaches %s, which has no column %q", relation, rel.related.name, column)
 	}
 
-	return &data.RelatedColumn{
+	return &querydata.RelatedColumn{
 		Relation: relation, Table: rel.related.table, Column: column,
 		ForeignKey: rel.foreignKey, OwnerKey: rel.ownerKey, HasOne: rel.kind == "has_one",
 	}, nil

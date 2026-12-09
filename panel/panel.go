@@ -2,6 +2,7 @@ package panel
 
 import (
 	"fmt"
+	querydata "go.feluqa.numerimondes.com/data"
 	"go.feluqa.numerimondes.com/support"
 	"net/url"
 	"regexp"
@@ -199,7 +200,7 @@ type Panel struct {
 	// Logout runs on POST {prefix}/logout before the redirect to LoginPath.
 	Logout func(r *web.Request) error
 	// Driver runs table, relation and reorder queries; DefaultDriver when nil.
-	Driver QueryDriver
+	Driver querydata.QueryDriver
 	// Notifications turns on the header bell and its API under {prefix}/api/notifications.
 	Notifications *Notifications
 	// HostRules are rules only the host can check (unique, exists).

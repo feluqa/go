@@ -1,8 +1,10 @@
 package panel
 
 import (
+	"context"
 	"errors"
 	"fmt"
+	querydata "go.feluqa.numerimondes.com/data"
 	"reflect"
 	"slices"
 	"strings"
@@ -30,7 +32,7 @@ type modelSource struct {
 	query func() *db.Query
 	// load reads the typed records with these keys (relations of related
 	// columns eager-loaded), by phpString(key).
-	load func(ctx *Ctx, keys []any) (map[string]any, error)
+	load func(ctx context.Context, keys []any) (map[string]any, error)
 	// relations are the relations related columns read.
 	relations []string
 }
@@ -42,7 +44,7 @@ func (s *S) TableFor[T any](name ...string) *TableBuilder {
 	t := s.Table(orDefault(name, meta.table))
 	src := &modelSource{meta: meta}
 	src.query = func() *db.Query { return builderFor[T](t).Select() }
-	src.load = func(ctx *Ctx, keys []any) (map[string]any, error) {
+	src.load = func(ctx context.Context, keys []any) (map[string]any, error) {
 		return loadRecords[T](ctx, src, keys)
 	}
 	t.source = &TableSource{Table: meta.table, Key: meta.key, Columns: meta.columns}
@@ -80,7 +82,7 @@ func TableModelQuery[T any](t *TableBuilder) *model.Builder[T] {
 	return builderFor[T](t)
 }
 
-func loadRecords[T any](ctx *Ctx, src *modelSource, keys []any) (map[string]any, error) {
+func loadRecords[T any](ctx context.Context, src *modelSource, keys []any) (map[string]any, error) {
 	out := map[string]any{}
 	if len(keys) == 0 {
 		return out, nil
@@ -228,8 +230,8 @@ type modelDriver struct {
 	table *TableBuilder
 }
 
-// Rows implements QueryDriver.
-func (d modelDriver) Rows(ctx *Ctx, query any, window Window) ([]Row, error) {
+// Rows implements querydata.QueryDriver.
+func (d modelDriver) Rows(ctx context.Context, query any, window querydata.Window) ([]Row, error) {
 	rows, err := d.SQLDriver.Rows(ctx, query, window)
 	if err != nil || !window.Records {
 		return rows, err

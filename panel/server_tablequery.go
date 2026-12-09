@@ -3,6 +3,7 @@ package panel
 import (
 	"encoding/json"
 	"fmt"
+	querydata "go.feluqa.numerimondes.com/data"
 	"math"
 	"slices"
 	"strconv"
@@ -14,7 +15,7 @@ type tableStep struct {
 	ctx    *Ctx
 	table  *TableBuilder
 	params map[string]any
-	driver QueryDriver
+	driver querydata.QueryDriver
 }
 
 func (st tableStep) table_() string {
@@ -26,8 +27,8 @@ func (st tableStep) table_() string {
 }
 
 // target is a column as the driver reads it: own, or related.
-func (st tableStep) target(name string) Target {
-	t := Target{Field: name, Table: st.table_()}
+func (st tableStep) target(name string) querydata.Target {
+	t := querydata.Target{Field: name, Table: st.table_()}
 	if col := st.table.FindColumn(name); col != nil {
 		t.Related = col.RelatedSpec()
 	}
@@ -119,7 +120,7 @@ func runTable(st tableStep) (*TablePage, error) {
 	if st.table.IsSimplePagination() {
 		more := len(rows) >= perPage
 		if more {
-			probe := Window{Offset: page * perPage, Limit: 1, Select: []Target{{Field: st.driver.KeyName()}}}
+			probe := querydata.Window{Offset: page * perPage, Limit: 1, Select: []querydata.Target{{Field: st.driver.KeyName()}}}
 			next, err := st.driver.Rows(st.ctx, query, probe)
 			if err != nil {
 				return nil, err
@@ -141,7 +142,7 @@ func runTable(st tableStep) (*TablePage, error) {
 
 // projectionTargets: the visible leaf columns, the group column and Selects; the
 // driver adds the key and related foreign keys. Never every column.
-func (st tableStep) projectionTargets() []Target {
+func (st tableStep) projectionTargets() []querydata.Target {
 	src := st.table.SourceSpec()
 	allowed := func(name string) bool {
 		if src == nil || len(src.Columns) == 0 {
@@ -150,9 +151,9 @@ func (st tableStep) projectionTargets() []Target {
 
 		return slices.Contains(src.Columns, strings.SplitN(name, ".", 2)[0])
 	}
-	out := []Target{}
+	out := []querydata.Target{}
 	seen := map[string]bool{}
-	add := func(t Target) {
+	add := func(t querydata.Target) {
 		if !seen[t.Field] && (t.Related != nil || allowed(t.Field)) {
 			seen[t.Field] = true
 			out = append(out, t)
@@ -167,10 +168,10 @@ func (st tableStep) projectionTargets() []Target {
 		add(st.target(group))
 	}
 	for _, extra := range st.table.ExtraSelects() {
-		add(Target{Field: extra, Table: st.table_()})
+		add(querydata.Target{Field: extra, Table: st.table_()})
 	}
 	if column := st.table.ReorderColumn(); column != "" {
-		add(Target{Field: column, Table: st.table_()})
+		add(querydata.Target{Field: column, Table: st.table_()})
 	}
 
 	return out
@@ -262,7 +263,7 @@ func (st tableStep) applySearch(query any) (any, error) {
 	if search := textParam(st.params["search"]); search != "" {
 		fields := st.table.SearchableFields(st.ctx)
 		if len(fields) > 0 {
-			targets := make([]Target, len(fields))
+			targets := make([]querydata.Target, len(fields))
 			for i, f := range fields {
 				targets[i] = st.target(f)
 			}
@@ -279,7 +280,7 @@ func (st tableStep) applySearch(query any) (any, error) {
 			continue
 		}
 		var err error
-		if q, err = st.driver.Where(q, Clause{Target: st.target(field), Op: "contains", Value: value}); err != nil {
+		if q, err = st.driver.Where(q, querydata.Clause{Target: st.target(field), Op: "contains", Value: value}); err != nil {
 			return nil, err
 		}
 	}
@@ -391,10 +392,10 @@ func isScalar(v any) bool {
 	return false
 }
 
-func filterClauses(field Field, value any) ([]Clause, error) {
+func filterClauses(field Field, value any) ([]querydata.Clause, error) {
 	name := field.FieldName()
 	kind := field.FieldKind()
-	inClause := func(values []any) []Clause {
+	inClause := func(values []any) []querydata.Clause {
 		scalars := []any{}
 		for _, v := range values {
 			if isScalar(v) {
@@ -405,7 +406,7 @@ func filterClauses(field Field, value any) ([]Clause, error) {
 			return nil
 		}
 
-		return []Clause{{Target: Target{Field: name}, Op: "in", Value: scalars}}
+		return []querydata.Clause{{Target: querydata.Target{Field: name}, Op: "in", Value: scalars}}
 	}
 	switch {
 	case slices.Contains(likeKinds, kind):
@@ -413,19 +414,19 @@ func filterClauses(field Field, value any) ([]Clause, error) {
 			return nil, nil
 		}
 
-		return []Clause{{Target: Target{Field: name}, Op: "contains", Value: phpString(value)}}, nil
+		return []querydata.Clause{{Target: querydata.Target{Field: name}, Op: "contains", Value: phpString(value)}}, nil
 	case slices.Contains(equalityKinds, kind):
 		if list, ok := value.([]any); ok {
 			return inClause(list), nil
 		}
 
-		return []Clause{{Target: Target{Field: name}, Op: "=", Value: value}}, nil
+		return []querydata.Clause{{Target: querydata.Target{Field: name}, Op: "=", Value: value}}, nil
 	case kind == "boolean":
 		if !isScalar(value) {
 			return nil, nil
 		}
 
-		return []Clause{{Target: Target{Field: name}, Op: "=", Value: toBoolean(value)}}, nil
+		return []querydata.Clause{{Target: querydata.Target{Field: name}, Op: "=", Value: toBoolean(value)}}, nil
 	case kind == "tags" || kind == "in":
 		if list, ok := value.([]any); ok {
 			return inClause(list), nil
@@ -434,12 +435,12 @@ func filterClauses(field Field, value any) ([]Clause, error) {
 		return inClause([]any{value}), nil
 	case kind == "daterange":
 		r := bag(value)
-		out := []Clause{}
+		out := []querydata.Clause{}
 		if from, ok := r["from"].(string); ok && from != "" {
-			out = append(out, Clause{Target: Target{Field: name}, Op: ">=", Value: from})
+			out = append(out, querydata.Clause{Target: querydata.Target{Field: name}, Op: ">=", Value: from})
 		}
 		if to, ok := r["to"].(string); ok && to != "" {
-			out = append(out, Clause{Target: Target{Field: name}, Op: "dateLte", Value: to})
+			out = append(out, querydata.Clause{Target: querydata.Target{Field: name}, Op: "dateLte", Value: to})
 		}
 
 		return out, nil
@@ -603,9 +604,9 @@ func (st tableStep) attachGroupSummaries(filtered any, rows []Row, projected []R
 		}
 	}
 	for _, at := range order {
-		clause := Clause{Target: st.target(group), Op: "in", Value: runs[at]}
+		clause := querydata.Clause{Target: st.target(group), Op: "in", Value: runs[at]}
 		if len(runs[at]) == 1 {
-			clause = Clause{Target: st.target(group), Op: "=", Value: runs[at][0]}
+			clause = querydata.Clause{Target: st.target(group), Op: "=", Value: runs[at][0]}
 		}
 		narrowed, err := st.driver.Where(filtered, clause)
 		if err != nil {

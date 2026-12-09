@@ -2,6 +2,7 @@ package panel
 
 import (
 	"fmt"
+	querydata "go.feluqa.numerimondes.com/data"
 	"net/http"
 	"strings"
 )
@@ -166,9 +167,9 @@ func (c *endpointCtx) relationOptions(field *RelationField, body map[string]any)
 		return nil, err
 	}
 	key, label := driver.KeyName(), field.LabelColumn()
-	window := Window{Select: []Target{{Field: label}}}
+	window := querydata.Window{Select: []querydata.Target{{Field: label}}}
 	if raw, ok := body["value"]; ok {
-		scoped, err := driver.Where(base, Clause{Target: Target{Field: key}, Op: "=", Value: phpString(raw)})
+		scoped, err := driver.Where(base, querydata.Clause{Target: querydata.Target{Field: key}, Op: "=", Value: phpString(raw)})
 		if err != nil {
 			return nil, err
 		}
@@ -185,7 +186,7 @@ func (c *endpointCtx) relationOptions(field *RelationField, body map[string]any)
 	}
 	query := base
 	if search, _ := body["search"].(string); search != "" {
-		if query, err = driver.Where(base, Clause{Target: Target{Field: label}, Op: "contains", Value: search}); err != nil {
+		if query, err = driver.Where(base, querydata.Clause{Target: querydata.Target{Field: label}, Op: "contains", Value: search}); err != nil {
 			return nil, err
 		}
 	}

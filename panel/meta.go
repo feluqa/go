@@ -2,9 +2,9 @@ package panel
 
 import (
 	"fmt"
+	"go.feluqa.numerimondes.com/schemas"
 	"slices"
 	"strings"
-	"go.feluqa.numerimondes.com/schemas"
 )
 
 // Columns is a grid width: Cols(n) or per breakpoint with Breakpoints.

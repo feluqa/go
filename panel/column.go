@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"go.feluqa.numerimondes.com/data"
+	querydata "go.feluqa.numerimondes.com/data"
 	"go.feluqa.numerimondes.com/schemas"
 	"go.feluqa.numerimondes.com/support/enum"
 )
@@ -75,7 +75,7 @@ type Column struct {
 	onSave        SaveCell
 	export        *ColumnExport
 	summaries     []*Summary
-	related       *data.RelatedColumn
+	related       *querydata.RelatedColumn
 	computed      bool
 	// rowType is the record type a typed callback takes, nil for Row.
 	rowType reflect.Type
@@ -545,7 +545,7 @@ func (c *Column) OnSave[T, V any](fn func(ctx *ActionCtx, row T, value V) (*Effe
 }
 
 // Related reads the cell from a related record; read-only, sortable and searchable by the driver.
-func (c *Column) Related(rel data.RelatedColumn) *Column {
+func (c *Column) Related(rel querydata.RelatedColumn) *Column {
 	if rel.OwnerKey == "" {
 		rel.OwnerKey = "id"
 	}
@@ -580,7 +580,7 @@ func (c *Column) typedOn(typ reflect.Type, display bool) {
 }
 
 // RelatedSpec is the Related spec, nil for an own column.
-func (c *Column) RelatedSpec() *data.RelatedColumn { return c.related }
+func (c *Column) RelatedSpec() *querydata.RelatedColumn { return c.related }
 
 // IsEditable reports an inline-editable column.
 func (c *Column) IsEditable() bool { return c.editAs != "" }

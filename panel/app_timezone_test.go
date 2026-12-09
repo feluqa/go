@@ -1,6 +1,7 @@
 package panel_test
 
 import (
+	"context"
 	"strings"
 	"testing"
 	"time"
@@ -10,6 +11,7 @@ import (
 	"go.laravel.com/inertia"
 	"go.laravel.com/laraveltest"
 
+	querydata "go.feluqa.numerimondes.com/data"
 	panelpkg "go.feluqa.numerimondes.com/panel"
 	testkit "go.feluqa.numerimondes.com/testkit"
 )
@@ -65,16 +67,16 @@ func TestAnUnknownAPPTIMEZONEStopsTheStart(t *testing.T) {
 // fixedRows is a QueryDriver over a fixed list of rows.
 type fixedRows []panelpkg.Row
 
-func (d fixedRows) Where(q any, _ panelpkg.Clause) (any, error)                 { return q, nil }
-func (d fixedRows) SearchAny(q any, _ []panelpkg.Target, _ string) (any, error) { return q, nil }
-func (d fixedRows) OrderBy(q any, _ panelpkg.Target, _ string) (any, error)     { return q, nil }
-func (d fixedRows) Count(*panelpkg.Ctx, any) (int, error)                       { return len(d), nil }
-func (d fixedRows) Update(*panelpkg.Ctx, any, any, panelpkg.Row) error          { return nil }
-func (d fixedRows) Aggregate(*panelpkg.Ctx, any, string, panelpkg.Target) (any, error) {
+func (d fixedRows) Where(q any, _ querydata.Clause) (any, error)                 { return q, nil }
+func (d fixedRows) SearchAny(q any, _ []querydata.Target, _ string) (any, error) { return q, nil }
+func (d fixedRows) OrderBy(q any, _ querydata.Target, _ string) (any, error)     { return q, nil }
+func (d fixedRows) Count(context.Context, any) (int, error)                      { return len(d), nil }
+func (d fixedRows) Update(context.Context, any, any, map[string]any) error       { return nil }
+func (d fixedRows) Aggregate(context.Context, any, string, querydata.Target) (any, error) {
 	return nil, nil
 }
 func (d fixedRows) KeyName() string { return "id" }
-func (d fixedRows) Rows(_ *panelpkg.Ctx, _ any, w panelpkg.Window) ([]panelpkg.Row, error) {
+func (d fixedRows) Rows(_ context.Context, _ any, w querydata.Window) ([]panelpkg.Row, error) {
 	if w.Offset >= len(d) {
 		return nil, nil
 	}

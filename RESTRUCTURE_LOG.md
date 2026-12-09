@@ -86,3 +86,4 @@
 - The shared typed-slice conversion moved to `support.AnyList`; `panel` keeps only a private delegating adapter while its builders are split. `panel.ToString` is removed; consumers use `support/format.ToString`.
 - `panel.WhereContains` and its SQL substring implementation moved to `data.Contains`; the panel's SQL and option/media handlers now call the data package. `ContainsOn` exposes the connection-aware variant used by the SQL driver.
 - Related database column metadata now belongs to `data.RelatedColumn`; table columns and model metadata consume the lower-layer type directly.
+- Query contracts `Target`, `Clause`, `Window`, and `QueryDriver` now belong to `data`. Driver operations accept `context.Context`; the existing panel SQL driver adapts without importing panel request types. Consumers import `data` directly; no panel type aliases remain.

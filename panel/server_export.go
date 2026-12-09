@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bufio"
 	"fmt"
+	querydata "go.feluqa.numerimondes.com/data"
 	"io"
 	"math"
 	"net/http"
@@ -59,7 +60,7 @@ func tableExport(c *endpointCtx) (any, error) {
 		if err != nil {
 			return nil, err
 		}
-		if scoped, err = st.driver.Where(scoped, Clause{Target: Target{Field: st.driver.KeyName()}, Op: "in", Value: ids}); err != nil {
+		if scoped, err = st.driver.Where(scoped, querydata.Clause{Target: querydata.Target{Field: st.driver.KeyName()}, Op: "in", Value: ids}); err != nil {
 			return nil, err
 		}
 	}
@@ -74,7 +75,7 @@ func tableExport(c *endpointCtx) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	ordered, err := st.driver.OrderBy(scoped, Target{Field: st.driver.KeyName()}, "asc")
+	ordered, err := st.driver.OrderBy(scoped, querydata.Target{Field: st.driver.KeyName()}, "asc")
 	if err != nil {
 		return nil, err
 	}
@@ -84,7 +85,7 @@ func tableExport(c *endpointCtx) (any, error) {
 	}
 	name += "." + format
 	rows := func(yield func([][]any) error) error {
-		window := Window{Select: st.projectionTargets(), Records: st.table.typedRows()}
+		window := querydata.Window{Select: st.projectionTargets(), Records: st.table.typedRows()}
 		for page := 1; ; page++ {
 			window.Offset, window.Limit = (page-1)*exportChunk, exportChunk
 			chunk, err := st.driver.Rows(ctx, ordered, window)
