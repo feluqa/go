@@ -28,6 +28,7 @@
 - [x] step6 data/related-column 51d20d8
 - [x] step6 data/query-contracts 02fcdbd
 - [x] step6 data/path-operations b7f2111
+- [x] step6 data/sql-drivers 3647d45
 
 ## Decisions
 
