@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	actionspkg "go.feluqa.numerimondes.com/actions"
+	formspkg "go.feluqa.numerimondes.com/forms"
 	"maps"
 	"reflect"
 	"slices"
@@ -260,5 +261,5 @@ func (f *FormBuilder) inputHolds(name string) bool {
 		return false
 	}
 
-	return slices.ContainsFunc(structFields(deref(f.inputType)), func(sf inputField) bool { return sf.name == name })
+	return slices.ContainsFunc(formspkg.StructFields(deref(f.inputType)), func(sf formspkg.InputField) bool { return sf.Name == name })
 }

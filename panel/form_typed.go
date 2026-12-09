@@ -62,7 +62,7 @@ func (f *FormBuilder) Record[R any](record R) *FormBuilder {
 func (f *FormBuilder) OnSubmit[F any](handler func(ctx *ActionCtx, in F) (actionspkg.Outcome, error)) *FormBuilder {
 	f.expectInput(reflect.TypeFor[F]())
 	f.submit = func(ctx *ActionCtx) (actionspkg.Outcome, error) {
-		in, err := decodeData[F](ctx.Ctx, ctx.Form)
+		in, err := formspkg.DecodeData[F](ctx.Ctx, ctx.Form)
 		if err != nil {
 			return nil, err
 		}
@@ -102,25 +102,25 @@ func checkInput(fields []Field, t reflect.Type, path string) error {
 	if t.Kind() != reflect.Struct {
 		return fmt.Errorf("%s: input is %s; a form's input is a struct or a map", orRoot(path), t)
 	}
-	byName := map[string]inputField{}
-	for _, sf := range structFields(t) {
-		byName[sf.name] = sf
+	byName := map[string]formspkg.InputField{}
+	for _, sf := range formspkg.StructFields(t) {
+		byName[sf.Name] = sf
 	}
 	seen := []string{}
 	for _, field := range fields {
 		name := field.FieldName()
 		sf, ok := byName[name]
 		if !ok {
-			return fmt.Errorf("field %q has no %s field with json name %q", join(path, name), t, name)
+			return fmt.Errorf("field %q has no %s field with json name %q", formspkg.Join(path, name), t, name)
 		}
 		seen = append(seen, name)
-		if err := checkField(field, sf.typ, join(path, name)); err != nil {
+		if err := checkField(field, sf.Type, formspkg.Join(path, name)); err != nil {
 			return err
 		}
 	}
 	for name := range byName {
 		if !slices.Contains(seen, name) {
-			return fmt.Errorf("%s.%s (json %q) matches no form field; tag it json:\"-\" if it isn't input", t, name, join(path, name))
+			return fmt.Errorf("%s.%s (json %q) matches no form field; tag it json:\"-\" if it isn't input", t, name, formspkg.Join(path, name))
 		}
 	}
 

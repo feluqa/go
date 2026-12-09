@@ -5,13 +5,15 @@ import (
 	"encoding/json"
 	"errors"
 	querydata "go.feluqa.numerimondes.com/data"
+	formspkg "go.feluqa.numerimondes.com/forms"
 	"io"
 	"net/http"
 	"net/url"
 	"reflect"
 	"strings"
 
-	"go.feluqa.numerimondes.com/internal/agent"
+	mcppkg "go.feluqa.numerimondes.com/mcp"
+	supportformat "go.feluqa.numerimondes.com/support/format"
 	"go.laravel.com/auth"
 	"go.laravel.com/db"
 	"go.laravel.com/web"
@@ -19,13 +21,22 @@ import (
 
 // HTTPError is an error the endpoint layer answers with its status (abort() in Laravel).
 type HTTPError struct {
-	Status  int
-	Message string
-	Body    map[string]any
+	Status  int            // Status is the HTTP response status.
+	Message string         // Message is the human-readable error.
+	Body    map[string]any // Body contains additional serialized error details.
 }
 
 // Error returns the message the response carries.
 func (e *HTTPError) Error() string { return e.Message }
+
+// MCPStatus returns the HTTP status exposed through the MCP error adapter.
+func (e *HTTPError) MCPStatus() int { return e.Status }
+
+// MCPMessage returns the message exposed through the MCP error adapter.
+func (e *HTTPError) MCPMessage() string { return e.Message }
+
+// MCPBody returns structured error details exposed through the MCP adapter.
+func (e *HTTPError) MCPBody() map[string]any { return e.Body }
 
 func notFound(message string) error { return &HTTPError{Status: http.StatusNotFound, Message: message} }
 
@@ -38,15 +49,15 @@ func unprocessable(message string) error {
 // field (keys are field names, dotted for a nested one: "rows.0.title").
 //
 //	return nil, panel.Invalid(panel.ValidationErrors{"slug": {"This slug is taken."}})
-func Invalid(errs ValidationErrors) error { return invalid(errs) }
+func Invalid(errs formspkg.ValidationErrors) error { return invalid(errs) }
 
 // fieldErrors are the errors of an Invalid refusal or of the framework's
 // *web.InputError (what auth.Attempt returns for wrong credentials, as PHP's
 // ValidationException); false for any other error.
-func fieldErrors(err error) (ValidationErrors, bool) {
+func fieldErrors(err error) (formspkg.ValidationErrors, bool) {
 	var input *web.InputError
 	if errors.As(err, &input) && len(input.Fields) > 0 {
-		errs := ValidationErrors{}
+		errs := formspkg.ValidationErrors{}
 		for _, f := range input.Fields {
 			errs[f.Field] = append(errs[f.Field], f.Messages...)
 		}
@@ -57,12 +68,12 @@ func fieldErrors(err error) (ValidationErrors, bool) {
 	if !errors.As(err, &refusal) || refusal.Status != http.StatusUnprocessableEntity {
 		return nil, false
 	}
-	errs, ok := refusal.Body["errors"].(ValidationErrors)
+	errs, ok := refusal.Body["errors"].(formspkg.ValidationErrors)
 
 	return errs, ok && len(errs) > 0
 }
 
-func invalid(errs ValidationErrors) error {
+func invalid(errs formspkg.ValidationErrors) error {
 	return &HTTPError{Status: http.StatusUnprocessableEntity, Message: "The given data was invalid.", Body: map[string]any{"errors": errs}}
 }
 
@@ -149,8 +160,8 @@ func stripPrefix(pathname, prefix string) (string, bool) {
 // user is the signed-in user, nil for a guest (a typed nil counts as a guest).
 // An MCP call acts as the user its Authenticate returned.
 func (p *Panel) user(r *web.Request) any {
-	if agent := agent.User(r.Context()); !isNil(agent) {
-		return agent
+	if agentUser := mcppkg.User(r.Context()); !isNil(agentUser) {
+		return agentUser
 	}
 	if p.User == nil {
 		return nil
@@ -212,6 +223,10 @@ func jsonStatus(status int, message string) *web.Response {
 // errorResponse answers an HTTPError with its JSON body, an auth denial with its
 // status (403 by default), a missing record with 404; anything else fails the request.
 func errorResponse(err error) *web.Response {
+	var formError *formspkg.InvalidError
+	if errors.As(err, &formError) {
+		err = invalid(formError.Errors)
+	}
 	if errs, ok := fieldErrors(err); ok {
 		err = invalid(errs)
 	}
@@ -297,7 +312,7 @@ func (p *Panel) trim(body map[string]any) map[string]any {
 	if p.DisableTrim {
 		return body
 	}
-	trimmed, _ := TrimStrings(body, p.TrimExcept).(map[string]any)
+	trimmed, _ := formspkg.TrimStrings(body, p.TrimExcept).(map[string]any)
 
 	return trimmed
 }
@@ -368,12 +383,5 @@ func bag(value any) map[string]any {
 }
 
 func scalarString(value any) (string, bool) {
-	switch v := value.(type) {
-	case string:
-		return v, true
-	case float64, int, int64, bool:
-		return phpString(v), true
-	}
-
-	return "", false
+	return supportformat.ScalarString(value)
 }

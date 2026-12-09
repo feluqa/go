@@ -7,23 +7,24 @@ import (
 	"strings"
 	"testing"
 
+	formspkg "go.feluqa.numerimondes.com/forms"
 	panelpkg "go.feluqa.numerimondes.com/panel"
 )
 
-func errorsOf(t *testing.T, data map[string]any, rules map[string][]string) panelpkg.ValidationErrors {
+func errorsOf(t *testing.T, data map[string]any, rules map[string][]string) formspkg.ValidationErrors {
 	t.Helper()
-	_, errs, err := panelpkg.Validate(panelpkg.NewCtx(nil), data, rules, panelpkg.ValidateOptions{})
+	_, errs, err := formspkg.Validate(panelpkg.NewCtx(nil), data, rules, formspkg.ValidateOptions{})
 	if err != nil {
 		t.Fatalf("validate: %v", err)
 	}
 	if errs == nil {
-		return panelpkg.ValidationErrors{}
+		return formspkg.ValidationErrors{}
 	}
 
 	return errs
 }
 
-func expectErrors(t *testing.T, got, want panelpkg.ValidationErrors) {
+func expectErrors(t *testing.T, got, want formspkg.ValidationErrors) {
 	t.Helper()
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("errors:\n got %v\nwant %v", got, want)
@@ -33,13 +34,13 @@ func expectErrors(t *testing.T, got, want panelpkg.ValidationErrors) {
 func TestPresentRejectsAMissingKeyEvenWithNullable(t *testing.T) {
 	for _, rules := range [][]string{{"present"}, {"nullable", "present"}} {
 		expectErrors(t, errorsOf(t, map[string]any{}, map[string][]string{"a": rules}),
-			panelpkg.ValidationErrors{"a": {"The a field must be present."}})
+			formspkg.ValidationErrors{"a": {"The a field must be present."}})
 	}
 }
 
 func TestPresentAcceptsNullAndEmptyValues(t *testing.T) {
 	for _, a := range []any{nil, "", []any{}, "value"} {
-		validated, errs, err := panelpkg.Validate(panelpkg.NewCtx(nil), map[string]any{"a": a}, map[string][]string{"a": {"present"}}, panelpkg.ValidateOptions{})
+		validated, errs, err := formspkg.Validate(panelpkg.NewCtx(nil), map[string]any{"a": a}, map[string][]string{"a": {"present"}}, formspkg.ValidateOptions{})
 		if err != nil || errs != nil || !reflect.DeepEqual(validated, map[string]any{"a": a}) {
 			t.Fatalf("a=%v: validated %v errs %v err %v", a, validated, errs, err)
 		}
@@ -49,17 +50,17 @@ func TestPresentAcceptsNullAndEmptyValues(t *testing.T) {
 func TestPresentChecksNestedAndWildcardKeys(t *testing.T) {
 	data := map[string]any{"rows": []any{map[string]any{"a": nil}, map[string]any{}}}
 	expectErrors(t, errorsOf(t, data, map[string][]string{"rows.*.a": {"present"}}),
-		panelpkg.ValidationErrors{"rows.1.a": {"The rows.1.a field must be present."}})
-	expectErrors(t, errorsOf(t, map[string]any{"row": map[string]any{"a": ""}}, map[string][]string{"row.a": {"present"}}), panelpkg.ValidationErrors{})
+		formspkg.ValidationErrors{"rows.1.a": {"The rows.1.a field must be present."}})
+	expectErrors(t, errorsOf(t, map[string]any{"row": map[string]any{"a": ""}}, map[string][]string{"row.a": {"present"}}), formspkg.ValidationErrors{})
 	expectErrors(t, errorsOf(t, map[string]any{"row": map[string]any{}}, map[string][]string{"row.a": {"present"}}),
-		panelpkg.ValidationErrors{"row.a": {"The row.a field must be present."}})
+		formspkg.ValidationErrors{"row.a": {"The row.a field must be present."}})
 }
 
 func TestAbsentKeysSkipNonImplicitRules(t *testing.T) {
-	expectErrors(t, errorsOf(t, map[string]any{}, map[string][]string{"a": {"string", "max:3"}}), panelpkg.ValidationErrors{})
+	expectErrors(t, errorsOf(t, map[string]any{}, map[string][]string{"a": {"string", "max:3"}}), formspkg.ValidationErrors{})
 	expectErrors(t, errorsOf(t, map[string]any{"a": nil}, map[string][]string{"a": {"string"}}),
-		panelpkg.ValidationErrors{"a": {"The a field must be a string."}})
-	expectErrors(t, errorsOf(t, map[string]any{"a": nil}, map[string][]string{"a": {"nullable", "string"}}), panelpkg.ValidationErrors{})
+		formspkg.ValidationErrors{"a": {"The a field must be a string."}})
+	expectErrors(t, errorsOf(t, map[string]any{"a": nil}, map[string][]string{"a": {"nullable", "string"}}), formspkg.ValidationErrors{})
 }
 
 func TestURLRefusesScriptSchemes(t *testing.T) {
@@ -88,25 +89,25 @@ func TestURLRefusesScriptSchemes(t *testing.T) {
 
 func TestImplicitFailureStopsTheKey(t *testing.T) {
 	expectErrors(t, errorsOf(t, map[string]any{}, map[string][]string{"a": {"required", "min:3"}}),
-		panelpkg.ValidationErrors{"a": {"The a field is required."}})
+		formspkg.ValidationErrors{"a": {"The a field is required."}})
 	expectErrors(t, errorsOf(t, map[string]any{"a": "x"}, map[string][]string{"a": {"min:3", `regex:/^\d+$/`}}),
-		panelpkg.ValidationErrors{"a": {"The a field must be at least 3 characters.", "The a field format is invalid."}})
+		formspkg.ValidationErrors{"a": {"The a field must be at least 3 characters.", "The a field format is invalid."}})
 }
 
 func TestSizeRulesReadTheDeclaredType(t *testing.T) {
 	expectErrors(t, errorsOf(t, map[string]any{"n": "12"}, map[string][]string{"n": {"integer", "max:10"}}),
-		panelpkg.ValidationErrors{"n": {"The n field must not be greater than 10."}})
+		formspkg.ValidationErrors{"n": {"The n field must not be greater than 10."}})
 	expectErrors(t, errorsOf(t, map[string]any{"t": []any{"a", "b"}}, map[string][]string{"t": {"array", "max:1"}}),
-		panelpkg.ValidationErrors{"t": {"The t field must not have more than 1 items."}})
+		formspkg.ValidationErrors{"t": {"The t field must not have more than 1 items."}})
 }
 
 func TestWildcardsExpandAndValidatedKeepsDeclaredKeys(t *testing.T) {
 	data := map[string]any{"rows": []any{map[string]any{"h": "x", "evil": 1.0}, map[string]any{"h": ""}}, "other": 1.0}
 	expectErrors(t, errorsOf(t, data, map[string][]string{"rows": {"array"}, "rows.*.h": {"required"}}),
-		panelpkg.ValidationErrors{"rows.1.h": {"The rows.1.h field is required."}})
-	validated, errs, err := panelpkg.Validate(panelpkg.NewCtx(nil),
+		formspkg.ValidationErrors{"rows.1.h": {"The rows.1.h field is required."}})
+	validated, errs, err := formspkg.Validate(panelpkg.NewCtx(nil),
 		map[string]any{"rows": []any{map[string]any{"h": "x", "evil": 1.0}}, "other": 1.0},
-		map[string][]string{"rows.*.h": {"required"}}, panelpkg.ValidateOptions{})
+		map[string][]string{"rows.*.h": {"required"}}, formspkg.ValidateOptions{})
 	want := map[string]any{"rows": []any{map[string]any{"h": "x"}}}
 	if err != nil || errs != nil || !reflect.DeepEqual(validated, want) {
 		t.Fatalf("validated %#v errs %v err %v", validated, errs, err)
@@ -120,7 +121,7 @@ func TestCrossFieldRules(t *testing.T) {
 		"c":       {"same:a"},
 		"a":       {"confirmed"},
 	}
-	expectErrors(t, errorsOf(t, map[string]any{"type": "company", "a": "x", "c": "y"}, rules), panelpkg.ValidationErrors{
+	expectErrors(t, errorsOf(t, map[string]any{"type": "company", "a": "x", "c": "y"}, rules), formspkg.ValidationErrors{
 		"company": {"The company field is required when type is company."},
 		"b":       {"The b field is required when a is present."},
 		"c":       {"The c field must match a."},
@@ -132,22 +133,22 @@ func TestUnknownRuleFailsClosed(t *testing.T) {
 	ctx := panelpkg.NewCtx(nil)
 	data := map[string]any{"a": "x"}
 	rules := map[string][]string{"a": {"exists:users,id"}}
-	if _, _, err := panelpkg.Validate(ctx, data, rules, panelpkg.ValidateOptions{}); err == nil || !strings.Contains(err.Error(), "not supported") {
+	if _, _, err := formspkg.Validate(ctx, data, rules, formspkg.ValidateOptions{}); err == nil || !strings.Contains(err.Error(), "not supported") {
 		t.Fatalf("want a not-supported error, got %v", err)
 	}
-	host := map[string]panelpkg.HostRule{"exists": {
-		Check:   func(*panelpkg.Ctx, any, []string, string) (bool, string, error) { return false, "", nil },
+	host := map[string]formspkg.HostRule{"exists": {
+		Check:   func(formspkg.Context, any, []string, string) (bool, string, error) { return false, "", nil },
 		Message: "The selected :attribute is invalid.",
 	}}
-	_, errs, err := panelpkg.Validate(ctx, data, rules, panelpkg.ValidateOptions{HostRules: host})
+	_, errs, err := formspkg.Validate(ctx, data, rules, formspkg.ValidateOptions{HostRules: host})
 	if err != nil {
 		t.Fatal(err)
 	}
-	expectErrors(t, errs, panelpkg.ValidationErrors{"a": {"The selected a is invalid."}})
+	expectErrors(t, errs, formspkg.ValidationErrors{"a": {"The selected a is invalid."}})
 }
 
 func TestBadPatternFailsClosed(t *testing.T) {
-	_, _, err := panelpkg.Validate(panelpkg.NewCtx(nil), map[string]any{"a": "x"}, map[string][]string{"a": {"regex:/(/"}}, panelpkg.ValidateOptions{})
+	_, _, err := formspkg.Validate(panelpkg.NewCtx(nil), map[string]any{"a": "x"}, map[string][]string{"a": {"regex:/(/"}}, formspkg.ValidateOptions{})
 	if err == nil {
 		t.Fatal("a broken regex must be an error, not a pass")
 	}
@@ -155,7 +156,7 @@ func TestBadPatternFailsClosed(t *testing.T) {
 
 func TestLookaroundPatterns(t *testing.T) {
 	rules := map[string][]string{"p": {`regex:/^(?=.*\d)(?=.*[a-z]).{6,}$/`}}
-	expectErrors(t, errorsOf(t, map[string]any{"p": "abc123"}, rules), panelpkg.ValidationErrors{})
+	expectErrors(t, errorsOf(t, map[string]any{"p": "abc123"}, rules), formspkg.ValidationErrors{})
 	if len(errorsOf(t, map[string]any{"p": "abcdef"}, rules)) == 0 {
 		t.Fatal("lookahead must reject a password without a digit")
 	}
@@ -168,7 +169,7 @@ func TestDistinctOnAMultipleSelect(t *testing.T) {
 	if !slices.Contains(rules["tags.*"], "distinct") {
 		t.Fatalf("tags.* rules: %v", rules["tags.*"])
 	}
-	expectErrors(t, errorsOf(t, map[string]any{"tags": []any{"php", "go"}}, rules), panelpkg.ValidationErrors{})
+	expectErrors(t, errorsOf(t, map[string]any{"tags": []any{"php", "go"}}, rules), formspkg.ValidationErrors{})
 	errs := errorsOf(t, map[string]any{"tags": []any{"php", "php"}}, rules)
 	keys := []string{}
 	for k := range errs {
@@ -184,7 +185,7 @@ func TestDistinctLooseStrictAndIgnoreCase(t *testing.T) {
 	if len(errorsOf(t, map[string]any{"ids": []any{1.0, "1"}}, map[string][]string{"ids.*": {"distinct"}})) == 0 {
 		t.Fatal("loose distinct must reject 1 and \"1\"")
 	}
-	expectErrors(t, errorsOf(t, map[string]any{"ids": []any{1.0, "1"}}, map[string][]string{"ids.*": {"distinct:strict"}}), panelpkg.ValidationErrors{})
+	expectErrors(t, errorsOf(t, map[string]any{"ids": []any{1.0, "1"}}, map[string][]string{"ids.*": {"distinct:strict"}}), formspkg.ValidationErrors{})
 	if len(errorsOf(t, map[string]any{"t": []any{"A", "a"}}, map[string][]string{"t.*": {"distinct:ignore_case"}})) == 0 {
 		t.Fatal("ignore_case must normalize case")
 	}
@@ -214,12 +215,12 @@ func TestFieldLabelsReachMessages(t *testing.T) {
 	ctx := panelpkg.NewCtx(nil)
 	s := panelpkg.NewS(ctx)
 	nodes := []any{s.Text("title").Label("Post title").Required()}
-	_, errs, err := panelpkg.Validate(ctx, map[string]any{}, panelpkg.CollectRules(ctx, nodes),
-		panelpkg.ValidateOptions{Attributes: panelpkg.CollectAttributes(ctx, nodes)})
+	_, errs, err := formspkg.Validate(ctx, map[string]any{}, panelpkg.CollectRules(ctx, nodes),
+		formspkg.ValidateOptions{Attributes: panelpkg.CollectAttributes(ctx, nodes)})
 	if err != nil {
 		t.Fatal(err)
 	}
-	expectErrors(t, errs, panelpkg.ValidationErrors{"title": {"The Post title field is required."}})
+	expectErrors(t, errs, formspkg.ValidationErrors{"title": {"The Post title field is required."}})
 }
 
 // A translatable field's own key (its locale map, in a repeater row too)
@@ -233,8 +234,8 @@ func TestATranslatableFieldsOwnErrorUsesItsLabel(t *testing.T) {
 		s.Repeater("rows").Fields(s.Text("caption").Label("Caption").Translatable()),
 	}
 	input := map[string]any{"title": "plain", "rows": []any{map[string]any{"caption": "plain"}}}
-	_, errs, err := panelpkg.Validate(ctx, input, panelpkg.CollectRules(ctx, nodes),
-		panelpkg.ValidateOptions{Attributes: panelpkg.CollectAttributes(ctx, nodes)})
+	_, errs, err := formspkg.Validate(ctx, input, panelpkg.CollectRules(ctx, nodes),
+		formspkg.ValidateOptions{Attributes: panelpkg.CollectAttributes(ctx, nodes)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -246,7 +247,7 @@ func TestATranslatableFieldsOwnErrorUsesItsLabel(t *testing.T) {
 }
 
 func TestSometimesAndBail(t *testing.T) {
-	validated, errs, err := panelpkg.Validate(panelpkg.NewCtx(nil), map[string]any{}, map[string][]string{"name": {"sometimes", "required", "string"}}, panelpkg.ValidateOptions{})
+	validated, errs, err := formspkg.Validate(panelpkg.NewCtx(nil), map[string]any{}, map[string][]string{"name": {"sometimes", "required", "string"}}, formspkg.ValidateOptions{})
 	if err != nil || errs != nil || len(validated) != 0 {
 		t.Fatalf("validated %v errs %v err %v", validated, errs, err)
 	}

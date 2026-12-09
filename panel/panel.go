@@ -3,7 +3,9 @@ package panel
 import (
 	"fmt"
 	querydata "go.feluqa.numerimondes.com/data"
+	formspkg "go.feluqa.numerimondes.com/forms"
 	mediapkg "go.feluqa.numerimondes.com/media"
+	notificationpkg "go.feluqa.numerimondes.com/notifications"
 	"go.feluqa.numerimondes.com/support"
 	"net/url"
 	"regexp"
@@ -203,9 +205,9 @@ type Panel struct {
 	// Driver runs table, relation and reorder queries; data.DefaultDriver when nil.
 	Driver querydata.QueryDriver
 	// Notifications turns on the header bell and its API under {prefix}/api/notifications.
-	Notifications *Notifications
+	Notifications *notificationpkg.Config
 	// HostRules are rules only the host can check (unique, exists).
-	HostRules map[string]HostRule
+	HostRules map[string]formspkg.HostRule
 	// TrimExcept names more keys TrimStrings leaves alone; DisableTrim turns trimming off.
 	TrimExcept  []string
 	DisableTrim bool
@@ -289,6 +291,7 @@ type Panel struct {
 	// its pages, field kinds, rules, nav groups and Gates to the panel the host
 	// built (Packages: []panel.Package{site} for the cms).
 	Packages []Package
+	Plugins  []Plugin
 	// Gates decide whether a signed-in user may use the panel at all, like a
 	// panel gate in PHP; every gate must pass. See PanelGate.
 	Gates []PanelGate
@@ -408,7 +411,7 @@ var (
 )
 
 func allowed(value string, list []string, what string) error {
-	if value == "" || contains(list, value) {
+	if value == "" || formspkg.Contains(list, value) {
 		return nil
 	}
 

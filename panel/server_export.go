@@ -1,12 +1,10 @@
 package panel
 
 import (
-	"archive/zip"
-	"bufio"
-	"fmt"
 	querydata "go.feluqa.numerimondes.com/data"
+	formspkg "go.feluqa.numerimondes.com/forms"
+	"go.feluqa.numerimondes.com/tables"
 	"io"
-	"math"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -14,7 +12,6 @@ import (
 	"strconv"
 	"strings"
 	"time"
-	"unicode/utf8"
 
 	"go.laravel.com/date"
 	"go.laravel.com/web"
@@ -104,10 +101,10 @@ func tableExport(c *endpointCtx) (any, error) {
 	}
 	headers := exportHeaders(columns)
 	contentType := "text/csv; charset=UTF-8"
-	write := func(w io.Writer) error { return writeCSV(w, headers, rows) }
+	write := func(w io.Writer) error { return tables.WriteCSV(w, headers, rows, phpString) }
 	if format == ExportXLSX {
 		contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-		write = func(w io.Writer) error { return writeXLSX(w, headers, rows) }
+		write = func(w io.Writer) error { return tables.WriteXLSX(w, headers, rows, phpString) }
 	}
 
 	return web.StreamDownload(name, write).
@@ -120,13 +117,13 @@ func tableExport(c *endpointCtx) (any, error) {
 func selectionIDs(raw any) ([]any, error) {
 	list, ok := raw.([]any)
 	if !ok || len(list) == 0 {
-		return nil, invalid(ValidationErrors{"ids": {"The ids field must be an array."}})
+		return nil, invalid(formspkg.ValidationErrors{"ids": {"The ids field must be an array."}})
 	}
 	for i, id := range list {
 		if s, ok := id.(string); !ok || s == "" {
 			key := "ids." + strconv.Itoa(i)
 
-			return nil, invalid(ValidationErrors{key: {"The " + key + " field must be an integer or a string."}})
+			return nil, invalid(formspkg.ValidationErrors{key: {"The " + key + " field must be an integer or a string."}})
 		}
 	}
 
@@ -238,7 +235,7 @@ func exportCell(ctx *Ctx, col *Column, value any) any {
 
 		return ctx.Trans("export.no")
 	}
-	if s, ok := value.(string); ok || isNumber(value) {
+	if s, ok := value.(string); ok || tables.IsNumber(value) {
 		key := phpString(value)
 		if col.KindName() == "badge" {
 			if labels, ok := bag(col.KindMeta()["badge"])["labels"].(map[string]any); ok {
@@ -279,134 +276,4 @@ func exportCell(ctx *Ctx, col *Column, value any) any {
 	}
 
 	return phpString(value)
-}
-
-func isNumber(v any) bool {
-	switch x := v.(type) {
-	case int, int64:
-		return true
-	case float64:
-		return !math.IsInf(x, 0) && !math.IsNaN(x)
-	}
-
-	return false
-}
-
-type rowSource func(yield func([][]any) error) error
-
-// writeCSV: UTF-8 BOM, comma separated, CRLF; formula-looking text gets an apostrophe.
-func writeCSV(w io.Writer, headers []any, rows rowSource) error {
-	buf := bufio.NewWriter(w)
-	buf.WriteString("\ufeff" + csvLine(headers))
-	err := rows(func(chunk [][]any) error {
-		for _, cells := range chunk {
-			buf.WriteString(csvLine(cells))
-		}
-
-		return buf.Flush()
-	})
-	if err != nil {
-		return err
-	}
-
-	return buf.Flush()
-}
-
-func csvLine(cells []any) string {
-	out := make([]string, len(cells))
-	for i, cell := range cells {
-		text := phpString(cell)
-		if _, isString := cell.(string); isString && text != "" && strings.ContainsRune("=+-@\t\r", rune(text[0])) {
-			text = "'" + text
-		}
-		if strings.ContainsAny(text, "\",\r\n\t ") {
-			text = `"` + strings.ReplaceAll(text, `"`, `""`) + `"`
-		}
-		out[i] = text
-	}
-
-	return strings.Join(out, ",") + "\r\n"
-}
-
-const (
-	xmlHead = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n"
-	xMain   = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
-	xRel    = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
-	xPkgRel = "http://schemas.openxmlformats.org/package/2006/relationships"
-	xCT     = "application/vnd.openxmlformats-officedocument.spreadsheetml"
-)
-
-var xlsxParts = [][2]string{
-	{"[Content_Types].xml", xmlHead + `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="` + xCT + `.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="` + xCT + `.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="` + xCT + `.styles+xml"/></Types>`},
-	{"_rels/.rels", xmlHead + `<Relationships xmlns="` + xPkgRel + `"><Relationship Id="rId1" Type="` + xRel + `/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
-	{"xl/workbook.xml", xmlHead + `<workbook xmlns="` + xMain + `" xmlns:r="` + xRel + `"><sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>`},
-	{"xl/_rels/workbook.xml.rels", xmlHead + `<Relationships xmlns="` + xPkgRel + `"><Relationship Id="rId1" Type="` + xRel + `/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="` + xRel + `/styles" Target="styles.xml"/></Relationships>`},
-	{"xl/styles.xml", xmlHead + `<styleSheet xmlns="` + xMain + `"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`},
-}
-
-// writeXLSX is a single-sheet workbook: inline strings, numeric values, a prominent pinned header.
-func writeXLSX(w io.Writer, headers []any, rows rowSource) error {
-	archive := zip.NewWriter(w)
-	for _, part := range xlsxParts {
-		f, err := archive.Create(part[0])
-		if err != nil {
-			return err
-		}
-		if _, err := io.WriteString(f, part[1]); err != nil {
-			return err
-		}
-	}
-	sheet, err := archive.Create("xl/worksheets/sheet1.xml")
-	if err != nil {
-		return err
-	}
-	io.WriteString(sheet, xmlHead+`<worksheet xmlns="`+xMain+`"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetData>`+rowXML(headers, ` s="1"`))
-	err = rows(func(chunk [][]any) error {
-		for _, cells := range chunk {
-			if _, err := io.WriteString(sheet, rowXML(cells, "")); err != nil {
-				return err
-			}
-		}
-
-		return nil
-	})
-	if err != nil {
-		return err
-	}
-	io.WriteString(sheet, "</sheetData></worksheet>")
-
-	return archive.Close()
-}
-
-func rowXML(cells []any, style string) string {
-	var b strings.Builder
-	b.WriteString("<row>")
-	for _, cell := range cells {
-		if isNumber(cell) {
-			fmt.Fprintf(&b, "<c%s><v>%s</v></c>", style, phpString(cell))
-		} else {
-			fmt.Fprintf(&b, `<c%s t="inlineStr"><is><t xml:space="preserve">%s</t></is></c>`, style, xmlText(phpString(cell)))
-		}
-	}
-	b.WriteString("</row>")
-
-	return b.String()
-}
-
-func xmlText(value string) string {
-	var b strings.Builder
-	n := 0
-	for _, r := range value {
-		if n >= 32767 {
-			break
-		}
-		valid := r == '\t' || r == '\n' || r == '\r' || (r >= 0x20 && r <= 0xD7FF) || (r >= 0xE000 && r <= 0xFFFD) || r >= 0x10000
-		if !valid || r == utf8.RuneError {
-			continue
-		}
-		n++
-		b.WriteRune(r)
-	}
-
-	return strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;", `"`, "&quot;", "'", "&apos;").Replace(b.String())
 }

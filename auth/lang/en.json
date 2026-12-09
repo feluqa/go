@@ -1,0 +1,17 @@
+{
+  "email": "Email",
+  "phone": "Phone",
+  "username": "Username",
+  "name": "Name",
+  "password": "Password",
+  "confirm_password": "Confirm password",
+  "invalid_credentials": "These credentials do not match our records.",
+  "password_confirmation": "The password confirmation does not match.",
+  "reset_sent": "If the account exists, a reset link has been sent.",
+  "reset_invalid": "This password reset token is invalid.",
+  "password_reset": "Your password has been reset.",
+  "invalid_code": "That verification code is invalid.",
+  "expired_code": "That verification code has expired.",
+  "too_many_attempts": "Too many attempts. Request a new code.",
+  "resend_wait": "Wait before requesting another code."
+}

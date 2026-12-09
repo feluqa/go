@@ -33,17 +33,41 @@ func TestPanelCanUseAnAppBuild(t *testing.T) {
 	client.Get("/vendor/app-build/assets/custom.js").AssertOK().AssertSee("custom")
 }
 
-func TestPanelReadsTheViteDevelopmentMarker(t *testing.T) {
-	base := t.TempDir()
-	if err := os.WriteFile(filepath.Join(base, ".feluqa-dev"), []byte(`{"url":"http://localhost:5180"}`), 0600); err != nil {
-		t.Fatal(err)
-	}
+func TestPanelUsesTheViteDevelopmentServerWhenEnabled(t *testing.T) {
 	client := laraveltest.New(t, laravel.Options{
 		Packages:   []laravel.Package{panelpkg.New(postsPanel())},
 		Middleware: func(m *laravel.Middleware, _ *config.Config) { m.Web.Append(inertia.Middleware{}) },
-	}, laraveltest.Env(map[string]string{"SESSION_DRIVER": "memory", "INERTIA_SSR": "false", "APP_BASE_PATH": base}))
+	}, laraveltest.Env(map[string]string{"SESSION_DRIVER": "memory", "INERTIA_SSR": "false", "FELUQA_DEV": "1", "VITE_DEV_SERVER_URL": "http://localhost:5180"}))
 	page := client.Get("/panel/posts").AssertOK().AssertSee("http://localhost:5180/@vite/client").AssertSee("http://localhost:5180/@id/__x00__virtual:feluqa/entry")
 	if strings.Count(page.Body, `<script type="module"`) != 2 {
 		t.Fatalf("dev mode should load Vite and the Feluqa entry: %s", page.Body)
 	}
+}
+
+func TestPanelAutomaticallyServesTheAppPublicBuild(t *testing.T) {
+	base := t.TempDir()
+	build := filepath.Join(base, "public", "build")
+	if err := os.MkdirAll(filepath.Join(build, ".vite"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	manifest := `{"virtual:feluqa/entry":{"file":"assets/app.js","css":["assets/app.css"],"isEntry":true}}`
+	if err := os.WriteFile(filepath.Join(build, ".vite", "manifest.json"), []byte(manifest), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(build, "assets"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(build, "assets", "app.js"), []byte("console.log('app build')"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(build, "assets", "app.css"), []byte("body{color:blue}"), 0600); err != nil {
+		t.Fatal(err)
+	}
+
+	client := laraveltest.New(t, laravel.Options{
+		Packages:   []laravel.Package{panelpkg.New(postsPanel())},
+		Middleware: func(m *laravel.Middleware, _ *config.Config) { m.Web.Append(inertia.Middleware{}) },
+	}, laraveltest.Env(map[string]string{"SESSION_DRIVER": "memory", "INERTIA_SSR": "false", "APP_BASE_PATH": base}))
+	client.Get("/panel/posts").AssertOK().AssertSee("/vendor/app-build/assets/app.js").AssertSee("/vendor/app-build/assets/app.css")
+	client.Get("/vendor/app-build/assets/app.js").AssertOK().AssertSee("app build")
 }

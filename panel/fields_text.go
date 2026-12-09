@@ -2,6 +2,7 @@ package panel
 
 import (
 	"fmt"
+	"go.feluqa.numerimondes.com/forms"
 	"slices"
 	"strconv"
 	"strings"
@@ -126,7 +127,7 @@ func (f *PasswordField) IsClearable() bool {
 }
 
 // HasStoredValue reports whether the seeded record holds a value for this field.
-func (f *PasswordField) HasStoredValue() bool { return !isBlank(f.stored) }
+func (f *PasswordField) HasStoredValue() bool { return !forms.IsBlank(f.stored) }
 
 // seedStored receives the record's raw value before the form strips it.
 func (f *PasswordField) seedStored(value any) { f.stored = value }
@@ -286,20 +287,3 @@ func (s *S) Keyvalue(name string) *SimpleField { return simple("keyvalue", name)
 
 // Tags is a free-form tag list.
 func (s *S) Tags(name string) *SimpleField { return simple("tags", name) }
-
-// isBlank is null, "", or an empty list: Laravel's "not filled".
-func isBlank(value any) bool {
-	switch v := value.(type) {
-	case nil:
-		return true
-	case string:
-		return strings.TrimSpace(v) == ""
-	case []any:
-		return len(v) == 0
-	case map[string]any:
-		return len(v) == 0
-	}
-	list := asList(value)
-
-	return list != nil && len(list) == 0
-}

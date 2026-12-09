@@ -2,6 +2,7 @@ package panel
 
 import (
 	"errors"
+	actionspkg "go.feluqa.numerimondes.com/actions"
 	"net/url"
 	"regexp"
 	"sort"
@@ -181,7 +182,7 @@ func (p *Panel) mcpQuery(r *web.Request, args map[string]any) (any, error) {
 		return nil, err
 	}
 
-	return result.wire(), nil
+	return result.Wire(), nil
 }
 
 func (p *Panel) mcpExecute(r *web.Request, args map[string]any) (any, error) {
@@ -304,7 +305,7 @@ var hints = map[string]string{
 
 // assertNeedsSent refuses a call that omits what the handler reads, so it never
 // runs on a missing row or selection and reports a false success.
-func assertNeedsSent(id string, needs []Need, args map[string]any) error {
+func assertNeedsSent(id string, needs []actionspkg.Need, args map[string]any) error {
 	_, hasForm := args["form"].(map[string]any)
 	row, hasRow := args["row"].(map[string]any)
 	list, _ := args["selection"].([]any)
@@ -324,7 +325,7 @@ func assertNeedsSent(id string, needs []Need, args map[string]any) error {
 		return agentErr("%q needs %s. %s", id, strings.Join(missing, ", "), strings.Join(tips, " "))
 	}
 	for _, need := range needs {
-		if need == NeedRow {
+		if need == actionspkg.NeedRow {
 			key := row["_key"]
 			if key == nil {
 				key = row["id"]

@@ -123,7 +123,7 @@ func (c *endpointCtx) miniForm(fields []Field) (map[string]any, error) {
 	for i, f := range fields {
 		children[i] = f
 	}
-	input := normalizeDatetimeInput(c.ctx(), bag(EmptyToNull(c.body())), children)
+	input := normalizeDatetimeInput(c.ctx(), bag(formspkg.EmptyToNull(c.body())), children)
 	rules, hostRules := CollectRules(c.ctx(), children), c.panel.hostRules()
 	bindSources(c.ctx(), rules, children, nil, hostRules)
 	fr := formRules{rules: rules, attributes: CollectAttributes(c.ctx(), children), hostRules: hostRules}
@@ -337,7 +337,7 @@ func (c *endpointCtx) params(fields []Field) (map[string]any, error) {
 	for name := range input {
 		rules[name] = append(rules[name], "feluqa_param_scalar")
 	}
-	hostRules := map[string]HostRule{"feluqa_param_scalar": {Check: func(_ *Ctx, value any, _ []string, key string) (bool, string, error) {
+	hostRules := map[string]formspkg.HostRule{"feluqa_param_scalar": {Check: func(_ formspkg.Context, value any, _ []string, key string) (bool, string, error) {
 		if _, isList := value.([]any); isList {
 			return false, "The " + key + " param must be a single value.", nil
 		}

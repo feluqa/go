@@ -3,10 +3,10 @@
 // the user Authenticate returns, with exactly that user's permissions. Install
 // it beside the panel in bootstrap/app.go:
 //
-//	panel := panelpkg.Panel()
+//	p := panel.Panel()
 //	Packages: []laravel.Package{
-//		panelpkg.New(panel),
-//		mcp.New(panel, mcp.Config{Authenticate: tokenUser}),
+//		panel.New(p),
+//		mcp.New(p, mcp.Config{Authenticate: tokenUser}),
 //	},
 //
 // The endpoint is POST /api/{prefix}/{path} in the API group: no session, no
@@ -31,8 +31,6 @@ import (
 	"slices"
 	"strings"
 
-	"go.feluqa.numerimondes.com/internal/agent"
-	panelpkg "go.feluqa.numerimondes.com/panel"
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
@@ -78,7 +76,7 @@ type Config struct {
 }
 
 // Tool is a host tool. Call runs as the authenticated user (WithUser has
-// set the context); an *panelpkg.HTTPError answers like the built-in tools'
+// set the context); an HTTPFailure answers like the built-in tools'
 // (422 with errors as "Validation failed", 403 as "Forbidden: …"), an error
 // with an AgentMessage() string goes back verbatim, any other is reported.
 type Tool struct {
@@ -108,19 +106,19 @@ type FetchRemote func(ctx context.Context, url string) (*http.Response, error)
 
 // Server is the MCP server of one panel, a laravel.Package.
 type Server struct {
-	panel  *panelpkg.Panel
-	config Config
+	provider ToolProvider
+	config   Config
 }
 
-// New returns the MCP server of panelpkg.
-func New(panel *panelpkg.Panel, config Config) *Server {
-	return &Server{panel: panel, config: config}
+// New returns the MCP server of a tool provider.
+func New(provider ToolProvider, config Config) *Server {
+	return &Server{provider: provider, config: config}
 }
 
 // Register adds POST /api/{prefix}/{path} to the API group.
 func (s *Server) Register(app *laravel.Registrar) error {
-	if s.panel == nil {
-		return errors.New("mcp: New needs the panel to serve")
+	if s.provider == nil {
+		return errors.New("mcp: New needs a tool provider")
 	}
 	if s.config.Authenticate == nil {
 		return errors.New("mcp: Config.Authenticate is required: without it the panel would be served to anyone")
@@ -149,24 +147,25 @@ func (s *Server) Register(app *laravel.Registrar) error {
 	return nil
 }
 
-func (s *Server) tools() agent.Tools { return agent.Of(s.panel) }
+func (s *Server) tools() Tools {
+	return s.provider.MCPTools()
+}
 
 func (s *Server) path() string { return strings.Trim(or(s.config.Path, "mcp"), "/") }
 
-// gateRefused answers a panel gate's error as panelpkg.PanelGate says: an
-// *panelpkg.HTTPError or an auth.Denial refuses with its status, any other
+// gateRefused preserves expected provider and authentication refusals; any other
 // error is a failure, reported and answered 500.
 func (s *Server) gateRefused(err error) *web.Response {
-	var httpErr *panelpkg.HTTPError
+	var httpErr HTTPFailure
 	var denial *auth.Denial
 	switch {
 	case errors.As(err, &httpErr):
-		status := http.StatusForbidden
-		if httpErr.Status != 0 {
-			status = httpErr.Status
+		status := httpErr.MCPStatus()
+		if status == 0 {
+			status = http.StatusForbidden
 		}
 
-		return rpcError(nil, -32001, or(httpErr.Message, "This action is unauthorized."), status)
+		return rpcError(nil, -32001, or(httpErr.MCPMessage(), "This action is unauthorized."), status)
 	case errors.As(err, &denial):
 		status := http.StatusForbidden
 		if denial.Status != 0 {
@@ -200,11 +199,11 @@ func (s *Server) serve(r *web.Request) *web.Response {
 	if isNil(user) {
 		return rpcError(nil, -32001, "Unauthenticated.", http.StatusUnauthorized)
 	}
-	if err := s.panel.Admits(r, user); err != nil {
+	if err := s.provider.Admits(r, user); err != nil {
 		return s.gateRefused(err)
 	}
-	settings := &agent.Settings{FetchRemote: s.config.FetchRemote, Report: s.report}
-	ctx := agent.WithCall(r.Context(), user, settings)
+	settings := &Settings{FetchRemote: s.config.FetchRemote, Report: s.report}
+	ctx := WithCall(r.Context(), user, settings)
 	if s.config.WithUser != nil {
 		ctx = s.config.WithUser(ctx, user)
 	}
@@ -427,26 +426,26 @@ func (s *Server) answer(value any, err error) map[string]any {
 	if err == nil {
 		return text(value)
 	}
-	var message agent.Message
+	var message Message
 	if errors.As(err, &message) {
 		return fail(message.AgentMessage(), nil)
 	}
-	var httpErr *panelpkg.HTTPError
-	if !errors.As(err, &httpErr) || httpErr.Status >= 500 {
+	var httpErr HTTPFailure
+	if !errors.As(err, &httpErr) || httpErr.MCPStatus() >= 500 {
 		s.report(err)
 
 		return fail("Server error; see the application log.", nil)
 	}
 	switch {
-	case httpErr.Status == 422 && httpErr.Body["errors"] != nil:
-		return fail("Validation failed; nothing was run.", map[string]any{"errors": httpErr.Body["errors"]})
-	case httpErr.Status == 401:
+	case httpErr.MCPStatus() == 422 && httpErr.MCPBody()["errors"] != nil:
+		return fail("Validation failed; nothing was run.", map[string]any{"errors": httpErr.MCPBody()["errors"]})
+	case httpErr.MCPStatus() == 401:
 		return fail("Unauthenticated.", nil)
-	case httpErr.Status == 403:
-		return fail("Forbidden: "+or(httpErr.Message, "This action is unauthorized."), nil)
+	case httpErr.MCPStatus() == 403:
+		return fail("Forbidden: "+or(httpErr.MCPMessage(), "This action is unauthorized."), nil)
 	}
 
-	return fail(or(httpErr.Message, fmt.Sprintf("HTTP %d", httpErr.Status)), nil)
+	return fail(or(httpErr.MCPMessage(), fmt.Sprintf("HTTP %d", httpErr.MCPStatus())), nil)
 }
 
 func or(value, fallback string) string {

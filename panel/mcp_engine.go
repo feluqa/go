@@ -5,17 +5,18 @@ import (
 	"fmt"
 	"log/slog"
 
-	"go.feluqa.numerimondes.com/internal/agent"
+	mcppkg "go.feluqa.numerimondes.com/mcp"
 	"go.laravel.com/web"
 )
 
-// The MCP protocol lives in package panel/mcp; the tools stay here because
-// they read a panel's pages from the inside.
-func init() {
-	agent.Of = func(panel any) agent.Tools { return panelTools{panel.(*Panel)} }
+// MCPTools adapts this panel's tools to the protocol package.
+func (p *Panel) MCPTools() mcppkg.Tools {
+	return panelTools{p: p}
 }
 
-type panelTools struct{ p *Panel }
+type panelTools struct {
+	p *Panel
+}
 
 func (t panelTools) List() []any { return mcpToolList() }
 
@@ -47,10 +48,10 @@ func (e *agentError) AgentMessage() string { return e.message }
 func agentErr(format string, args ...any) error { return &agentError{fmt.Sprintf(format, args...)} }
 
 // mcpFiles is whether this MCP call may fill upload fields from {url}s.
-func mcpFiles(ctx context.Context) bool { return agent.SettingsOf(ctx).FetchRemote != nil }
+func mcpFiles(ctx context.Context) bool { return mcppkg.SettingsOf(ctx).FetchRemote != nil }
 
 func reportAgentFailure(ctx context.Context, err error) {
-	if report := agent.SettingsOf(ctx).Report; report != nil {
+	if report := mcppkg.SettingsOf(ctx).Report; report != nil {
 		report(err)
 
 		return

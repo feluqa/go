@@ -2,7 +2,7 @@ import react from '@vitejs/plugin-react'
 import tailwind from '@tailwindcss/vite'
 import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
-import { existsSync, readdirSync, readFileSync, writeFileSync, unlinkSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, extname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Plugin, PluginOption, UserConfig } from 'vite'
@@ -19,7 +19,7 @@ function findPackageRoot(start: string): string {
   let current = start
   while (!existsSync(join(current, 'package.json'))) {
     const parent = dirname(current)
-    if (parent === current) throw new Error('Cannot find @numerimondes/feluqa package root')
+    if (parent === current) throw new Error('Cannot find @feluqa/frontend package root')
     current = parent
   }
   return current
@@ -43,8 +43,18 @@ function sourceFiles(dir: string): string[] {
 
 function featureDependencies(feature: string): string[] {
   if (feature === 'dates') return ['react-day-picker', 'date-fns']
-  if (feature === 'tables') return ['@tanstack/react-table', '@radix-ui/react-icons']
   return []
+}
+
+function moduleFrontend(name: string): string {
+  const source = resolve(packageRoot, '..', 'modules', name, 'frontend')
+  const packaged = join(packageRoot, 'dist', 'modules', name, 'frontend')
+  return existsSync(source) ? source : packaged
+}
+
+function moduleRoot(): string {
+  const source = resolve(packageRoot, '..', 'modules')
+  return existsSync(source) ? source : join(packageRoot, 'dist', 'modules')
 }
 
 function installedFeatures(root: string, selected?: string[]): string[] {
@@ -72,11 +82,11 @@ function componentName(file: string, root: string): string {
 function buildRegistry(root: string, options: FeluqaOptions, features: string[]): { source: string; featuresSource: string; entry: string } {
   const appRoot = resolve(root, options.pages ?? 'resources/js/pages')
   const appFiles = sourceFiles(appRoot)
-  const moduleFiles = (options.modules ?? []).flatMap((name) => sourceFiles(join(packageRoot, 'src/modules', name, 'pages')).map((file) => ({ file, name })))
+  const moduleFiles = (options.modules ?? []).flatMap((name) => sourceFiles(join(moduleFrontend(name), 'pages')).map((file) => ({ file, name, base: moduleFrontend(name) })))
   const feluqaFiles = sourceFiles(join(packageRoot, 'src/pages')).filter((file) => componentName(file, join(packageRoot, 'src/pages')) !== 'errors/ErrorPage')
   const all = [
     ...appFiles.map((file) => ({ file, base: appRoot, priority: 0, ns: '' })),
-    ...moduleFiles.map(({ file, name }) => ({ file, base: join(packageRoot, 'src/modules', name, 'pages'), priority: 1, ns: `feluqa/${name}/` })),
+    ...moduleFiles.map(({ file, name, base }) => ({ file, base, priority: 1, ns: `feluqa/${name}/` })),
     ...feluqaFiles.map((file) => ({ file, base: join(packageRoot, 'src/pages'), priority: 2, ns: 'feluqa/' })),
   ]
   const imports: string[] = []
@@ -84,7 +94,7 @@ function buildRegistry(root: string, options: FeluqaOptions, features: string[])
   const winners = new Map<string, { file: string; priority: number }>()
   for (const item of all) {
     const suffix = item.ns ? componentName(item.file, item.base).replace(/^pages\//, '') : componentName(item.file, appRoot)
-    const name = item.ns ? item.ns + suffix : suffix.startsWith('feluqa/') ? suffix : 'app/' + suffix
+    const name = item.ns ? item.ns + suffix : suffix
     const prior = winners.get(name)
     if (prior && prior.priority <= item.priority) continue
     winners.set(name, { file: item.file, priority: item.priority })
@@ -95,7 +105,10 @@ function buildRegistry(root: string, options: FeluqaOptions, features: string[])
     imports.push(`const ${id} = () => import(${JSON.stringify(item.file)})`)
     entries.push(`${JSON.stringify(name)}: ${id}`)
   }
-  const entry = `import ${JSON.stringify(join(packageRoot, 'src/ui/styles/index.css'))};\nimport { createFeluqaApp } from ${JSON.stringify(join(packageRoot, 'src/runtime/index.ts'))};\ncreateFeluqaApp();\n`
+  const appStyles = join(root, 'resources/css/app.css')
+  const styleImports = [existsSync(appStyles) ? appStyles : '', join(packageRoot, 'src/ui/styles/index.css')].filter(Boolean)
+    .map((path) => `import ${JSON.stringify(path)};`).join('\n')
+  const entry = `${styleImports}\nimport { createFeluqaApp } from ${JSON.stringify(join(packageRoot, 'src/runtime/index.ts'))};\ncreateFeluqaApp();\n`
   const source = `${imports.join('\n')}\nconst pages = {${entries.join(',')}};\nexport async function resolveFeluqaPage(name) { const load = pages[name]; if (!load) { const mod = await import(${JSON.stringify(join(packageRoot, 'src/pages/errors/UnsupportedPage.tsx'))}); return () => mod.UnsupportedPage({ component: name }); } const mod = await load(); return mod.default ?? mod[Object.keys(mod).find((key) => typeof mod[key] === 'function')]; }\n`
   const featureImports = features.filter((feature) => sourceFiles(join(packageRoot, 'src/features', feature)).length > 0)
     .map((feature) => `${JSON.stringify(feature)}: () => import(${JSON.stringify(join(packageRoot, 'src/features', feature, 'index.tsx'))})`)
@@ -110,19 +123,26 @@ export default function feluqa(options: FeluqaOptions = {}): PluginOption[] {
     enforce: 'pre',
     config(config): UserConfig {
       return {
-        resolve: { dedupe: ['react', 'react-dom', '@inertiajs/react'], ['al' + 'ias']: { '@numerimondes/feluqa': packageRoot } },
+        resolve: { dedupe: ['react', 'react-dom', '@inertiajs/react'], ['al' + 'ias']: {
+          '@feluqa/frontend/pages': join(packageRoot, 'src/pages'),
+          '@feluqa/frontend/ui': join(packageRoot, 'src/ui'),
+          '@feluqa/frontend/modules': moduleRoot(),
+          '@feluqa/frontend': packageRoot,
+        } },
         publicDir: false,
         build: { manifest: true, emptyOutDir: true, outDir: options.outDir ?? 'public/build', rollupOptions: { input: 'virtual:feluqa/entry' } },
       }
     },
     configResolved(config) {
       const root = config.root
-      if (options.strictVersion !== false) {
+      // The package serves multiple Feluqa language implementations. Apply the
+      // Go module lock only when this app actually has a Go module root.
+      if (options.strictVersion !== false && existsSync(join(root, 'go.mod'))) {
         let goVersion = ''
         try { goVersion = execFileSync('go', ['list', '-m', '-f', '{{.Version}}', 'go.feluqa.numerimondes.com'], { cwd: root, encoding: 'utf8' }).trim() }
         catch (error) { throw new Error(`Feluqa version lock could not read go.mod: ${String(error)}`) }
         const npmVersion = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8')).version
-        if (goVersion.replace(/^v/, '') !== npmVersion && !(goVersion === '' && existsSync(join(root, 'go.mod')))) throw new Error(`Go module ${goVersion || '(devel)'} but npm package v${npmVersion}: update both`)
+        if (goVersion.replace(/^v/, '') !== npmVersion) throw new Error(`Go module ${goVersion || '(devel)'} but npm package v${npmVersion}: update both`)
       }
       const features = options.features ?? installedFeatures(root)
       checkFeatureDependencies(root, features)
@@ -133,12 +153,6 @@ export default function feluqa(options: FeluqaOptions = {}): PluginOption[] {
       if (id === resolvedVirtualId) return registry?.source ?? 'export async function resolveFeluqaPage(){ throw new Error("Feluqa page registry is not ready") }'
       if (id === resolvedVirtualFeaturesId) return registry?.featuresSource ?? 'export function resolveFeluqaFeature(){ return Promise.resolve(null) }'
       if (id === '\0virtual:feluqa/entry') return registry?.entry ?? ''
-    },
-    configureServer(server) {
-      const marker = join(server.config.root, '.feluqa-dev')
-      const write = () => writeFileSync(marker, JSON.stringify({ url: server.resolvedUrls?.local[0] ?? '' }))
-      server.httpServer?.once('listening', write)
-      server.httpServer?.once('close', () => { try { unlinkSync(marker) } catch { /* already absent */ } })
     },
     closeBundle() {
       // Vite owns the manifest and output directory; no generated source is retained here.

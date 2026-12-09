@@ -1,7 +1,6 @@
 package panel
 
 import (
-	"bytes"
 	"context"
 	"errors"
 	mediapkg "go.feluqa.numerimondes.com/media"
@@ -9,20 +8,18 @@ import (
 	"path"
 	"time"
 
-	filemime "go.feluqa.numerimondes.com/support/mime"
-	svg "go.feluqa.numerimondes.com/support/svg"
 	"go.laravel.com/db"
 )
 
 // Why an ingest was refused: the suffix of a media.errors.* message, plus
 // store_failed, which has no user-facing copy.
 const (
-	reasonMimeNotAllowed = "mime_not_allowed"
-	reasonTooLarge       = "file_too_large"
-	reasonSVGInvalid     = "svg_invalid"
-	reasonBlockedURL     = "blocked_url"
-	reasonDownloadFailed = "download_failed"
-	reasonStoreFailed    = "store_failed"
+	reasonMimeNotAllowed = mediapkg.ReasonMIMEForbidden
+	reasonTooLarge       = mediapkg.ReasonTooLarge
+	reasonSVGInvalid     = mediapkg.ReasonSVGInvalid
+	reasonBlockedURL     = mediapkg.ReasonBlockedURL
+	reasonDownloadFailed = mediapkg.ReasonDownload
+	reasonStoreFailed    = mediapkg.ReasonStoreFailed
 )
 
 type ingestError struct {
@@ -43,13 +40,6 @@ func (e *ingestError) Unwrap() error { return e.cause }
 func refused(reason string) error { return &ingestError{reason: reason} }
 
 func storeFailed(err error) error { return &ingestError{reason: reasonStoreFailed, cause: err} }
-
-// incoming is a file on its way into the library.
-type incoming struct {
-	data    []byte
-	name    string
-	claimed string
-}
 
 // storedMedia is a file written to the disk with its variants.
 type storedMedia struct {
@@ -74,32 +64,12 @@ func (s storedMedia) values() (db.Values, error) {
 }
 
 // vet checks size and type on the content and sanitizes SVG.
-func (p *Panel) vet(file incoming) ([]byte, string, error) {
-	m := p.Media
-	if int64(len(file.data)) > m.MaxBytes() {
-		return nil, "", refused(reasonTooLarge)
-	}
-	mime := filemime.BaseType(filemime.Sniff(file.data, file.claimed))
-	if !filemime.Allows(mime, m.AcceptTypes()) {
-		return nil, "", refused(reasonMimeNotAllowed)
-	}
-	if mime != "image/svg+xml" {
-		if svg.IsSVGName(file.name) {
-			return nil, "", refused(reasonSVGInvalid)
-		}
-
-		return file.data, mime, nil
-	}
-	clean, err := p.Uploads.SanitizeSVGBytes(file.data)
-	if err != nil || !bytes.Contains(clean, []byte("<svg")) {
-		return nil, "", refused(reasonSVGInvalid)
-	}
-
-	return clean, mime, nil
+func (p *Panel) vet(file mediapkg.Incoming) ([]byte, string, error) {
+	return mediapkg.ValidateUpload(file, p.Media, p.Uploads)
 }
 
 // store vets the file and writes it with its variants. A failure leaves nothing on the disk.
-func (p *Panel) store(ctx context.Context, file incoming) (storedMedia, error) {
+func (p *Panel) store(ctx context.Context, file mediapkg.Incoming) (storedMedia, error) {
 	data, mime, err := p.vet(file)
 	if err != nil {
 		return storedMedia{}, err
@@ -109,7 +79,7 @@ func (p *Panel) store(ctx context.Context, file incoming) (storedMedia, error) {
 	if err != nil {
 		return storedMedia{}, storeFailed(err)
 	}
-	stored := storedMedia{disk: diskName, path: path.Join(mediapkg.DirectoryName, hashName()+"."+extensionFor(file.name, mime)), mime: mime, size: int64(len(data))}
+	stored := storedMedia{disk: diskName, path: path.Join(mediapkg.DirectoryName, hashName()+"."+extensionFor(file.Name, mime)), mime: mime, size: int64(len(data))}
 	if err := d.Put(ctx, stored.path, data); err != nil {
 		return storedMedia{}, storeFailed(err)
 	}
@@ -138,7 +108,7 @@ func discard(ctx context.Context, stored storedMedia) {
 
 // createMedia stores the file and inserts its row (alt and key "" leave them
 // null); a failed insert removes the files.
-func (p *Panel) createMedia(ctx context.Context, file incoming, folderID *int64, name, alt, key string) (mediapkg.Row, error) {
+func (p *Panel) createMedia(ctx context.Context, file mediapkg.Incoming, folderID *int64, name, alt, key string) (mediapkg.Row, error) {
 	stored, err := p.store(ctx, file)
 	if err != nil {
 		return mediapkg.Row{}, err
@@ -151,7 +121,7 @@ func (p *Panel) createMedia(ctx context.Context, file incoming, folderID *int64,
 	}
 	now := time.Now().UTC()
 	values["folder_id"] = folderID
-	values["name"] = fallbackTo(name, file.name)
+	values["name"] = fallbackTo(name, file.Name)
 	if alt != "" {
 		values["alt"] = alt
 	}
@@ -174,14 +144,14 @@ func (p *Panel) createMedia(ctx context.Context, file incoming, folderID *int64,
 
 // replaceMedia stores the new file first, points the row at it, and only then
 // removes the replaced file and variants: a refused or failed replacement keeps the current one.
-func (p *Panel) replaceMedia(ctx context.Context, row mediapkg.Row, file incoming) (mediapkg.Row, error) {
+func (p *Panel) replaceMedia(ctx context.Context, row mediapkg.Row, file mediapkg.Incoming) (mediapkg.Row, error) {
 	stored, err := p.store(ctx, file)
 	if err != nil {
 		return mediapkg.Row{}, err
 	}
 	values, err := stored.values()
 	if err == nil {
-		values["name"] = file.name
+		values["name"] = file.Name
 		values["updated_at"] = time.Now().UTC()
 		_, err = mediapkg.MediaQuery().WhereEq("id", row.ID).Update(ctx, values)
 	}

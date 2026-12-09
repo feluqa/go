@@ -3,6 +3,7 @@ package panel_test
 import (
 	"fmt"
 	actionspkg "go.feluqa.numerimondes.com/actions"
+	formspkg "go.feluqa.numerimondes.com/forms"
 	"net/http"
 	"strings"
 	"testing"
@@ -287,7 +288,7 @@ func TestABeforeSubmitRefusalStopsTheSave(t *testing.T) {
 		p.EditView(func(_ *panelpkg.S, _ *panelpkg.PageCtx, v *panelpkg.View) error {
 			v.Form("post").BeforeSubmit(func(_ *panelpkg.ActionCtx, in map[string]any) error {
 				if in["slug"] == "taken" {
-					return panelpkg.Invalid(panelpkg.ValidationErrors{"slug": {"The slug is taken."}})
+					return panelpkg.Invalid(formspkg.ValidationErrors{"slug": {"The slug is taken."}})
 				}
 
 				return nil

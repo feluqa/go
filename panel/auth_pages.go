@@ -3,6 +3,7 @@ package panel
 import (
 	"errors"
 	actionspkg "go.feluqa.numerimondes.com/actions"
+	formspkg "go.feluqa.numerimondes.com/forms"
 	"go.feluqa.numerimondes.com/support"
 	"net/url"
 	"strings"
@@ -140,7 +141,7 @@ func (p *Panel) registrationPage() *Page {
 				),
 			).OnSubmit(func(ctx *ActionCtx, input registrationForm) (actionspkg.Outcome, error) {
 				if input.Password != input.PasswordConfirmation {
-					return nil, Invalid(ValidationErrors{"password_confirmation": {"The passwords do not match."}})
+					return nil, Invalid(formspkg.ValidationErrors{"password_confirmation": {"The passwords do not match."}})
 				}
 				key := "panel-registration:" + ctx.Request.IP()
 				limit := rate.PerMinute(3)
@@ -199,7 +200,7 @@ func (p *Panel) resetPasswordPage() *Page {
 				s.ActionsRow(s.Action("reset").Label("Reset password").Color(support.ColorPrimary).Submit()),
 			).Record(resetPasswordInput{Email: page.Request.URL.Query().Get("email")}).OnSubmit(func(ctx *ActionCtx, input resetPasswordInput) (actionspkg.Outcome, error) {
 				if input.Password != input.PasswordConfirmation {
-					return nil, Invalid(ValidationErrors{"password_confirmation": {"The passwords do not match."}})
+					return nil, Invalid(formspkg.ValidationErrors{"password_confirmation": {"The passwords do not match."}})
 				}
 				if err := p.PasswordReset.Reset(ctx.Request, strings.ToLower(strings.TrimSpace(input.Email)), token, input.Password); err != nil {
 					return nil, err

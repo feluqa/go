@@ -2,6 +2,7 @@ package panel_test
 
 import (
 	actionspkg "go.feluqa.numerimondes.com/actions"
+	formspkg "go.feluqa.numerimondes.com/forms"
 	"testing"
 	"time"
 
@@ -17,7 +18,7 @@ func datesPanel(fields func(s *panelpkg.S) []panelpkg.Node) *panelpkg.Panel {
 	return &panelpkg.Panel{Prefix: "/panel", AllowGuests: true, Pages: []*panelpkg.Page{{
 		Path: "event", Title: "Event",
 		View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
-			children := append(fields(s), s.Action("save").Handle(handle, panelpkg.NeedForm))
+			children := append(fields(s), s.Action("save").Handle(handle, actionspkg.NeedForm))
 
 			return s.ActionGroup("More", s.Action("schedule").Modal("Schedule", s.Form("event", children...))), nil
 		},
@@ -74,7 +75,7 @@ func TestARuleTheValidatorCannotRunFailsThePageRender(t *testing.T) {
 	panel := datesPanel(func(s *panelpkg.S) []panelpkg.Node {
 		return []panelpkg.Node{s.Text("code").Rules("shout")}
 	})
-	panel.HostRules = map[string]panelpkg.HostRule{"shout": {Check: func(*panelpkg.Ctx, any, []string, string) (bool, string, error) { return true, "", nil }}}
+	panel.HostRules = map[string]formspkg.HostRule{"shout": {Check: func(formspkg.Context, any, []string, string) (bool, string, error) { return true, "", nil }}}
 	testkit.New(t, install(t, panel).Client, "/panel").Page("event").AssertOK()
 }
 

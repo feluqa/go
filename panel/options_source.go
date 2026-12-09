@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	querydata "go.feluqa.numerimondes.com/data"
+	"go.feluqa.numerimondes.com/tables"
 	"go.laravel.com/model"
 )
 
@@ -34,24 +35,24 @@ type OptionsSearch func(ctx *Ctx, lookup Lookup) ([]formspkg.Choice, error)
 // fromModel is the lookup over T's query: key and label read, the search a
 // literal substring of the label, ordered by label and capped.
 func fromModel[T any](query func(ctx *Ctx, deps map[string]string) *model.Builder[T], label string) OptionsSearch {
-	meta := metaOf(reflect.TypeFor[T]())
-	if !meta.hasColumn(label) {
-		panic(fmt.Sprintf("panel: From[%s]: %s has no column %q to label options with", meta.typ, meta.name, label))
+	meta := tables.ModelMetaOf(reflect.TypeFor[T]())
+	if !meta.HasColumn(label) {
+		panic(fmt.Sprintf("panel: From[%s]: %s has no column %q to label options with", meta.Type, meta.Name, label))
 	}
 
 	return func(ctx *Ctx, lookup Lookup) ([]formspkg.Choice, error) {
-		q := query(ctx, lookup.Deps).Select(meta.key, label)
+		q := query(ctx, lookup.Deps).Select(meta.Key, label)
 		if lookup.Keys != nil {
 			keys := make([]any, len(lookup.Keys))
 			for i, key := range lookup.Keys {
 				keys[i] = key
 			}
-			q = q.WhereIn(meta.table+"."+meta.key, keys)
+			q = q.WhereIn(meta.Table+"."+meta.Key, keys)
 		} else {
 			if lookup.Search != "" {
-				q = querydata.Contains(q, meta.table+"."+label, lookup.Search)
+				q = querydata.Contains(q, meta.Table+"."+label, lookup.Search)
 			}
-			q = q.OrderBy(meta.table + "." + label).Limit(cmpOr(lookup.Limit, defaultSearchLimit))
+			q = q.OrderBy(meta.Table + "." + label).Limit(cmpOr(lookup.Limit, defaultSearchLimit))
 		}
 		rows, err := querydata.ScanQuery(ctx, q)
 		if err != nil {
@@ -59,7 +60,7 @@ func fromModel[T any](query func(ctx *Ctx, deps map[string]string) *model.Builde
 		}
 		out := make([]formspkg.Choice, 0, len(rows))
 		for _, row := range rows {
-			out = append(out, formspkg.Choice{Value: phpString(row[meta.key]), Label: phpString(pickTranslation(ctx, row[label]))})
+			out = append(out, formspkg.Choice{Value: phpString(row[meta.Key]), Label: phpString(pickTranslation(ctx, row[label]))})
 		}
 
 		return out, nil
@@ -130,7 +131,7 @@ const sourceRule = "feluqa_source"
 // bindSources adds the source check to every field read From a query. A key
 // the stored records already contain under the field passes unchecked, so a
 // saved choice the query does not return (archived, deleted) remains valid.
-func bindSources(ctx *Ctx, rules map[string][]string, children []any, records []any, hostRules map[string]HostRule) {
+func bindSources(ctx *Ctx, rules map[string][]string, children []any, records []any, hostRules map[string]formspkg.HostRule) {
 	sources := map[string]*fieldCore{}
 	for key, field := range FieldsByKey(children, "") {
 		if core := field.core(); core.source != nil && core.included(ctx) {
@@ -141,16 +142,20 @@ func bindSources(ctx *Ctx, rules map[string][]string, children []any, records []
 	if len(sources) == 0 {
 		return
 	}
-	hostRules[sourceRule] = HostRule{
+	hostRules[sourceRule] = formspkg.HostRule{
 		Message: ctx.Trans("validation.source"),
-		withData: func(ctx *Ctx, data any, value any, params []string, key string) (bool, string, error) {
+		CheckData: func(ctx formspkg.Context, data any, value any, params []string, key string) (bool, string, error) {
 			pattern := strings.Join(params, ",")
 			core := sources[pattern]
 			if core == nil {
 				return false, "", fmt.Errorf("no source for %q", key)
 			}
+			panelCtx, ok := ctx.(*Ctx)
+			if !ok {
+				return false, "", fmt.Errorf("option source validation needs a panel request context")
+			}
 
-			return inSource(ctx, core, data, value, key, storedKeys(records, pattern))
+			return inSource(panelCtx, core, data, value, key, storedKeys(records, pattern))
 		},
 	}
 }
@@ -217,7 +222,7 @@ func valuesAtPattern(value any, segments []string) []any {
 		return []any{value}
 	}
 	if segments[0] != "*" {
-		child, ok := dataChild(normalizeData(value), segments[0])
+		child, ok := formspkg.DataChild(normalizeData(value), segments[0])
 		if !ok {
 			return nil
 		}
@@ -248,7 +253,7 @@ func depsAt(data any, key string, declared []string) map[string]string {
 	}
 	for _, name := range declared {
 		value := querydata.Get(data, prefix+name)
-		if prefix != "" && !dataHas(data, prefix+name) {
+		if prefix != "" && !formspkg.DataHas(data, prefix+name) {
 			value = querydata.Get(data, name)
 		}
 		if text, ok := scalarText(value); ok && text != "" {

@@ -19,7 +19,7 @@
 - [x] step8 R4 Inertia form/effect helpers 2bc5c60
 
 - [x] step0 3096dc1
-- [x] step1 branch restructure/v0.3; no dirty snapshot was needed
+- [x] step1 safety: work continued directly on `main` per user direction; no branch was created
 - [x] step2 8d07f68
 - [x] step3 291c8ec (moves) + b2df177 (package/import updates)
 - [x] step4 c9ba15a (site moves) + 70f4dd3 (root shims/views)
@@ -50,15 +50,26 @@
 - [x] step6 forms/options eec6fc3
 - [x] step6 forms/richtext-schema 6828330
 - [x] step6 tables/export-contract 3d99273
+- [~] R3 tables: page serialization and CSV/XLSX encoding moved to `tables`; panel query/HTTP adapters remain coupled.
+- [~] R3 schemas: columns, ordered entries, rules, conditions, and tab wire type belong to `schemas`; contextual DSL builders remain in panel.
+- [~] R3 forms: validation, decoding, choice types, rich-text schema, canonical `forms.Schema`/`forms.Data` and serialized shape live in `forms`; field DSL adapters remain in panel.
+- [~] R3 MCP: tool/context contracts moved into `mcp`; panel is now the provider. Focused integration check still needs a combined run.
+- [~] R3 skills: reusable install command moved into `agents/skills`; panel retains package discovery/wiring only.
+- [~] R3 notifications: bell config, polling policy, stores, and payload contracts live in `notifications`; HTTP polling remains in panel.
+- [~] R3 media: upload validation, URL import policy, filenames, and incoming file contracts live in `media`; HTTP/storage adapters remain in panel.
+- [~] R3 auth: registry, default schema-driven flows, Laravel user/reset/email adapters, and OTP core exist; panel wiring and durable OTP storage remain open.
+- [~] R3 modules: CRM/ERP source discovery and app-over-module smoke coverage added; module dirs remain empty skeletons.
+- [~] npm package identity/publication: renamed to `@feluqa/frontend`, updated docs and app/sample imports; package typecheck and `npm pack --dry-run` pass. Registry has no current package; publish attempt was rejected with E403 because this npm session requires an OTP or an eligible granular token. No version was published.
+- [~] Shared frontend positioning: root/package READMEs and docs now describe Go/Rust/future language use and native-template simple sites; added a no-Go-module Vite smoke case.
 
 ## Decisions
 
 - Keep the tracked root `vendor/` directory and regenerate it after module changes, as required by the vendor rule.
 - Step 2 retained the existing package directory paths for now; their module-relative imports resolve under the root module until the Step 3 move.
-- The shared `internal/agent` boundary package remains at module-root `internal/agent`: Go's `internal` boundary prevents root `mcp` importing `panel/internal`.
+- MCP boundary contracts now live in `mcp`; `mcp` accepts a lower-layer provider interface and `panel` implements it, avoiding an import of `panel/internal`.
 - Public API mapping: `admin.New`/`Admin` -> `panel.New`/`panel.Host`; `admintest` -> `testkit`; default URL prefix is `/panel`.
 - The initial renderer rebuild used visible fallback cards for advanced table, chart, rich-text, and media kinds. R4 rebuilt the interactive table and media/upload feature; chart, rich-text display/editor, and drag-reorder remain open.
-- `react-hook-form` remains a regular dependency because `ui/primitives/form.tsx` imports it. Date and table feature dependencies are optional peers.
+- `react-hook-form` remains a regular dependency because `ui/primitives/form.tsx` imports it. Date picker peers are optional; the table feature is dependency-free after the UI SDK migration.
 - TypeScript 6 rejects deprecated `baseUrl`; aliases use relative `paths` targets.
 - The standalone build emits `virtual:feluqa/entry`; the embedded default client resolves that entry.
 - The renderer coverage script reads the generated type list from `internal/e2e/testdata/contracts`; its earlier root `contracts/` path was stale after the fixture move.
@@ -66,7 +77,7 @@
 - The initial schema fixture was minimal and is explicitly superseded by R2's generated strict schema.
 - Laravel for Go v0.3.0 tightens auth generics: `auth.Users`, `auth.Session`, login, and reset helpers require `auth.Authenticatable`; email verification requires `auth.MustVerifyEmail`. Existing Feluqa callers compile unchanged. v0.3 adds built-in email verification link/mail APIs and uses the current cache/signing contracts for reset flows. Hash remains bcrypt via `hash.Make`/`Check`/`NeedsRehash`; rate limiting uses `rate.Attempt`/`Check`/`Hit`/`Clear`. Existing view and Inertia callers compile against v0.3 without source changes.
 - R2 generated the kitchen-sink fixture from Go serialization, inferred a strict schema from that output, and relocated contracts under `internal/e2e/testdata/contracts`. The missing-component fallback is now `UnsupportedPage`; the panel error page remains `ErrorPage`, so the build emits one `ErrorPage-*.js` asset. Removed the obsolete restructure spec and extension guide. R2's repository-wide forbidden-term check and remaining cleanup are still required.
-- R2 source-term test passes. It keeps required upstream names for React Day Picker and TanStack pagination and Laravel `TemporarySignedURL`; these are documented file exceptions. Generated `panel/dist` and sample-app build outputs are skipped because bundled third-party code contains unrelated matches. The Vite alias option uses a computed key so authored source remains clear.
+- R2 source-term test passes. It keeps the optional React Day Picker package name and Laravel `TemporarySignedURL`; these are documented file exceptions. Generated `panel/dist` and sample-app build outputs are skipped because bundled third-party code contains unrelated matches. The Vite alias option uses a computed key so authored source remains clear.
 - `panel/` is being decomposed like Filament: `support` now owns MIME classification, SVG sanitization, display text translation, shared appearance/value types, and duplicate-key detection. The request-aware registration filter remains in `panel`; its duplicate-key primitive lives in `support/names`.
 - The L0 `support` package family is extracted: root support values plus `enum`, `format`, `mime`, `names`, `netguard`, `svg`, and `text` subpackages. The formatting package receives a location from the panel adapter instead of importing panel context.
 
@@ -75,7 +86,12 @@
 - R2 is complete: `TestRepositoryHasNoRetiredSurfaceTerms` passes for authored sources, with explicit file exceptions and generated-output exclusions described above.
 - The active plan was restored and updated in `REFACTOR.md` at the user's request; the term scanner skips that planning document.
 
-- R3-R5 and Steps 6-7, 9-14 remain incomplete; progress must continue before the work can be reported complete.
+- The current shared worktree has uncommitted package extractions and generated frontend output; the final build and architecture gate have not yet run against the combined state.
+- `panel/` still has more than 30 non-test Go files; package extraction and the architecture thresholds remain incomplete.
+- Auth core flows and form schema types now exist, but panel route/Inertia integration, a configured `UserStore`, durable OTP challenge storage, complete phone verification wiring, and the starter app's `.Auth(...)` migration remain open.
+- Module frontend trees are owned by `modules/crm` and `modules/erp` and have components/pages/hooks/styles extension points. They contain structure/readmes only; no CRM/ERP business logic was added.
+- Public npm publish of `@feluqa/frontend@0.3.0` is authorized but blocked by npm's E403 2FA policy; the current session has no OTP configured and its token cannot bypass 2FA.
+- Steps 6-7, 9-14 and the self-review remain incomplete; do not report completion until their deliverables and gates pass.
 
 ## Notes
 
@@ -96,11 +112,11 @@
 |---|---|---|---|
 | App shell/auth user | frontend/src/runtime/Renderer.tsx | rebuilt | Shell primitives and common panel shell; account/nav pieces are basic. |
 | Render/block registry | frontend/src/runtime/Renderer.tsx | rebuilt | Go wire kinds covered, with fallback cards for advanced kinds. |
-| Structure/table | frontend/src/features/tables/index.tsx | rebuilt | Optional TanStack feature now loads server rows and implements sorting, search, pagination, row actions, and bulk actions against Feluqa's API. |
+| Structure/table | frontend/src/features/tables/index.tsx | rebuilt | UI SDK based table feature loads server rows and implements sorting, search, pagination, row actions, bulk actions, and reorder against Feluqa's API; no TanStack runtime. |
 | Field renderers | frontend/src/runtime/Renderer.tsx, frontend/src/features/richtext/ | rebuilt | Common fields plus Lexical JSON rich text display/editor and media upload renderers. |
 | Inertia form/effect/data helpers | frontend/src/runtime/{index,effects,Renderer}.tsx, frontend/src/features/tables/index.tsx | rebuilt | Inertia form posts expose validation errors; flashed effects run, JSON action effects dispatch, table refresh and toast events are handled. |
 | Media and upload fields | frontend/src/features/media/{MediaLibrary,UploadField}.tsx | rebuilt | Lazy-loaded UI uses `/api/media` for browsing and upload routes attached to the current page for upload fields; selection updates form data. |
-| UI | frontend/src/ui/ | rebuilt | Existing checked-in UI primitives retained and assembled. |
+| UI | frontend/src/ui/ | rebuilt | Checked-in primitives now use UI SDK React/core; no Radix runtime. |
 | Theme styles | frontend/src/ui/styles/ | rebuilt | Existing styles plus runtime theme rules. |
 | Charts | frontend/src/features/charts/Chart.tsx | rebuilt | Native SVG bar, line, and area charts consume Go wire data; no optional chart runtime dependency. |
 | Table drag reorder | frontend/src/features/tables/index.tsx | rebuilt | Draggable rows reorder the loaded result and persist their ordered keys through Feluqa's scoped table reorder API. |
@@ -110,6 +126,14 @@
 - Rule parsing, client constraint conversion, CSV parsing and `RequiredIf` translation now belong to `schemas`; generic typed-slice conversion lives in `support.AnyList` and the panel uses a thin internal adapter for its many call sites.
 - `ToString` moved from `panel` to `support/format`; testkit and the kitchen-sink consumer now import the owning package. `panel.phpString` delegates to the shared formatter while internal panel call sites are migrated.
 - The shared typed-slice conversion moved to `support.AnyList`; `panel` keeps only a private delegating adapter while its builders are split. `panel.ToString` is removed; consumers use `support/format.ToString`.
+- Frontend component primitives now use `@ui-sdk/react` and `@ui-sdk/core`; Radix, TanStack Table, and `cmdk` were removed from the Feluqa package. The table renderer uses local feature-scoped table behavior.
+- CRM and ERP frontend source is canonical under `modules/<id>/frontend`; the npm prepack step copies those files into generated `dist/modules/<id>/frontend` so registry consumers work from the published package.
+- Removed Vite's `.feluqa.dev` marker writer. Go detects `public/build/.vite/manifest.json` automatically; app dev scripts set `FELUQA_DEV=1` and Vite uses fixed localhost port 5173.
+- The marker originated in the earlier Vite plugin's `configureServer` hook (`frontend/vite/index.ts`, Step 8b history), which wrote the dev URL and deleted it when the server closed. That hook and the Go marker-file reader are gone; neither the current plugin source nor the app checkout contains the marker.
+- The starter app's `platform` runner selects `go work vendor` when a workspace is active and `go mod vendor` with `GOWORK=off` in standalone mode. It can switch explicitly with `GO_WORK_MODE=module`; Go entrypoint/bootstrap no longer receive a frontend embed value.
+- The panel's Go frontend source is auto-discovered from `APP_BASE_PATH/public/build`; production apps do not need a generated embed Go file. The separate `site` package uses Go HTML templates.
+- The npm package identity is `@feluqa/frontend`, replacing `@numerimondes/feluqa`; its public description and README target Go, Rust, and future Feluqa language runtimes. Simple content sites remain on native templates. The Vite plugin skips Go version checks in roots without `go.mod`.
+- CRM and ERP each own `frontend/components`, `frontend/pages`, `frontend/hooks`, and `frontend/styles` directories. The Vite plugin scans the module-owned pages and follows their imports; prepack packages the complete module frontend directory.
 - `panel.WhereContains` and its SQL substring implementation moved to `data.Contains`; the panel's SQL and option/media handlers now call the data package. `ContainsOn` exposes the connection-aware variant used by the SQL driver.
 - Related database column metadata now belongs to `data.RelatedColumn`; table columns and model metadata consume the lower-layer type directly.
 - Query contracts `Target`, `Clause`, `Window`, and `QueryDriver` now belong to `data`. Driver operations accept `context.Context`; the existing panel SQL driver adapts without importing panel request types. Consumers import `data` directly; no panel type aliases remain.

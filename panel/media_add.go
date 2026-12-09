@@ -35,7 +35,7 @@ func (p *Panel) AddMedia(ctx context.Context, in mediapkg.MediaFile) (mediapkg.M
 	if err != nil {
 		return mediapkg.MediaItem{}, err
 	}
-	row, err := p.createMedia(ctx, file, in.FolderID, file.name, in.Alt, in.Key)
+	row, err := p.createMedia(ctx, file, in.FolderID, file.Name, in.Alt, in.Key)
 	if db.IsUniqueViolation(err) && in.Key != "" {
 		// Another import added the same Key in the meantime.
 		if item, found, ferr := p.FindMedia(ctx, in.Key); ferr != nil || found {
@@ -75,36 +75,36 @@ func (p *Panel) FindMedia(ctx context.Context, key string) (item mediapkg.MediaI
 }
 
 // readMediaFile reads Body or Path, one byte past MaxSize so vet refuses it.
-func (p *Panel) readMediaFile(in mediapkg.MediaFile) (incoming, error) {
+func (p *Panel) readMediaFile(in mediapkg.MediaFile) (mediapkg.Incoming, error) {
 	name := in.Name
 	if name == "" {
 		name = filepath.Base(in.Path)
 	}
 	if name == "" || name == "." || name == string(filepath.Separator) {
-		return incoming{}, errors.New("panel: AddMedia needs a Name or a Path")
+		return mediapkg.Incoming{}, errors.New("panel: AddMedia needs a Name or a Path")
 	}
 	body := in.Body
 	if body == nil {
 		if in.Path == "" {
-			return incoming{}, errors.New("panel: AddMedia needs a Body or a Path")
+			return mediapkg.Incoming{}, errors.New("panel: AddMedia needs a Body or a Path")
 		}
 		f, err := os.Open(in.Path)
 		if err != nil {
-			return incoming{}, fmt.Errorf("panel: AddMedia: %w", err)
+			return mediapkg.Incoming{}, fmt.Errorf("panel: AddMedia: %w", err)
 		}
 		defer f.Close()
 		body = f
 	}
 	data, err := io.ReadAll(io.LimitReader(body, p.Media.MaxBytes()+1))
 	if err != nil {
-		return incoming{}, fmt.Errorf("panel: AddMedia: %w", err)
+		return mediapkg.Incoming{}, fmt.Errorf("panel: AddMedia: %w", err)
 	}
 	claimed := in.Mime
 	if claimed == "" {
 		claimed = stdmime.TypeByExtension(filepath.Ext(name))
 	}
 
-	return incoming{data: data, name: name, claimed: claimed}, nil
+	return mediapkg.Incoming{Data: data, Name: name, Claimed: claimed}, nil
 }
 
 // mediaURL is the URL of the row's original file.

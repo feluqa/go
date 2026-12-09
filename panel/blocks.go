@@ -2,8 +2,8 @@ package panel
 
 import (
 	"bytes"
-	"encoding/json"
 	"fmt"
+	"go.feluqa.numerimondes.com/schemas"
 	"go.feluqa.numerimondes.com/support"
 	"unicode/utf8"
 
@@ -243,46 +243,9 @@ func (s *S) DisplayRichtext(state map[string]any) *RawNode {
 }
 
 // DisplayKeyValue is a read-only list of key/value pairs, shown in the order given:
-// s.DisplayKeyValue(panel.KV("SKU", sku), panel.KV("Weight", weight)).
-func (s *S) DisplayKeyValue(entries ...Entry) *RawNode {
-	return newNode("displayKeyValue", map[string]any{"entries": Entries(entries)}, "", nil)
-}
-
-// Entry is one key/value pair of an ordered object.
-type Entry struct {
-	Key   string
-	Value any
-}
-
-// KV is an Entry.
-func KV(key string, value any) Entry { return Entry{Key: key, Value: value} }
-
-// Entries is a JSON object that keeps its keys in order (a Go map sorts them).
-type Entries []Entry
-
-// MarshalJSON writes the entries as one object, in order; a repeated key keeps its last value.
-func (e Entries) MarshalJSON() ([]byte, error) {
-	var buf bytes.Buffer
-	buf.WriteByte('{')
-	for i, entry := range e {
-		if i > 0 {
-			buf.WriteByte(',')
-		}
-		key, err := json.Marshal(entry.Key)
-		if err != nil {
-			return nil, err
-		}
-		value, err := json.Marshal(entry.Value)
-		if err != nil {
-			return nil, err
-		}
-		buf.Write(key)
-		buf.WriteByte(':')
-		buf.Write(value)
-	}
-	buf.WriteByte('}')
-
-	return buf.Bytes(), nil
+// s.DisplayKeyValue(schemas.KV("SKU", sku), schemas.KV("Weight", weight)).
+func (s *S) DisplayKeyValue(entries ...schemas.Entry) *RawNode {
+	return newNode("displayKeyValue", map[string]any{"entries": schemas.Entries(entries)}, "", nil)
 }
 
 // DisplayValueBlock is one read-only value, formatted like a table column:

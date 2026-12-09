@@ -3,6 +3,7 @@ package panel
 import (
 	"encoding/json"
 	"fmt"
+	formspkg "go.feluqa.numerimondes.com/forms"
 	"go.feluqa.numerimondes.com/support"
 	"net/http"
 	"slices"
@@ -198,7 +199,7 @@ func (p *Panel) sharedProps(r *web.Request, ctx *Ctx) (map[string]any, error) {
 		"contentLocales":       ctx.ContentLocales,
 		"defaultContentLocale": ctx.DefaultLocale(),
 		"timezone":             ctx.location().String(),
-		"notifications":        map[string]any{"pollInterval": p.Notifications.pollProp()},
+		"notifications":        map[string]any{"pollInterval": p.Notifications.PollMilliseconds()},
 		"palette":              p.paletteProp(ctx),
 	}, nil
 }
@@ -919,7 +920,7 @@ func (p *Panel) switchLocale(r *web.Request) *web.Response {
 	locale, _ := p.readInput(r)["locale"].(string)
 	back := backTo(r, strings.TrimSuffix(r.URL.Path, "/locale"))
 	if !slices.Contains(p.uiLocales(), locale) {
-		flashErrors(r, ValidationErrors{"locale": {"The selected locale is invalid."}})
+		flashErrors(r, formspkg.ValidationErrors{"locale": {"The selected locale is invalid."}})
 
 		return back
 	}

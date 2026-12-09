@@ -54,7 +54,7 @@ func (s *S) RowAction[T any](name string, fn func(ctx *ActionCtx, record T) (*ac
 		}
 
 		return tail(), nil
-	}, NeedRow)
+	}, actionspkg.NeedRow)
 }
 
 // BulkAction is a bulk action on a TableFor[T] table: fn gets the selection
@@ -78,7 +78,7 @@ func (s *S) BulkAction[T any](name string, fn func(ctx *ActionCtx, records *mode
 		}
 
 		return tail(), nil
-	}, NeedSelection)
+	}, actionspkg.NeedSelection)
 }
 
 // ownerTable is the reachable TableFor[T] table holding action among its
@@ -91,7 +91,7 @@ func ownerTable[T any](s *S, ctx *Ctx, action *ActionBuilder, bulk bool) (*Table
 	}
 	for _, name := range sortedKeys(s.tables) {
 		t, ok := s.ReachableTable(ctx, name)
-		if !ok || t.model == nil || t.model.meta.typ != typ {
+		if !ok || t.model == nil || t.model.meta.Type != typ {
 			continue
 		}
 		if holdsAction(ctx, asList(t.opts[key]), action) {
@@ -143,7 +143,7 @@ func bulkRecords[T any](s *S, ctx *ActionCtx, owner *ActionBuilder) (*model.Buil
 	meta := t.model.meta
 	scoped := builderFor[T](t)
 	if !ctx.AllMatching {
-		return scoped.WhereIn(meta.key, ctx.Selection), nil
+		return scoped.WhereIn(meta.Key, ctx.Selection), nil
 	}
 	matching, err := ctx.Records()
 	if err != nil {
@@ -154,7 +154,7 @@ func bulkRecords[T any](s *S, ctx *ActionCtx, owner *ActionBuilder) (*model.Buil
 		return nil, err
 	}
 
-	return scoped.WhereIn(meta.key, q.Reselect(meta.table+"."+meta.key)), nil
+	return scoped.WhereIn(meta.Key, q.Reselect(meta.Table+"."+meta.Key)), nil
 }
 
 // EditFor configures EditActionFor: Fill maps the record to the form's data
@@ -187,7 +187,7 @@ func (s *S) EditActionFor[T, F any](opts EditFor[T, F]) *ActionBuilder {
 		if err != nil {
 			return nil, err
 		}
-		in, err := decodeData[F](ctx.Ctx, ctx.Form)
+		in, err := formspkg.DecodeData[F](ctx.Ctx, ctx.Form)
 		if err != nil {
 			return nil, err
 		}
@@ -238,7 +238,7 @@ type CreateFor[F any] struct {
 func (s *S) CreateActionFor[F any](opts CreateFor[F]) *ActionBuilder {
 	opts.Form.expectInput(reflect.TypeFor[F]())
 	store := func(ctx *ActionCtx) (*actionspkg.Effects, error) {
-		in, err := decodeData[F](ctx.Ctx, ctx.Form)
+		in, err := formspkg.DecodeData[F](ctx.Ctx, ctx.Form)
 		if err != nil {
 			return nil, err
 		}

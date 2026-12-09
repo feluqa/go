@@ -1,6 +1,6 @@
 {
   "src/features/charts/index.tsx": {
-    "file": "assets/charts-D4cRiVV9.js",
+    "file": "assets/charts-Dibo-Hpj.js",
     "name": "charts",
     "src": "src/features/charts/index.tsx",
     "isDynamicEntry": true,
@@ -9,7 +9,7 @@
     ]
   },
   "src/features/media/index.tsx": {
-    "file": "assets/media-CHPncep1.js",
+    "file": "assets/media-B-lZh375.js",
     "name": "media",
     "src": "src/features/media/index.tsx",
     "isDynamicEntry": true,
@@ -18,7 +18,7 @@
     ]
   },
   "src/features/richtext/index.tsx": {
-    "file": "assets/richtext-DoEhprjH.js",
+    "file": "assets/richtext-D7HaSNvb.js",
     "name": "richtext",
     "src": "src/features/richtext/index.tsx",
     "isDynamicEntry": true,
@@ -27,7 +27,7 @@
     ]
   },
   "src/features/tables/index.tsx": {
-    "file": "assets/tables-Cs7qFffn.js",
+    "file": "assets/tables-pDTc8aLo.js",
     "name": "tables",
     "src": "src/features/tables/index.tsx",
     "isDynamicEntry": true,
@@ -36,7 +36,7 @@
     ]
   },
   "src/pages/errors/UnsupportedPage.tsx": {
-    "file": "assets/UnsupportedPage-CCPRtWkI.js",
+    "file": "assets/UnsupportedPage-DMotWuYx.js",
     "name": "UnsupportedPage",
     "src": "src/pages/errors/UnsupportedPage.tsx",
     "isDynamicEntry": true,
@@ -45,7 +45,7 @@
     ]
   },
   "src/pages/panel/ErrorPage.tsx": {
-    "file": "assets/ErrorPage-C5mxsZXS.js",
+    "file": "assets/ErrorPage-CMHFCHl_.js",
     "name": "ErrorPage",
     "src": "src/pages/panel/ErrorPage.tsx",
     "isDynamicEntry": true,
@@ -54,7 +54,7 @@
     ]
   },
   "src/pages/panel/Page.tsx": {
-    "file": "assets/Page-DPoVuE1n.js",
+    "file": "assets/Page-CrGVsmtV.js",
     "name": "Page",
     "src": "src/pages/panel/Page.tsx",
     "isDynamicEntry": true,
@@ -69,7 +69,7 @@
     ]
   },
   "virtual:feluqa/entry": {
-    "file": "assets/entry-BiSgYYXk.js",
+    "file": "assets/entry-Dbe9oNQL.js",
     "name": "entry",
     "src": "virtual:feluqa/entry",
     "isEntry": true,
@@ -79,7 +79,7 @@
       "src/pages/panel/Page.tsx"
     ],
     "css": [
-      "assets/entry-CLSRjCQ6.css"
+      "assets/entry-BI7Rbpos.css"
     ]
   }
 }

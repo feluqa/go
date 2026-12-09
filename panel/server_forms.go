@@ -3,6 +3,7 @@ package panel
 import (
 	actionspkg "go.feluqa.numerimondes.com/actions"
 	querydata "go.feluqa.numerimondes.com/data"
+	formspkg "go.feluqa.numerimondes.com/forms"
 	"net/http"
 	"regexp"
 	"strings"
@@ -26,7 +27,7 @@ func formEndpoints() []endpoint {
 type formRules struct {
 	rules      map[string][]string
 	attributes map[string]string
-	hostRules  map[string]HostRule
+	hostRules  map[string]formspkg.HostRule
 	apply      func(map[string]any) map[string]any
 }
 
@@ -50,8 +51,8 @@ func (c *endpointCtx) formRules(form *FormBuilder, loaded []any) (formRules, err
 	return c.rulesFor(form.IncludedChildren(), records), nil
 }
 
-func (c *endpointCtx) validate(input map[string]any, fr formRules) (map[string]any, ValidationErrors, error) {
-	return Validate(c.ctx(), input, fr.rules, ValidateOptions{Attributes: fr.attributes, HostRules: fr.hostRules})
+func (c *endpointCtx) validate(input map[string]any, fr formRules) (map[string]any, formspkg.ValidationErrors, error) {
+	return formspkg.Validate(c.ctx(), input, fr.rules, formspkg.ValidateOptions{Attributes: fr.attributes, HostRules: fr.hostRules})
 }
 
 // validated validates or answers Laravel's 422.
@@ -94,7 +95,7 @@ func (c *endpointCtx) baseActionCtx(payload map[string]any) *ActionCtx {
 
 // FormOutcome is what a form submit came to: errors, a redirect, or effects.
 type FormOutcome struct {
-	Errors   ValidationErrors
+	Errors   formspkg.ValidationErrors
 	Redirect string
 	Effects  any
 }
@@ -109,7 +110,7 @@ func (c *endpointCtx) submitFormOutcome(name string, body map[string]any) (*Form
 		return nil, err
 	}
 	children := form.IncludedChildren()
-	input := normalizeDatetimeInput(c.ctx(), form.ApplySecretInput(bag(EmptyToNull(body))), children)
+	input := normalizeDatetimeInput(c.ctx(), form.ApplySecretInput(bag(formspkg.EmptyToNull(body))), children)
 	data, errs, err := c.validate(input, fr)
 	if err != nil {
 		return nil, err
@@ -236,7 +237,7 @@ func (c *endpointCtx) actionForm(name string, payload map[string]any, gate bool)
 	if len(fr.rules) == 0 {
 		return nil, nil
 	}
-	input := normalizeDatetimeInput(c.ctx(), form.ApplySecretInput(bag(EmptyToNull(bag(payload["form"])))), form.IncludedChildren())
+	input := normalizeDatetimeInput(c.ctx(), form.ApplySecretInput(bag(formspkg.EmptyToNull(bag(payload["form"])))), form.IncludedChildren())
 	if !gate {
 		return declaredKeysOnly(input, fr.rules), nil
 	}
@@ -295,7 +296,7 @@ func actionData(c *endpointCtx) (any, error) {
 func declaredKeysOnly(input map[string]any, rules map[string][]string) map[string]any {
 	keys := []string{}
 	for pattern := range rules {
-		keys = append(keys, expandKey(input, pattern)...)
+		keys = append(keys, formspkg.ExpandKey(input, pattern)...)
 	}
 	containers := map[string]bool{}
 	for _, key := range keys {
@@ -306,17 +307,17 @@ func declaredKeysOnly(input map[string]any, rules map[string][]string) map[strin
 	}
 	picked := map[string]any{}
 	for _, key := range keys {
-		if !dataHas(input, key) {
+		if !formspkg.DataHas(input, key) {
 			continue
 		}
 		if !containers[key] {
 			querydata.Set(picked, key, querydata.Get(input, key))
-		} else if !dataHas(picked, key) {
+		} else if !formspkg.DataHas(picked, key) {
 			querydata.Set(picked, key, map[string]any{})
 		}
 	}
 
-	return finishLists(picked, input).(map[string]any)
+	return formspkg.FinishLists(picked, input).(map[string]any)
 }
 
 // enclosing finds, in the materialized page, the closest form above an action
@@ -377,14 +378,14 @@ func searchEnclosing(value any, actionName string, outer enclosing) *enclosing {
 	return nil
 }
 
-// isFormNeed reports NeedForm, as a Need or as the plain string a JSON
+// isFormNeed reports actionspkg.NeedForm, as a Need or as the plain string a JSON
 // round-trip makes of it.
 func isFormNeed(need any) bool {
 	switch n := need.(type) {
-	case Need:
-		return n == NeedForm
+	case actionspkg.Need:
+		return n == actionspkg.NeedForm
 	case string:
-		return n == string(NeedForm)
+		return n == string(actionspkg.NeedForm)
 	}
 
 	return false

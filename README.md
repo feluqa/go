@@ -1,18 +1,22 @@
 # Feluqa
 
-Feluqa is a set of Go packages for applications built with Laravel for Go. The `feluqa` root package provides a small application entry point, while `views`, `config`, and `i18n` contain focused helpers.
+Feluqa is a framework for building back offices, internal tools, and business applications.
+Its language implementations share an Inertia and React frontend package while keeping their
+backend integrations in their own repositories and runtimes.
 
-Feluqa `v0.3.x` targets Laravel for Go `v0.3.x`.
+This repository contains the Go implementation, built on Laravel for Go. Feluqa's frontend is
+published separately as [`@feluqa/frontend`](https://www.npmjs.com/package/@feluqa/frontend) and
+can be used by Go, Rust, and future Feluqa implementations that emit the shared Inertia page and
+component contract.
 
-## Install
+Feluqa Go `v0.3.x` targets Laravel for Go `v0.3.x`. Their exact versions are tracked independently
+in Go modules; `feluqa.json` declares the supported Laravel for Go series.
+
+## Install the Go implementation
 
 ```sh
 go get go.feluqa.numerimondes.com@v0.3.0
 ```
-
-## Start an application
-
-Keep the application's Laravel options in its own `bootstrap` package, then start it from `main.go`:
 
 ```go
 package main
@@ -27,14 +31,39 @@ func main() {
 }
 ```
 
-`Run` delegates to Laravel for Go's application runner. Application routes, middleware, database drivers, migrations, and services remain configured by the application.
+## Shared frontend
+
+Install [`@feluqa/frontend`](https://www.npmjs.com/package/@feluqa/frontend) in an application
+that uses Feluqa's Inertia UI:
+
+```sh
+npm install @feluqa/frontend
+```
+
+```ts
+import { defineConfig } from 'vite'
+import feluqa from '@feluqa/frontend/vite'
+
+export default defineConfig({
+  plugins: [feluqa({ pages: 'resources/js/pages' })],
+})
+```
+
+See [the frontend build guide](docs/frontend-build.md) for Vite, module page discovery, and
+backend asset serving.
+
+## Simple sites
+
+Simple content sites can render HTML with their language's native template system. The Go `site`
+package uses `html/template` and does not require React or the shared frontend package.
 
 ## Packages
 
-- `go.feluqa.numerimondes.com` — application runner and root-level helpers.
-- `go.feluqa.numerimondes.com/config` — typed configuration tree and source merging.
-- `go.feluqa.numerimondes.com/i18n` — locale context, translation helpers, and catalogs.
+The Go implementation is organized by concept: `panel`, `auth`, `forms`, `tables`, `actions`,
+`schemas`, `data`, `notifications`, `widgets`, `media`, `mcp`, and `support` packages. CRM and ERP
+are optional plugin skeletons under `modules/`.
 
 ## License
 
-Feluqa is licensed under the Eclipse Public License 2.0. See [LICENSE](LICENSE). Bundled icon assets may carry their own upstream terms.
+Feluqa is licensed under the Eclipse Public License 2.0. See [LICENSE](LICENSE). Bundled icon
+assets may carry their own upstream terms.

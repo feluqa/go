@@ -1,0 +1,9 @@
+{
+  "id": "auth",
+  "name": "Authentication",
+  "description": "Authentication flows, verification steps, and secure challenges.",
+  "icon": "lucide:shield-check",
+  "status": "beta",
+  "layer": 2,
+  "since": "0.3.0"
+}

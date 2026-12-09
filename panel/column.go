@@ -526,7 +526,7 @@ func (c *Column) OnSave[T, V any](fn func(ctx *ActionCtx, row T, value V) (*acti
 	c.typedOn(typedOn[T](), false)
 	name := c.name
 	c.onSave = func(ctx *ActionCtx, row Row, value any) (*actionspkg.Effects, error) {
-		typed, err := decodeAs[V](ctx.Ctx, value, name)
+		typed, err := formspkg.DecodeAs[V](ctx.Ctx, value, name)
 		if err != nil {
 			return nil, err
 		}

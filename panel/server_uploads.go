@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	formspkg "go.feluqa.numerimondes.com/forms"
 	filemime "go.feluqa.numerimondes.com/support/mime"
 	svg "go.feluqa.numerimondes.com/support/svg"
 	"go.laravel.com/storage"
@@ -141,7 +142,7 @@ func uploadFile(c *endpointCtx) (any, error) {
 // multipart body into uploads, so it is read through Bind, not FormFile. The
 // claimed type comes from the extension; the content decides in sniffMime.
 func (c *endpointCtx) uploadedFile() ([]byte, string, string, error) {
-	required := invalid(ValidationErrors{"file": {"The file field is required."}})
+	required := invalid(formspkg.ValidationErrors{"file": {"The file field is required."}})
 	input, err := c.r.Bind[struct {
 		File *web.Upload `json:"file"`
 	}]()
@@ -298,7 +299,7 @@ func (c *endpointCtx) issued() map[string][]string {
 // bindUploads makes every upload value key also check that its path was issued to
 // this session or is already stored on the records: anything else points at
 // someone else's file, and rendering would mint a URL for it.
-func (c *endpointCtx) bindUploads(rules map[string][]string, children []any, records []any, hostRules map[string]HostRule) map[string][]string {
+func (c *endpointCtx) bindUploads(rules map[string][]string, children []any, records []any, hostRules map[string]formspkg.HostRule) map[string][]string {
 	found := false
 	for key, field := range FieldsByKey(children, "") {
 		up, ok := field.(*UploadField)
@@ -316,9 +317,9 @@ func (c *endpointCtx) bindUploads(rules map[string][]string, children []any, rec
 	}
 	if found {
 		own := c.issued()
-		hostRules[issuedRule] = HostRule{
+		hostRules[issuedRule] = formspkg.HostRule{
 			Message: "The selected :attribute is invalid.",
-			Check: func(_ *Ctx, value any, params []string, _ string) (bool, string, error) {
+			Check: func(_ formspkg.Context, value any, params []string, _ string) (bool, string, error) {
 				s, ok := value.(string)
 				if !ok || s == "" {
 					return true, "", nil

@@ -66,6 +66,15 @@ func (c *Ctx) DefaultLocale() string {
 	return "en"
 }
 
+// FormContentLocales adapts the request's content locales for forms validation.
+func (c *Ctx) FormContentLocales() []string { return c.ContentLocales }
+
+// FormValidationMessages adapts request-specific rule messages for forms.
+func (c *Ctx) FormValidationMessages() map[string]string { return c.ValidationMessages }
+
+// FormLocation adapts the request timezone for forms parsing.
+func (c *Ctx) FormLocation() *time.Location { return c.location() }
+
 func (c *Ctx) can(ability string, args []any) bool {
 	return c.Can != nil && c.Can(ability, args...)
 }

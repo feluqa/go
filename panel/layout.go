@@ -1,6 +1,9 @@
 package panel
 
-import "fmt"
+import (
+	"fmt"
+	"go.feluqa.numerimondes.com/schemas"
+)
 
 // Container is a layout node: stack, row, grid, aside or collapsible.
 type Container struct {
@@ -26,10 +29,10 @@ func (s *S) Stack(children ...Node) *Container { return newContainer("stack", to
 func (s *S) Row(children ...Node) *Container { return newContainer("row", toAnyList(children)) }
 
 // Grid lays its children out in Cols columns.
-func (s *S) Grid(cols Columns, children ...Node) *Container {
+func (s *S) Grid(cols schemas.Columns, children ...Node) *Container {
 	c := newContainer("grid", toAnyList(children))
 	if cols != nil {
-		c.opts["cols"] = validateColumns(cols, "grid cols")
+		c.opts["cols"] = schemas.ValidateColumns(cols, "grid cols")
 	}
 
 	return c
@@ -71,15 +74,15 @@ func (c *Container) Class(class string) *Container {
 }
 
 // ColSpan is the container's span inside a parent grid.
-func (c *Container) ColSpan(span Columns) *Container {
-	c.opts["colSpan"] = validateColumns(span, "colSpan")
+func (c *Container) ColSpan(span schemas.Columns) *Container {
+	c.opts["colSpan"] = schemas.ValidateColumns(span, "colSpan")
 
 	return c
 }
 
 // ColStart is the container's start column inside a parent grid.
-func (c *Container) ColStart(start Columns) *Container {
-	c.opts["colStart"] = validateColumns(start, "colStart")
+func (c *Container) ColStart(start schemas.Columns) *Container {
+	c.opts["colStart"] = schemas.ValidateColumns(start, "colStart")
 
 	return c
 }
@@ -228,8 +231,8 @@ func (s *Section) Collapsible(collapsible ...bool) *Section {
 func (s *Section) Collapsed(collapsed ...bool) *Section { return s.set("collapsed", flag(collapsed)) }
 
 // Columns lays the body out in a grid.
-func (s *Section) Columns(columns Columns) *Section {
-	return s.set("columns", validateColumns(columns, "section columns"))
+func (s *Section) Columns(columns schemas.Columns) *Section {
+	return s.set("columns", schemas.ValidateColumns(columns, "section columns"))
 }
 
 // Actions are buttons in the section header.
@@ -267,13 +270,13 @@ func (s *Section) Variant(variant string) *Section {
 func (s *Section) Class(class string) *Section { return s.set("class", class) }
 
 // ColSpan is the section's span inside a parent grid.
-func (s *Section) ColSpan(span Columns) *Section {
-	return s.set("colSpan", validateColumns(span, "colSpan"))
+func (s *Section) ColSpan(span schemas.Columns) *Section {
+	return s.set("colSpan", schemas.ValidateColumns(span, "colSpan"))
 }
 
 // ColStart is the section's start column inside a parent grid.
-func (s *Section) ColStart(start Columns) *Section {
-	return s.set("colStart", validateColumns(start, "colStart"))
+func (s *Section) ColStart(start schemas.Columns) *Section {
+	return s.set("colStart", schemas.ValidateColumns(start, "colStart"))
 }
 
 func (s *Section) childList() []any { return s.children }
@@ -292,13 +295,13 @@ func (s *Section) Wire(ctx *Ctx) (any, error) {
 	return newNode("section", options, "", s.bag.resolved(ctx)).Wire(ctx)
 }
 
-// TabSpec is one tab of S.Tabs: a Body, or Children optionally in Columns.
+// TabSpec is one tab of S.Tabs: a Body, or Children optionally in columns.
 type TabSpec struct {
 	name, label string
 	body        any
 	children    []any
 	hasChildren bool
-	columns     Columns
+	columns     schemas.Columns
 	icon        map[string]any
 	badge       *string
 	active      bool
@@ -321,7 +324,7 @@ func (t *TabSpec) Body(body any) *TabSpec {
 	return t
 }
 
-// Children are the tab's content, stacked or in Columns.
+// Children are the tab's content, stacked or in columns.
 func (t *TabSpec) Children(children ...Node) *TabSpec {
 	t.children = toAnyList(children)
 	t.hasChildren = true
@@ -330,7 +333,7 @@ func (t *TabSpec) Children(children ...Node) *TabSpec {
 }
 
 // Columns lays the children out in a grid.
-func (t *TabSpec) Columns(columns Columns) *TabSpec {
+func (t *TabSpec) Columns(columns schemas.Columns) *TabSpec {
 	t.columns = columns
 
 	return t
@@ -424,7 +427,7 @@ func (t *Tabs) Wire(ctx *Ctx) (any, error) {
 	return newNode("tabs", options, t.name, t.bag.resolved(ctx)).Wire(ctx)
 }
 
-func (t *Tabs) tabWire(ctx *Ctx, tab *TabSpec) map[string]any {
+func (t *Tabs) tabWire(ctx *Ctx, tab *TabSpec) schemas.Tab {
 	label := tab.label
 	if label == "" {
 		label = tab.name
@@ -432,26 +435,14 @@ func (t *Tabs) tabWire(ctx *Ctx, tab *TabSpec) map[string]any {
 	if label == "" {
 		panic("panel: a tab needs a label or a name")
 	}
-	out := map[string]any{"label": ctx.Text(label)}
-	if tab.name != "" {
-		out["name"] = tab.name
-	}
 	body := t.tabBody(tab)
 	if !includes(ctx, body) {
 		body = newContainer("stack", nil)
 	}
-	out["body"] = body
-	if tab.icon != nil {
-		out["icon"] = tab.icon
+	return schemas.Tab{
+		Name: tab.name, Label: ctx.Text(label), Body: body,
+		Icon: tab.icon, Badge: tab.badge, Active: tab.active,
 	}
-	if tab.badge != nil {
-		out["badge"] = *tab.badge
-	}
-	if tab.active {
-		out["active"] = true
-	}
-
-	return out
 }
 
 func (t *Tabs) tabBody(tab *TabSpec) any {
@@ -467,7 +458,7 @@ func (t *Tabs) tabBody(tab *TabSpec) any {
 	}
 	if tab.columns != nil {
 		grid := newContainer("grid", tab.children)
-		grid.opts["cols"] = validateColumns(tab.columns, "grid cols")
+		grid.opts["cols"] = schemas.ValidateColumns(tab.columns, "grid cols")
 
 		return grid
 	}

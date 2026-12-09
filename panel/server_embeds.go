@@ -3,6 +3,7 @@ package panel
 import (
 	actionspkg "go.feluqa.numerimondes.com/actions"
 	querydata "go.feluqa.numerimondes.com/data"
+	formspkg "go.feluqa.numerimondes.com/forms"
 	"strconv"
 
 	"go.laravel.com/inertia"
@@ -35,19 +36,19 @@ func (c *endpointCtx) applyEmbed(payload map[string]any) (any, error) {
 
 // validateEmbed is one embed's data against its own fields, uploads held to what
 // stored already holds; the data is trimmed here, the document around it is not.
-func (c *endpointCtx) validateEmbed(embed *Embed, data map[string]any, stored []any) (map[string]any, ValidationErrors, error) {
+func (c *endpointCtx) validateEmbed(embed *Embed, data map[string]any, stored []any) (map[string]any, formspkg.ValidationErrors, error) {
 	fields := includedList(c.ctx(), embed.FieldList())
 	hostRules := c.panel.hostRules()
 	rules := c.bindUploads(CollectRules(c.ctx(), fields), fields, stored, hostRules)
-	input := bag(EmptyToNull(c.panel.trim(data)))
+	input := bag(formspkg.EmptyToNull(c.panel.trim(data)))
 
-	return Validate(c.ctx(), input, rules, ValidateOptions{Attributes: CollectAttributes(c.ctx(), fields), HostRules: hostRules})
+	return formspkg.Validate(c.ctx(), input, rules, formspkg.ValidateOptions{Attributes: CollectAttributes(c.ctx(), fields), HostRules: hostRules})
 }
 
 // bindEmbeds adds the embeds rule to every richtext with embeds: well-formed nodes at
 // the root, unique ids, at most MaxEmbeds, data valid for its kind. The returned
 // apply puts each checked document (data narrowed to declared keys) into the result.
-func (c *endpointCtx) bindEmbeds(rules map[string][]string, children []any, records []any, hostRules map[string]HostRule) func(map[string]any) map[string]any {
+func (c *endpointCtx) bindEmbeds(rules map[string][]string, children []any, records []any, hostRules map[string]formspkg.HostRule) func(map[string]any) map[string]any {
 	fields := map[string]*RichtextField{}
 	for key, field := range FieldsByKey(children, "") {
 		if rt, ok := field.(*RichtextField); ok && len(rt.EmbedList()) > 0 {
@@ -59,9 +60,9 @@ func (c *endpointCtx) bindEmbeds(rules map[string][]string, children []any, reco
 	}
 	cleaned := map[string]any{}
 	if len(fields) > 0 {
-		hostRules[embedsRule] = HostRule{
+		hostRules[embedsRule] = formspkg.HostRule{
 			Message: "The :attribute field is invalid.",
-			Check: func(_ *Ctx, value any, params []string, target string) (bool, string, error) {
+			Check: func(_ formspkg.Context, value any, params []string, target string) (bool, string, error) {
 				field := fields[first(params)]
 				if field == nil {
 					return true, "", nil
@@ -79,7 +80,7 @@ func (c *endpointCtx) bindEmbeds(rules map[string][]string, children []any, reco
 
 	return func(validated map[string]any) map[string]any {
 		for key, document := range cleaned {
-			if dataHas(validated, key) {
+			if formspkg.DataHas(validated, key) {
 				querydata.Set(validated, key, document)
 			}
 		}
@@ -145,7 +146,7 @@ func (c *endpointCtx) checkDocument(field *RichtextField, document any, records 
 	return document, "", nil
 }
 
-func firstMessage(errs ValidationErrors) string {
+func firstMessage(errs formspkg.ValidationErrors) string {
 	for _, messages := range errs {
 		if len(messages) > 0 {
 			return messages[0]

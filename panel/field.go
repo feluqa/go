@@ -281,13 +281,13 @@ func (f *FieldBase[F]) RulesForLocale(locale string, rules ...string) F {
 func (f *FieldBase[F]) Default(value any) F { return f.Set("default", value) }
 
 // ColumnSpan is the field's span inside a grid.
-func (f *FieldBase[F]) ColumnSpan(span Columns) F {
-	return f.Set("colSpan", validateColumns(span, "colSpan"))
+func (f *FieldBase[F]) ColumnSpan(span schemas.Columns) F {
+	return f.Set("colSpan", schemas.ValidateColumns(span, "colSpan"))
 }
 
 // ColumnStart is the field's start column inside a grid.
-func (f *FieldBase[F]) ColumnStart(start Columns) F {
-	return f.Set("colStart", validateColumns(start, "colStart"))
+func (f *FieldBase[F]) ColumnStart(start schemas.Columns) F {
+	return f.Set("colStart", schemas.ValidateColumns(start, "colStart"))
 }
 
 // FilterUsing is the server-side table filter: (query, value) → query. Never serialized.

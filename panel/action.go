@@ -16,16 +16,6 @@ var (
 	specMethods = map[string]string{"visit": "URL", "submit": "Submit", "server": "Handle", "modal": "Modal", "custom": "Custom"}
 )
 
-// Need is a payload a server action reads: NeedForm, NeedRow, NeedSelection.
-type Need string
-
-// The payloads a server action can declare.
-const (
-	NeedForm      Need = "form"
-	NeedRow       Need = "row"
-	NeedSelection Need = "selection"
-)
-
 // ActionHandler runs a server action or a form submit.
 type ActionHandler func(ctx *ActionCtx) (actionspkg.Outcome, error)
 
@@ -39,11 +29,11 @@ type ActionCtx struct {
 	// IP live in its state, so a submit can sign the user in (auth.Attempt(ctx.Request, ...)).
 	// Its *http.Request is ctx.Request.Request.
 	Request *web.Request
-	// Form is the validated form payload (declared keys only) when the action needs NeedForm.
+	// Form is the validated form payload (declared keys only) when the action needs actionspkg.NeedForm.
 	Form map[string]any
-	// Row is the clicked table row when the action needs NeedRow.
+	// Row is the clicked table row when the action needs actionspkg.NeedRow.
 	Row map[string]any
-	// Selection is the checked keys when the action needs NeedSelection.
+	// Selection is the checked keys when the action needs actionspkg.NeedSelection.
 	Selection []any
 	// Params are the page's route params plus the payload's params.
 	Params map[string]string
@@ -83,7 +73,7 @@ type ActionBuilder struct {
 	spec         map[string]any
 	handler      ActionHandler
 	queryFn      ModalQuery
-	queryNeeds   []Need
+	queryNeeds   []actionspkg.Need
 	modalSize    string
 	slideOver    bool
 	skipValidate bool
@@ -162,10 +152,10 @@ func (a *ActionBuilder) Submit(form ...string) *ActionBuilder {
 }
 
 // Handle is the server spec: the handler gets the declared payloads.
-func (a *ActionBuilder) Handle(handler ActionHandler, needs ...Need) *ActionBuilder {
+func (a *ActionBuilder) Handle(handler ActionHandler, needs ...actionspkg.Need) *ActionBuilder {
 	a.handler = handler
 	if needs == nil {
-		needs = []Need{}
+		needs = []actionspkg.Need{}
 	}
 
 	return a.setSpec(map[string]any{"type": "server", "needs": needs})
@@ -247,11 +237,11 @@ func (a *ActionBuilder) Custom(handler string, params ...map[string]any) *Action
 	return a.setSpec(map[string]any{"type": "custom", "handler": handler, "params": p})
 }
 
-// Query is the modal data source, run when the modal opens (needs default to NeedRow).
-func (a *ActionBuilder) Query(fn ModalQuery, needs ...Need) *ActionBuilder {
+// Query is the modal data source, run when the modal opens (needs default to actionspkg.NeedRow).
+func (a *ActionBuilder) Query(fn ModalQuery, needs ...actionspkg.Need) *ActionBuilder {
 	a.queryFn = fn
 	if len(needs) == 0 {
-		needs = []Need{NeedRow}
+		needs = []actionspkg.Need{actionspkg.NeedRow}
 	}
 	a.queryNeeds = needs
 
@@ -305,11 +295,11 @@ func (a *ActionBuilder) handlerFn() ActionHandler { return a.handler }
 func (a *ActionBuilder) QueryClosure() ModalQuery { return a.queryFn }
 
 // QueryNeeds are the payloads the modal query reads.
-func (a *ActionBuilder) QueryNeeds() []Need { return a.queryNeeds }
+func (a *ActionBuilder) QueryNeeds() []actionspkg.Need { return a.queryNeeds }
 
 // Needs are the declared payloads of a server action.
-func (a *ActionBuilder) Needs() []Need {
-	needs, _ := a.spec["needs"].([]Need)
+func (a *ActionBuilder) Needs() []actionspkg.Need {
+	needs, _ := a.spec["needs"].([]actionspkg.Need)
 
 	return needs
 }
@@ -405,9 +395,9 @@ func (a *ActionBuilder) setSpec(spec map[string]any) *ActionBuilder {
 }
 
 func consumesForm(spec map[string]any) bool {
-	needs, _ := spec["needs"].([]Need)
+	needs, _ := spec["needs"].([]actionspkg.Need)
 
-	return spec["type"] == "server" && slices.Contains(needs, NeedForm)
+	return spec["type"] == "server" && slices.Contains(needs, actionspkg.NeedForm)
 }
 
 // CloseButton is a server round-trip that only closes the modal.

@@ -725,6 +725,6 @@ func (t *TableBuilder) ExtraSelects() []string { return t.selects }
 // assertUntyped panics when a TableFor table is given what its model decides.
 func (t *TableBuilder) assertUntyped(method, instead string) {
 	if t.model != nil {
-		panic(fmt.Sprintf("panel: table %q is S.TableFor[%s]: %s comes from %s", t.name, t.model.meta.typ, method, instead))
+		panic(fmt.Sprintf("panel: table %q is S.TableFor[%s]: %s comes from %s", t.name, t.model.meta.Type, method, instead))
 	}
 }

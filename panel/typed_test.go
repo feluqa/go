@@ -134,7 +134,7 @@ func TestDecodingReadsTheClientsFormats(t *testing.T) {
 	kyiv, _ := time.LoadLocation("Europe/Kyiv")
 	ctx := NewCtx(nil)
 	ctx.Timezone = kyiv
-	in, err := decodeData[postInput](ctx, map[string]any{
+	in, err := formspkg.DecodeData[postInput](ctx, map[string]any{
 		"title": map[string]any{"en": "Hi", "uk": "Привіт"}, "author_id": "3", "views": float64(7),
 		"published": "1", "published_at": "2026-12-01 10:30:00", "tags": []any{"a"},
 		"sections": []any{map[string]any{"heading": "One", "body": nil}},
@@ -148,21 +148,21 @@ func TestDecodingReadsTheClientsFormats(t *testing.T) {
 	if in.PublishedAt.Location() != kyiv || in.PublishedAt.Hour() != 10 {
 		t.Fatalf("published_at = %v, want 10:30 in the panel's timezone", in.PublishedAt)
 	}
-	empty, err := decodeData[postInput](ctx, map[string]any{"author_id": "", "published_at": nil})
+	empty, err := formspkg.DecodeData[postInput](ctx, map[string]any{"author_id": "", "published_at": nil})
 	if err != nil || empty.AuthorID != nil || empty.PublishedAt != nil {
 		t.Fatalf("blank values: %+v %v", empty, err)
 	}
 }
 
 func TestAMismatchIsA422OnTheNestedPath(t *testing.T) {
-	_, err := decodeData[postInput](NewCtx(nil), map[string]any{
+	_, err := formspkg.DecodeData[postInput](NewCtx(nil), map[string]any{
 		"views": "many", "sections": []any{map[string]any{"heading": map[string]any{"x": 1}}},
 	})
-	var httpErr *HTTPError
-	if !errors.As(err, &httpErr) || httpErr.Status != 422 {
+	var invalid *formspkg.InvalidError
+	if !errors.As(err, &invalid) || invalid == nil {
 		t.Fatalf("err = %v", err)
 	}
-	errs := httpErr.Body["errors"].(ValidationErrors)
+	errs := invalid.Errors
 	if _, ok := errs["views"]; !ok {
 		t.Fatalf("errors = %v", errs)
 	}
@@ -226,10 +226,10 @@ func (status) Cases() []status { return []status{"draft", "live"} }
 func (s status) Label() string { return map[status]string{"draft": "Draft", "live": "Live"}[s] }
 func (s status) Color() string { return map[status]string{"draft": "gray", "live": "success"}[s] }
 
-func validateFields(t *testing.T, data map[string]any, fields ...any) ValidationErrors {
+func validateFields(t *testing.T, data map[string]any, fields ...any) formspkg.ValidationErrors {
 	t.Helper()
 	ctx := NewCtx(nil)
-	_, errs, err := Validate(ctx, data, CollectRules(ctx, fields), ValidateOptions{})
+	_, errs, err := formspkg.Validate(ctx, data, CollectRules(ctx, fields), formspkg.ValidateOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}

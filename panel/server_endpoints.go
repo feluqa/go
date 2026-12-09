@@ -7,6 +7,7 @@ import (
 	"sort"
 	"strings"
 
+	formspkg "go.feluqa.numerimondes.com/forms"
 	"go.laravel.com/session"
 	"go.laravel.com/validation"
 	"go.laravel.com/web"
@@ -158,7 +159,7 @@ func asHTTP(err error, target **HTTPError) bool { return errors.As(err, target) 
 
 // flashErrors puts validation errors in the session's default bag; Inertia's
 // middleware hands the first message per key to the page (under the visit's error bag).
-func flashErrors(r *web.Request, errs ValidationErrors) {
+func flashErrors(r *web.Request, errs formspkg.ValidationErrors) {
 	if !r.HasSession() {
 		return
 	}

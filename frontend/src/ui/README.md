@@ -1,17 +1,14 @@
-# Feluqa Panels UI
+# Feluqa UI
 
-React 19 and Tailwind CSS v4 UI foundations for Feluqa panels. The catalog is divided into `primitives`, `composites`, `layouts`, and `styles`.
+Shared React 19 and Tailwind CSS v4 UI foundations for Feluqa language implementations. The
+catalog is divided into `primitives`, `composites`, `layouts`, and `styles` and uses UI SDK for
+accessible interaction patterns.
 
-The primitives use Radix UI for accessible interaction and expose a single package entry point:
+Import the shared controls from the frontend package:
 
 ```tsx
-import { Button, Card, Input, PanelShell } from '@numerimondes/feluqa/ui'
+import { Button, Card, Input, PanelShell } from '@feluqa/frontend/ui'
 ```
 
-The application and simple-page layouts are Go `html/template`, registered by `feluqa.Run` as `feluqa::layouts.app-layout` and `feluqa::layouts.simple-page`. React's `PanelShell` is only for interactive panels.
-
-The Go package in this directory declares its React sources through Feluqa's
-view registry. Source folders live directly here; Feluqa generates the package
-entry point and owns TypeScript and Vite configuration under `frontend/`.
-Install this package's frontend dependencies, then run
-`npm run build` from the host application.
+Interactive application surfaces use React and Inertia. Simple content sites can render HTML
+with their language's native template system; those sites do not need to load this UI runtime.

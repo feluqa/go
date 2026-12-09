@@ -26,7 +26,7 @@ func withTail(fn RecordFunc, tail func() *actionspkg.Effects) ActionHandler {
 
 // RecordAction is a single-row server action with a default "Done" notify and refresh.
 func (s *S) RecordAction(name string, using RecordFunc, tail ...func() *actionspkg.Effects) *ActionBuilder {
-	return s.Action(name).Handle(withTail(using, s.tailOr(tail, "action.done")), NeedRow)
+	return s.Action(name).Handle(withTail(using, s.tailOr(tail, "action.done")), actionspkg.NeedRow)
 }
 
 // BulkRecordAction is a bulk server action; an empty selection notifies and skips the closure.
@@ -39,7 +39,7 @@ func (s *S) BulkRecordAction(name string, using RecordFunc, tail ...func() *acti
 		}
 
 		return wrapped(ctx)
-	}, NeedSelection)
+	}, actionspkg.NeedSelection)
 }
 
 func (s *S) tailOr(tail []func() *actionspkg.Effects, key string) func() *actionspkg.Effects {
@@ -77,7 +77,7 @@ func (s *S) CreateAction(opts CreateOpts) *ActionBuilder {
 		return actionspkg.NewEffects().Notify(s.trans("entity.create.success")).CloseModal().RefreshTable()
 	}
 	store := s.Action(name+"Store").Label(s.trans("action.create")).Color("primary").
-		Handle(withTail(opts.Store, tail), NeedForm)
+		Handle(withTail(opts.Store, tail), actionspkg.NeedForm)
 	cancel := s.CloseButton(name+"Cancel", s.trans("action.cancel"))
 
 	return s.Action(name).Label(s.trans("action.create")).
@@ -99,12 +99,12 @@ func (s *S) EditAction(opts EditOpts) *ActionBuilder {
 		return actionspkg.NewEffects().Notify(s.trans("entity.update.success")).CloseModal().RefreshTable()
 	}
 	save := s.Action(orDefault([]string{opts.SaveName}, name+"Save")).Label(s.trans("action.save")).Color("primary").
-		Handle(withTail(opts.Save, tail), NeedRow, NeedForm)
+		Handle(withTail(opts.Save, tail), actionspkg.NeedRow, actionspkg.NeedForm)
 	cancel := s.CloseButton(name+"Cancel", s.trans("action.cancel"))
 
 	return s.Action(name).Label(s.trans("action.edit")).
 		Modal(orDefault([]string{opts.Title}, s.trans("edit.title")), s.formWithActions(opts.Form, save, cancel)).
-		Query(opts.Load, NeedRow)
+		Query(opts.Load, actionspkg.NeedRow)
 }
 
 // ViewOpts configures ViewAction.
@@ -119,7 +119,7 @@ func (s *S) ViewAction(opts ViewOpts) *ActionBuilder {
 	name := orDefault([]string{opts.Name}, "view")
 	body := s.Stack(opts.Body, s.ActionsRow(s.CloseButton(name+"Close", "Close")))
 
-	return s.Action(name).Label("View").Modal(orDefault([]string{opts.Title}, "View record"), body).Query(opts.Load, NeedRow)
+	return s.Action(name).Label("View").Modal(orDefault([]string{opts.Title}, "View record"), body).Query(opts.Load, actionspkg.NeedRow)
 }
 
 // DeleteAction is a confirmed, danger-styled delete of the clicked row.

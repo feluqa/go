@@ -1,0 +1,10 @@
+{
+  "id": "modules-common",
+  "name": "Module foundations",
+  "description": "Shared value types for optional Feluqa modules.",
+  "icon": "lucide:shapes",
+  "status": "experimental",
+  "layer": 5,
+  "since": "0.3.0",
+  "dependsOn": []
+}

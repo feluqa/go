@@ -4,6 +4,7 @@ import (
 	"fmt"
 	actionspkg "go.feluqa.numerimondes.com/actions"
 	querydata "go.feluqa.numerimondes.com/data"
+	formspkg "go.feluqa.numerimondes.com/forms"
 	"net/http"
 	"net/url"
 )
@@ -46,7 +47,7 @@ func tableData(c *endpointCtx) (any, error) {
 		return nil, err
 	}
 
-	return map[string]any{"data": page.wire()}, nil
+	return map[string]any{"data": page.Wire()}, nil
 }
 
 // saveCell is POST cells/{table}/{column}: validate one cell, find its row in the
@@ -77,7 +78,7 @@ func saveCell(c *endpointCtx) (any, error) {
 		attributes[name] = label
 	}
 	fr := formRules{rules: rules, attributes: attributes, hostRules: c.panel.hostRules()}
-	data, err := c.validated(bag(EmptyToNull(map[string]any{name: value})), fr)
+	data, err := c.validated(bag(formspkg.EmptyToNull(map[string]any{name: value})), fr)
 	if err != nil {
 		return nil, err
 	}

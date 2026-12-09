@@ -1,0 +1,10 @@
+{
+  "id": "modules-erp",
+  "name": "ERP module",
+  "description": "Optional enterprise resource planning module plugin.",
+  "icon": "lucide:boxes",
+  "status": "experimental",
+  "layer": 5,
+  "since": "0.3.0",
+  "dependsOn": ["modules/common"]
+}

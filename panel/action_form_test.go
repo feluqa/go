@@ -23,8 +23,8 @@ func TestAFormActionValidatesItsEnclosingForm(t *testing.T) {
 			return s.Form("post",
 				s.Text("title").Required(),
 				s.Tabs(s.Tab("More").Children(
-					s.Action("touch").Handle(handle, panelpkg.NeedForm),
-					s.Action("draft").WithoutValidation().Handle(handle, panelpkg.NeedForm),
+					s.Action("touch").Handle(handle, actionspkg.NeedForm),
+					s.Action("draft").WithoutValidation().Handle(handle, actionspkg.NeedForm),
 				)),
 			), nil
 		},

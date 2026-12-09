@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	formspkg "go.feluqa.numerimondes.com/forms"
 	mediapkg "go.feluqa.numerimondes.com/media"
 	"io"
 	stdmime "mime"
@@ -130,11 +131,23 @@ func (c *mediaCall) folderHandler(method, idText string) func() (*web.Response, 
 // upload with 500, a missing row with 404, anything else as a server error.
 func (c *mediaCall) fail(err error) *web.Response {
 	var refusal *ingestError
+	var mediaRefusal *mediapkg.MediaRefusal
+	var importFailure *mediapkg.ImportError
 	switch {
 	case errors.As(err, &refusal) && refusal.reason == reasonStoreFailed:
 		return web.Fail(err)
 	case errors.As(err, &refusal):
 		message := c.ctx.Trans("media.errors." + refusal.reason)
+
+		return web.JSON(map[string]any{"message": message, "errors": map[string]any{"file": []string{message}}}).
+			WithStatus(http.StatusUnprocessableEntity)
+	case errors.As(err, &mediaRefusal):
+		message := c.ctx.Trans("media.errors." + mediaRefusal.Reason)
+
+		return web.JSON(map[string]any{"message": message, "errors": map[string]any{"file": []string{message}}}).
+			WithStatus(http.StatusUnprocessableEntity)
+	case errors.As(err, &importFailure):
+		message := c.ctx.Trans("media.errors." + importFailure.Reason)
 
 		return web.JSON(map[string]any{"message": message, "errors": map[string]any{"file": []string{message}}}).
 			WithStatus(http.StatusUnprocessableEntity)
@@ -220,7 +233,7 @@ func (c *mediaCall) show(id int64) (*web.Response, error) {
 // validate runs Laravel-style rules over the JSON body (or the given data).
 func (c *mediaCall) validate(data map[string]any, rules map[string][]string) (map[string]any, error) {
 	exists := DatabaseHostRules()["exists"]
-	out, errs, err := Validate(c.ctx, data, rules, ValidateOptions{HostRules: map[string]HostRule{"exists": exists}})
+	out, errs, err := formspkg.Validate(c.ctx, data, rules, formspkg.ValidateOptions{HostRules: map[string]formspkg.HostRule{"exists": exists}})
 	if err != nil {
 		return nil, err
 	}
@@ -339,30 +352,30 @@ type uploadForm struct {
 }
 
 // uploaded reads the "file" part and the form's folderId.
-func (c *mediaCall) uploaded() (incoming, map[string]any, error) {
-	required := invalid(ValidationErrors{"file": {"The file field is required."}})
+func (c *mediaCall) uploaded() (mediapkg.Incoming, map[string]any, error) {
+	required := invalid(formspkg.ValidationErrors{"file": {"The file field is required."}})
 	form, err := c.r.Bind[uploadForm]()
 	if err != nil || form.File == nil {
-		return incoming{}, nil, required
+		return mediapkg.Incoming{}, nil, required
 	}
 	if form.File.Size > c.p.Media.MaxBytes() {
-		return incoming{}, nil, refused(reasonTooLarge)
+		return mediapkg.Incoming{}, nil, refused(reasonTooLarge)
 	}
 	file, err := form.File.Open()
 	if err != nil {
-		return incoming{}, nil, err
+		return mediapkg.Incoming{}, nil, err
 	}
 	defer file.Close()
 	data, err := io.ReadAll(io.LimitReader(file, c.p.Media.MaxBytes()+1))
 	if err != nil {
-		return incoming{}, nil, err
+		return mediapkg.Incoming{}, nil, err
 	}
 	fields := map[string]any{}
 	if form.FolderID != "" && form.FolderID != "null" {
 		fields["folderId"] = form.FolderID
 	}
 
-	return incoming{data: data, name: form.File.Name, claimed: stdmime.TypeByExtension(path.Ext(form.File.Name))}, fields, nil
+	return mediapkg.Incoming{Data: data, Name: form.File.Name, Claimed: stdmime.TypeByExtension(path.Ext(form.File.Name))}, fields, nil
 }
 
 func (c *mediaCall) upload() (*web.Response, error) {
@@ -482,7 +495,7 @@ func (c *mediaCall) updateFolder(id int64) (*web.Response, error) {
 			return nil, err
 		}
 		if cycle {
-			return nil, invalid(ValidationErrors{"parentId": {c.ctx.Trans("media.errors.folder_cycle")}})
+			return nil, invalid(formspkg.ValidationErrors{"parentId": {c.ctx.Trans("media.errors.folder_cycle")}})
 		}
 		values["parent_id"] = parentID
 	}

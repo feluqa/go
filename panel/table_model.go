@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 
+	"go.feluqa.numerimondes.com/tables"
 	"go.laravel.com/db"
 	"go.laravel.com/model"
 )
@@ -25,7 +26,7 @@ const recordKey = "\x00record"
 // modelSource is what TableFor binds: the model, its scope, and how to load
 // typed records by key.
 type modelSource struct {
-	meta *modelMeta
+	meta *tables.ModelMeta
 	// scope is a func(*model.Builder[T]) *model.Builder[T], nil for none.
 	scope any
 	// query is the scoped base query as the driver reads it.
@@ -40,16 +41,16 @@ type modelSource struct {
 // TableFor is a table over model T, registered under name (default: T's table).
 // Its source, key and driver come from the model; Scope narrows it.
 func (s *S) TableFor[T any](name ...string) *TableBuilder {
-	meta := metaOf(reflect.TypeFor[T]())
-	t := s.Table(orDefault(name, meta.table))
+	meta := tables.ModelMetaOf(reflect.TypeFor[T]())
+	t := s.Table(orDefault(name, meta.Table))
 	src := &modelSource{meta: meta}
 	src.query = func() *db.Query { return builderFor[T](t).Select() }
 	src.load = func(ctx context.Context, keys []any) (map[string]any, error) {
 		return loadRecords[T](ctx, src, keys)
 	}
-	t.source = &TableSource{Table: meta.table, Key: meta.key, Columns: meta.columns}
+	t.source = &TableSource{Table: meta.Table, Key: meta.Key, Columns: meta.Columns}
 	t.queryFn = func(*Ctx) (any, error) { return src.query(), nil }
-	t.driver = modelDriver{SQLDriver: querydata.SQLDriver{Key: meta.key}, table: t}
+	t.driver = modelDriver{SQLDriver: querydata.SQLDriver{Key: meta.Key}, table: t}
 	t.model = src
 
 	return t
@@ -87,7 +88,7 @@ func loadRecords[T any](ctx context.Context, src *modelSource, keys []any) (map[
 	if len(keys) == 0 {
 		return out, nil
 	}
-	q := model.Query[T]().WhereIn(src.meta.key, keys)
+	q := model.Query[T]().WhereIn(src.meta.Key, keys)
 	if len(src.relations) > 0 {
 		q = q.With(src.relations...)
 	}
@@ -96,7 +97,7 @@ func loadRecords[T any](ctx context.Context, src *modelSource, keys []any) (map[
 		return nil, err
 	}
 	for _, record := range records {
-		key := reflect.ValueOf(record).FieldByIndex(src.meta.keyIndex).Interface()
+		key := reflect.ValueOf(record).FieldByIndex(src.meta.KeyIndex).Interface()
 		out[phpString(key)] = record
 	}
 
@@ -108,8 +109,8 @@ func (t *TableBuilder) assertModel(typ reflect.Type, method string) {
 	if t.model == nil {
 		panic(fmt.Sprintf("panel: table %q: %s takes %s, but the table is not S.TableFor[%[3]s]", t.name, method, typ))
 	}
-	if t.model.meta.typ != typ {
-		panic(fmt.Sprintf("panel: table %q reads %s, but %s takes %s", t.name, t.model.meta.typ, method, typ))
+	if t.model.meta.Type != typ {
+		panic(fmt.Sprintf("panel: table %q reads %s, but %s takes %s", t.name, t.model.meta.Type, method, typ))
 	}
 }
 
@@ -125,14 +126,14 @@ func (t *TableBuilder) bindModelColumns(columns []*Column) {
 		if t.model == nil || col.computed || col.related != nil {
 			continue
 		}
-		if err := t.model.meta.knows(col.name); err != nil {
+		if err := t.model.meta.Knows(col.name); err != nil {
 			panic(fmt.Sprintf("panel: table %q column %q: %v", t.name, col.name, err))
 		}
 		head, _, _ := strings.Cut(col.name, ".")
-		if t.model.meta.hasColumn(head) {
+		if t.model.meta.HasColumn(head) {
 			continue
 		}
-		rel, _ := t.model.meta.relatedColumn(col.name)
+		rel, _ := t.model.meta.RelatedColumn(col.name)
 		col.related = rel
 		if !slices.Contains(t.model.relations, rel.Relation) {
 			t.model.relations = append(t.model.relations, rel.Relation)
@@ -145,7 +146,7 @@ func (t *TableBuilder) checkRowType(col *Column) {
 	if col.rowType == nil {
 		return
 	}
-	if t.model == nil || t.model.meta.typ != col.rowType {
+	if t.model == nil || t.model.meta.Type != col.rowType {
 		panic(fmt.Sprintf("panel: table %q column %q: a callback takes %s, so the table must be S.TableFor[%[3]s]", t.name, col.name, col.rowType))
 	}
 }
@@ -160,7 +161,7 @@ func (t *TableBuilder) assertModelNames() {
 		if name == "" || t.FindColumn(name) != nil {
 			return
 		}
-		if err := t.model.meta.knows(name); err != nil {
+		if err := t.model.meta.Knows(name); err != nil {
 			panic(fmt.Sprintf("panel: table %q %s %q: %v", t.name, what, name, err))
 		}
 	}
@@ -294,7 +295,7 @@ func notFoundRecord(err error) error {
 // Scope narrows the tab with a typed model scope: rows whose key the scoped
 // model query holds. Use it on TableFor[T] tables instead of Query.
 func (t *Tab) Scope[T any](scope func(q *model.Builder[T]) *model.Builder[T]) *Tab {
-	meta := metaOf(reflect.TypeFor[T]())
+	meta := tables.ModelMetaOf(reflect.TypeFor[T]())
 
 	return t.Query(func(_ *Ctx, query any) (any, error) {
 		q, err := querydata.Query(query)
@@ -302,6 +303,6 @@ func (t *Tab) Scope[T any](scope func(q *model.Builder[T]) *model.Builder[T]) *T
 			return nil, err
 		}
 
-		return q.WhereIn(meta.table+"."+meta.key, model.Query[T]().Scope(scope).Select(meta.key)), nil
+		return q.WhereIn(meta.Table+"."+meta.Key, model.Query[T]().Scope(scope).Select(meta.Key)), nil
 	})
 }

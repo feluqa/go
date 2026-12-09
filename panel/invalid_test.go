@@ -2,6 +2,7 @@ package panel_test
 
 import (
 	actionspkg "go.feluqa.numerimondes.com/actions"
+	formspkg "go.feluqa.numerimondes.com/forms"
 	"testing"
 
 	panelpkg "go.feluqa.numerimondes.com/panel"
@@ -14,12 +15,12 @@ import (
 // field, on a form submit and on an action alike.
 func TestAHandlerRefusesFieldByField(t *testing.T) {
 	refuse := func(*panelpkg.ActionCtx) (actionspkg.Outcome, error) {
-		return nil, panelpkg.Invalid(panelpkg.ValidationErrors{"slug": {"This slug is taken."}})
+		return nil, panelpkg.Invalid(formspkg.ValidationErrors{"slug": {"This slug is taken."}})
 	}
 	panel := &panelpkg.Panel{Prefix: "/panel", AllowGuests: true, Pages: []*panelpkg.Page{{
 		Path: "post", Title: "Post",
 		View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
-			return s.Form("post", s.Text("slug"), s.Action("check").Handle(refuse, panelpkg.NeedForm)).OnSubmit(
+			return s.Form("post", s.Text("slug"), s.Action("check").Handle(refuse, actionspkg.NeedForm)).OnSubmit(
 				func(actx *panelpkg.ActionCtx, _ map[string]any) (actionspkg.Outcome, error) { return refuse(actx) },
 			), nil
 		},
@@ -52,7 +53,7 @@ func TestAHandlerRefusesWithTheFrameworksInputError(t *testing.T) {
 	panel := &panelpkg.Panel{Prefix: "/panel", AllowGuests: true, Pages: []*panelpkg.Page{{
 		Path: "login", Title: "Sign in", Public: true, Layout: "center",
 		View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
-			return s.Form("login", s.Text("email"), s.Action("check").Handle(refuse, panelpkg.NeedForm)).OnSubmit(
+			return s.Form("login", s.Text("email"), s.Action("check").Handle(refuse, actionspkg.NeedForm)).OnSubmit(
 				func(actx *panelpkg.ActionCtx, _ map[string]any) (actionspkg.Outcome, error) { return refuse(actx) },
 			), nil
 		},

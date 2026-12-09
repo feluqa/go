@@ -1,0 +1,9 @@
+{
+  "id": "testkit",
+  "name": "Test Kit",
+  "description": "Helpers for testing pages, forms, actions and tables.",
+  "icon": "lucide:flask-conical",
+  "status": "beta",
+  "layer": 4,
+  "since": "0.3.0"
+}

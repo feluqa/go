@@ -6,7 +6,8 @@ import (
 	"errors"
 	"fmt"
 	querydata "go.feluqa.numerimondes.com/data"
-	"go.feluqa.numerimondes.com/internal/agent"
+	formspkg "go.feluqa.numerimondes.com/forms"
+	mcppkg "go.feluqa.numerimondes.com/mcp"
 	filemime "go.feluqa.numerimondes.com/support/mime"
 	"io"
 	"mime/multipart"
@@ -59,8 +60,8 @@ func isRemote(value any) bool {
 // sentAt is every input value at the rule key pattern, by concrete path.
 func sentAt(pattern string, input map[string]any) [][2]any {
 	out := [][2]any{}
-	for _, at := range expandKey(input, pattern) {
-		if !strings.Contains(at, "*") && dataHas(input, at) {
+	for _, at := range formspkg.ExpandKey(input, pattern) {
+		if !strings.Contains(at, "*") && formspkg.DataHas(input, at) {
 			out = append(out, [2]any{at, querydata.Get(input, at)})
 		}
 	}
@@ -264,7 +265,7 @@ func (c *endpointCtx) fetchRemote(at remoteTarget, ref map[string]any, cfg uploa
 	if err != nil || (link.Scheme != "http" && link.Scheme != "https") || link.Host == "" {
 		return nil, "", "", refuse("blocked_url")
 	}
-	res, err := agent.SettingsOf(c.r.Context()).FetchRemote(c.r.Context(), link.String())
+	res, err := mcppkg.SettingsOf(c.r.Context()).FetchRemote(c.r.Context(), link.String())
 	if err != nil {
 		reportAgentFailure(c.r.Context(), err)
 

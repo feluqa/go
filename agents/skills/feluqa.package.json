@@ -1,0 +1,9 @@
+{
+  "id": "agent-skills",
+  "name": "Agent Skills",
+  "description": "Embedded skill files and safe application installation.",
+  "icon": "lucide:brain-circuit",
+  "status": "beta",
+  "layer": 0,
+  "since": "0.3.0"
+}

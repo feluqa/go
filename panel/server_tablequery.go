@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	querydata "go.feluqa.numerimondes.com/data"
+	"go.feluqa.numerimondes.com/tables"
 	"math"
 	"slices"
 	"strconv"
@@ -47,35 +48,6 @@ func textParam(v any) string {
 	return ""
 }
 
-// TablePage is one page of a table as the client reads it.
-type TablePage struct {
-	Data      []Row            `json:"data"`
-	Total     *int             `json:"total,omitempty"`
-	HasMore   *bool            `json:"hasMore,omitempty"`
-	Page      int              `json:"page"`
-	PerPage   int              `json:"perPage"`
-	TabCounts map[string]int   `json:"tabCounts,omitempty"`
-	Summaries map[string][]any `json:"summaries,omitempty"`
-}
-
-func (tp *TablePage) wire() map[string]any {
-	out := map[string]any{"data": tp.Data, "page": tp.Page, "perPage": tp.PerPage}
-	if tp.Total != nil {
-		out["total"] = *tp.Total
-	}
-	if tp.HasMore != nil {
-		out["hasMore"] = *tp.HasMore
-	}
-	if tp.TabCounts != nil {
-		out["tabCounts"] = tp.TabCounts
-	}
-	if tp.Summaries != nil {
-		out["summaries"] = tp.Summaries
-	}
-
-	return out
-}
-
 func (st tableStep) base() (any, error) {
 	query := st.table.QueryClosure()
 	if query == nil {
@@ -86,7 +58,7 @@ func (st tableStep) base() (any, error) {
 }
 
 // runTable is one table page: tab → search → column search → filters → sort → window.
-func runTable(st tableStep) (*TablePage, error) {
+func runTable(st tableStep) (*tables.Page, error) {
 	base, err := st.base()
 	if err != nil {
 		return nil, err
@@ -108,7 +80,7 @@ func runTable(st tableStep) (*TablePage, error) {
 		return nil, err
 	}
 	data := projectRows(st.ctx, st.table, rows, st.driver.KeyName())
-	result := &TablePage{Data: data, Page: page, PerPage: perPage}
+	result := &tables.Page{Data: data, Page: page, PerPage: perPage}
 	if result.Summaries, err = st.footerSummaries(filtered); err != nil {
 		return nil, err
 	}

@@ -9,7 +9,7 @@ import (
 
 // sourceForm validates input against a form whose selects read From a
 // source that knows only the live product ids 1 and 2.
-func sourceForm(t *testing.T, locale string, record map[string]any, input map[string]any) ValidationErrors {
+func sourceForm(t *testing.T, locale string, record map[string]any, input map[string]any) formspkg.ValidationErrors {
 	t.Helper()
 	live := func(_ *Ctx, l Lookup) ([]formspkg.Choice, error) {
 		out := []formspkg.Choice{}
@@ -29,9 +29,9 @@ func sourceForm(t *testing.T, locale string, record map[string]any, input map[st
 	ctx := NewCtx(context.Background())
 	ctx.Locale = locale
 	rules := CollectRules(ctx, children)
-	hostRules := map[string]HostRule{}
+	hostRules := map[string]formspkg.HostRule{}
 	bindSources(ctx, rules, children, []any{record}, hostRules)
-	_, errs, err := Validate(ctx, input, rules, ValidateOptions{HostRules: hostRules})
+	_, errs, err := formspkg.Validate(ctx, input, rules, formspkg.ValidateOptions{HostRules: hostRules})
 	if err != nil {
 		t.Fatal(err)
 	}

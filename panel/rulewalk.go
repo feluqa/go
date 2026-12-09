@@ -1,6 +1,7 @@
 package panel
 
 import (
+	formspkg "go.feluqa.numerimondes.com/forms"
 	"maps"
 	"slices"
 	"strconv"
@@ -162,7 +163,7 @@ func uploadRules(field *UploadField, key string, entries []string) map[string][]
 		if len(entries) == 0 {
 			return map[string][]string{key: {"nullable", "string"}}
 		}
-		if contains(entries, "string") {
+		if formspkg.Contains(entries, "string") {
 			return map[string][]string{key: entries}
 		}
 
@@ -212,7 +213,7 @@ func ruleName(entry string) string {
 }
 
 func isFieldLevel(name string) bool {
-	if contains(fieldLevelRules, name) {
+	if formspkg.Contains(fieldLevelRules, name) {
 		return true
 	}
 	for _, prefix := range fieldLevelPrefixes {

@@ -52,11 +52,11 @@ func TestAnInactiveLocaleIsAcceptedAndKept(t *testing.T) {
 		s.Repeater("rows").Set("fields", []any{s.Text("h").Translatable()}),
 		s.Keyvalue("meta"),
 	})
-	out, errs, err := Validate(ctx, map[string]any{
+	out, errs, err := formspkg.Validate(ctx, map[string]any{
 		"title": map[string]any{"en": "Home", "uk": "Головна", "<b>": "junk", "fr": map[string]any{"x": "an object"}},
 		"rows":  []any{map[string]any{"h": map[string]any{"en": "Hi", "uk": "Привіт"}}},
 		"meta":  map[string]any{"a": "1"},
-	}, rules, ValidateOptions{})
+	}, rules, formspkg.ValidateOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -90,7 +90,7 @@ func TestASelectRequiredOnlyUnderAConditionAcceptsNull(t *testing.T) {
 		"its subtype, a stray":   {map[string]any{"subtype": "publication", "kind": "blog"}, true},
 		"its subtype, an option": {map[string]any{"subtype": "publication", "kind": "news"}, false},
 	} {
-		_, errs, err := Validate(ctx, tc.data, rules, ValidateOptions{})
+		_, errs, err := formspkg.Validate(ctx, tc.data, rules, formspkg.ValidateOptions{})
 		if err != nil {
 			t.Fatal(err)
 		}

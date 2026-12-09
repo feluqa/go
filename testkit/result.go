@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	panelpkg "go.feluqa.numerimondes.com/panel"
+	formspkg "go.feluqa.numerimondes.com/forms"
 )
 
 // Result is the outcome of a form submit or an action call. A form's Inertia
@@ -48,10 +48,10 @@ func (r *Result) AssertHasErrors(fields ...string) *Result {
 func (r *Result) AssertError(field, ruleOrMessage string) *Result {
 	r.t.Helper()
 	r.fieldHasError(field)
-	candidates := append([]string{ruleOrMessage}, panelpkg.RuleMessages(field, ruleOrMessage, r.labels[field])...)
+	candidates := append([]string{ruleOrMessage}, formspkg.RuleMessages(field, ruleOrMessage, r.labels[field])...)
 	// A translatable field's locale key reads as "Label (en)".
 	if root, locale, ok := strings.Cut(field, "."); ok && r.labels[root] != "" {
-		candidates = append(candidates, panelpkg.RuleMessages(field, ruleOrMessage, r.labels[root]+" ("+locale+")")...)
+		candidates = append(candidates, formspkg.RuleMessages(field, ruleOrMessage, r.labels[root]+" ("+locale+")")...)
 	}
 	for _, got := range r.errors[field] {
 		for _, want := range candidates {

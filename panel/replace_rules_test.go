@@ -28,7 +28,7 @@ func TestReplaceRulesChangesWhatTheFormValidates(t *testing.T) {
 				name,
 				s.Action("save").Handle(func(*panelpkg.ActionCtx) (actionspkg.Outcome, error) {
 					return actionspkg.NewEffects().Notify("saved"), nil
-				}, panelpkg.NeedForm),
+				}, actionspkg.NeedForm),
 			), nil
 		},
 	}}}

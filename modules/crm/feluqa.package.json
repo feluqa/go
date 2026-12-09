@@ -1,0 +1,10 @@
+{
+  "id": "modules-crm",
+  "name": "CRM module",
+  "description": "Optional customer relationship module plugin.",
+  "icon": "lucide:users-round",
+  "status": "experimental",
+  "layer": 5,
+  "since": "0.3.0",
+  "dependsOn": ["modules/common"]
+}

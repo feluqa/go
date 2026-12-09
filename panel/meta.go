@@ -7,56 +7,6 @@ import (
 	"strings"
 )
 
-// Columns is a grid width: Cols(n) or per breakpoint with Breakpoints.
-type Columns interface {
-	columns() any
-}
-
-// Cols is a column count, 1-8.
-type Cols int
-
-func (c Cols) columns() any { return int(c) }
-
-// Breakpoints is a column count per breakpoint; a zero entry is unset.
-type Breakpoints struct {
-	SM, MD, LG, XL int
-}
-
-func (b Breakpoints) columns() any {
-	out := map[string]any{}
-	for _, entry := range []struct {
-		key   string
-		value int
-	}{{"sm", b.SM}, {"md", b.MD}, {"lg", b.LG}, {"xl", b.XL}} {
-		if entry.value != 0 {
-			out[entry.key] = entry.value
-		}
-	}
-
-	return out
-}
-
-func validateColumns(value Columns, label string) any {
-	switch v := value.(type) {
-	case Cols:
-		inRange(int(v), label)
-	case Breakpoints:
-		for key, n := range map[string]int{"sm": v.SM, "md": v.MD, "lg": v.LG, "xl": v.XL} {
-			if n != 0 {
-				inRange(n, label+"."+key)
-			}
-		}
-	}
-
-	return value.columns()
-}
-
-func inRange(value int, label string) {
-	if value < 1 || value > 8 {
-		panic(fmt.Sprintf("panel: invalid %s %d, must be between 1 and 8", label, value))
-	}
-}
-
 func oneOf(value string, allowed []string, label string) string {
 	if !slices.Contains(allowed, value) {
 		panic(fmt.Sprintf("panel: invalid %s %q, allowed: %s", label, value, strings.Join(allowed, ", ")))

@@ -30,7 +30,7 @@ func TestContentLocalesAreReadPerRequest(t *testing.T) {
 					s.Text("title").Translatable().Required(),
 					s.Action("save").Handle(func(a *panelpkg.ActionCtx) (actionspkg.Outcome, error) {
 						return actionspkg.NewEffects().Notify(strings.Join(a.ContentLocales, ",") + "/" + a.DefaultContentLocale), nil
-					}, panelpkg.NeedForm),
+					}, actionspkg.NeedForm),
 				), nil
 			},
 		}},

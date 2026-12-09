@@ -10,6 +10,8 @@ import (
 	"strings"
 	"time"
 
+	"go.feluqa.numerimondes.com/agents/skills"
+	"go.feluqa.numerimondes.com/schemas"
 	supportformat "go.feluqa.numerimondes.com/support/format"
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
@@ -42,6 +44,16 @@ type Host struct {
 func New(panels ...*Panel) *Host {
 	a := &Host{panels: panels}
 	for _, p := range panels {
+		if p == nil {
+			a.err = errors.New("panel: New got a nil panel")
+			return a
+		}
+		if err := p.registerPlugins(); err != nil {
+			a.err = fmt.Errorf("panel %q: %w", p.id(), err)
+			return a
+		}
+	}
+	for _, p := range panels {
 		if err := p.extend(); err != nil {
 			a.err = fmt.Errorf("panel %q: %w", p.id(), err)
 
@@ -49,6 +61,9 @@ func New(panels ...*Panel) *Host {
 		}
 		p.installDashboardPage()
 		p.installAuthPages()
+	}
+	for _, p := range panels {
+		p.bootPlugins()
 	}
 
 	return a
@@ -101,7 +116,7 @@ func (p *Panel) defaultDashboard(s *S, _ *PageCtx) (Node, error) {
 	if p.LoginPath != "" {
 		authStatus, authDescription = "Protected", "Sign-in is required"
 	}
-	stats := s.Grid(Breakpoints{SM: 2, LG: 4},
+	stats := s.Grid(schemas.Breakpoints{SM: 2, LG: 4},
 		s.Stat("Pages").Value(pages).Description("Registered in this panel").Icon("files"),
 		s.Stat("Navigation links").Value(navLinks).Description("Pages and custom links").Icon("panel-left"),
 		s.Stat("Languages").Value(locales).Description("Available in the interface").Icon("languages"),
@@ -145,9 +160,9 @@ func (p *Panel) defaultDashboard(s *S, _ *PageCtx) (Node, error) {
 
 	return s.Stack(
 		stats,
-		s.Grid(Breakpoints{LG: 7},
-			s.Section(chart).Title("Pages by section").Description("Your panel navigation, grouped by section.").ColSpan(Cols(4)),
-			s.Section(pageList).Title("Registered pages").Description("Pages currently available in this panel.").ColSpan(Cols(3)),
+		s.Grid(schemas.Breakpoints{LG: 7},
+			s.Section(chart).Title("Pages by section").Description("Your panel navigation, grouped by section.").ColSpan(schemas.Cols(4)),
+			s.Section(pageList).Title("Registered pages").Description("Pages currently available in this panel.").ColSpan(schemas.Cols(3)),
 		).Gap(4),
 	), nil
 }
@@ -209,7 +224,7 @@ func (a *Host) Register(app *laravel.Registrar) error {
 	}
 	app.Views(clientViewNamespace, viewFiles)
 	app.Services(a)
-	app.Commands(&skillsInstallCommand{panel: a})
+	app.Commands(skills.NewInstallCommand(a.packageSkills))
 	app.Web(func(route *routing.Router, _ *config.Config) {
 		for _, p := range a.panels {
 			p.routes(route)

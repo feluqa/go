@@ -40,10 +40,10 @@ func kitchenSink(s *panelpkg.S) any {
 			s.DisplayImage("/img/thumb.png").Square(),
 			s.DisplayImage("/files/report.pdf").AsLink(),
 			s.DisplayRichtext(lexicalHello()),
-			s.DisplayKeyValue(panelpkg.KV("SKU", "A-1"), panelpkg.KV("Weight", "2kg")),
+			s.DisplayKeyValue(schemas.KV("SKU", "A-1"), schemas.KV("Weight", "2kg")),
 		).Title("Display primitives").Description("Read-only render blocks for detail/show pages.").
-			Icon("monitor").Collapsible().Columns(panelpkg.Cols(2)),
-		s.Grid(panelpkg.Breakpoints{SM: 1, MD: 2, LG: 4},
+			Icon("monitor").Collapsible().Columns(schemas.Cols(2)),
+		s.Grid(schemas.Breakpoints{SM: 1, MD: 2, LG: 4},
 			s.Stat("Revenue").Value(42).Delta("+8%", "up").Icon("dollar-sign").Tooltip("Monthly revenue").
 				URL("/panel/orders").HiddenIf(schemas.If("period", "=", "all")),
 			s.Stat("Signups").Value(func(*panelpkg.Ctx, map[string]any) (any, error) { return 7, nil }).Params(
@@ -77,7 +77,7 @@ func kitchenSink(s *panelpkg.S) any {
 			s.Tab("More").Name("more").Body(s.DisplayText("Second tab").Variant("muted")),
 			s.Tab("Grid").Name("grid").Children(
 				s.DisplayText("Left").Variant("body"), s.DisplayText("Right").Variant("body"),
-			).Columns(panelpkg.Cols(2)),
+			).Columns(schemas.Cols(2)),
 		).Name("content"),
 		postsTable(s),
 		s.ActionsRow(modalActions(s)...),
@@ -86,7 +86,7 @@ func kitchenSink(s *panelpkg.S) any {
 		s.ActionGroup("Publish actions",
 			s.Action("publish").Label("Publish").URL("/panel/posts/publish"),
 			s.Action("preview").Label("Preview").URL("/panel/posts/preview").OpenURLInNewTab(),
-			s.Action("archive").Label("Archive").Handle(noEffects, panelpkg.NeedRow),
+			s.Action("archive").Label("Archive").Handle(noEffects, actionspkg.NeedRow),
 		),
 		s.Flex(s.Text("flex_a"), s.Text("flex_b")).Direction("row").Justify("between").Align("center").Gap(4).Wrap(),
 		s.Row(s.Logo(), s.NavMenu(), s.Spacer(), s.LocaleSwitcher(), s.Notifications(), s.UserMenu()).
@@ -111,10 +111,10 @@ func lexicalHello() map[string]any {
 func postForm(s *panelpkg.S) *panelpkg.FormBuilder {
 	return s.Form("post",
 		s.Text("title").Label("Title").Prefix("Post").Suffix("title").Required().Rules("max:200").
-			ColumnSpan(panelpkg.Breakpoints{SM: 1, MD: 2}),
+			ColumnSpan(schemas.Breakpoints{SM: 1, MD: 2}),
 		s.Otp("auth_code").Label("Code").Length(6).Rules("digits:6"),
 		s.Textarea("body").Label("Body").HelperText("Supports Markdown.").Tooltip("Write the post body here."),
-		s.Number("rating").Suffix("stars").Step(0.01).Rules("integer|min:0|max:5").ColumnStart(panelpkg.Cols(2)),
+		s.Number("rating").Suffix("stars").Step(0.01).Rules("integer|min:0|max:5").ColumnStart(schemas.Cols(2)),
 		s.Boolean("published"),
 		s.Radio("priority").Label("Priority").Inline().Options(
 			formspkg.Choice{Value: "low", Label: "Low", Description: "No rush"},
@@ -252,13 +252,13 @@ func postsTable(s *panelpkg.S) *panelpkg.TableBuilder {
 		).
 		RowActions(
 			s.Action("edit").Label("Edit").Icon("pencil").Tooltip("Edit this record").
-				HiddenIf(schemas.If("published", "=", true)).Authorize("kitchen-sink-edit").Handle(noEffects, panelpkg.NeedRow),
+				HiddenIf(schemas.If("published", "=", true)).Authorize("kitchen-sink-edit").Handle(noEffects, actionspkg.NeedRow),
 			s.Action("delete").Label("Delete").Color("danger").Icon("trash").
-				DisabledIf(schemas.If("locked", "truthy")).Confirm("Delete?", "No undo.").Handle(noEffects, panelpkg.NeedRow),
+				DisabledIf(schemas.If("locked", "truthy")).Confirm("Delete?", "No undo.").Handle(noEffects, actionspkg.NeedRow),
 		).
 		BulkActions(
 			s.Action("bulk-delete").Label("Delete selected").HiddenIf(schemas.If("role", "=", "manager")).
-				Handle(noEffects, panelpkg.NeedSelection),
+				Handle(noEffects, actionspkg.NeedSelection),
 		).
 		SimplePagination().
 		Query(func(*panelpkg.Ctx) (any, error) { return nil, nil })
@@ -283,7 +283,7 @@ func modalActions(s *panelpkg.S) []*panelpkg.ActionBuilder {
 		s.Action("validate").Label("Validate").Modal("Validate", s.Stack(
 			s.Action("runValidation").Label("Check").Color("primary").Handle(func(*panelpkg.ActionCtx) (actionspkg.Outcome, error) {
 				return actionspkg.NewEffects().HaltModal("Title is required."), nil
-			}, panelpkg.NeedForm),
+			}, actionspkg.NeedForm),
 		)),
 		s.CreateAction(panelpkg.CreateOpts{
 			Form:          s.Form("createPost", s.Text("title").Label("Title").Required()),
@@ -407,7 +407,7 @@ func short(v any) string {
 
 func TestKeyValueEntriesKeepTheirOrder(t *testing.T) {
 	s := panelpkg.NewS(nil)
-	wired, err := panelpkg.Materialize(nil, s.DisplayKeyValue(panelpkg.KV("Zeta", 1), panelpkg.KV("Alpha", "two")))
+	wired, err := panelpkg.Materialize(nil, s.DisplayKeyValue(schemas.KV("Zeta", 1), schemas.KV("Alpha", "two")))
 	if err != nil {
 		t.Fatal(err)
 	}

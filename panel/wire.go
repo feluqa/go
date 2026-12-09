@@ -3,6 +3,7 @@ package panel
 import (
 	"encoding/json"
 	"fmt"
+	"go.feluqa.numerimondes.com/schemas"
 	"go.feluqa.numerimondes.com/support"
 	supporttext "go.feluqa.numerimondes.com/support/text"
 	"reflect"
@@ -150,14 +151,14 @@ func materialize(ctx *Ctx, value any) (any, error) {
 		return materialize(ctx, wired)
 	case map[string]any:
 		return materializeMap(ctx, v)
-	case Entries:
-		out := make(Entries, len(v))
+	case schemas.Entries:
+		out := make(schemas.Entries, len(v))
 		for i, entry := range v {
 			value, err := materialize(ctx, entry.Value)
 			if err != nil {
 				return nil, fmt.Errorf("%s: %w", entry.Key, err)
 			}
-			out[i] = Entry{Key: entry.Key, Value: value}
+			out[i] = schemas.Entry{Key: entry.Key, Value: value}
 		}
 
 		return out, nil
