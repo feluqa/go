@@ -14,7 +14,7 @@
 - [x] step8 gate record 270e4c3
 - [x] retrofit R0 8a7b29d
 - [x] retrofit R1 b452624
-- [x] retrofit R2 source cleanup, generated strict schema, regenerated bundle, and repository term test (completion commit recorded next)
+- [x] retrofit R2 8b2abe2 + d3d6d07
 
 ## Decisions
 
