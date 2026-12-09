@@ -3,6 +3,7 @@ package panel
 import (
 	"encoding/json"
 	"fmt"
+	supporttext "go.feluqa.numerimondes.com/support/text"
 	"reflect"
 )
 
@@ -59,7 +60,7 @@ func (n *RawNode) Wire(ctx *Ctx) (any, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", n.Kind, err)
 	}
-	translateTexts(ctx, options)
+	supporttext.TranslateOptions(options, ctx.Text)
 	meta, err := materializeMap(ctx, n.Meta)
 	if err != nil {
 		return nil, err

@@ -1,0 +1,9 @@
+{
+  "id": "text",
+  "name": "Text",
+  "description": "Display text translation for serialized component options.",
+  "icon": "lucide:languages",
+  "status": "beta",
+  "layer": 0,
+  "since": "0.3.0"
+}
