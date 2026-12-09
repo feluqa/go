@@ -30,6 +30,7 @@
 - [x] step6 data/path-operations b7f2111
 - [x] step6 data/sql-drivers 3647d45
 - [x] step6 forms/options eec6fc3
+- [x] step6 forms/richtext-schema 6828330
 
 ## Decisions
 
