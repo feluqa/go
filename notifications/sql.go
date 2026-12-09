@@ -1,11 +1,12 @@
-package panel
+package notifications
 
 import (
 	"context"
+	"crypto/rand"
 	"encoding/json"
+	"fmt"
 	"time"
 
-	notificationpkg "go.feluqa.numerimondes.com/notifications"
 	"go.laravel.com/db"
 )
 
@@ -30,45 +31,55 @@ type notificationRow struct {
 	CreatedAt time.Time  `db:"created_at"`
 }
 
-func (s SQLNotifications) table() string { return fallbackTo(s.Table, "notifications") }
+func (s SQLNotifications) table() string {
+	if s.Table != "" {
+		return s.Table
+	}
+	return "notifications"
+}
 
-func (s SQLNotifications) morph() string { return fallbackTo(s.NotifiableType, `App\Models\User`) }
+func (s SQLNotifications) morph() string {
+	if s.NotifiableType != "" {
+		return s.NotifiableType
+	}
+	return `App\Models\User`
+}
 
 func (s SQLNotifications) key(user any) any {
 	if s.KeyOf != nil {
 		return s.KeyOf(user)
 	}
 
-	return userKey(user)
+	return notificationUserKey(user)
 }
 
 func (s SQLNotifications) owned(user any) *db.Query {
 	return db.Table(s.table()).WhereEq("notifiable_type", s.morph()).WhereEq("notifiable_id", s.key(user))
 }
 
-// List implements NotificationStore.
-func (s SQLNotifications) List(ctx context.Context, user any, limit int) ([]notificationpkg.Stored, error) {
+// List implements Store.
+func (s SQLNotifications) List(ctx context.Context, user any, limit int) ([]Stored, error) {
 	rows, err := s.owned(user).Select("id", "data", "read_at", "created_at").
 		OrderByDesc("created_at").Limit(limit).Get[notificationRow](ctx)
 	if err != nil {
 		return nil, err
 	}
-	out := make([]notificationpkg.Stored, len(rows))
+	out := make([]Stored, len(rows))
 	for i, row := range rows {
 		data := map[string]any{}
 		_ = json.Unmarshal([]byte(row.Data), &data)
-		out[i] = notificationpkg.Stored{ID: row.ID, Data: data, ReadAt: row.ReadAt, CreatedAt: row.CreatedAt}
+		out[i] = Stored{ID: row.ID, Data: data, ReadAt: row.ReadAt, CreatedAt: row.CreatedAt}
 	}
 
 	return out, nil
 }
 
-// UnreadCount implements NotificationStore.
+// UnreadCount implements Store.
 func (s SQLNotifications) UnreadCount(ctx context.Context, user any) (int, error) {
 	return s.owned(user).WhereNull("read_at").Count(ctx)
 }
 
-// MarkRead implements NotificationStore.
+// MarkRead implements Store.
 func (s SQLNotifications) MarkRead(ctx context.Context, user any, id string) (bool, error) {
 	found, err := s.owned(user).WhereEq("id", id).Count(ctx)
 	if err != nil || found == 0 {
@@ -79,22 +90,22 @@ func (s SQLNotifications) MarkRead(ctx context.Context, user any, id string) (bo
 	return err == nil, err
 }
 
-// Delete implements NotificationStore.
+// Delete implements Store.
 func (s SQLNotifications) Delete(ctx context.Context, user any, id string) (bool, error) {
 	deleted, err := s.owned(user).WhereEq("id", id).Delete(ctx)
 
 	return deleted > 0, err
 }
 
-// DeleteAll implements NotificationStore.
+// DeleteAll implements Store.
 func (s SQLNotifications) DeleteAll(ctx context.Context, user any) error {
 	_, err := s.owned(user).Delete(ctx)
 
 	return err
 }
 
-// Send implements NotificationStore.
-func (s SQLNotifications) Send(ctx context.Context, users []any, data notificationpkg.Data) error {
+// Send implements Store.
+func (s SQLNotifications) Send(ctx context.Context, users []any, data Data) error {
 	payload, err := json.Marshal(data)
 	if err != nil {
 		return err
@@ -103,7 +114,7 @@ func (s SQLNotifications) Send(ctx context.Context, users []any, data notificati
 	rows := make([]db.Values, len(users))
 	for i, user := range users {
 		rows[i] = db.Values{
-			"id": newUUID(), "type": notificationType, "notifiable_type": s.morph(), "notifiable_id": s.key(user),
+			"id": newNotificationID(), "type": notificationType, "notifiable_type": s.morph(), "notifiable_id": s.key(user),
 			"data": string(payload), "read_at": nil, "created_at": now, "updated_at": now,
 		}
 	}
@@ -112,4 +123,27 @@ func (s SQLNotifications) Send(ctx context.Context, users []any, data notificati
 	}
 
 	return db.Table(s.table()).Insert(ctx, rows...)
+}
+
+func notificationUserKey(user any) any {
+	raw, err := json.Marshal(user)
+	if err != nil {
+		return ""
+	}
+	var props map[string]any
+	if json.Unmarshal(raw, &props) != nil {
+		return ""
+	}
+	if id := props["id"]; id != nil {
+		return fmt.Sprint(id)
+	}
+	return ""
+}
+
+func newNotificationID() string {
+	b := make([]byte, 16)
+	_, _ = rand.Read(b)
+	b[6] = b[6]&0x0f | 0x40
+	b[8] = b[8]&0x3f | 0x80
+	return fmt.Sprintf("%x-%x-%x-%x-%x", b[0:4], b[4:6], b[6:8], b[8:10], b[10:])
 }
