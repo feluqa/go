@@ -7,6 +7,7 @@
 - [x] step4 c9ba15a (site moves) + 70f4dd3 (root shims/views); root wrappers/registries removed; panel view registration is direct; full Go gate passes
 - [x] step5 80298a8; admin naming removed from code, paths, routes, and strings (excluding generated dist until Step 8)
 - [x] step6-support pending commit; metadata and package docs added for support, enum, and netguard
+- [x] step8a pending commit; root frontend package metadata, dependency split and TypeScript configuration created
 
 ## Decisions
 
@@ -16,6 +17,8 @@
 - Public API mapping: `admin.New`/`Admin` -> `panel.New`/`panel.Host`; test helper package `admintest` -> `testkit`; constructors remain with current owners until Step 6. Default URL prefix is `/panel`.
 - The pre-existing kitchen sink tests referenced absent `contracts/` files. Added a generated fixture from the retained test encoder and a minimal object schema so both retained checks execute; tighten the schema during frontend parity work if the serialized contract becomes available.
 - Step 6 extraction is being staged bottom-up; support packages already separated in the tree receive metadata first. Types coupled to panel request/context remain in `panel` until their lower-layer interfaces are introduced.
+- Frontend dependency decision: `react-hook-form` remains a regular dependency because the existing `ui/primitives/form.tsx` imports it; `@tanstack/react-table`, date libraries, and Radix icons are optional peers for feature-scoped imports.
+- TypeScript 6 rejects deprecated `baseUrl`; package aliases use relative `paths` targets instead.
 
 ## Blockers
 
