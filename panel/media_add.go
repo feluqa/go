@@ -1,78 +1,30 @@
 package panel
 
 import (
-	mediapkg "go.feluqa.numerimondes.com/media"
 	"context"
 	"errors"
 	"fmt"
+	mediapkg "go.feluqa.numerimondes.com/media"
 	"io"
 	stdmime "mime"
 	"os"
 	"path/filepath"
 
 	"go.laravel.com/db"
-	"go.laravel.com/schema"
 )
-
-// MediaFile is a file AddMedia adds to the library from the host's own code,
-// such as an import of a folder of product photos.
-type MediaFile struct {
-	// Path is a file on the local disk to read; Body is read instead when set.
-	Path string
-	// Body is the file's content (bytes.NewReader for a []byte). AddMedia
-	// reads it to the end, up to Media.MaxSize, and does not close it.
-	Body io.Reader
-	// Name is the file name: its extension types the file, and it is the
-	// library name. "" takes Path's base name.
-	Name string
-	// Mime is the type the caller claims; "" takes Name's extension. The
-	// content decides when it can be sniffed, as for an upload.
-	Mime string
-	// Key makes the add idempotent: an item added before with this Key is
-	// returned as is, without reading the file. Use the source file name or
-	// any id of the caller's, at most 191 bytes; "" always adds. Keys compare
-	// by the database's collation (case-insensitive on MySQL's default).
-	// Needs MediaKeyMigration.
-	Key string
-	// FolderID is the folder it goes in; nil for the root.
-	FolderID *int64
-	// Alt is the alt text; "" leaves it empty.
-	Alt string
-}
-
-// MediaKeyMigration adds the source_key column AddMedia's Key is kept in: a
-// nullable unique string, so items the library's own upload adds stay without
-// one. List it after mediapkg.MediaMigration.
-var MediaKeyMigration = db.Migration{Name: "2026_12_04_000001_add_source_key_to_feluqa_media", Run: addMediaKey}
-
-const (
-	mediaKeyColumn = "source_key"
-	mediaKeyMax    = 191
-)
-
-func addMediaKey(ctx context.Context) error {
-	exists, err := schema.HasColumn(ctx, mediapkg.TableName, mediaKeyColumn)
-	if err != nil || exists {
-		return err
-	}
-
-	return schema.Alter(ctx, mediapkg.TableName, func(t *schema.Blueprint) {
-		t.String(mediaKeyColumn).Length(mediaKeyMax).Nullable().Unique()
-	})
-}
 
 // AddMedia adds a local file to the media library with an upload's checks and
 // processing (Media.MaxSize and Accept, SVG cleaning, variants). With a Key it
 // first looks for the item added under that Key and returns it with Existed
 // set, so re-running an import adds nothing twice. A refused file is a
-// *MediaRefusal; a file that cannot be read or stored is a plain error. It
+// *media.MediaRefusal; a file that cannot be read or stored is a plain error. It
 // needs Panel.Media and checks no permission: it is for the host's own code.
-func (p *Panel) AddMedia(ctx context.Context, in MediaFile) (MediaItem, error) {
+func (p *Panel) AddMedia(ctx context.Context, in mediapkg.MediaFile) (mediapkg.MediaItem, error) {
 	if p.Media == nil {
-		return MediaItem{}, errors.New("panel: AddMedia needs Panel.Media")
+		return mediapkg.MediaItem{}, errors.New("panel: AddMedia needs Panel.Media")
 	}
-	if len(in.Key) > mediaKeyMax {
-		return MediaItem{}, fmt.Errorf("panel: AddMedia Key is longer than %d bytes", mediaKeyMax)
+	if len(in.Key) > mediapkg.MaxKeyLength {
+		return mediapkg.MediaItem{}, fmt.Errorf("panel: AddMedia Key is longer than %d bytes", mediapkg.MaxKeyLength)
 	}
 	if in.Key != "" {
 		if item, found, err := p.FindMedia(ctx, in.Key); err != nil || found {
@@ -81,7 +33,7 @@ func (p *Panel) AddMedia(ctx context.Context, in MediaFile) (MediaItem, error) {
 	}
 	file, err := p.readMediaFile(in)
 	if err != nil {
-		return MediaItem{}, err
+		return mediapkg.MediaItem{}, err
 	}
 	row, err := p.createMedia(ctx, file, in.FolderID, file.name, in.Alt, in.Key)
 	if db.IsUniqueViolation(err) && in.Key != "" {
@@ -92,38 +44,38 @@ func (p *Panel) AddMedia(ctx context.Context, in MediaFile) (MediaItem, error) {
 	}
 	var refusal *ingestError
 	if errors.As(err, &refusal) && refusal.reason != reasonStoreFailed {
-		return MediaItem{}, &MediaRefusal{Reason: refusal.reason, cause: err}
+		return mediapkg.MediaItem{}, mediapkg.NewMediaRefusal(refusal.reason, err)
 	}
 	if err != nil {
-		return MediaItem{}, err
+		return mediapkg.MediaItem{}, err
 	}
 
-	return MediaItem{ID: row.ID, URL: mediaURL(ctx, row)}, nil
+	return mediapkg.MediaItem{ID: row.ID, URL: mediaURL(ctx, row)}, nil
 }
 
 // FindMedia is the item AddMedia added under key, with Existed set; found is
 // false when there is none.
-func (p *Panel) FindMedia(ctx context.Context, key string) (item MediaItem, found bool, err error) {
+func (p *Panel) FindMedia(ctx context.Context, key string) (item mediapkg.MediaItem, found bool, err error) {
 	if key == "" {
-		return MediaItem{}, false, nil
+		return mediapkg.MediaItem{}, false, nil
 	}
-	id, err := mediaQuery().WhereEq(mediaKeyColumn, key).Value[int64](ctx, "id")
+	id, err := mediaQuery().WhereEq(mediapkg.SourceKeyColumn, key).Value[int64](ctx, "id")
 	if db.IsNotFound(err) {
-		return MediaItem{}, false, nil
+		return mediapkg.MediaItem{}, false, nil
 	}
 	if err != nil {
-		return MediaItem{}, false, fmt.Errorf("panel: find media by key (is MediaKeyMigration listed?): %w", err)
+		return mediapkg.MediaItem{}, false, fmt.Errorf("panel: find media by key (is media.KeyMigration listed?): %w", err)
 	}
 	row, err := findMedia(ctx, id)
 	if err != nil {
-		return MediaItem{}, false, err
+		return mediapkg.MediaItem{}, false, err
 	}
 
-	return MediaItem{ID: row.ID, URL: mediaURL(ctx, row), Existed: true}, true, nil
+	return mediapkg.MediaItem{ID: row.ID, URL: mediaURL(ctx, row), Existed: true}, true, nil
 }
 
 // readMediaFile reads Body or Path, one byte past MaxSize so vet refuses it.
-func (p *Panel) readMediaFile(in MediaFile) (incoming, error) {
+func (p *Panel) readMediaFile(in mediapkg.MediaFile) (incoming, error) {
 	name := in.Name
 	if name == "" {
 		name = filepath.Base(in.Path)

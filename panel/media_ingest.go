@@ -1,10 +1,10 @@
 package panel
 
 import (
-	mediapkg "go.feluqa.numerimondes.com/media"
 	"bytes"
 	"context"
 	"errors"
+	mediapkg "go.feluqa.numerimondes.com/media"
 	"log/slog"
 	"path"
 	"time"
@@ -156,7 +156,7 @@ func (p *Panel) createMedia(ctx context.Context, file incoming, folderID *int64,
 		values["alt"] = alt
 	}
 	if key != "" {
-		values[mediaKeyColumn] = key
+		values[mediapkg.SourceKeyColumn] = key
 	}
 	values["created_at"], values["updated_at"] = now, now
 	id, err := mediaQuery().InsertGetID(ctx, values)
