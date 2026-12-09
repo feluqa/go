@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	filemime "go.feluqa.numerimondes.com/support/mime"
 	"go.laravel.com/storage"
 	"go.laravel.com/urls"
 	"go.laravel.com/web"
@@ -114,7 +115,7 @@ func uploadFile(c *endpointCtx) (any, error) {
 	}
 	var stored StoredFile
 	if saver := field.SaveClosure(); saver != nil {
-		header, herr := memoryFileHeader(name, sniffMime(data, claimed), data)
+		header, herr := memoryFileHeader(name, filemime.Sniff(data, claimed), data)
 		if herr != nil {
 			return nil, herr
 		}
@@ -171,8 +172,8 @@ func (c *endpointCtx) storeUpload(file io.Reader, name, claimed string, size int
 	if int64(len(data)) > cfg.maxSize {
 		return StoredFile{}, unprocessable(ctx.Trans("media.errors.file_too_large"))
 	}
-	mime := sniffMime(data, claimed)
-	if !allowsMime(mime, cfg.accept) {
+	mime := filemime.Sniff(data, claimed)
+	if !filemime.Allows(mime, cfg.accept) {
 		return StoredFile{}, unprocessable(fmt.Sprintf("File type %s is not allowed.", mime))
 	}
 	if mime != "image/svg+xml" && svgNamed(name) {
@@ -254,7 +255,7 @@ func viewUpload(c *endpointCtx) (any, error) {
 	}
 
 	return web.Attachment(path.Base(stored), bytes.NewReader(data)).
-		WithHeader("Content-Type", sniffMime(data, "")).
+		WithHeader("Content-Type", filemime.Sniff(data, "")).
 		WithHeader("Content-Disposition", "inline").
 		WithHeader("X-Content-Type-Options", "nosniff"), nil
 }

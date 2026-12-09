@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"go.feluqa.numerimondes.com/internal/agent"
+	filemime "go.feluqa.numerimondes.com/support/mime"
 	"io"
 	"mime/multipart"
 	"net/http"
@@ -283,8 +284,8 @@ func (c *endpointCtx) fetchRemote(at remoteTarget, ref map[string]any, cfg uploa
 		return nil, "", "", refuse("file_too_large")
 	}
 	claimed, _, _ := strings.Cut(res.Header.Get("Content-Type"), ";")
-	mime := sniffMime(data, strings.TrimSpace(claimed))
-	if !allowsMime(mime, cfg.accept) {
+	mime := filemime.Sniff(data, strings.TrimSpace(claimed))
+	if !filemime.Allows(mime, cfg.accept) {
 		return nil, "", "", refuse("mime_not_allowed")
 	}
 	name, _ := ref["name"].(string)

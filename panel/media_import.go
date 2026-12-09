@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	filemime "go.feluqa.numerimondes.com/support/mime"
 	"go.feluqa.numerimondes.com/support/netguard"
 )
 
@@ -55,8 +56,8 @@ func (p *Panel) download(ctx context.Context, raw string) (incoming, error) {
 	if res.StatusCode < 200 || res.StatusCode > 299 {
 		return incoming{}, &ingestError{reason: reasonDownloadFailed, cause: fmt.Errorf("status %d", res.StatusCode)}
 	}
-	header := baseType(res.Header.Get("Content-Type"))
-	if header != "" && !allowsMime(header, m.accept()) {
+	header := filemime.BaseType(res.Header.Get("Content-Type"))
+	if header != "" && !filemime.Allows(header, m.accept()) {
 		return incoming{}, refused(reasonMimeNotAllowed)
 	}
 	if res.ContentLength > m.maxSize() {

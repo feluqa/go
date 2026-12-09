@@ -1,0 +1,9 @@
+{
+  "id": "mime",
+  "name": "MIME",
+  "description": "Content sniffing, media type normalization, and accepted-type checks.",
+  "icon": "lucide:file-type-2",
+  "status": "beta",
+  "layer": 0,
+  "since": "0.3.0"
+}

@@ -1,4 +1,4 @@
-package panel
+package mime
 
 import (
 	"bytes"
@@ -32,7 +32,7 @@ var (
 // sniffMime is the type the content says it is: known binaries by signature, markup
 // by its text; only a text-like claim on text-like content is kept, anything else
 // is application/octet-stream.
-func sniffMime(data []byte, claimed string) string {
+func Sniff(data []byte, claimed string) string {
 	for _, s := range signatures {
 		if bytes.HasPrefix(data, s.sig) {
 			return s.mime
@@ -91,7 +91,7 @@ func sniffMime(data []byte, claimed string) string {
 // textClaim is a claimed type the content may keep without a signature: plain
 // text formats. A claimed image, PDF or archive with no matching signature is not one.
 func textClaim(claimed string) bool {
-	t := baseType(claimed)
+	t := BaseType(claimed)
 	if t == "" || isMarkup(t) {
 		return false
 	}
@@ -116,8 +116,8 @@ func looksLikeText(head []byte) bool {
 
 // allowsMime refuses active markup (SVG aside, which is sanitized), then matches
 // the accept globs; no accept list allows everything else.
-func allowsMime(mime string, accept []string) bool {
-	if isMarkup(mime) && baseType(mime) != "image/svg+xml" {
+func Allows(mime string, accept []string) bool {
+	if isMarkup(mime) && BaseType(mime) != "image/svg+xml" {
 		return false
 	}
 	if len(accept) == 0 {
@@ -127,12 +127,12 @@ func allowsMime(mime string, accept []string) bool {
 	return slices.ContainsFunc(accept, func(pattern string) bool { return globMatch(strings.TrimSpace(pattern), mime) })
 }
 
-func baseType(mime string) string {
+func BaseType(mime string) string {
 	return strings.ToLower(strings.TrimSpace(strings.SplitN(mime, ";", 2)[0]))
 }
 
 func isMarkup(mime string) bool {
-	t := baseType(mime)
+	t := BaseType(mime)
 
 	return slices.Contains([]string{"text/html", "text/xml", "text/xsl", "application/xml", "application/xhtml+xml"}, t) || strings.HasSuffix(t, "+xml")
 }

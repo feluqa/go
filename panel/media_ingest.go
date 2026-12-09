@@ -8,6 +8,7 @@ import (
 	"path"
 	"time"
 
+	filemime "go.feluqa.numerimondes.com/support/mime"
 	"go.laravel.com/db"
 )
 
@@ -76,8 +77,8 @@ func (p *Panel) vet(file incoming) ([]byte, string, error) {
 	if int64(len(file.data)) > m.maxSize() {
 		return nil, "", refused(reasonTooLarge)
 	}
-	mime := baseType(sniffMime(file.data, file.claimed))
-	if !allowsMime(mime, m.accept()) {
+	mime := filemime.BaseType(filemime.Sniff(file.data, file.claimed))
+	if !filemime.Allows(mime, m.accept()) {
 		return nil, "", refused(reasonMimeNotAllowed)
 	}
 	if mime != "image/svg+xml" {
