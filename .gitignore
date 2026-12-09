@@ -1,1 +1,4 @@
-vendor/
+node_modules/
+frontend/node_modules/
+frontend/dist/
+internal/e2e/app/public/build/

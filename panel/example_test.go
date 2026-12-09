@@ -1,0 +1,86 @@
+package panel_test
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+
+	panelpkg "go.feluqa.numerimondes.com/panel"
+)
+
+// A panel lists its pages; a page builds its tree on every request. The
+// host installs the panel with panelpkg.New(panel) in bootstrap/app.go.
+func Example() {
+	panel := &panelpkg.Panel{
+		ID:        "panel",
+		Prefix:    "/panel",
+		Brand:     "My Host",
+		LoginPath: "/login",
+		Pages: []*panelpkg.Page{{
+			Path:  "contact",
+			Title: "Contact",
+			Nav:   &panelpkg.NavEntry{Label: "Contact", Icon: "mail"},
+			View: func(s *panelpkg.S, page *panelpkg.PageCtx) (panelpkg.Node, error) {
+				return s.Form("contact",
+					s.Text("email").Label("Email").Required().Rules("email"),
+					s.Textarea("message").Label("Message").Required().Rules("max:2000"),
+				).OnSubmit(func(ctx *panelpkg.ActionCtx, in map[string]any) (panelpkg.Outcome, error) {
+					return panelpkg.NewEffects().Notify("Sent."), nil
+				}), nil
+			},
+		}},
+	}
+
+	fmt.Println(len(panel.Pages), panel.Pages[0].Path)
+	// Output: 1 contact
+}
+
+// PostInput is what the post form submits: FormFor checks the form's fields
+// against its JSON names when the page is built.
+type PostInput struct {
+	Title     string `json:"title"`
+	Published bool   `json:"published"`
+}
+
+func ExampleS_FormFor() {
+	s := panelpkg.NewS(panelpkg.NewCtx(context.Background()))
+
+	form := s.FormFor[PostInput]("post",
+		s.Text("title").Label("Title").Required().Rules("max:120"),
+		s.Boolean("published").Label("Published"),
+	).OnSubmit(func(ctx *panelpkg.ActionCtx, in PostInput) (panelpkg.Outcome, error) {
+		// in is validated: save it, then tell the client what to do.
+		return panelpkg.NewEffects().Notify("Saved.").Redirect("/panel/posts"), nil
+	})
+
+	fmt.Println(form != nil)
+	// Output: true
+}
+
+// If is the shorthand every *If method takes; the client evaluates the
+// condition against the form's current values.
+func ExampleIf() {
+	s := panelpkg.NewS(panelpkg.NewCtx(context.Background()))
+	field := s.Text("company").Label("Company").
+		HiddenIf(panelpkg.If("kind", "=", "person")).
+		RequiredIf(panelpkg.If("kind", "=", "business"))
+
+	ctx := panelpkg.NewCtx(context.Background())
+	wired, _ := panelpkg.Materialize(ctx, field)
+	meta, _ := json.Marshal(wired.(map[string]any)["meta"])
+	fmt.Println(string(meta))
+	// RequiredIf also adds the server rule; HiddenIf does not.
+	fmt.Println(panelpkg.CollectRules(ctx, []any{field})["company"])
+	// Output:
+	// {"hiddenIf":{"field":"kind","op":"eq","value":"person"},"requiredIf":{"field":"kind","op":"eq","value":"business"}}
+	// [required_if:kind,business]
+}
+
+// Effects run on the client in call order after a handler returns them.
+func ExampleNewEffects() {
+	effects := panelpkg.NewEffects().Notify("Post deleted.").RefreshTable()
+
+	out, _ := json.Marshal(effects.List())
+	fmt.Println(string(out))
+	// Output: [{"kind":"notify","level":"success","message":"Post deleted."},{"kind":"refreshTable"}]
+}

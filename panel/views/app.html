@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="{{.Data.lang}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script{{with .Data.nonce}} nonce="{{.}}"{{end}}>
+    (function(){var theme=document.cookie.match(/feluqa_theme=([^;]*)/);var value=theme?theme[1]:'system';var dark=value==='dark'||(value==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',dark)})();
+  </script>
+  {{.Data.assets}}
+  {{.Head}}
+</head>
+<body class="font-sans antialiased">
+{{if eq .Data.pageLayout "simple"}}
+  <main style="display:grid;place-items:center;min-height:100vh;min-height:100dvh">{{.Body}}</main>
+{{else}}
+  <div class="app-root"><main id="app-main">{{.Body}}</main></div>
+{{end}}
+</body>
+</html>
