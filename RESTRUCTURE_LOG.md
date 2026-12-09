@@ -13,6 +13,7 @@
 - [x] step6 media/storage models e8fd5e2
 - [x] step8 R4 interactive table batch 2691db7
 - [x] step8 R4 media library and upload fields 9f5858e
+- [x] step8 R4 rich text display/editor e9c8615
 
 - [x] step0 3096dc1
 - [x] step1 branch restructure/v0.3; no dirty snapshot was needed
@@ -93,13 +94,13 @@
 | App shell/auth user | frontend/src/runtime/Renderer.tsx | rebuilt | Shell primitives and common panel shell; account/nav pieces are basic. |
 | Render/block registry | frontend/src/runtime/Renderer.tsx | rebuilt | Go wire kinds covered, with fallback cards for advanced kinds. |
 | Structure/table | frontend/src/features/tables/index.tsx | rebuilt | Optional TanStack feature now loads server rows and implements sorting, search, pagination, row actions, and bulk actions against Feluqa's API. |
-| Field renderers | frontend/src/runtime/Renderer.tsx | rebuilt | Common input fields render; rich text and upload need full feature work. |
+| Field renderers | frontend/src/runtime/Renderer.tsx, frontend/src/features/richtext/ | rebuilt | Common fields plus Lexical JSON rich text display/editor and media upload renderers. |
 | Inertia form/effect/data helpers | frontend/src/runtime/index.ts, frontend/src/runtime/Renderer.tsx | rebuilt | Basic Inertia posting; advanced effects incomplete. |
 | Media and upload fields | frontend/src/features/media/{MediaLibrary,UploadField}.tsx | rebuilt | Lazy-loaded UI uses `/api/media` for browsing and upload routes attached to the current page for upload fields; selection updates form data. |
 | UI | frontend/src/ui/ | rebuilt | Existing checked-in UI primitives retained and assembled. |
 | Theme styles | frontend/src/ui/styles/ | rebuilt | Existing styles plus runtime theme rules. |
-| Charts | frontend/src/runtime/Renderer.tsx | missing | Feature implementation required in R4. |
-| Drag reorder | frontend/src/runtime/Renderer.tsx | missing | Feature implementation required in R4. |
+| Charts | frontend/src/features/charts/ | missing | R4 batch remains. |
+| Drag reorder | frontend/src/features/tables/ | missing | R4 batch remains. |
 
 - `Cond` and its constructors move to `schemas` as declarative values; `schemas.Cond.SchemaValue()` is consumed by the panel materializer, avoiding a dependency on `panel.Ctx`. Callers import `schemas` directly; no panel alias remains.
 - Schema source moves are committed atomically with import and serializer edits so the Go gate stays green; separating a Go move from package/import edits would leave an uncompilable intermediate commit.
@@ -125,3 +126,5 @@
 - Media/folder row and variant models, SQL selection queries, JSON persistence helpers, missing-item error, and folder/item projections without URL resolution now live in `media`. The panel adds Laravel disk URLs at its request boundary.
 
 - The R4 media batch is rebuilt against Feluqa Go endpoints and wire props; it does not reuse tbtop code. `media` is lazy-loaded without an optional peer dependency; standalone bundle includes it. Upload field submissions and media-library uploads preserve the Go request contracts. Typecheck, renderer coverage (55 kinds, two visible fallbacks), standalone build, and Go build/vet/test passed.
+
+- R4 rich-text batch rebuilt a renderer for the Go-emitted Lexical state shape and a basic editable Lexical-compatible rich-text form (paragraphs, headings, lists, links, emphasis). It is a lazy feature without additional dependencies; standalone build includes it. Typecheck, renderer coverage, Vite build, and Go build/vet/test passed.
