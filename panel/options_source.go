@@ -5,6 +5,7 @@ import (
 	"reflect"
 	"strings"
 
+	"go.feluqa.numerimondes.com/data"
 	"go.laravel.com/model"
 )
 
@@ -47,7 +48,7 @@ func fromModel[T any](query func(ctx *Ctx, deps map[string]string) *model.Builde
 			q = q.WhereIn(meta.table+"."+meta.key, keys)
 		} else {
 			if lookup.Search != "" {
-				q = whereContains(q, meta.table+"."+label, lookup.Search)
+				q = data.Contains(q, meta.table+"."+label, lookup.Search)
 			}
 			q = q.OrderBy(meta.table + "." + label).Limit(cmpOr(lookup.Limit, defaultSearchLimit))
 		}

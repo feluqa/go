@@ -82,3 +82,4 @@
 - Rule parsing, client constraint conversion, CSV parsing and `RequiredIf` translation now belong to `schemas`; generic typed-slice conversion lives in `support.AnyList` and the panel uses a thin internal adapter for its many call sites.
 - `ToString` moved from `panel` to `support/format`; testkit and the kitchen-sink consumer now import the owning package. `panel.phpString` delegates to the shared formatter while internal panel call sites are migrated.
 - The shared typed-slice conversion moved to `support.AnyList`; `panel` keeps only a private delegating adapter while its builders are split. `panel.ToString` is removed; consumers use `support/format.ToString`.
+- `panel.WhereContains` and its SQL substring implementation moved to `data.Contains`; the panel's SQL and option/media handlers now call the data package. `ContainsOn` exposes the connection-aware variant used by the SQL driver.

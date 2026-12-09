@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 
+	"go.feluqa.numerimondes.com/data"
 	"go.laravel.com/db"
 )
 
@@ -65,7 +66,7 @@ func applyClause(q *db.Query, column, op string, value any) *db.Query {
 	case "<=":
 		return q.WhereLe(column, value)
 	case "contains":
-		return whereContains(q, column, fmt.Sprint(value))
+		return data.Contains(q, column, fmt.Sprint(value))
 	case "dateLte":
 		return q.WhereDate(column, "<=", value)
 	case "in":
@@ -117,12 +118,12 @@ func (d SQLDriver) SearchAny(query any, targets []Target, text string) (any, err
 	return q.WhereGroupOn(func(conn *db.DB, g *db.Query) *db.Query {
 		for i, target := range targets {
 			if !related[i] {
-				g = containsOn(conn, g, true, target.Field, text)
+				g = data.ContainsOn(conn, g, true, target.Field, text)
 
 				continue
 			}
 			sub, _ := d.relatedMatch(q, target, func(sub *db.Query, column string) *db.Query {
-				return containsOn(conn, sub, false, column, text)
+				return data.ContainsOn(conn, sub, false, column, text)
 			})
 			g = g.OrWhereGroup(func(e *db.Query) *db.Query { return e.WhereExists(sub) })
 		}

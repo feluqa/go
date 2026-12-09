@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"go.feluqa.numerimondes.com/data"
 	"go.laravel.com/db"
 	"go.laravel.com/web"
 )
@@ -157,7 +158,7 @@ func (c *mediaCall) index() (*web.Response, error) {
 	folder := q.Get("folder")
 	files := inFolder(mediaQuery(), "folder_id", folder)
 	if search := q.Get("search"); search != "" {
-		files = whereContains(files, "name", search)
+		files = data.Contains(files, "name", search)
 	}
 	total, err := files.Count(c.ctx)
 	if err != nil {
