@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io/fs"
 	"net/url"
+	"sort"
 	"strings"
 	"time"
 
@@ -47,10 +48,109 @@ func New(panels ...*Panel) *Admin {
 
 			break
 		}
+		p.installDashboardPage()
 		p.installAuthPages()
 	}
 
 	return a
+}
+
+func (p *Panel) installDashboardPage() {
+	if hasPage(p.Pages, "dashboard") {
+		return
+	}
+	view := p.Dashboard
+	if view == nil {
+		view = p.defaultDashboard
+	}
+	p.Pages = append(p.Pages, &Page{
+		Path: "dashboard", Title: "Dashboard", Subtitle: "An overview of this panel.",
+		Nav:  &NavEntry{Label: "Dashboard", Icon: "layout-dashboard", Order: -100},
+		View: view,
+	})
+	if p.Home == "" {
+		p.Home = "dashboard"
+	}
+}
+
+func (p *Panel) defaultDashboard(s *S, _ *PageCtx) (Node, error) {
+	var pages, navigation int
+	groups := map[string]int{}
+	for _, page := range p.Pages {
+		if page == nil || page.Public || strings.Trim(page.Path, "/") == "dashboard" {
+			continue
+		}
+		pages++
+		group := "Other pages"
+		if page.Nav != nil && !page.hasParams() {
+			navigation++
+			group = "Pages"
+			if page.Nav.Group != "" {
+				group = page.Nav.Group
+			} else if page.Nav.Section != "" {
+				group = page.Nav.Section
+			}
+		}
+		groups[group]++
+	}
+	navLinks := navigation + len(p.NavigationItems)
+	locales := len(p.Locales)
+	if locales == 0 {
+		locales = 1
+	}
+	authStatus, authDescription := "Open", "Guest access is enabled"
+	if p.LoginPath != "" {
+		authStatus, authDescription = "Protected", "Sign-in is required"
+	}
+	stats := s.Grid(Breakpoints{SM: 2, LG: 4},
+		s.Stat("Pages").Value(pages).Description("Registered in this panel").Icon("files"),
+		s.Stat("Navigation links").Value(navLinks).Description("Pages and custom links").Icon("panel-left"),
+		s.Stat("Languages").Value(locales).Description("Available in the interface").Icon("languages"),
+		s.Stat("Access").Value(authStatus).Description(authDescription).Icon("shield-check"),
+	).Gap(4)
+
+	labels := make([]string, 0, len(groups))
+	for label := range groups {
+		labels = append(labels, label)
+	}
+	sort.Strings(labels)
+	rows := make([]map[string]any, 0, len(labels))
+	for _, label := range labels {
+		rows = append(rows, map[string]any{"section": label, "pages": groups[label]})
+	}
+	if len(rows) == 0 {
+		rows = append(rows, map[string]any{"section": "No pages", "pages": 0})
+	}
+	chart := s.Chart("pages-by-section", "bar").Data(rows).XKey("section").Series(map[string]any{
+		"dataKey": "pages", "label": "Pages",
+	}).Height(280)
+
+	pageList := s.List("registered-pages").Items(func(*Ctx) ([]*ListItem, error) {
+		items := make([]*ListItem, 0, pages)
+		for _, page := range p.Pages {
+			if page == nil || page.Public || strings.Trim(page.Path, "/") == "dashboard" {
+				continue
+			}
+			label := page.Title
+			if label == "" {
+				label = page.Path
+			}
+			item := s.ListItem(label).Meta("Page")
+			if page.Nav != nil && !page.hasParams() {
+				item.URL(p.pageURL(page.Path))
+			}
+			items = append(items, item)
+		}
+		return items, nil
+	})
+
+	return s.Stack(
+		stats,
+		s.Grid(Breakpoints{LG: 7},
+			s.Section(chart).Title("Pages by section").Description("Your panel navigation, grouped by section.").ColSpan(Cols(4)),
+			s.Section(pageList).Title("Registered pages").Description("Pages currently available in this panel.").ColSpan(Cols(3)),
+		).Gap(4),
+	), nil
 }
 
 // From returns the Admin the context's application installed.

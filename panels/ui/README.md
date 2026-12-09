@@ -8,7 +8,7 @@ The primitives use Radix UI for accessible interaction and expose a single packa
 import { Button, Card, Input, PanelShell } from '@feluqa/panels-ui'
 ```
 
-The site-wide website layout is Go `html/template`, registered by `feluqa.Run` as `feluqa::layouts.website`. React's `PanelShell` is only for interactive panels.
+The application and simple-page layouts are Go `html/template`, registered by `feluqa.Run` as `feluqa::layouts.app-layout` and `feluqa::layouts.simple-page`. React's `PanelShell` is only for interactive panels.
 
 The Go package in this directory declares its React sources through Feluqa's
 view registry. Source folders live directly here; Feluqa generates the package

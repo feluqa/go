@@ -788,6 +788,10 @@ func (p *Panel) page(r *web.Request, path string) *web.Response {
 	if err == nil {
 		var props inertia.Props
 		if props, err = p.pageProps(res); err == nil {
+			if !p.client().host && res.page.Layout == "center" {
+				inertia.ViewData(r, "pageLayout", "simple")
+				inertia.ViewData(r, "simplePage", p.AuthPage)
+			}
 			return inertia.Render("admin/page", props)
 		}
 	}

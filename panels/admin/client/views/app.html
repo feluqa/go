@@ -1,4 +1,8 @@
-{{template "feluqa::layouts.website" .}}
+{{if eq .Data.pageLayout "simple"}}
+  {{template "feluqa::layouts.simple-page" .}}
+{{else}}
+  {{template "feluqa::layouts.app-layout" .}}
+{{end}}
 
 {{define "lang"}}{{.Data.lang}}{{end}}
 
@@ -18,4 +22,24 @@
     {{.Head}}
 {{end}}
 
-{{define "content"}}{{.Body}}{{end}}
+{{define "content"}}{{if eq .Data.pageLayout "simple"}}{{template "feluqa::layouts.simple-page.content" .}}{{else}}{{.Body}}{{end}}{{end}}
+
+{{define "simple-page-layout"}}{{with .Data.simplePage}}{{if .Layout}}{{.Layout}}{{else}}center{{end}}{{else}}center{{end}}{{end}}
+
+{{define "simple-page-content"}}{{.Body}}{{end}}
+
+{{define "simple-page-aside"}}
+  {{with .Data.simplePage}}
+    {{if or .Image .Title .Description}}
+      <aside class="app-simple-page-aside">
+        {{with .Image}}<img src="{{.}}" alt="{{$.Data.simplePage.ImageAlt}}" />{{end}}
+        {{if or .Title .Description}}
+          <div class="app-simple-page-aside-copy">
+            {{with .Title}}<h2>{{.}}</h2>{{end}}
+            {{with .Description}}<p>{{.}}</p>{{end}}
+          </div>
+        {{end}}
+      </aside>
+    {{end}}
+  {{end}}
+{{end}}

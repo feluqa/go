@@ -1,11 +1,11 @@
 # Feluqa views
 
-`feluqa.Run` registers these views automatically. The website shell is a Go `html/template` view at `feluqa::layouts.website`; no app-specific route or relative template path is needed.
+`feluqa.Run` registers these views automatically. The general application shell is `feluqa::layouts.app-layout`; focused pages such as sign-in and recovery can use `feluqa::layouts.simple-page`. No app-specific route or relative template path is needed.
 
 A page extends the shell with native Go template blocks:
 
 ```gotemplate
-{{template "feluqa::layouts.website" .}}
+{{template "feluqa::layouts.app-layout" .}}
 {{define "head"}}
   <title>Services · Numerimondes</title>
   <meta name="description" content="Our services" />
@@ -16,7 +16,7 @@ A page extends the shell with native Go template blocks:
 {{end}}
 ```
 
-The `feluqa::layouts.website` layout exposes optional regions without supplying
+The `feluqa::layouts.app-layout` exposes optional regions without supplying
 page controls or visual styling. `header` and `subnav` sit above the frame;
 `left-aside` and `right-aside` flank the main column. Inside `app-column`,
 `column-header` and `topbar` precede `main`, while `main-topbar`,
@@ -24,6 +24,25 @@ page controls or visual styling. `header` and `subnav` sit above the frame;
 the main area. `column-footer`, `footer`, `bottom-nav`, and `overlays` provide
 the remaining regions. The host puts any controls for popover asides in its
 own header or topbar blocks.
+
+`feluqa::layouts.simple-page` composes `feluqa::layouts.app-layout`; it does not
+repeat the document shell. It provides a focused content region and an optional
+aside for an illustration or supporting information:
+
+```gotemplate
+{{template "feluqa::layouts.simple-page" .}}
+{{define "head"}}<title>Sign in</title>{{end}}
+{{define "simple-page-content"}}<h1>Sign in</h1>{{end}}
+{{define "simple-page-aside"}}<aside><img src="/images/sign-in.webp" alt="" /></aside>{{end}}
+```
+
+The simple-page layout includes its structural split layout styles. If a page
+adds its own `styles` block, include `feluqa::layouts.simple-page.styles` there
+to keep them:
+
+```gotemplate
+{{define "styles"}}{{template "feluqa::layouts.simple-page.styles" .}}<link rel="stylesheet" href="/page.css" />{{end}}
+```
 
 The built-in named HTML components are `feluqa::components.button`, `feluqa::components.card`, `feluqa::components.field`, and `feluqa::components.separator`. Include `feluqa::components.styles` in a layout's `styles` block when that layout uses those components.
 

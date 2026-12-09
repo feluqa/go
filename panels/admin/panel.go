@@ -28,7 +28,8 @@ type Page struct {
 	TitleFn    func(ctx *PageCtx) string
 	Subtitle   string
 	SubtitleFn func(ctx *PageCtx) string
-	// Layout is "admin" (default) or "center".
+	// Layout is "admin" (default) or "center". Centered auth pages use the
+	// Feluqa simple-page composition in the panel's Go HTML root layout.
 	Layout string
 	Nav    *NavEntry
 	// Authorize returning false answers 403.
@@ -170,6 +171,10 @@ type Panel struct {
 	Brand string
 	// Pages are the host's pages; Packages add theirs when admin.New installs the panel.
 	Pages []*Page
+	// Dashboard builds the panel's dashboard page. Its node tree uses the same
+	// shadcn-style cards, stats, charts and layout builders as other pages.
+	// When set, the package registers /dashboard and uses it as Home by default.
+	Dashboard func(s *S, ctx *PageCtx) (Node, error)
 	// Client is the browser client the panel's pages load: nil is the one a
 	// Package set, else DefaultClient, the admin's prebuilt bundle, so the host
 	// needs no client build. HostClient() keeps the host's own Vite build and
@@ -183,6 +188,13 @@ type Panel struct {
 	User func(r *web.Request) any
 	// LoginPath is where guests visiting a non-public page go.
 	LoginPath string
+	// Registration installs the built-in registration page at {prefix}/register.
+	// The callback creates the application user; the panel then signs them in
+	// with Laravel's configured auth provider. Nil disables public registration.
+	Registration RegistrationHandler
+	// AuthPage customizes the shared simple-page layout for login, registration
+	// and password recovery. Set Layout to "center" or "split"; Image is optional.
+	AuthPage *AuthPageLayout
 	// PasswordReset enables the built-in forgot/reset password pages.
 	PasswordReset *PasswordReset
 	// Home is the page path the bare prefix opens ("dashboard" → /admin/dashboard)
@@ -289,6 +301,28 @@ type Panel struct {
 	extending bool
 	extendErr error
 	mods      []pageMod
+}
+
+// RegistrationInput is the validated data submitted to Panel.Registration.
+// The application owns persistence and password hashing for its user model.
+type RegistrationInput struct {
+	Name     string
+	Email    string
+	Password string
+}
+
+// RegistrationHandler creates a user through the application's own model and
+// password hasher. The panel validates the input before calling it.
+type RegistrationHandler func(r *web.Request, input RegistrationInput) error
+
+// AuthPageLayout configures the visual slots around built-in authentication
+// pages. Application styles may further customize the app-simple-page classes.
+type AuthPageLayout struct {
+	Layout      string
+	Image       string
+	ImageAlt    string
+	Title       string
+	Description string
 }
 
 // PasswordReset connects the built-in forgot/reset password pages to the
@@ -403,6 +437,9 @@ func (a Appearance) check() error {
 
 // check fails at startup on a panel the client cannot render.
 func (p *Panel) check() error {
+	if p.Registration != nil && p.LoginPath == "" {
+		return fmt.Errorf("admin: Panel.Registration needs LoginPath so new users can sign in")
+	}
 	if err := allowed(string(p.Navigation), navigations, "navigation"); err != nil {
 		return err
 	}
@@ -414,6 +451,11 @@ func (p *Panel) check() error {
 	}
 	if (p.UserLocale == nil) != (p.OnLocaleChange == nil) {
 		return fmt.Errorf("admin: UserLocale and OnLocaleChange go together: pass both or neither")
+	}
+	if p.AuthPage != nil {
+		if err := allowed(p.AuthPage.Layout, []string{"center", "split"}, "auth page layout"); err != nil {
+			return err
+		}
 	}
 
 	if err := p.checkPages(); err != nil {
