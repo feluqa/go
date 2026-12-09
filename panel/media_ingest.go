@@ -9,6 +9,7 @@ import (
 	"time"
 
 	filemime "go.feluqa.numerimondes.com/support/mime"
+	svg "go.feluqa.numerimondes.com/support/svg"
 	"go.laravel.com/db"
 )
 
@@ -82,7 +83,7 @@ func (p *Panel) vet(file incoming) ([]byte, string, error) {
 		return nil, "", refused(reasonMimeNotAllowed)
 	}
 	if mime != "image/svg+xml" {
-		if svgNamed(file.name) {
+		if svg.IsSVGName(file.name) {
 			return nil, "", refused(reasonSVGInvalid)
 		}
 

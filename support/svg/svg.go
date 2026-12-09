@@ -1,4 +1,4 @@
-package panel
+package svg
 
 import (
 	"bytes"
@@ -226,7 +226,7 @@ func isHex(c byte) bool {
 // svgNamed is a file named .svg or .svgz. Content that does not sniff as SVG
 // under such a name is refused (PHP rejects it as an unparseable SVG), rather
 // than stored as whatever its signature says.
-func svgNamed(name string) bool {
+func IsSVGName(name string) bool {
 	ext := strings.ToLower(path.Ext(name))
 
 	return ext == ".svg" || ext == ".svgz"

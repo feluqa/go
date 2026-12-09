@@ -1,4 +1,4 @@
-package panel
+package svg
 
 import (
 	"errors"
@@ -85,7 +85,7 @@ func TestSanitizeSVGSeesThroughCSSEscapesCommentsAndSplitText(t *testing.T) {
 }
 
 func TestAnSVGNameOnOtherContentIsRefused(t *testing.T) {
-	if !svgNamed("logo.SVG") || !svgNamed("a.svgz") || svgNamed("a.png") {
+	if !IsSVGName("logo.SVG") || !IsSVGName("a.svgz") || IsSVGName("a.png") {
 		t.Error("svgNamed misreads extensions")
 	}
 }

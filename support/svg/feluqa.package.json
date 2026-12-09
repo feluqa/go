@@ -1,0 +1,9 @@
+{
+  "id": "svg",
+  "name": "SVG",
+  "description": "Safe SVG parsing and sanitization for uploaded media.",
+  "icon": "lucide:shield-check",
+  "status": "beta",
+  "layer": 0,
+  "since": "0.3.0"
+}

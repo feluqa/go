@@ -1,5 +1,7 @@
 package panel
 
+import svgclean "go.feluqa.numerimondes.com/support/svg"
+
 // ImageConverter converts an uploaded image for ConvertTo; nil keeps the original.
 type ImageConverter func(data []byte, format string, quality int) (out []byte, mimeType, ext string, err error)
 
@@ -18,5 +20,5 @@ func (u Uploads) sanitizeSVG(svg []byte) ([]byte, error) {
 		return u.SanitizeSVG(svg)
 	}
 
-	return SanitizeSVG(svg)
+	return svgclean.SanitizeSVG(svg)
 }

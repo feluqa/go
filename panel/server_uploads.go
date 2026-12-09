@@ -15,6 +15,7 @@ import (
 	"time"
 
 	filemime "go.feluqa.numerimondes.com/support/mime"
+	svg "go.feluqa.numerimondes.com/support/svg"
 	"go.laravel.com/storage"
 	"go.laravel.com/urls"
 	"go.laravel.com/web"
@@ -176,7 +177,7 @@ func (c *endpointCtx) storeUpload(file io.Reader, name, claimed string, size int
 	if !filemime.Allows(mime, cfg.accept) {
 		return StoredFile{}, unprocessable(fmt.Sprintf("File type %s is not allowed.", mime))
 	}
-	if mime != "image/svg+xml" && svgNamed(name) {
+	if mime != "image/svg+xml" && svg.IsSVGName(name) {
 		return StoredFile{}, unprocessable(ctx.Trans("media.errors.svg_invalid"))
 	}
 	if mime == "image/svg+xml" {
