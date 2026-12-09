@@ -12,8 +12,10 @@ The restructure branch has been integrated into `main` at `a5dbf5b`. Continue di
 - Complete: Step 6 `support` package family. Partial: `schemas` owns conditions and rule
   operations; `data` owns related-column/query contracts, SQL query and soft-delete drivers,
   nested data paths, and literal substring operations; `forms` owns option values, record
-  serialization, and the rich-text state schema. These are partial package extractions, not
-  completion of the full Step 6 mappings. Latest implementation commits are recorded in
+  serialization, and the rich-text state schema; `tables` owns the export contract; `actions`
+  owns action outcomes and client effects; `notifications` owns payloads, storage contracts,
+  and its builder. These are partial package extractions, not completion of the full Step 6
+  mappings. Latest implementation commits are recorded in
   `RESTRUCTURE_LOG.md`; work remains on `main`.
 - In progress: remaining Step 6 package extraction. Pending: Step 7 architecture enforcement,
   frontend parity, sibling-app migration, Steps 9–14, and the self-review loop.
