@@ -1,16 +1,13 @@
 package panel
 
 import (
-	"encoding/json"
 	"fmt"
 	querydata "go.feluqa.numerimondes.com/data"
 	"go.feluqa.numerimondes.com/forms"
+	mcppkg "go.feluqa.numerimondes.com/mcp"
 	"slices"
-	"strconv"
 	"strings"
 )
-
-var fileKinds = []string{"upload", "media"}
 
 // describeSurface is what a built page offers an agent: executables (server
 // actions and onSubmit forms), queryable tables, and what was left out and why.
@@ -305,7 +302,7 @@ func (c *endpointCtx) describeFields(fields map[string]Field, rules map[string][
 			mandatory = rowMandatory[name[:cut]]
 		}
 		kind := field.FieldKind()
-		if excludesKind(kind, files) {
+		if mcppkg.ExcludesKind(kind, files) {
 			reason := kind + " fields cannot be filled over MCP"
 			if kind == "upload" {
 				reason = "upload fields need the MCP server's FetchRemote to be filled over MCP"
@@ -375,7 +372,7 @@ func (c *endpointCtx) describeField(field Field, name string, options map[string
 	if choices := optionsOf(field, options); choices != nil {
 		out["options"] = choices
 	}
-	if slices.Contains(fileKinds, field.FieldKind()) {
+	if mcppkg.IsFileKind(field.FieldKind()) {
 		out["value"] = "{url}"
 		if accept, ok := options["accept"].(string); ok {
 			list := []string{}
@@ -468,98 +465,22 @@ func (c *endpointCtx) assertSendable(form *FormBuilder, input map[string]any) er
 	for _, key := range sortedKeys(fields) {
 		field := fields[key]
 		if rich, ok := field.(*RichtextField); ok {
-			if err := assertDocuments(rich, key, input); err != nil {
+			if err := mcppkg.ValidateRichtextDocuments(key, input, rich.core().IsTranslatable()); err != nil {
 				return err
 			}
 		}
-		if !slices.Contains(fileKinds, field.FieldKind()) {
+		if !mcppkg.IsFileKind(field.FieldKind()) {
 			continue
 		}
-		remote := !excludesKind(field.FieldKind(), files)
-		for _, at := range sentAt(key, input) {
-			if !unchangedFile(jsonValue(at[1]), jsonValue(querydata.Get(stored, at[0].(string))), remote) {
-				changed = append(changed, at[0].(string))
+		remote := !mcppkg.ExcludesKind(field.FieldKind(), files)
+		for _, at := range mcppkg.ValuesAt(key, input) {
+			if !mcppkg.UnchangedFile(jsonValue(at.Value), jsonValue(querydata.Get(stored, at.Path)), remote) {
+				changed = append(changed, at.Path)
 			}
 		}
 	}
 	if len(changed) > 0 {
 		return agentErr("Send a file field as {url} or its current value; fields listed in excludedFields only as their current value: %s.", strings.Join(changed, ", "))
-	}
-
-	return nil
-}
-
-// unchangedFile is whether a file field's value keeps what is stored: the same
-// value, or (remote) every stored entry kept or replaced by a {url}, new {url}
-// entries beside them. Dropping a stored entry is a change.
-func unchangedFile(value, stored any, remote bool) bool {
-	if canonicalJSON(value) == canonicalJSON(stored) || (remote && isRemote(value)) {
-		return true
-	}
-	if !remote {
-		return false
-	}
-	before := keyed(stored)
-	after := keyed(value)
-	if after == nil || (before == nil && stored != nil) {
-		return false
-	}
-	for key := range before {
-		if _, kept := after[key]; !kept {
-			return false
-		}
-	}
-	for key, entry := range after {
-		if !unchangedFile(entry, before[key], true) {
-			return false
-		}
-	}
-
-	return true
-}
-
-// canonicalJSON writes numbers as strings, so "12" matches a stored 12 and nothing looser does.
-func canonicalJSON(value any) string {
-	var walk func(v any) any
-	walk = func(v any) any {
-		switch t := v.(type) {
-		case float64, int, int64:
-			return phpString(t)
-		case []any:
-			out := make([]any, len(t))
-			for i, e := range t {
-				out[i] = walk(e)
-			}
-
-			return out
-		case map[string]any:
-			out := make(map[string]any, len(t))
-			for k, e := range t {
-				out[k] = walk(e)
-			}
-
-			return out
-		}
-
-		return v
-	}
-	raw, _ := json.Marshal(walk(value))
-
-	return string(raw)
-}
-
-// keyed is a list or map by key, nil for a scalar.
-func keyed(value any) map[string]any {
-	switch v := value.(type) {
-	case map[string]any:
-		return v
-	case []any:
-		out := make(map[string]any, len(v))
-		for i, entry := range v {
-			out[strconv.Itoa(i)] = entry
-		}
-
-		return out
 	}
 
 	return nil

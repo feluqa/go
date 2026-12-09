@@ -87,8 +87,8 @@
 - The active plan was restored and updated in `REFACTOR.md` at the user's request; the term scanner skips that planning document.
 
 - The current shared worktree has uncommitted package extractions and generated frontend output; the final build and architecture gate have not yet run against the combined state.
-- `panel/` still has more than 30 non-test Go files; package extraction and the architecture thresholds remain incomplete.
-- Auth core flows and form schema types now exist, but panel route/Inertia integration, a configured `UserStore`, durable OTP challenge storage, complete phone verification wiring, and the starter app's `.Auth(...)` migration remain open.
+- `panel/` still has 65 non-test Go files; the package-count architecture rule remains unmet while extraction continues.
+- Laravel v0.3 flow routing, password reset URLs, signed email verification routes, and the starter app's `.Auth(...)` migration are integrated. Remaining auth gaps: registration/reset/email verification still require model-specific adapters; there is no built-in persistent SQL ChallengeStore; the phone optional/required/OTP builder is not exposed; multiple panels may contend for Laravel's global reset/verification route names.
 - Module frontend trees are owned by `modules/crm` and `modules/erp` and have components/pages/hooks/styles extension points. They contain structure/readmes only; no CRM/ERP business logic was added.
 - Steps 6-7, 9-14 and the self-review remain incomplete; do not report completion until their deliverables and gates pass.
 
@@ -168,3 +168,22 @@
 - R4 drag-reorder batch adds pointer drag-and-drop to reorderable tables and persists the loaded row order with the existing scoped `POST tables/{name}/reorder` contract. Typecheck, renderer coverage, Vite build, and Go build/vet/test passed.
 
 - R4 Inertia helpers batch connects form submission and action requests to the Go routes, maps server field errors, executes flash/JSON effects (notifications, redirects, table refresh, form reset/data, clipboard, modal close), and mounts the shared toast surface. Typecheck, renderer coverage, Vite build, and Go build/vet/test passed.
+
+- Package-owned frontend sources now live next to their Go owners: auth and panel pages under auth/frontend/pages and panel/frontend/pages; table, media, rich-text, chart, and date features under their owning package's frontend/features. The shared Vite package scans Go package metadata and packages these trees under dist/packages; frontend/src retains shared UI/runtime only.
+- TypeScript module resolution for package-owned sources uses the shared frontend type declarations and dependency resolver. Frontend typecheck, standalone Vite build, and renderer coverage pass. The Vite smoke build confirmed app page precedence over module and Feluqa pages and package-owned module page discovery; the version-lock subprocess assertion was skipped because this execution environment returns EPERM when Node starts Go.
+- The forbidden-term architecture scan now skips its canonical policy/spec files, the scan's own implementation, Go cache files, and generated npm report exports. Required API strings (PREVIOUS_TIMELINE, DayPicker's previous-navigation class, Laravel's TemporarySignedURL, and the CSS token font-semibold) are narrowly documented exceptions; the focused scan passes.
+- The sample app's user CRUD now lives under panel/resources/users/{actions,pages,schemas,tables}. panel/panel.go keeps panel construction, Laravel auth adapters, and the access gate; the users package returns its registered pages because Feluqa's current public model is page-based rather than a Resource registry. route:list and Go compilation passed after this move.
+- Laravel v0.3 auth integration now registers the named password reset route with {token} and the signed email verification endpoint; route tests cover their generated links. The default LogVerifier uses the same hashed OTP, TTL, attempt, cooldown, and rate-limit policy. Remaining auth work is recorded under Blockers.
+- The skills source collector and its integration test moved into agents/skills; panel now collects package sources and delegates to that package. Focused skills tests and panel build pass.
+- build-manifest.sh now slurps the go list JSON stream when collecting package directories. A fresh manifest generation passes with 30 Go package entries, Feluqa v0.3.0, Laravel for Go v0.3.0, and npm @feluqa/frontend v0.3.0.
+
+## App migration
+
+- In /home/yassine/Projects/Go/numerimondes_feluqa_new, moved user form definitions, table columns, create/edit/delete mutations, and list-page composition into panel/resources/users/. panel/panel.go now only wires the panel, auth adapters, and super-admin gate.
+- Replaced the removed login/reset struct fields with .Auth(feluqaAuth.New().UseAdapters(...)), provided a concrete Laravel-backed registration adapter, and updated validation errors to forms.ValidationErrors.
+- ./platform lv route:list passes and lists /admin/users; the sample app Vite build and Feluqa's module-page discovery smoke build pass. Existing app database and vendor changes were left untouched.
+
+## Current work
+
+- No commits were made during this continuation, per the user's instruction.
+- The combined Go architecture threshold and full release checks are still open. panel/ still exceeds the 30 non-test Go file limit; extraction work continues.

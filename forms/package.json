@@ -11,10 +11,6 @@
     "layer": 2,
     "since": "0.3.0",
     "dependsOn": [],
-    "frontendFeatures": [
-      "richtext"
-    ],
-    "title": "Forms",
-    "frontend": "frontend"
+    "name": "Forms"
   }
 }

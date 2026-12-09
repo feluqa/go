@@ -1,33 +1,13 @@
 package panel
 
-import (
-	"fmt"
-	"io/fs"
-
-	"go.feluqa.numerimondes.com/agents/skills"
-)
-
-// SkillsPackage is a [Package] that ships agent skills in an fs.FS.
-type SkillsPackage interface {
-	Package
-	Skills() fs.FS
-}
+import "go.feluqa.numerimondes.com/agents/skills"
 
 func (a *Host) packageSkills() ([]skills.Source, error) {
-	out, err := skills.Sources(skills.FS)
-	if err != nil {
-		return nil, err
-	}
+	packages := make([]any, 0)
 	for _, p := range a.panels {
 		for _, pkg := range p.Packages {
-			if sp, ok := pkg.(SkillsPackage); ok {
-				sources, err := skills.Sources(sp.Skills())
-				if err != nil {
-					return nil, fmt.Errorf("skills of %T: %w", pkg, err)
-				}
-				out = append(out, sources...)
-			}
+			packages = append(packages, pkg)
 		}
 	}
-	return out, nil
+	return skills.PackageSources(packages)
 }

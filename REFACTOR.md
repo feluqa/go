@@ -294,8 +294,7 @@ Keep Inertia protocol integration distinct from the renderer: Go produces page d
     ".": "./src/runtime/index.ts",
     "./ui": "./src/ui/index.ts",
     "./ui/*": "./src/ui/*",
-    "./pages/*": "./src/pages/*",
-    "./modules/*": "./dist/modules/*",
+    "./packages/*/frontend/*": "./dist/packages/*/frontend/*",
     "./styles.css": "./src/ui/styles/index.css",
     "./vite": { "types": "./dist/vite/index.d.ts", "default": "./dist/vite/index.js" }
   },
@@ -356,7 +355,7 @@ Option (spelling illustrative): `panel.New("app").Frontend(panel.EmbeddedBuild(b
 
 **Dev inside this repo**: `frontend/` is an npm workspace root; the sample app `internal/e2e/app/` consumes it via `"@feluqa/frontend": "workspace:*"` (or `file:../../frontend`); no `go.work`.
 
-**Renames**: `AdminErrorPage` -> `ErrorPage` (`src/pages/errors/ErrorPage.tsx`); `@feluqa/inertia-admin` and its shared chunk disappear.
+**Renames**: `AdminErrorPage` -> `ErrorPage` (`panel/frontend/pages/ErrorPage.tsx`); `@feluqa/inertia-admin` and its shared chunk disappear.
 
 `.gitattributes`: `panel/dist/** linguist-generated=true -diff`. `.gitignore`: `frontend/dist`, `node_modules`. CI check (document in `Makefile`): `make web && git diff --exit-code panel/dist`.
 
@@ -797,7 +796,7 @@ Do not import `@tbtop/inertia-admin`. Gate: `make web` succeeds, then build/vet/
 
 **Step 9: Auth package (Go).** Section 6: `auth` package, default flows, `Verifier`, `ChallengeStore`, `LogVerifier`, builder, `panel.Auth(...)`. Delete `Panel.LoginPath`/`Registration`/`PasswordReset` and any remaining use of `auth_pages.go`. Tests (use `testkit`): defaults work with zero config; phone required + OTP; phone required without OTP; phone optional; wrong/expired/over-attempted OTP; `Replace`/`Disable` of unknown ID fails at startup; forgot-password gives identical responses for known/unknown accounts; rate limiting; reset token single-use; `intended_test.go` still passes. Gate.
 
-**Step 10: Auth pages (React).** Section 7 in `frontend/src/pages/auth/`. Typecheck plus a render test per page if the repo has a test runner (otherwise typecheck only, logged). `make web` regenerates `panel/dist`. Smoke test through `testkit`: each flow's component name resolves to a page. Gate.
+**Step 10: Auth pages (React).** Section 7 in `auth/frontend/pages/`. Typecheck plus a render test per page if the repo has a test runner (otherwise typecheck only, logged). `make web` regenerates `panel/dist`. Smoke test through `testkit`: each flow's component name resolves to a page. Gate.
 
 **Step 11: Plugin contract + module skeletons.** Section 8. Gate + architecture test.
 

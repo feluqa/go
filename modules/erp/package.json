@@ -5,7 +5,7 @@
   "license": "EPL-2.0",
   "private": true,
   "feluqa": {
-    "id": "modules-erp",
+    "id": "modules/erp",
     "icon": "lucide:boxes",
     "status": "experimental",
     "layer": 5,
@@ -13,8 +13,6 @@
     "dependsOn": [
       "modules/common"
     ],
-    "frontendFeatures": [],
-    "frontend": "frontend",
-    "title": "ERP module"
+    "name": "ERP module"
   }
 }

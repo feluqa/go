@@ -5,10 +5,6 @@ import (
 	"errors"
 	"fmt"
 	mediapkg "go.feluqa.numerimondes.com/media"
-	"io"
-	stdmime "mime"
-	"os"
-	"path/filepath"
 
 	"go.laravel.com/db"
 )
@@ -31,7 +27,7 @@ func (p *Panel) AddMedia(ctx context.Context, in mediapkg.MediaFile) (mediapkg.M
 			return item, err
 		}
 	}
-	file, err := p.readMediaFile(in)
+	file, err := mediapkg.ReadIncoming(in, p.Media.MaxBytes())
 	if err != nil {
 		return mediapkg.MediaItem{}, err
 	}
@@ -72,39 +68,6 @@ func (p *Panel) FindMedia(ctx context.Context, key string) (item mediapkg.MediaI
 	}
 
 	return mediapkg.MediaItem{ID: row.ID, URL: mediaURL(ctx, row), Existed: true}, true, nil
-}
-
-// readMediaFile reads Body or Path, one byte past MaxSize so vet refuses it.
-func (p *Panel) readMediaFile(in mediapkg.MediaFile) (mediapkg.Incoming, error) {
-	name := in.Name
-	if name == "" {
-		name = filepath.Base(in.Path)
-	}
-	if name == "" || name == "." || name == string(filepath.Separator) {
-		return mediapkg.Incoming{}, errors.New("panel: AddMedia needs a Name or a Path")
-	}
-	body := in.Body
-	if body == nil {
-		if in.Path == "" {
-			return mediapkg.Incoming{}, errors.New("panel: AddMedia needs a Body or a Path")
-		}
-		f, err := os.Open(in.Path)
-		if err != nil {
-			return mediapkg.Incoming{}, fmt.Errorf("panel: AddMedia: %w", err)
-		}
-		defer f.Close()
-		body = f
-	}
-	data, err := io.ReadAll(io.LimitReader(body, p.Media.MaxBytes()+1))
-	if err != nil {
-		return mediapkg.Incoming{}, fmt.Errorf("panel: AddMedia: %w", err)
-	}
-	claimed := in.Mime
-	if claimed == "" {
-		claimed = stdmime.TypeByExtension(filepath.Ext(name))
-	}
-
-	return mediapkg.Incoming{Data: data, Name: name, Claimed: claimed}, nil
 }
 
 // mediaURL is the URL of the row's original file.

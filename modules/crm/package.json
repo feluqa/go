@@ -5,7 +5,7 @@
   "license": "EPL-2.0",
   "private": true,
   "feluqa": {
-    "id": "modules-crm",
+    "id": "modules/crm",
     "icon": "lucide:users-round",
     "status": "experimental",
     "layer": 5,
@@ -13,8 +13,6 @@
     "dependsOn": [
       "modules/common"
     ],
-    "frontendFeatures": [],
-    "frontend": "frontend",
-    "title": "CRM module"
+    "name": "CRM module"
   }
 }

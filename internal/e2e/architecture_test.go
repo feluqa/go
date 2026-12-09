@@ -27,9 +27,21 @@ type goPackage struct {
 }
 
 type packageMetadata struct {
-	ID        string   `json:"id"`
-	Layer     int      `json:"layer"`
-	DependsOn []string `json:"dependsOn"`
+	Name        string          `json:"name"`
+	ID          string          `json:"id"`
+	Layer       int             `json:"layer"`
+	DependsOn   []string        `json:"dependsOn"`
+	Description json.RawMessage `json:"description"`
+	License     json.RawMessage `json:"license"`
+	Version     json.RawMessage `json:"version"`
+}
+
+type packageManifest struct {
+	Name        string          `json:"name"`
+	Version     string          `json:"version"`
+	Description string          `json:"description"`
+	License     string          `json:"license"`
+	Feluqa      packageMetadata `json:"feluqa"`
 }
 
 func TestArchitectureRules(t *testing.T) {
@@ -70,16 +82,26 @@ func TestArchitectureRules(t *testing.T) {
 		if entry.IsDir() && excludedDir(entry.Name()) {
 			return filepath.SkipDir
 		}
-		if entry.IsDir() || entry.Name() != "feluqa.package.json" {
+		if entry.IsDir() || entry.Name() != "package.json" {
 			return nil
 		}
 		body, err := os.ReadFile(path)
 		if err != nil {
 			return err
 		}
-		var meta packageMetadata
-		if err := json.Unmarshal(body, &meta); err != nil {
+		var manifest packageManifest
+		if err := json.Unmarshal(body, &manifest); err != nil {
 			return fmt.Errorf("%s: %w", path, err)
+		}
+		meta := manifest.Feluqa
+		if meta.ID == "" {
+			return nil
+		}
+		if manifest.Name == "" || manifest.Version == "" || manifest.Description == "" || manifest.License == "" || meta.Name == "" {
+			return fmt.Errorf("%s: package.json requires standard name, version, description, license and feluqa.name", path)
+		}
+		if len(meta.Description) != 0 || len(meta.License) != 0 || len(meta.Version) != 0 {
+			return fmt.Errorf("%s: keep description, license and version in the npm-standard package.json fields", path)
 		}
 		rel, _ := filepath.Rel(root, filepath.Dir(path))
 		metadataByDir[filepath.ToSlash(rel)] = meta
@@ -110,7 +132,7 @@ func TestArchitectureRules(t *testing.T) {
 				violations = append(violations, rel+": missing doc.go")
 			}
 			if _, ok := metadataByDir[rel]; !ok {
-				violations = append(violations, rel+": missing feluqa.package.json")
+				violations = append(violations, rel+": missing package.json with feluqa metadata")
 			}
 		}
 

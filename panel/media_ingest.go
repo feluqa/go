@@ -49,7 +49,9 @@ type storedMedia struct {
 	sizes            map[string]mediapkg.Variant
 }
 
-func (s storedMedia) files() []string { return append([]string{s.path}, variantPaths(s.sizes)...) }
+func (s storedMedia) files() []string {
+	return append([]string{s.path}, mediapkg.VariantPaths(s.sizes)...)
+}
 
 func (s storedMedia) values() (db.Values, error) {
 	sizes, err := mediapkg.JSONText(s.sizes)
@@ -89,8 +91,8 @@ func (p *Panel) store(ctx context.Context, file mediapkg.Incoming) (storedMedia,
 	}
 	stored.sizes = map[string]mediapkg.Variant{}
 	if img := mediapkg.DecodeImage(data); img != nil {
-		if stored.sizes, err = p.writeVariants(ctx, d, img, stored.path, p.Media.ProfilesWithDefaults()); err != nil {
-			deleteFiles(ctx, d, []string{stored.path})
+		if stored.sizes, err = mediapkg.WriteVariants(ctx, d, img, stored.path, p.Media.ProfilesWithDefaults(), p.Uploads); err != nil {
+			mediapkg.DeleteFiles(ctx, d, []string{stored.path})
 
 			return storedMedia{}, storeFailed(err)
 		}
@@ -102,7 +104,7 @@ func (p *Panel) store(ctx context.Context, file mediapkg.Incoming) (storedMedia,
 // discard deletes a stored file and its variants after a later step failed.
 func discard(ctx context.Context, stored storedMedia) {
 	if d, err := disk(stored.disk); err == nil {
-		deleteFiles(ctx, d, stored.files())
+		mediapkg.DeleteFiles(ctx, d, stored.files())
 	}
 }
 
@@ -161,7 +163,7 @@ func (p *Panel) replaceMedia(ctx context.Context, row mediapkg.Row, file mediapk
 		return mediapkg.Row{}, err
 	}
 	if d, derr := disk(row.Disk); derr == nil {
-		deleteFiles(ctx, d, row.Files())
+		mediapkg.DeleteFiles(ctx, d, row.Files())
 	}
 
 	return mediapkg.FindMedia(ctx, row.ID)

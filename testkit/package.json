@@ -13,7 +13,6 @@
     "dependsOn": [
       "panel"
     ],
-    "frontendFeatures": [],
-    "title": "Test Kit"
+    "name": "Test Kit"
   }
 }

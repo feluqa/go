@@ -51,12 +51,13 @@ while IFS= read -r package_dir; do
   if [[ "$package_dir" == "$ROOT" ]]; then dir=.; else dir="${package_dir#"$ROOT"/}"; fi
   metadata="$package_dir/package.json"
   [[ -f "$metadata" ]] || { printf '%s\n' "$package_dir" >&2; fail 'Go package above lacks package.json metadata'; }
-  jq --arg dir "$dir" '{id: .feluqa.id, name: .feluqa.title, npmName: .name,
+  package_version="$(jq -er .version "$metadata")"
+  [[ "$package_version" == "$FELUQA_VERSION" ]] || fail "$metadata is v$package_version but feluqa.json is v$FELUQA_VERSION (run make sync)"
+  jq --arg dir "$dir" '{id: .feluqa.id, name: .feluqa.name, npmName: .name,
     description: .description, license: .license, version: .version,
     icon: .feluqa.icon, status: .feluqa.status, layer: .feluqa.layer,
-    since: .feluqa.since, dependsOn: (.feluqa.dependsOn // []),
-    frontend: {root: (.feluqa.frontend // null), features: (.feluqa.frontendFeatures // [])}, dir: $dir}' "$metadata"
-done < <(jq -r '.[] | select((.ImportPath | contains("/internal/")) | not) | .Dir' "$TMP/go-packages.json") | jq -s '.' > "$TMP/meta.json"
+    since: .feluqa.since, dependsOn: (.feluqa.dependsOn // []), dir: $dir}' "$metadata"
+done < <(jq -sr '.[] | select((.ImportPath | contains("/internal/")) | not) | .Dir' "$TMP/go-packages.json") | jq -s '.' > "$TMP/meta.json"
 
 jq -s --arg mod "$MODULE" --arg root "$ROOT" --slurpfile meta "$TMP/meta.json" '
   ($meta[0] | map({key: .dir, value: .}) | from_entries) as $byDir
@@ -65,11 +66,11 @@ jq -s --arg mod "$MODULE" --arg root "$ROOT" --slurpfile meta "$TMP/meta.json" '
       | ($byDir[$dir] // {}) as $m
       | {id: $m.id, name: $m.name, npmName: $m.npmName, description: $m.description,
          license: $m.license, version: $m.version, icon: $m.icon, status: $m.status,
-         layer: $m.layer, since: $m.since, frontend: $m.frontend,
+         layer: $m.layer, since: $m.since,
          importPath: .ImportPath, dir: $dir, goName: .Name, doc: (.Doc // ""),
          dependsOn: [(.Imports // [])[] | select(startswith($mod + "/"))] | unique})
   | sort_by(.importPath)' "$TMP/go-packages.json" > "$TMP/packages.json"
-MISSING="$(jq -r '.[] | select(.id == null or .name == null or .npmName == null or .description == null or .icon == null or .status == null or .layer == null or .since == null) | .importPath' "$TMP/packages.json")"
+MISSING="$(jq -r '.[] | select(.id == null or .name == null or .npmName == null or .description == null or .license == null or .version == null or .icon == null or .status == null or .layer == null or .since == null) | .importPath' "$TMP/packages.json")"
 [[ -z "$MISSING" ]] || { printf '%s\n' "$MISSING" >&2; fail 'Go packages above lack complete package.json metadata'; }
 
 go list -m -json all | jq -s '[.[] | select(.Main != true) | {path: .Path, version: .Version, indirect: (.Indirect // false)}]' > "$TMP/deps.json"
@@ -92,7 +93,7 @@ for dir in releases/v*/; do
 done | jq -s 'sort_by(.date) | reverse' > "$TMP/timeline.json"
 
 if [[ -n "$PREVIOUS_TIMELINE" && -f "$PREVIOUS_TIMELINE" ]]; then
-  jq -e --slurpfile previous "$PREVIOUS_TIMELINE" '. as $current | $previous[0].releases | all(.[]; . as $old | any($current[]; .id == $old.id and .digest == $old.digest))' "$TMP/timeline.json" >/dev/null || fail 'published releases were modified or removed'
+  jq -e --slurpfile publishedTimeline "$PREVIOUS_TIMELINE" '. as $current | $publishedTimeline[0].releases | all(.[]; . as $published | any($current[]; .id == $published.id and .digest == $published.digest))' "$TMP/timeline.json" >/dev/null || fail 'published releases were modified or removed'
 fi
 
 jq -n --slurpfile releases "$TMP/timeline.json" --arg at "$COMMITTED_AT" '{schemaVersion: 1, committedAt: $at, releases: $releases[0]}' > "$OUT/feluqa.manifest.timeline.json"

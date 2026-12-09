@@ -18,6 +18,7 @@ test:
 
 sync:
 	npm --prefix frontend pkg set version="$$(jq -r .version feluqa.json)"
+	node frontend/scripts/sync-package-versions.mjs "$$(jq -r .version feluqa.json)"
 
 check: sync test web
 	git diff --exit-code panel/dist

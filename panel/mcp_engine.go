@@ -2,7 +2,6 @@ package panel
 
 import (
 	"context"
-	"fmt"
 	"log/slog"
 
 	mcppkg "go.feluqa.numerimondes.com/mcp"
@@ -18,7 +17,7 @@ type panelTools struct {
 	p *Panel
 }
 
-func (t panelTools) List() []any { return mcpToolList() }
+func (t panelTools) List() []any { return mcppkg.PanelTools() }
 
 func (t panelTools) Call(r *web.Request, name string, args map[string]any) (any, bool, error) {
 	run, ok := t.p.mcpTools()[name]
@@ -39,13 +38,7 @@ func (t panelTools) Paths() (string, []string) {
 	return t.p.prefix(), pages
 }
 
-// agentError is a tool call the agent can fix; its message goes back verbatim.
-type agentError struct{ message string }
-
-func (e *agentError) Error() string        { return e.message }
-func (e *agentError) AgentMessage() string { return e.message }
-
-func agentErr(format string, args ...any) error { return &agentError{fmt.Sprintf(format, args...)} }
+func agentErr(format string, args ...any) error { return mcppkg.AgentErrorf(format, args...) }
 
 // mcpFiles is whether this MCP call may fill upload fields from {url}s.
 func mcpFiles(ctx context.Context) bool { return mcppkg.SettingsOf(ctx).FetchRemote != nil }

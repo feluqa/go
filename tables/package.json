@@ -11,10 +11,6 @@
     "layer": 2,
     "since": "0.3.0",
     "dependsOn": [],
-    "frontendFeatures": [
-      "tables"
-    ],
-    "title": "Tables",
-    "frontend": "frontend"
+    "name": "Tables"
   }
 }

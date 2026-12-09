@@ -1,85 +1,259 @@
 {
-  "src/features/charts/index.tsx": {
-    "file": "assets/charts-Dibo-Hpj.js",
-    "name": "charts",
-    "src": "src/features/charts/index.tsx",
+  "../auth/frontend/pages/FlowPage.tsx": {
+    "file": "assets/FlowPage-BnTbl7gg.js",
+    "name": "FlowPage",
+    "src": "../auth/frontend/pages/FlowPage.tsx",
     "isDynamicEntry": true,
     "imports": [
+      "virtual:feluqa/entry",
+      "_AuthLayout-B1aVHcfK.js",
+      "_SchemaForm-B6nqln_t.js"
+    ]
+  },
+  "../auth/frontend/pages/ForgotPassword.tsx": {
+    "file": "assets/ForgotPassword-q_sGcPvf.js",
+    "name": "ForgotPassword",
+    "src": "../auth/frontend/pages/ForgotPassword.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "../auth/frontend/pages/FlowPage.tsx",
       "virtual:feluqa/entry"
     ]
   },
-  "src/features/media/index.tsx": {
-    "file": "assets/media-B-lZh375.js",
-    "name": "media",
-    "src": "src/features/media/index.tsx",
+  "../auth/frontend/pages/Login.tsx": {
+    "file": "assets/Login-q_sGcPvf.js",
+    "name": "Login",
+    "src": "../auth/frontend/pages/Login.tsx",
     "isDynamicEntry": true,
     "imports": [
+      "../auth/frontend/pages/FlowPage.tsx",
       "virtual:feluqa/entry"
     ]
   },
-  "src/features/richtext/index.tsx": {
-    "file": "assets/richtext-D7HaSNvb.js",
+  "../auth/frontend/pages/Register.tsx": {
+    "file": "assets/Register-q_sGcPvf.js",
+    "name": "Register",
+    "src": "../auth/frontend/pages/Register.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "../auth/frontend/pages/FlowPage.tsx",
+      "virtual:feluqa/entry"
+    ]
+  },
+  "../auth/frontend/pages/ResetPassword.tsx": {
+    "file": "assets/ResetPassword-q_sGcPvf.js",
+    "name": "ResetPassword",
+    "src": "../auth/frontend/pages/ResetPassword.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "../auth/frontend/pages/FlowPage.tsx",
+      "virtual:feluqa/entry"
+    ]
+  },
+  "../auth/frontend/pages/VerifyEmail.tsx": {
+    "file": "assets/VerifyEmail-q_sGcPvf.js",
+    "name": "VerifyEmail",
+    "src": "../auth/frontend/pages/VerifyEmail.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "../auth/frontend/pages/FlowPage.tsx",
+      "virtual:feluqa/entry"
+    ]
+  },
+  "../auth/frontend/pages/VerifyPhone.tsx": {
+    "file": "assets/VerifyPhone-Cc2-kxQb.js",
+    "name": "VerifyPhone",
+    "src": "../auth/frontend/pages/VerifyPhone.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "virtual:feluqa/entry",
+      "_AuthLayout-B1aVHcfK.js",
+      "_messages-D9Azbsau.js",
+      "_button-CudcndIj.js",
+      "_label-BWkuMgX9.js"
+    ]
+  },
+  "../auth/frontend/pages/types.ts": {
+    "file": "assets/types-BvRk9kiK.js",
+    "name": "types",
+    "src": "../auth/frontend/pages/types.ts",
+    "isDynamicEntry": true
+  },
+  "../forms/frontend/features/dates/index.tsx": {
+    "file": "assets/dates-TXg-J1gx.js",
+    "name": "dates",
+    "src": "../forms/frontend/features/dates/index.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "virtual:feluqa/entry",
+      "_lucide-react-DOzJZUmj.js",
+      "_button-CudcndIj.js",
+      "_use-primitive-pYrWaXE9.js"
+    ],
+    "dynamicImports": [
+      "node_modules/@ui-sdk/core/dist/foundation/popups/sheet-presentation.js"
+    ]
+  },
+  "../forms/frontend/features/richtext/index.tsx": {
+    "file": "assets/richtext-D2XmNejh.js",
     "name": "richtext",
-    "src": "src/features/richtext/index.tsx",
+    "src": "../forms/frontend/features/richtext/index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "virtual:feluqa/entry"
     ]
   },
-  "src/features/tables/index.tsx": {
-    "file": "assets/tables-pDTc8aLo.js",
-    "name": "tables",
-    "src": "src/features/tables/index.tsx",
+  "../media/frontend/features/media/index.tsx": {
+    "file": "assets/media-CODlaqUx.js",
+    "name": "media",
+    "src": "../media/frontend/features/media/index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "virtual:feluqa/entry"
     ]
   },
-  "src/pages/errors/UnsupportedPage.tsx": {
-    "file": "assets/UnsupportedPage-DMotWuYx.js",
-    "name": "UnsupportedPage",
-    "src": "src/pages/errors/UnsupportedPage.tsx",
-    "isDynamicEntry": true,
-    "imports": [
-      "virtual:feluqa/entry"
-    ]
-  },
-  "src/pages/panel/ErrorPage.tsx": {
-    "file": "assets/ErrorPage-CMHFCHl_.js",
+  "../panel/frontend/pages/ErrorPage.tsx": {
+    "file": "assets/ErrorPage-BTr80l_F.js",
     "name": "ErrorPage",
-    "src": "src/pages/panel/ErrorPage.tsx",
+    "src": "../panel/frontend/pages/ErrorPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "virtual:feluqa/entry"
     ]
   },
-  "src/pages/panel/Page.tsx": {
-    "file": "assets/Page-CrGVsmtV.js",
+  "../panel/frontend/pages/Page.tsx": {
+    "file": "assets/Page-3WOHzdlq.js",
     "name": "Page",
-    "src": "src/pages/panel/Page.tsx",
+    "src": "../panel/frontend/pages/Page.tsx",
     "isDynamicEntry": true,
     "imports": [
       "virtual:feluqa/entry"
     ],
     "dynamicImports": [
-      "src/features/tables/index.tsx",
-      "src/features/media/index.tsx",
-      "src/features/richtext/index.tsx",
-      "src/features/charts/index.tsx"
+      "../forms/frontend/features/dates/index.tsx",
+      "../tables/frontend/features/tables/index.tsx",
+      "../media/frontend/features/media/index.tsx",
+      "../forms/frontend/features/richtext/index.tsx",
+      "../widgets/frontend/features/charts/index.tsx"
+    ]
+  },
+  "../tables/frontend/features/tables/index.tsx": {
+    "file": "assets/tables-8xPAIN6J.js",
+    "name": "tables",
+    "src": "../tables/frontend/features/tables/index.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "virtual:feluqa/entry"
+    ]
+  },
+  "../widgets/frontend/features/charts/index.tsx": {
+    "file": "assets/charts-BtV70ZQt.js",
+    "name": "charts",
+    "src": "../widgets/frontend/features/charts/index.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "virtual:feluqa/entry"
+    ]
+  },
+  "_AuthLayout-B1aVHcfK.js": {
+    "file": "assets/AuthLayout-B1aVHcfK.js",
+    "name": "AuthLayout",
+    "imports": [
+      "virtual:feluqa/entry",
+      "_lucide-react-DOzJZUmj.js",
+      "_button-CudcndIj.js",
+      "_messages-D9Azbsau.js"
+    ]
+  },
+  "_SchemaForm-B6nqln_t.js": {
+    "file": "assets/SchemaForm-B6nqln_t.js",
+    "name": "SchemaForm",
+    "imports": [
+      "virtual:feluqa/entry",
+      "_button-CudcndIj.js",
+      "_label-BWkuMgX9.js",
+      "_messages-D9Azbsau.js"
+    ]
+  },
+  "_button-CudcndIj.js": {
+    "file": "assets/button-CudcndIj.js",
+    "name": "button",
+    "imports": [
+      "virtual:feluqa/entry"
+    ]
+  },
+  "_label-BWkuMgX9.js": {
+    "file": "assets/label-BWkuMgX9.js",
+    "name": "label",
+    "imports": [
+      "virtual:feluqa/entry",
+      "_use-primitive-pYrWaXE9.js",
+      "_button-CudcndIj.js"
+    ]
+  },
+  "_lucide-react-DOzJZUmj.js": {
+    "file": "assets/lucide-react-DOzJZUmj.js",
+    "name": "lucide-react",
+    "imports": [
+      "virtual:feluqa/entry"
+    ]
+  },
+  "_messages-D9Azbsau.js": {
+    "file": "assets/messages-D9Azbsau.js",
+    "name": "messages",
+    "imports": [
+      "virtual:feluqa/entry"
+    ]
+  },
+  "_use-primitive-pYrWaXE9.js": {
+    "file": "assets/use-primitive-pYrWaXE9.js",
+    "name": "use-primitive",
+    "imports": [
+      "virtual:feluqa/entry"
+    ]
+  },
+  "node_modules/@ui-sdk/core/dist/foundation/popups/sheet-presentation.js": {
+    "file": "assets/sheet-presentation-BMchI5m0.js",
+    "name": "sheet-presentation",
+    "src": "node_modules/@ui-sdk/core/dist/foundation/popups/sheet-presentation.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_use-primitive-pYrWaXE9.js",
+      "../forms/frontend/features/dates/index.tsx"
+    ]
+  },
+  "src/runtime/UnsupportedPage.tsx": {
+    "file": "assets/UnsupportedPage-DE35ENG0.js",
+    "name": "UnsupportedPage",
+    "src": "src/runtime/UnsupportedPage.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "virtual:feluqa/entry"
     ]
   },
   "virtual:feluqa/entry": {
-    "file": "assets/entry-Dbe9oNQL.js",
+    "file": "assets/entry-DA5F9n1s.js",
     "name": "entry",
     "src": "virtual:feluqa/entry",
     "isEntry": true,
     "dynamicImports": [
-      "src/pages/errors/UnsupportedPage.tsx",
-      "src/pages/panel/ErrorPage.tsx",
-      "src/pages/panel/Page.tsx"
+      "_AuthLayout-B1aVHcfK.js",
+      "../auth/frontend/pages/FlowPage.tsx",
+      "../auth/frontend/pages/ForgotPassword.tsx",
+      "../auth/frontend/pages/Login.tsx",
+      "../auth/frontend/pages/Register.tsx",
+      "../auth/frontend/pages/ResetPassword.tsx",
+      "_SchemaForm-B6nqln_t.js",
+      "../auth/frontend/pages/VerifyEmail.tsx",
+      "../auth/frontend/pages/VerifyPhone.tsx",
+      "_messages-D9Azbsau.js",
+      "../auth/frontend/pages/types.ts",
+      "../panel/frontend/pages/ErrorPage.tsx",
+      "../panel/frontend/pages/Page.tsx",
+      "src/runtime/UnsupportedPage.tsx"
     ],
     "css": [
-      "assets/entry-BI7Rbpos.css"
+      "assets/entry-D2pmzf77.css"
     ]
   }
 }

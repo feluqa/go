@@ -11,8 +11,6 @@
     "layer": 2,
     "since": "0.3.0",
     "dependsOn": [],
-    "frontendFeatures": [],
-    "title": "Authentication",
-    "frontend": "frontend"
+    "name": "Authentication"
   }
 }

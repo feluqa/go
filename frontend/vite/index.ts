@@ -102,15 +102,15 @@ function packageFeatures(extensions = packageExtensions()): Map<string, string> 
   return features
 }
 
+function isPackageOwnedSource(importer: string): boolean {
+  const file = resolve(importer.split('?')[0])
+  return packageExtensions().some(({ root }) => file.startsWith(join(root, 'frontend') + sep))
+}
+
 function moduleFrontend(name: string): string {
   const source = resolve(packageRoot, '..', 'modules', name, 'frontend')
   const packaged = join(packageRoot, 'dist', 'packages', 'modules', name, 'frontend')
   return existsSync(source) ? source : packaged
-}
-
-function moduleRoot(): string {
-  const source = resolve(packageRoot, '..', 'modules')
-  return existsSync(source) ? source : join(packageRoot, 'dist', 'packages', 'modules')
 }
 
 function installedFeatures(root: string, selected: string[] | undefined, available: Map<string, string>): string[] {
@@ -138,6 +138,7 @@ function componentName(file: string, root: string): string {
 
 function buildRegistry(root: string, options: FeluqaOptions, features: string[]): { source: string; featuresSource: string; entry: string } {
   const extensions = packageExtensions()
+  const enabledExtensions = extensions.filter(({ id }) => !id.startsWith('modules/') || (options.modules ?? []).includes(id.slice('modules/'.length)))
   const appRoot = resolve(root, options.pages ?? 'resources/js/pages')
   const appFiles = sourceFiles(appRoot)
   const moduleFiles = (options.modules ?? []).flatMap((name) => sourceFiles(join(moduleFrontend(name), 'pages')).map((file) => ({ file, name, base: moduleFrontend(name) })))
@@ -164,12 +165,11 @@ function buildRegistry(root: string, options: FeluqaOptions, features: string[])
     entries.push(`${JSON.stringify(name)}: ${id}`)
   }
   const appStyles = join(root, 'resources/css/app.css')
-  const packageStyles = extensions.map(({ root: packageDir }) => join(packageDir, 'frontend', 'styles', 'index.css')).filter(existsSync)
+  const packageStyles = enabledExtensions.map(({ root: packageDir }) => join(packageDir, 'frontend', 'styles', 'index.css')).filter(existsSync)
   const styleImports = [existsSync(appStyles) ? appStyles : '', join(packageRoot, 'src/ui/styles/index.css'), ...packageStyles].filter(Boolean)
     .map((path) => `import ${JSON.stringify(path)};`).join('\n')
   const entry = `${styleImports}\nimport { createFeluqaApp } from ${JSON.stringify(join(packageRoot, 'src/runtime/index.ts'))};\ncreateFeluqaApp();\n`
-  const source = `${imports.join('\n')}\nconst pages = {${entries.join(',')}};\nexport async function resolveFeluqaPage(name) { const load = pages[name]; if (!load) { const mod = await import(${JSON.stringify(join(packageRoot, 'src/pages/errors/UnsupportedPage.tsx'))}); return () => mod.UnsupportedPage({ component: name }); } const mod = await load(); return mod.default ?? mod[Object.keys(mod).find((key) => typeof mod[key] === 'function')]; }\n`
-  const enabledExtensions = extensions.filter(({ id }) => !id.startsWith('modules/') || (options.modules ?? []).includes(id.slice('modules/'.length)))
+  const source = `${imports.join('\n')}\nconst pages = {${entries.join(',')}};\nexport async function resolveFeluqaPage(name) { const load = pages[name]; if (!load) { const mod = await import(${JSON.stringify(join(packageRoot, 'src/runtime/UnsupportedPage.tsx'))}); return () => mod.UnsupportedPage({ component: name }); } const mod = await load(); return mod.default ?? mod[Object.keys(mod).find((key) => typeof mod[key] === 'function')]; }\n`
   const available = packageFeatures(enabledExtensions)
   const featureImports = features.map((feature) => `${JSON.stringify(feature)}: () => import(${JSON.stringify(join(available.get(feature)!, 'index.tsx'))})`)
   const featuresSource = `const features = {${featureImports.join(',')}};\nexport function resolveFeluqaFeature(name) { const load = features[name]; return load ? load() : Promise.resolve(null); }\n`
@@ -184,9 +184,7 @@ export default function feluqa(options: FeluqaOptions = {}): PluginOption[] {
     config(config): UserConfig {
       return {
         resolve: { dedupe: ['react', 'react-dom', '@inertiajs/react'], ['al' + 'ias']: {
-          '@feluqa/frontend/pages': join(packageRoot, 'src/pages'),
           '@feluqa/frontend/ui': join(packageRoot, 'src/ui'),
-          '@feluqa/frontend/modules': moduleRoot(),
           '@feluqa/frontend/runtime': join(packageRoot, 'src/runtime'),
           '@feluqa/frontend': packageRoot,
         } },
@@ -222,7 +220,16 @@ export default function feluqa(options: FeluqaOptions = {}): PluginOption[] {
       checkFeatureDependencies(root, options.features ?? features, available)
       registry = buildRegistry(root, options, features)
     },
-    resolveId(id) { if (id === virtualId) return resolvedVirtualId; if (id === virtualFeaturesId) return resolvedVirtualFeaturesId; if (id === 'virtual:feluqa/entry') return '\0virtual:feluqa/entry' },
+    async resolveId(id, importer) {
+      if (id === virtualId) return resolvedVirtualId
+      if (id === virtualFeaturesId) return resolvedVirtualFeaturesId
+      if (id === 'virtual:feluqa/entry') return '\0virtual:feluqa/entry'
+      if (importer && !id.startsWith('.') && !id.startsWith('/') && !id.startsWith('\0') && isPackageOwnedSource(importer)) {
+        const resolved = await this.resolve(id, importer, { skipSelf: true })
+        if (resolved) return resolved.id
+        try { return createRequire(join(packageRoot, 'package.json')).resolve(id) } catch { /* Let Vite resolve host-installed optional peers. */ }
+      }
+    },
     load(id) {
       if (id === resolvedVirtualId) return registry?.source ?? 'export async function resolveFeluqaPage(){ throw new Error("Feluqa page registry is not ready") }'
       if (id === resolvedVirtualFeaturesId) return registry?.featuresSource ?? 'export function resolveFeluqaFeature(){ return Promise.resolve(null) }'

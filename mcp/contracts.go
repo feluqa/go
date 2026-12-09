@@ -2,14 +2,13 @@ package mcp
 
 import (
 	"context"
-	"net/http"
 
 	"go.laravel.com/web"
 )
 
 // Settings are the request-scoped capabilities available to a tool provider.
 type Settings struct {
-	FetchRemote func(context.Context, string) (*http.Response, error)
+	FetchRemote FetchRemote
 	Report      func(error)
 }
 

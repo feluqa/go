@@ -6,7 +6,7 @@ by Go, Rust, and other implementations that emit Feluqa's Inertia contract. `go.
 exact Laravel for Go version and `feluqa.json` declares its supported series.
 
 1. Edit `feluqa.json`: set the Feluqa version and supported `laravelGo.series`.
-2. Run `make sync` so `frontend/package.json` uses the same version.
+2. Run `make sync` so `frontend/package.json` and every Go package's `package.json` use the same version.
 3. For each `x.y.0`, write `releases/vX.Y.0/release.json` and `notes.md`.
 4. Run `make check`; it runs Go and frontend checks, builds `panel/dist`, checks that the
    generated bundle is current, and creates the release manifests under `dist/`.

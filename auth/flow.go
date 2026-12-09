@@ -233,8 +233,13 @@ type builtinFlow struct {
 	config *Config
 }
 
-func (f *builtinFlow) ID() string   { return f.id }
-func (f *builtinFlow) Path() string { return "/" + f.id }
+func (f *builtinFlow) ID() string { return f.id }
+func (f *builtinFlow) Path() string {
+	if f.id == "reset-password" {
+		return "/reset-password/{token}"
+	}
+	return "/" + f.id
+}
 func (f *builtinFlow) Component() string {
 	name := map[string]string{"login": "Login", "register": "Register", "forgot-password": "ForgotPassword", "reset-password": "ResetPassword", "verify-email": "VerifyEmail"}[f.id]
 	return "feluqa/auth/" + name

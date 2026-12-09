@@ -49,8 +49,8 @@ validation errors, and effect payloads. The frontend does not inspect backend la
 Go embed file. Go's `panel` package is one asset-serving adapter; other implementations can serve
 the same Vite manifest from their own HTTP runtime.
 
-This compatibility is a protocol contract, not a claim that every language adapter has already
-been implemented in this repository.
+This shared protocol contract does not mean every language adapter has already been implemented
+in this repository.
 
 ## Optional frontend features
 
@@ -77,7 +77,7 @@ argument in `main` or bootstrap code. Without an app build, Feluqa serves its em
 bundle.
 
 For HMR, run the app's `npm run dev`. The app's Go dev process receives `FELUQA_DEV=1` and Vite
-uses `http://localhost:5173`. No temporary marker file is written. In a standalone production
+uses `http://localhost:5173`. The dev server address is not written to a marker file. In a standalone production
 deployment, publish `public/build` alongside the app binary and set `APP_BASE_PATH` to the app root
 if the process starts from another working directory.
 

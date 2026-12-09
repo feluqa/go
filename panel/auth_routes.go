@@ -20,13 +20,30 @@ func (p *Panel) authRoute(r *web.Request, path string) *web.Response {
 	if flow == nil {
 		return nil
 	}
+	flowValues, _ := matchPath(flow.Path(), path)
+	if flow.ID() == "verify-email" && flowValues == nil {
+		flowValues, _ = matchPath("/verify-email/{id}/{hash}", path)
+	}
 	switch r.Method {
 	case http.MethodGet, http.MethodHead:
+		if flow.ID() == "verify-email" && flowValues["id"] != "" && flowValues["hash"] != "" {
+			locale := p.currentLocale(r, p.user(r))
+			request := &authpkg.Request{Context: r.Context(), Web: r, FlowID: flow.ID(), IP: r.IP(), Locale: locale, Values: authValues(r, flowValues)}
+			out, err := flow.Submit(request, forms.Data{})
+			if err != nil {
+				return web.Fail(err)
+			}
+			if out.Status != "" && r.HasSession() {
+				inertia.Flash(r, "status", out.Status)
+			}
+			return redirectVisit(p.authRedirect(out.Redirect))
+		}
 		if p.user(r) != nil && (flow.ID() == "login" || flow.ID() == "register" || flow.ID() == "forgot-password") {
 			return redirectVisit(p.prefix() + "/")
 		}
 		locale := p.currentLocale(r, p.user(r))
-		request := &authpkg.Request{Context: r.Context(), Web: r, FlowID: flow.ID(), IP: r.IP(), Locale: locale, Values: authValues(r)}
+		values := authValues(r, flowValues)
+		request := &authpkg.Request{Context: r.Context(), Web: r, FlowID: flow.ID(), IP: r.IP(), Locale: locale, Values: values}
 		links := []map[string]string{}
 		linkIDs := map[string][]string{"login": {"register", "forgot-password"}, "register": {"login"}, "forgot-password": {"login"}, "reset-password": {"login"}}
 		allowedLinks := map[string]bool{}
@@ -40,7 +57,7 @@ func (p *Panel) authRoute(r *web.Request, path string) *web.Response {
 			links = append(links, map[string]string{"flow": other.ID(), "href": p.pageURL(other.Path()), "label": authpkg.FlowTitle(locale, other.ID())})
 		}
 		props := inertia.Props{
-			"flow":   map[string]any{"id": flow.ID(), "title": authpkg.FlowTitle(locale, flow.ID()), "action": p.pageURL(flow.Path()), "method": "post"},
+			"flow":   map[string]any{"id": flow.ID(), "title": authpkg.FlowTitle(locale, flow.ID()), "action": p.pageURL(path), "method": "post"},
 			"schema": flow.Schema(request), "links": links, "status": r.URL.Query().Get("status"),
 		}
 		return inertia.Render(flow.Component(), props)
@@ -51,7 +68,7 @@ func (p *Panel) authRoute(r *web.Request, path string) *web.Response {
 			data[key] = value
 		}
 		locale := p.currentLocale(r, p.user(r))
-		request := &authpkg.Request{Context: r.Context(), Web: r, FlowID: flow.ID(), IP: r.IP(), Locale: locale, Values: authValues(r)}
+		request := &authpkg.Request{Context: r.Context(), Web: r, FlowID: flow.ID(), IP: r.IP(), Locale: locale, Values: authValues(r, flowValues)}
 		out, err := flow.Submit(request, data)
 		if err != nil {
 			return web.Fail(err)
@@ -62,7 +79,7 @@ func (p *Panel) authRoute(r *web.Request, path string) *web.Response {
 				errors[field] = []string{message}
 			}
 			flashErrors(r, errors)
-			return backTo(r, p.pageURL(flow.Path()))
+			return backTo(r, p.pageURL(path))
 		}
 		if out.Status != "" && r.HasSession() {
 			inertia.Flash(r, "status", out.Status)
@@ -89,23 +106,30 @@ func (p *Panel) authRoute(r *web.Request, path string) *web.Response {
 }
 
 func (p *Panel) authFlow(path string) authpkg.Flow {
-	path = strings.Trim(path, "/")
 	for _, flow := range p.authConfig.Flows() {
-		if strings.Trim(flow.Path(), "/") == path {
+		if _, ok := matchPath(flow.Path(), path); ok {
 			return flow
+		}
+		if flow.ID() == "verify-email" {
+			if _, ok := matchPath("/verify-email/{id}/{hash}", path); ok {
+				return flow
+			}
 		}
 	}
 	return nil
 }
 
-func authValues(r *web.Request) map[string]string {
+func authValues(r *web.Request, pathValues map[string]string) map[string]string {
 	values := map[string]string{}
+	for key, value := range pathValues {
+		values[key] = value
+	}
 	for key, items := range r.URL.Query() {
-		if len(items) > 0 {
+		if _, routeValue := values[key]; !routeValue && len(items) > 0 {
 			values[key] = items[len(items)-1]
 		}
 	}
-	if token := r.PathValue("token"); token != "" {
+	if token := r.PathValue("token"); token != "" && values["token"] == "" {
 		values["token"] = token
 	}
 	return values

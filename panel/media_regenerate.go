@@ -79,7 +79,7 @@ func (p *Panel) regenerate(ctx context.Context, row mediapkg.Row, profiles []med
 	if img == nil {
 		return 0, nil
 	}
-	written, err := p.writeVariants(ctx, d, img, row.Path, wanted)
+	written, err := mediapkg.WriteVariants(ctx, d, img, row.Path, wanted, p.Uploads)
 	if err != nil {
 		return 0, err
 	}
@@ -100,12 +100,12 @@ func (p *Panel) regenerate(ctx context.Context, row mediapkg.Row, profiles []med
 	}
 	if err != nil {
 		// A file the row still names was overwritten in place; only new paths go.
-		kept := variantPaths(existing)
-		deleteFiles(ctx, d, slices.DeleteFunc(variantPaths(written), func(path string) bool { return slices.Contains(kept, path) }))
+		kept := mediapkg.VariantPaths(existing)
+		mediapkg.DeleteFiles(ctx, d, slices.DeleteFunc(mediapkg.VariantPaths(written), func(path string) bool { return slices.Contains(kept, path) }))
 
 		return 0, err
 	}
-	deleteFiles(ctx, d, stale)
+	mediapkg.DeleteFiles(ctx, d, stale)
 
 	return len(written), nil
 }

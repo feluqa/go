@@ -2,11 +2,13 @@ package panel_test
 
 import (
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
 	authpkg "go.feluqa.numerimondes.com/auth"
 	panelpkg "go.feluqa.numerimondes.com/panel"
+	"go.laravel.com/urls"
 	"go.laravel.com/web"
 	"go.laravel.com/webtest"
 )
@@ -23,6 +25,42 @@ func TestAuthConfigServesSchemaDrivenFlowComponent(t *testing.T) {
 		props.Equals("schema.options.children.0.name", "email")
 		props.Etc()
 	})
+}
+
+func TestPasswordResetFlowHasNamedTokenRoute(t *testing.T) {
+	p := (&panelpkg.Panel{Prefix: "/panel", AllowGuests: true}).Auth(authpkg.New())
+	client := install(t, p)
+	route, err := urls.Route(client.Context(), "password.reset", "token", "reset-token", "email", "person@example.test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasSuffix(route, "/panel/reset-password/reset-token?email=person%40example.test") {
+		t.Fatalf("password.reset URL = %q", route)
+	}
+	inertiaGet(client, route).AssertOK().AssertInertia("feluqa/auth/ResetPassword").AssertInertiaMatches(func(props *webtest.JSON) {
+		props.Equals("flow.action", "/panel/reset-password/reset-token")
+		props.Etc()
+	})
+}
+
+func TestEmailVerificationFlowRegistersSignedLinkRoute(t *testing.T) {
+	var userID, emailHash string
+	config := authpkg.New().UseAdapters(authpkg.Adapters{
+		VerifyEmail: func(r *web.Request) error {
+			userID = r.PathValue("id")
+			emailHash = r.PathValue("hash")
+			return nil
+		},
+	})
+	client := install(t, (&panelpkg.Panel{Prefix: "/panel", AllowGuests: true}).Auth(config))
+	route, err := urls.Route(client.Context(), "verification.verify", "id", "user-7", "hash", "email-digest")
+	if err != nil {
+		t.Fatal(err)
+	}
+	client.Get(route).AssertRedirect("/panel/")
+	if userID != "user-7" || emailHash != "email-digest" {
+		t.Fatalf("verification route params = %q, %q", userID, emailHash)
+	}
 }
 
 func TestForgotFlowUsesOneResponseForAccountStates(t *testing.T) {

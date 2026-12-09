@@ -362,6 +362,17 @@ func (p *Panel) routes(route *routing.Router) {
 			}
 			route.Get(p.pageURL(page.Path), p.dispatch).Name(name)
 		}
+		if p.authConfig != nil {
+			for _, flow := range p.authConfig.Flows() {
+				registered := route.Any(p.pageURL(flow.Path()), p.dispatch)
+				if flow.ID() == "reset-password" {
+					registered.Name("password.reset")
+				}
+				if flow.ID() == "verify-email" {
+					route.Get(p.pageURL("/verify-email/{id}/{hash}"), p.dispatch).Name("verification.verify")
+				}
+			}
+		}
 		route.Any(p.prefix()+"/{feluqaPath...}", p.dispatch)
 		if p.prefix() != "" && !p.hasHome() {
 			route.Any(p.prefix(), p.dispatch)

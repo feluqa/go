@@ -3,6 +3,8 @@ package auth
 import (
 	"context"
 	"errors"
+	"io"
+	"log/slog"
 	"strings"
 	"testing"
 	"time"
@@ -137,5 +139,35 @@ func TestOTPVerifierLimitsByIPAndTarget(t *testing.T) {
 		if limiter.keys[i] != key {
 			t.Errorf("limiter key %d = %q, want %q", i, limiter.keys[i], key)
 		}
+	}
+}
+
+func TestLogVerifierUsesTheSecureChallengePolicy(t *testing.T) {
+	ctx := context.Background()
+	now := time.Date(2026, 4, 1, 0, 0, 0, 0, time.UTC)
+	store := &MemoryChallengeStore{Now: func() time.Time { return now }}
+	verifier := &LogVerifier{
+		Logger:  slog.New(slog.NewTextHandler(io.Discard, nil)),
+		Secret:  []byte(strings.Repeat("l", 32)),
+		Store:   store,
+		Limiter: allowAll{},
+		Now:     func() time.Time { return now },
+	}
+	id, err := verifier.Start(ctx, "person@example.test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	challenge, err := store.Load(ctx, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if challenge.ExpiresAt.Sub(now) != ChallengeTTL {
+		t.Fatalf("LogVerifier TTL = %s", challenge.ExpiresAt.Sub(now))
+	}
+	for attempt := 0; attempt < ChallengeMaxAttempts; attempt++ {
+		err = verifier.Check(ctx, id, "invalid")
+	}
+	if !errors.Is(err, ErrChallengeAttempts) {
+		t.Fatalf("LogVerifier attempts = %v", err)
 	}
 }

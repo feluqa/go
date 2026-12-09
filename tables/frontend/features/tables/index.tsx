@@ -63,8 +63,8 @@ export function TableRenderer({ node, apiBase }: Props) {
   const pageCount = Math.max(1, Math.ceil(total / perPage))
   const currentSelection = rows.filter((row) => selected[rowKey(row)])
   const allSelected = rows.length > 0 && currentSelection.length === rows.length
-  const toggleAll = () => setSelected((previous) => {
-    const next = { ...previous }
+  const toggleAll = () => setSelected((currentSelection) => {
+    const next = { ...currentSelection }
     for (const row of rows) {
       if (allSelected) delete next[rowKey(row)]
       else next[rowKey(row)] = true
@@ -141,7 +141,7 @@ export function TableRenderer({ node, apiBase }: Props) {
       {!loading && rows.map((row) => {
         const id = rowKey(row)
         return <tr key={id} draggable={Boolean(options.reorder)} onDragStart={() => setDragged(id)} onDragOver={(event) => { if (options.reorder) event.preventDefault() }} onDrop={(event) => { event.preventDefault(); if (dragged) void moveRow(dragged, id) }} aria-busy={reordering || undefined}>
-          <td><input type="checkbox" aria-label={`Select row ${id}`} checked={Boolean(selected[id])} onChange={(event) => setSelected((previous) => ({ ...previous, [id]: event.target.checked }))} /></td>
+          <td><input type="checkbox" aria-label={`Select row ${id}`} checked={Boolean(selected[id])} onChange={(event) => setSelected((currentSelection) => ({ ...currentSelection, [id]: event.target.checked }))} /></td>
           {columns.map((column) => <td key={column.name}><span>{row[column.name] == null ? '' : String(row[column.name])}</span></td>)}
           {(options.rowActions ?? []).length > 0 && <td>{actions(options.rowActions, row)}</td>}
         </tr>

@@ -11,7 +11,6 @@
     "layer": 3,
     "since": "0.3.0",
     "dependsOn": [],
-    "frontendFeatures": [],
-    "title": "Model Context Protocol"
+    "name": "Model Context Protocol"
   }
 }

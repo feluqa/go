@@ -11,7 +11,6 @@
     "layer": 0,
     "since": "0.3.0",
     "dependsOn": [],
-    "frontendFeatures": [],
-    "title": "Agent Skills"
+    "name": "Agent Skills"
   }
 }

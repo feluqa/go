@@ -72,7 +72,7 @@ func runTable(st tableStep) (*tables.Page, error) {
 		return nil, err
 	}
 	page, perPage := st.pageWindow()
-	window := pageWindow(page, perPage)
+	window := tables.PageWindow(page, perPage)
 	window.Select = st.projectionTargets()
 	window.Records = st.table.typedRows()
 	rows, err := st.driver.Rows(st.ctx, query, window)

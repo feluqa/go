@@ -32,8 +32,6 @@
     "./runtime/*": "./src/runtime/*",
     "./ui": "./src/ui/index.ts",
     "./ui/*": "./src/ui/*",
-    "./pages/*": "./src/pages/*",
-    "./modules/*": "./dist/modules/*",
     "./packages/*/frontend/*": "./dist/packages/*/frontend/*",
     "./styles.css": "./src/ui/styles/index.css",
     "./vite": {

@@ -15,6 +15,7 @@ import (
 	"time"
 
 	formspkg "go.feluqa.numerimondes.com/forms"
+	mcppkg "go.feluqa.numerimondes.com/mcp"
 	filemime "go.feluqa.numerimondes.com/support/mime"
 	svg "go.feluqa.numerimondes.com/support/svg"
 	"go.laravel.com/storage"
@@ -117,7 +118,7 @@ func uploadFile(c *endpointCtx) (any, error) {
 	}
 	var stored StoredFile
 	if saver := field.SaveClosure(); saver != nil {
-		header, herr := memoryFileHeader(name, filemime.Sniff(data, claimed), data)
+		header, herr := mcppkg.MultipartFileHeader(name, filemime.Sniff(data, claimed), data)
 		if herr != nil {
 			return nil, herr
 		}

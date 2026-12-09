@@ -1,8 +1,8 @@
 package panel
 
 import (
-	"errors"
 	actionspkg "go.feluqa.numerimondes.com/actions"
+	mcppkg "go.feluqa.numerimondes.com/mcp"
 	"net/url"
 	"regexp"
 	"sort"
@@ -17,8 +17,6 @@ type mcpTool func(r *web.Request, args map[string]any) (any, error)
 func (p *Panel) mcpTools() map[string]mcpTool {
 	return map[string]mcpTool{"search": p.mcpSearch, "query": p.mcpQuery, "execute": p.mcpExecute}
 }
-
-func asAgent(err error, target **agentError) bool { return errors.As(err, target) }
 
 // mcpPages are the pages an agent may see: never public ones (login, reset).
 func (p *Panel) mcpPages() []*Page {
@@ -42,56 +40,24 @@ func (p *Panel) mcpPage(id string) (*Page, error) {
 	return nil, agentErr("Unknown page %q. Call search() to list pages.", id)
 }
 
-var mcpPathParam = regexp.MustCompile(`\{([^}/]+)\}`)
-
-func pageParams(page *Page) []string {
-	out := []string{}
-	for _, m := range mcpPathParam.FindAllStringSubmatch(page.Path, -1) {
-		out = append(out, m[1])
-	}
-
-	return out
-}
-
-// routeParams are the page's own params out of args; a missing one is an agent error.
-func routeParams(page *Page, args map[string]any) (map[string]string, error) {
-	names := pageParams(page)
-	out := map[string]string{}
-	for _, name := range names {
-		value, ok := scalarString(args[name])
-		if _, isBool := args[name].(bool); !ok || isBool || value == "" {
-			return nil, agentErr("Page %q needs params: %s.", page.Path, strings.Join(names, ", "))
-		}
-		out[name] = value
-	}
-
-	return out, nil
-}
-
 // mcpOpen resolves a page with its params behind its gate: the first step of every tool.
 func (p *Panel) mcpOpen(r *web.Request, id string, params any) (*endpointCtx, error) {
 	page, err := p.mcpPage(id)
 	if err != nil {
 		return nil, err
 	}
-	values, err := routeParams(page, bag(params))
+	values, err := mcppkg.RouteParams(page.Path, bag(params))
 	if err != nil {
 		return nil, err
 	}
 	at := r.WithContext(r.Context())
-	at.URL = &url.URL{Path: p.pageURL(fillPath(page.Path, values))}
+	at.URL = &url.URL{Path: p.pageURL(mcppkg.FillPath(page.Path, values))}
 	res, err := p.resolve(at, page, values)
 	if err != nil {
 		return nil, err
 	}
 
 	return &endpointCtx{panel: p, r: at, res: res}, nil
-}
-
-func fillPath(path string, params map[string]string) string {
-	return mcpPathParam.ReplaceAllStringFunc(path, func(m string) string {
-		return url.PathEscape(params[strings.Trim(m, "{}")])
-	})
 }
 
 func (p *Panel) mcpSearch(r *web.Request, args map[string]any) (any, error) {
@@ -124,7 +90,7 @@ func (p *Panel) mcpSearch(r *web.Request, args map[string]any) (any, error) {
 // mcpListed is a page in the bare listing: with params it is listed as is (its
 // gate runs when opened); a failing page is listed with an error.
 func (p *Panel) mcpListed(r *web.Request, page *Page) map[string]any {
-	if params := pageParams(page); len(params) > 0 {
+	if params := mcppkg.PageParams(page.Path); len(params) > 0 {
 		return map[string]any{"page": page.Path, "title": fallbackTo(page.Title, page.Path), "params": params}
 	}
 	c, err := p.mcpOpen(r, page.Path, nil)

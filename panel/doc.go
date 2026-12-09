@@ -71,8 +71,8 @@
 // A custom field kind is a Go builder ([InitField], [FieldBase]) plus a
 // frontend renderer registered in the app's Vite build. A package that brings
 // a panel feature implements [Package]; [Host] installs its ExtendPanel hook
-// before startup checks. A package that also implements [SkillsPackage] ships
-// agent skills. The set of client effects is closed: use a server redirect
+// before startup checks. A package may provide agent skills through
+// agents/skills.SourceProvider. The set of client effects is closed: use a server redirect
 // instead of adding an unregistered effect.
 //
 // A host changes a package's page without the package offering a slot for

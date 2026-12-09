@@ -211,6 +211,9 @@ func (v *OTPVerifier) limitTarget(ctx context.Context, operation, target string)
 
 func clientIP(ctx context.Context) string {
 	if r, ok := ctx.(*web.Request); ok && r.RemoteAddr != "" {
+		if ip := r.IP(); ip != "" {
+			return ip
+		}
 		if host, _, err := net.SplitHostPort(r.RemoteAddr); err == nil {
 			return host
 		}
@@ -264,71 +267,63 @@ func token(r io.Reader) (string, error) {
 
 // LogVerifier is a development-only verifier that writes codes to a logger.
 type LogVerifier struct {
-	Logger *slog.Logger
-	Random io.Reader
-	Now    func() time.Time
-	mu     sync.Mutex
-	codes  map[string]loggedCode
+	Logger  *slog.Logger
+	Secret  []byte
+	Store   ChallengeStore
+	Limiter RateLimiter
+	Random  io.Reader
+	Now     func() time.Time
+	mu      sync.Mutex
+	inner   *OTPVerifier
 }
-type loggedCode struct {
-	target, code string
-	expires      time.Time
+
+type logCodeSender struct{ logger *slog.Logger }
+
+func (s logCodeSender) Send(ctx context.Context, target, code string) error {
+	s.logger.WarnContext(ctx, "development verification code", "target", target, "code", code)
+	return nil
 }
 
 func (v *LogVerifier) Start(ctx context.Context, target string) (string, error) {
-	if err := ctx.Err(); err != nil {
-		return "", err
-	}
-	r := v.Random
-	if r == nil {
-		r = rand.Reader
-	}
-	n, err := rand.Int(r, big.NewInt(1_000_000))
+	verifier, err := v.verifier()
 	if err != nil {
 		return "", err
 	}
-	id, err := token(r)
+	return verifier.Start(ctx, target)
+}
+func (v *LogVerifier) Check(ctx context.Context, id, code string) error {
+	verifier, err := v.verifier()
 	if err != nil {
-		return "", err
+		return err
 	}
-	now := time.Now()
-	if v.Now != nil {
-		now = v.Now()
-	}
+	return verifier.Check(ctx, id, code)
+}
+
+func (v *LogVerifier) verifier() (*OTPVerifier, error) {
 	v.mu.Lock()
-	if v.codes == nil {
-		v.codes = map[string]loggedCode{}
+	defer v.mu.Unlock()
+	if v.inner != nil {
+		return v.inner, nil
 	}
-	v.codes[id] = loggedCode{target: target, code: fmt.Sprintf("%06d", n.Int64()), expires: now.Add(ChallengeTTL)}
-	entry := v.codes[id]
-	v.mu.Unlock()
+	if len(v.Secret) == 0 {
+		v.Secret = make([]byte, 32)
+		if _, err := io.ReadFull(rand.Reader, v.Secret); err != nil {
+			return nil, err
+		}
+	}
+	if len(v.Secret) < 32 {
+		return nil, errors.New("auth: LogVerifier secret must contain at least 32 bytes")
+	}
 	logger := v.Logger
 	if logger == nil {
 		logger = slog.Default()
 	}
-	logger.WarnContext(ctx, "development verification code", "target", target, "code", entry.code, "challenge", id)
-	return id, nil
-}
-func (v *LogVerifier) Check(ctx context.Context, id, code string) error {
-	if err := ctx.Err(); err != nil {
-		return err
+	store := v.Store
+	if store == nil {
+		store = &MemoryChallengeStore{Now: v.Now}
 	}
-	now := time.Now()
-	if v.Now != nil {
-		now = v.Now()
-	}
-	v.mu.Lock()
-	defer v.mu.Unlock()
-	c, ok := v.codes[id]
-	if !ok || !now.Before(c.expires) {
-		delete(v.codes, id)
-		return ErrChallengeNotFound
-	}
-	if subtle.ConstantTimeCompare([]byte(c.code), []byte(code)) != 1 {
-		return ErrInvalidCode
-	}
-	delete(v.codes, id)
-	return nil
+	v.inner = &OTPVerifier{Store: store, Sender: logCodeSender{logger: logger}, Limiter: v.Limiter, Secret: v.Secret, Random: v.Random, Now: v.Now}
+	return v.inner, nil
 }
 
 // MemoryChallengeStore is a concurrency-safe process-local store, suitable

@@ -11,8 +11,6 @@
     "layer": 4,
     "since": "0.3.0",
     "dependsOn": [],
-    "frontendFeatures": [],
-    "title": "Panel",
-    "frontend": "frontend"
+    "name": "Panel"
   }
 }
