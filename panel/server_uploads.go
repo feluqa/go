@@ -181,7 +181,7 @@ func (c *endpointCtx) storeUpload(file io.Reader, name, claimed string, size int
 		return StoredFile{}, unprocessable(ctx.Trans("media.errors.svg_invalid"))
 	}
 	if mime == "image/svg+xml" {
-		if data, err = c.panel.Uploads.sanitizeSVG(data); err != nil || !bytes.Contains(data, []byte("<svg")) {
+		if data, err = c.panel.Uploads.SanitizeSVGBytes(data); err != nil || !bytes.Contains(data, []byte("<svg")) {
 			return StoredFile{}, unprocessable(ctx.Trans("media.errors.svg_invalid"))
 		}
 	}

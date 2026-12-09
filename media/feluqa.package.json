@@ -1,0 +1,9 @@
+{
+  "id": "media",
+  "name": "Media",
+  "description": "Uploads, image conversion, and media library storage.",
+  "icon": "lucide:images",
+  "status": "beta",
+  "layer": 2,
+  "since": "0.3.0"
+}

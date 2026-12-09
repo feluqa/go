@@ -3,6 +3,7 @@ package panel
 import (
 	"fmt"
 	querydata "go.feluqa.numerimondes.com/data"
+	media "go.feluqa.numerimondes.com/media"
 	"go.feluqa.numerimondes.com/support"
 	"net/url"
 	"regexp"
@@ -279,7 +280,7 @@ type Panel struct {
 	Favicon         string
 
 	// Uploads limits the file and image fields' uploads.
-	Uploads Uploads
+	Uploads media.Uploads
 	// Media turns on the media library API under {prefix}/api/media (MediaLibraryPage,
 	// the media picker field).
 	Media *Media

@@ -1,4 +1,4 @@
-package panel
+package media
 
 import svgclean "go.feluqa.numerimondes.com/support/svg"
 
@@ -15,7 +15,7 @@ type Uploads struct {
 }
 
 // sanitizeSVG is the host's SVG cleaner, else the built-in one.
-func (u Uploads) sanitizeSVG(svg []byte) ([]byte, error) {
+func (u Uploads) SanitizeSVGBytes(svg []byte) ([]byte, error) {
 	if u.SanitizeSVG != nil {
 		return u.SanitizeSVG(svg)
 	}
