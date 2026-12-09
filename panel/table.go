@@ -2,6 +2,7 @@ package panel
 
 import (
 	"fmt"
+	actionspkg "go.feluqa.numerimondes.com/actions"
 	"go.feluqa.numerimondes.com/support"
 	"reflect"
 	"slices"
@@ -19,7 +20,7 @@ type TableQuery func(ctx *Ctx) (any, error)
 type TabQuery func(ctx *Ctx, query any) (any, error)
 
 // ReorderUsing replaces the default reorder write: the ids in their new order, the scoped query.
-type ReorderUsing func(ctx *ActionCtx, ids []any, query any) (*Effects, error)
+type ReorderUsing func(ctx *ActionCtx, ids []any, query any) (*actionspkg.Effects, error)
 
 // Tab is a predefined table tab: a named server-side query scope.
 type Tab struct {

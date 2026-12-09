@@ -2,6 +2,7 @@ package panel_test
 
 import (
 	"fmt"
+	actionspkg "go.feluqa.numerimondes.com/actions"
 	"net/http"
 	"strings"
 	"testing"
@@ -26,15 +27,15 @@ func (blog) ExtendPanel(p *panelpkg.Panel) error {
 			}
 
 			return s.Stack(append(sections,
-				s.Form("post", s.Text("title"), s.Text("slug")).OnSubmit(func(*panelpkg.ActionCtx, map[string]any) (panelpkg.Outcome, error) {
-					return panelpkg.NewEffects().Notify("saved"), nil
+				s.Form("post", s.Text("title"), s.Text("slug")).OnSubmit(func(*panelpkg.ActionCtx, map[string]any) (actionspkg.Outcome, error) {
+					return actionspkg.NewEffects().Notify("saved"), nil
 				}),
 				s.Tabs(s.Tab("Body").Name("body").Children(s.DisplayText("body text"))).Name("tabs"),
 			)...), nil
 		},
 		HeaderActions: func(s *panelpkg.S, _ *panelpkg.PageCtx) []panelpkg.Node {
-			return []panelpkg.Node{s.Action("archive").Label("Archive").Handle(func(*panelpkg.ActionCtx) (panelpkg.Outcome, error) {
-				return panelpkg.NewEffects().Notify("archived"), nil
+			return []panelpkg.Node{s.Action("archive").Label("Archive").Handle(func(*panelpkg.ActionCtx) (actionspkg.Outcome, error) {
+				return actionspkg.NewEffects().Notify("archived"), nil
 			})}
 		},
 	})
@@ -151,8 +152,8 @@ func TestOptionalSkipsANodeThePageLacks(t *testing.T) {
 func TestAHeaderActionTheHostAddsRuns(t *testing.T) {
 	panel := blogPanel()
 	edit(panel, func(s *panelpkg.S, _ *panelpkg.PageCtx, v *panelpkg.View) error {
-		v.Header().After("archive", s.Action("resend").Label("Resend").Handle(func(*panelpkg.ActionCtx) (panelpkg.Outcome, error) {
-			return panelpkg.NewEffects().Notify("resent"), nil
+		v.Header().After("archive", s.Action("resend").Label("Resend").Handle(func(*panelpkg.ActionCtx) (actionspkg.Outcome, error) {
+			return actionspkg.NewEffects().Notify("resent"), nil
 		}))
 
 		return nil
@@ -244,10 +245,10 @@ func typedBlogPanel(saved *blogInput) *panelpkg.Panel {
 		View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
 			return s.FormFor[blogInput]("post", s.Text("title"), s.Text("slug")).
 				Record(map[string]any{"title": "Hi", "slug": "hi"}).
-				OnSubmit(func(_ *panelpkg.ActionCtx, in blogInput) (panelpkg.Outcome, error) {
+				OnSubmit(func(_ *panelpkg.ActionCtx, in blogInput) (actionspkg.Outcome, error) {
 					*saved = in
 
-					return panelpkg.NewEffects().Notify("saved"), nil
+					return actionspkg.NewEffects().Notify("saved"), nil
 				}), nil
 		},
 	}}}

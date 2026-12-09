@@ -4,6 +4,7 @@ import (
 	"encoding"
 	"encoding/json"
 	"fmt"
+	actionspkg "go.feluqa.numerimondes.com/actions"
 	formspkg "go.feluqa.numerimondes.com/forms"
 	"reflect"
 	"slices"
@@ -57,10 +58,10 @@ func (f *FormBuilder) Record[R any](record R) *FormBuilder {
 
 // OnSubmit runs after validation with the validated input as F: a map for
 // untyped forms, else the form's input type (a value that does not fit answers
-// 422 on its field). The handler returns effects or a Redirect.
-func (f *FormBuilder) OnSubmit[F any](handler func(ctx *ActionCtx, in F) (Outcome, error)) *FormBuilder {
+// 422 on its field). The handler returns effects or a actionspkg.Redirect.
+func (f *FormBuilder) OnSubmit[F any](handler func(ctx *ActionCtx, in F) (actionspkg.Outcome, error)) *FormBuilder {
 	f.expectInput(reflect.TypeFor[F]())
-	f.submit = func(ctx *ActionCtx) (Outcome, error) {
+	f.submit = func(ctx *ActionCtx) (actionspkg.Outcome, error) {
 		in, err := decodeData[F](ctx.Ctx, ctx.Form)
 		if err != nil {
 			return nil, err

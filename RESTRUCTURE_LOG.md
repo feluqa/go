@@ -98,3 +98,4 @@
 - `Choice`, `ChoiceDisplay`, `Opt`, `EnumChoices`, `RecordOf`, and choice serialization moved to the new `forms` package. Panel and testkit callers import `forms` directly; `panel.Choice`/`panel.Opt` aliases were not retained. `EnumBadges` remains with the panel-owned badge DSL.
 - The Lexical rich-text state schema and its registered node kinds moved to `forms`; panel MCP handling now adapts errors and reads the same `forms.RichtextNodeTypes()` registry, with no duplicate node list.
 - The table export contract `ColumnExport` moved to `tables`; column builders now accept `tables.ColumnExport` directly.
+- `Outcome`, `Redirect`, `Effects`, and `NewEffects` moved to `actions`; the panel materializer consumes `actions.Effects.SchemaValue()` and handlers import the owning package directly.

@@ -2,6 +2,7 @@ package panel_test
 
 import (
 	"errors"
+	actionspkg "go.feluqa.numerimondes.com/actions"
 	"path/filepath"
 	"testing"
 
@@ -20,8 +21,8 @@ func TestAFailingAfterSubmitRollsBackTheFormsSave(t *testing.T) {
 	panel := &panelpkg.Panel{Prefix: "/panel", AllowGuests: true, Pages: []*panelpkg.Page{{
 		Path: "post", Name: "post",
 		View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
-			return s.Form("post", s.Text("title")).OnSubmit(func(actx *panelpkg.ActionCtx, in map[string]any) (panelpkg.Outcome, error) {
-				return panelpkg.NewEffects(), db.Table("posts").Insert(actx, db.Values{"title": in["title"]})
+			return s.Form("post", s.Text("title")).OnSubmit(func(actx *panelpkg.ActionCtx, in map[string]any) (actionspkg.Outcome, error) {
+				return actionspkg.NewEffects(), db.Table("posts").Insert(actx, db.Values{"title": in["title"]})
 			}), nil
 		},
 	}}}
@@ -58,10 +59,10 @@ func TestASaveThatCannotBeginItsTransactionDoesNotRun(t *testing.T) {
 	panel := &panelpkg.Panel{Prefix: "/panel", AllowGuests: true, Pages: []*panelpkg.Page{{
 		Path: "post", Name: "post",
 		View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
-			return s.Form("post", s.Text("title")).OnSubmit(func(*panelpkg.ActionCtx, map[string]any) (panelpkg.Outcome, error) {
+			return s.Form("post", s.Text("title")).OnSubmit(func(*panelpkg.ActionCtx, map[string]any) (actionspkg.Outcome, error) {
 				ran = true
 
-				return panelpkg.NewEffects(), nil
+				return actionspkg.NewEffects(), nil
 			}), nil
 		},
 	}}}

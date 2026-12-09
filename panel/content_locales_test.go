@@ -2,6 +2,7 @@ package panel_test
 
 import (
 	"errors"
+	actionspkg "go.feluqa.numerimondes.com/actions"
 	"strings"
 	"testing"
 
@@ -27,8 +28,8 @@ func TestContentLocalesAreReadPerRequest(t *testing.T) {
 			View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
 				return s.Form("post",
 					s.Text("title").Translatable().Required(),
-					s.Action("save").Handle(func(a *panelpkg.ActionCtx) (panelpkg.Outcome, error) {
-						return panelpkg.NewEffects().Notify(strings.Join(a.ContentLocales, ",") + "/" + a.DefaultContentLocale), nil
+					s.Action("save").Handle(func(a *panelpkg.ActionCtx) (actionspkg.Outcome, error) {
+						return actionspkg.NewEffects().Notify(strings.Join(a.ContentLocales, ",") + "/" + a.DefaultContentLocale), nil
 					}, panelpkg.NeedForm),
 				), nil
 			},

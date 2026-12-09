@@ -3,6 +3,7 @@ package panel
 import (
 	"context"
 	"fmt"
+	actionspkg "go.feluqa.numerimondes.com/actions"
 	"maps"
 	"reflect"
 	"slices"
@@ -155,8 +156,8 @@ func (f *FormEdit) wrapSubmit(before, after SubmitHook) {
 		return
 	}
 	submit := form.submit
-	form.submit = func(actx *ActionCtx) (Outcome, error) {
-		return inTransaction(actx, func(actx *ActionCtx) (Outcome, error) {
+	form.submit = func(actx *ActionCtx) (actionspkg.Outcome, error) {
+		return inTransaction(actx, func(actx *ActionCtx) (actionspkg.Outcome, error) {
 			if before != nil {
 				if err := before(actx, maps.Clone(actx.Form)); err != nil {
 					return nil, err
@@ -176,11 +177,11 @@ func (f *FormEdit) wrapSubmit(before, after SubmitHook) {
 // application with no database URL runs fn without one; with a database, a
 // transaction that cannot begin fails the submit, so fn never runs outside the
 // transaction it was promised.
-func inTransaction(actx *ActionCtx, fn func(*ActionCtx) (Outcome, error)) (Outcome, error) {
+func inTransaction(actx *ActionCtx, fn func(*ActionCtx) (actionspkg.Outcome, error)) (actionspkg.Outcome, error) {
 	if !hasApplication(actx) {
 		return fn(actx)
 	}
-	var out Outcome
+	var out actionspkg.Outcome
 	ran := false
 	err := db.Transaction(actx, func(tx context.Context) error {
 		ran = true

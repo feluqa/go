@@ -48,7 +48,7 @@
 // client's checks are only feedback. s.FormFor[F] binds a form to an input
 // struct: its fields are checked against F's JSON names when the page is
 // built, and OnSubmit receives the validated input as F. A handler returns an
-// [Outcome]: [*Effects] (notify, redirect, refresh a table …), a [Redirect],
+// actions.Outcome: an actions.Effects sequence or an actions.Redirect,
 // or nil. Rules only the host can check, such as unique and exists, come from
 // Panel.HostRules ([DatabaseHostRules] for a SQL database).
 //

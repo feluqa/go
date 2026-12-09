@@ -1,6 +1,7 @@
 package panel
 
 import (
+	actionspkg "go.feluqa.numerimondes.com/actions"
 	querydata "go.feluqa.numerimondes.com/data"
 	"net/http"
 	"regexp"
@@ -125,12 +126,12 @@ func (c *endpointCtx) submitFormOutcome(name string, body map[string]any) (*Form
 	if err != nil {
 		return nil, err
 	}
-	if redirect, ok := outcome.(Redirect); ok {
+	if redirect, ok := outcome.(actionspkg.Redirect); ok {
 		return &FormOutcome{Redirect: string(redirect)}, nil
 	}
-	effects, _ := outcome.(*Effects)
+	effects, _ := outcome.(*actionspkg.Effects)
 	if effects == nil {
-		effects = NewEffects()
+		effects = actionspkg.NewEffects()
 	}
 	wired, err := Materialize(c.ctx(), effects)
 	if err != nil {
@@ -168,12 +169,12 @@ func flashEffects(r *web.Request, effects any) {
 	}
 }
 
-func effectsBody(outcome Outcome, fallback *Effects) map[string]any {
-	if effects, ok := outcome.(*Effects); ok && effects != nil {
+func effectsBody(outcome actionspkg.Outcome, fallback *actionspkg.Effects) map[string]any {
+	if effects, ok := outcome.(*actionspkg.Effects); ok && effects != nil {
 		return map[string]any{"effects": effects}
 	}
-	if redirect, ok := outcome.(Redirect); ok {
-		return map[string]any{"effects": NewEffects().Redirect(string(redirect))}
+	if redirect, ok := outcome.(actionspkg.Redirect); ok {
+		return map[string]any{"effects": actionspkg.NewEffects().Redirect(string(redirect))}
 	}
 
 	return map[string]any{"effects": fallback}
@@ -209,7 +210,7 @@ func (c *endpointCtx) runActionWith(name string, payload map[string]any) (any, e
 		return nil, err
 	}
 
-	return effectsBody(outcome, NewEffects()), nil
+	return effectsBody(outcome, actionspkg.NewEffects()), nil
 }
 
 func (c *endpointCtx) actionCtx(name string, payload map[string]any) (*ActionCtx, error) {

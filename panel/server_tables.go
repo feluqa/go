@@ -2,6 +2,7 @@ package panel
 
 import (
 	"fmt"
+	actionspkg "go.feluqa.numerimondes.com/actions"
 	querydata "go.feluqa.numerimondes.com/data"
 	"net/http"
 	"net/url"
@@ -94,10 +95,10 @@ func saveCell(c *endpointCtx) (any, error) {
 		return nil, err
 	}
 
-	return effectsBody(effectsOrNil(effects), NewEffects().RefreshTable(table.Name())), nil
+	return effectsBody(effectsOrNil(effects), actionspkg.NewEffects().RefreshTable(table.Name())), nil
 }
 
-func effectsOrNil(e *Effects) Outcome {
+func effectsOrNil(e *actionspkg.Effects) actionspkg.Outcome {
 	if e == nil {
 		return nil
 	}
@@ -179,7 +180,7 @@ func reorder(c *endpointCtx) (any, error) {
 	if inScope != len(ids) || len(seen) != len(ids) || len(ids) != len(list) {
 		return nil, unprocessable("One or more ids are outside the table scope.")
 	}
-	fallback := NewEffects().RefreshTable(table.Name())
+	fallback := actionspkg.NewEffects().RefreshTable(table.Name())
 	if using := table.ReorderClosure(); using != nil {
 		effects, err := using(c.baseActionCtx(map[string]any{}), ids, query)
 		if err != nil {

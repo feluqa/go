@@ -4,13 +4,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	actionspkg "go.feluqa.numerimondes.com/actions"
 )
 
 // RecordFunc is the body of a record action: nil effects fall back to the action's default tail.
-type RecordFunc func(ctx *ActionCtx) (*Effects, error)
+type RecordFunc func(ctx *ActionCtx) (*actionspkg.Effects, error)
 
-func withTail(fn RecordFunc, tail func() *Effects) ActionHandler {
-	return func(ctx *ActionCtx) (Outcome, error) {
+func withTail(fn RecordFunc, tail func() *actionspkg.Effects) ActionHandler {
+	return func(ctx *ActionCtx) (actionspkg.Outcome, error) {
 		effects, err := fn(ctx)
 		if err != nil {
 			return nil, err
@@ -24,29 +25,29 @@ func withTail(fn RecordFunc, tail func() *Effects) ActionHandler {
 }
 
 // RecordAction is a single-row server action with a default "Done" notify and refresh.
-func (s *S) RecordAction(name string, using RecordFunc, tail ...func() *Effects) *ActionBuilder {
+func (s *S) RecordAction(name string, using RecordFunc, tail ...func() *actionspkg.Effects) *ActionBuilder {
 	return s.Action(name).Handle(withTail(using, s.tailOr(tail, "action.done")), NeedRow)
 }
 
 // BulkRecordAction is a bulk server action; an empty selection notifies and skips the closure.
-func (s *S) BulkRecordAction(name string, using RecordFunc, tail ...func() *Effects) *ActionBuilder {
+func (s *S) BulkRecordAction(name string, using RecordFunc, tail ...func() *actionspkg.Effects) *ActionBuilder {
 	wrapped := withTail(using, s.tailOr(tail, "action.done"))
 
-	return s.Action(name).Handle(func(ctx *ActionCtx) (Outcome, error) {
+	return s.Action(name).Handle(func(ctx *ActionCtx) (actionspkg.Outcome, error) {
 		if len(ctx.Selection) == 0 && !ctx.AllMatching {
-			return NewEffects().Notify(ctx.Trans("table.nothing_selected"), "warning"), nil
+			return actionspkg.NewEffects().Notify(ctx.Trans("table.nothing_selected"), "warning"), nil
 		}
 
 		return wrapped(ctx)
 	}, NeedSelection)
 }
 
-func (s *S) tailOr(tail []func() *Effects, key string) func() *Effects {
+func (s *S) tailOr(tail []func() *actionspkg.Effects, key string) func() *actionspkg.Effects {
 	if len(tail) > 0 && tail[0] != nil {
 		return tail[0]
 	}
 
-	return func() *Effects { return NewEffects().Notify(s.trans(key)).RefreshTable() }
+	return func() *actionspkg.Effects { return actionspkg.NewEffects().Notify(s.trans(key)).RefreshTable() }
 }
 
 // formWithActions appends the inner actions to a form as an actions row.
@@ -72,8 +73,8 @@ func (s *S) CreateAction(opts CreateOpts) *ActionBuilder {
 		record = map[string]any{}
 	}
 	opts.Form.Record(record)
-	tail := func() *Effects {
-		return NewEffects().Notify(s.trans("entity.create.success")).CloseModal().RefreshTable()
+	tail := func() *actionspkg.Effects {
+		return actionspkg.NewEffects().Notify(s.trans("entity.create.success")).CloseModal().RefreshTable()
 	}
 	store := s.Action(name+"Store").Label(s.trans("action.create")).Color("primary").
 		Handle(withTail(opts.Store, tail), NeedForm)
@@ -94,8 +95,8 @@ type EditOpts struct {
 // EditAction is edit-in-modal, preloaded per row by Load.
 func (s *S) EditAction(opts EditOpts) *ActionBuilder {
 	name := orDefault([]string{opts.Name}, "edit")
-	tail := func() *Effects {
-		return NewEffects().Notify(s.trans("entity.update.success")).CloseModal().RefreshTable()
+	tail := func() *actionspkg.Effects {
+		return actionspkg.NewEffects().Notify(s.trans("entity.update.success")).CloseModal().RefreshTable()
 	}
 	save := s.Action(orDefault([]string{opts.SaveName}, name+"Save")).Label(s.trans("action.save")).Color("primary").
 		Handle(withTail(opts.Save, tail), NeedRow, NeedForm)
@@ -123,7 +124,9 @@ func (s *S) ViewAction(opts ViewOpts) *ActionBuilder {
 
 // DeleteAction is a confirmed, danger-styled delete of the clicked row.
 func (s *S) DeleteAction(using RecordFunc, name ...string) *ActionBuilder {
-	tail := func() *Effects { return NewEffects().Notify(s.trans("delete.notify.success")).RefreshTable() }
+	tail := func() *actionspkg.Effects {
+		return actionspkg.NewEffects().Notify(s.trans("delete.notify.success")).RefreshTable()
+	}
 
 	return s.RecordAction(orDefault(name, "delete"), using, tail).
 		Label(s.trans("action.delete")).Color("danger").
@@ -132,7 +135,9 @@ func (s *S) DeleteAction(using RecordFunc, name ...string) *ActionBuilder {
 
 // BulkDeleteAction is a confirmed delete of the selection.
 func (s *S) BulkDeleteAction(using RecordFunc, name ...string) *ActionBuilder {
-	tail := func() *Effects { return NewEffects().Notify(s.trans("delete.notify.bulk_success")).RefreshTable() }
+	tail := func() *actionspkg.Effects {
+		return actionspkg.NewEffects().Notify(s.trans("delete.notify.bulk_success")).RefreshTable()
+	}
 
 	return s.BulkRecordAction(orDefault(name, "delete"), using, tail).
 		Label(s.trans("action.delete_selected")).Color("danger").
@@ -141,7 +146,9 @@ func (s *S) BulkDeleteAction(using RecordFunc, name ...string) *ActionBuilder {
 
 // ReplicateAction clones the clicked row; no auto-redirect.
 func (s *S) ReplicateAction(using RecordFunc, name ...string) *ActionBuilder {
-	tail := func() *Effects { return NewEffects().Notify(s.trans("replicate.notify.success")).RefreshTable() }
+	tail := func() *actionspkg.Effects {
+		return actionspkg.NewEffects().Notify(s.trans("replicate.notify.success")).RefreshTable()
+	}
 
 	return s.RecordAction(orDefault(name, "replicate"), using, tail).Label(s.trans("action.replicate"))
 }
@@ -212,7 +219,7 @@ type SoftDeleteDriver interface {
 }
 
 func keyOf(fn func(*Ctx, []any) error) RecordFunc {
-	return func(ctx *ActionCtx) (*Effects, error) {
+	return func(ctx *ActionCtx) (*actionspkg.Effects, error) {
 		key := ctx.Key()
 		if key == nil {
 			return nil, errors.New("panel: no row key")
@@ -223,34 +230,40 @@ func keyOf(fn func(*Ctx, []any) error) RecordFunc {
 }
 
 func selectionOf(fn func(*Ctx, []any) error) RecordFunc {
-	return func(ctx *ActionCtx) (*Effects, error) { return nil, fn(ctx.Ctx, ctx.Selection) }
+	return func(ctx *ActionCtx) (*actionspkg.Effects, error) { return nil, fn(ctx.Ctx, ctx.Selection) }
 }
 
 // RestoreAction restores a trashed row.
 func (s *S) RestoreAction(driver SoftDeleteDriver) *ActionBuilder {
-	tail := func() *Effects { return NewEffects().Notify(s.trans("restore.notify.success")).RefreshTable() }
+	tail := func() *actionspkg.Effects {
+		return actionspkg.NewEffects().Notify(s.trans("restore.notify.success")).RefreshTable()
+	}
 
 	return s.RecordAction("restore", keyOf(func(ctx *Ctx, keys []any) error { return driver.Restore(ctx, keys) }), tail).Label(s.trans("action.restore")).Color("gray")
 }
 
 // BulkRestoreAction restores the trashed selection.
 func (s *S) BulkRestoreAction(driver SoftDeleteDriver) *ActionBuilder {
-	tail := func() *Effects { return NewEffects().Notify(s.trans("restore.notify.bulk_success")).RefreshTable() }
+	tail := func() *actionspkg.Effects {
+		return actionspkg.NewEffects().Notify(s.trans("restore.notify.bulk_success")).RefreshTable()
+	}
 
 	return s.BulkRecordAction("restoreSelected", selectionOf(func(ctx *Ctx, keys []any) error { return driver.Restore(ctx, keys) }), tail).Label(s.trans("action.restore")).Color("gray")
 }
 
 // ForceDeleteAction permanently deletes a trashed row.
 func (s *S) ForceDeleteAction(driver SoftDeleteDriver) *ActionBuilder {
-	tail := func() *Effects { return NewEffects().Notify(s.trans("force_delete.notify.success")).RefreshTable() }
+	tail := func() *actionspkg.Effects {
+		return actionspkg.NewEffects().Notify(s.trans("force_delete.notify.success")).RefreshTable()
+	}
 
 	return s.confirmForce(s.RecordAction("forceDelete", keyOf(func(ctx *Ctx, keys []any) error { return driver.ForceDelete(ctx, keys) }), tail))
 }
 
 // BulkForceDeleteAction permanently deletes the trashed selection.
 func (s *S) BulkForceDeleteAction(driver SoftDeleteDriver) *ActionBuilder {
-	tail := func() *Effects {
-		return NewEffects().Notify(s.trans("force_delete.notify.bulk_success")).RefreshTable()
+	tail := func() *actionspkg.Effects {
+		return actionspkg.NewEffects().Notify(s.trans("force_delete.notify.bulk_success")).RefreshTable()
 	}
 
 	return s.confirmForce(s.BulkRecordAction("forceDeleteSelected", selectionOf(func(ctx *Ctx, keys []any) error { return driver.ForceDelete(ctx, keys) }), tail))

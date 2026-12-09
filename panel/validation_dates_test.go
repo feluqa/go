@@ -1,6 +1,7 @@
 package panel_test
 
 import (
+	actionspkg "go.feluqa.numerimondes.com/actions"
 	"testing"
 	"time"
 
@@ -9,7 +10,9 @@ import (
 )
 
 func datesPanel(fields func(s *panelpkg.S) []panelpkg.Node) *panelpkg.Panel {
-	handle := func(*panelpkg.ActionCtx) (panelpkg.Outcome, error) { return panelpkg.NewEffects().Notify("done"), nil }
+	handle := func(*panelpkg.ActionCtx) (actionspkg.Outcome, error) {
+		return actionspkg.NewEffects().Notify("done"), nil
+	}
 
 	return &panelpkg.Panel{Prefix: "/panel", AllowGuests: true, Pages: []*panelpkg.Page{{
 		Path: "event", Title: "Event",

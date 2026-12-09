@@ -2,6 +2,7 @@ package panel
 
 import (
 	"errors"
+	actionspkg "go.feluqa.numerimondes.com/actions"
 	"go.feluqa.numerimondes.com/support"
 	"net/url"
 	"strings"
@@ -97,7 +98,7 @@ func (p *Panel) loginPage(path string) *Page {
 				s.Text("email").Label("Email").Required().Rules("email", "max:255"),
 				s.Password("password").Label("Password").Required(),
 				s.ActionsRow(actions...),
-			).OnSubmit(func(ctx *ActionCtx, input loginInput) (Outcome, error) {
+			).OnSubmit(func(ctx *ActionCtx, input loginInput) (actionspkg.Outcome, error) {
 				key := "panel-login:" + strings.ToLower(strings.TrimSpace(input.Email)) + "|" + ctx.Request.IP()
 				limit := rate.PerMinute(5)
 				if _, err := rate.Check(ctx.Request, key, limit); err != nil {
@@ -117,7 +118,7 @@ func (p *Panel) loginPage(path string) *Page {
 				if err := rate.Clear(ctx.Request, key); err != nil {
 					return nil, err
 				}
-				return Redirect(p.prefix() + "/"), nil
+				return actionspkg.Redirect(p.prefix() + "/"), nil
 			}), nil
 		},
 	}
@@ -137,7 +138,7 @@ func (p *Panel) registrationPage() *Page {
 					s.Action("submit").Label("Create account").Color(support.ColorPrimary).Submit(),
 					s.Action("login").Label("Sign in instead").URL(p.LoginPath).Link(),
 				),
-			).OnSubmit(func(ctx *ActionCtx, input registrationForm) (Outcome, error) {
+			).OnSubmit(func(ctx *ActionCtx, input registrationForm) (actionspkg.Outcome, error) {
 				if input.Password != input.PasswordConfirmation {
 					return nil, Invalid(ValidationErrors{"password_confirmation": {"The passwords do not match."}})
 				}
@@ -162,7 +163,7 @@ func (p *Panel) registrationPage() *Page {
 				if err := auth.Attempt(ctx.Request, input.Email, input.Password, false); err != nil {
 					return nil, err
 				}
-				return Redirect(p.prefix() + "/"), nil
+				return actionspkg.Redirect(p.prefix() + "/"), nil
 			}), nil
 		},
 	}
@@ -175,11 +176,11 @@ func (p *Panel) forgotPasswordPage() *Page {
 			return s.FormFor[forgotPasswordInput]("forgot-password",
 				s.Text("email").Label("Email").Required().Rules("email", "max:255"),
 				s.ActionsRow(s.Action("send").Label("Send reset link").Color(support.ColorPrimary).Submit()),
-			).OnSubmit(func(ctx *ActionCtx, input forgotPasswordInput) (Outcome, error) {
+			).OnSubmit(func(ctx *ActionCtx, input forgotPasswordInput) (actionspkg.Outcome, error) {
 				if err := p.PasswordReset.Send(ctx.Request, strings.ToLower(strings.TrimSpace(input.Email))); err != nil {
 					return nil, err
 				}
-				return NewEffects().Notify("If the address exists, a reset link has been sent."), nil
+				return actionspkg.NewEffects().Notify("If the address exists, a reset link has been sent."), nil
 			}), nil
 		},
 	}
@@ -196,14 +197,14 @@ func (p *Panel) resetPasswordPage() *Page {
 				s.Password("password").Label("New password").Required().Rules("min:12"),
 				s.Password("password_confirmation").Label("Confirm password").Required(),
 				s.ActionsRow(s.Action("reset").Label("Reset password").Color(support.ColorPrimary).Submit()),
-			).Record(resetPasswordInput{Email: page.Request.URL.Query().Get("email")}).OnSubmit(func(ctx *ActionCtx, input resetPasswordInput) (Outcome, error) {
+			).Record(resetPasswordInput{Email: page.Request.URL.Query().Get("email")}).OnSubmit(func(ctx *ActionCtx, input resetPasswordInput) (actionspkg.Outcome, error) {
 				if input.Password != input.PasswordConfirmation {
 					return nil, Invalid(ValidationErrors{"password_confirmation": {"The passwords do not match."}})
 				}
 				if err := p.PasswordReset.Reset(ctx.Request, strings.ToLower(strings.TrimSpace(input.Email)), token, input.Password); err != nil {
 					return nil, err
 				}
-				return Redirect(p.LoginPath), nil
+				return actionspkg.Redirect(p.LoginPath), nil
 			}), nil
 		},
 	}

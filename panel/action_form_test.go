@@ -1,6 +1,7 @@
 package panel_test
 
 import (
+	actionspkg "go.feluqa.numerimondes.com/actions"
 	"testing"
 
 	panelpkg "go.feluqa.numerimondes.com/panel"
@@ -11,10 +12,10 @@ import (
 // its declared keys; WithoutValidation stops the rules blocking.
 func TestAFormActionValidatesItsEnclosingForm(t *testing.T) {
 	var got map[string]any
-	handle := func(ctx *panelpkg.ActionCtx) (panelpkg.Outcome, error) {
+	handle := func(ctx *panelpkg.ActionCtx) (actionspkg.Outcome, error) {
 		got = ctx.Form
 
-		return panelpkg.NewEffects().Notify("done"), nil
+		return actionspkg.NewEffects().Notify("done"), nil
 	}
 	panel := &panelpkg.Panel{Prefix: "/panel", AllowGuests: true, Pages: []*panelpkg.Page{{
 		Path: "post", Title: "Post",

@@ -1,6 +1,7 @@
 package panel
 
 import (
+	actionspkg "go.feluqa.numerimondes.com/actions"
 	querydata "go.feluqa.numerimondes.com/data"
 	"strconv"
 
@@ -29,7 +30,7 @@ func (c *endpointCtx) applyEmbed(payload map[string]any) (any, error) {
 		return nil, invalid(errs)
 	}
 
-	return map[string]any{"effects": NewEffects(), "data": data}, nil
+	return map[string]any{"effects": actionspkg.NewEffects(), "data": data}, nil
 }
 
 // validateEmbed is one embed's data against its own fields, uploads held to what

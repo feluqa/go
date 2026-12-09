@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	actionspkg "go.feluqa.numerimondes.com/actions"
 
 	panelpkg "go.feluqa.numerimondes.com/panel"
 	"go.feluqa.numerimondes.com/schemas"
@@ -25,8 +26,8 @@ func Example() {
 				return s.Form("contact",
 					s.Text("email").Label("Email").Required().Rules("email"),
 					s.Textarea("message").Label("Message").Required().Rules("max:2000"),
-				).OnSubmit(func(ctx *panelpkg.ActionCtx, in map[string]any) (panelpkg.Outcome, error) {
-					return panelpkg.NewEffects().Notify("Sent."), nil
+				).OnSubmit(func(ctx *panelpkg.ActionCtx, in map[string]any) (actionspkg.Outcome, error) {
+					return actionspkg.NewEffects().Notify("Sent."), nil
 				}), nil
 			},
 		}},
@@ -49,9 +50,9 @@ func ExampleS_FormFor() {
 	form := s.FormFor[PostInput]("post",
 		s.Text("title").Label("Title").Required().Rules("max:120"),
 		s.Boolean("published").Label("Published"),
-	).OnSubmit(func(ctx *panelpkg.ActionCtx, in PostInput) (panelpkg.Outcome, error) {
+	).OnSubmit(func(ctx *panelpkg.ActionCtx, in PostInput) (actionspkg.Outcome, error) {
 		// in is validated: save it, then tell the client what to do.
-		return panelpkg.NewEffects().Notify("Saved.").Redirect("/panel/posts"), nil
+		return actionspkg.NewEffects().Notify("Saved.").Redirect("/panel/posts"), nil
 	})
 
 	fmt.Println(form != nil)
@@ -77,9 +78,9 @@ func ExampleIf() {
 	// [required_if:kind,business]
 }
 
-// Effects run on the client in call order after a handler returns them.
+// actionspkg.Effects run on the client in call order after a handler returns them.
 func ExampleNewEffects() {
-	effects := panelpkg.NewEffects().Notify("Post deleted.").RefreshTable()
+	effects := actionspkg.NewEffects().Notify("Post deleted.").RefreshTable()
 
 	out, _ := json.Marshal(effects.List())
 	fmt.Println(string(out))

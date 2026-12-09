@@ -2,6 +2,7 @@ package panel
 
 import (
 	"fmt"
+	actionspkg "go.feluqa.numerimondes.com/actions"
 	formspkg "go.feluqa.numerimondes.com/forms"
 	"reflect"
 	"strconv"
@@ -22,8 +23,8 @@ type RowFunc func(row Row) any
 // SortUsing is full control over ORDER BY: (query, "asc"|"desc") → query.
 type SortUsing func(ctx *Ctx, query any, direction string) (any, error)
 
-// SaveCell saves an inline edit; nil Effects means the default refreshTable.
-type SaveCell func(ctx *ActionCtx, row Row, value any) (*Effects, error)
+// SaveCell saves an inline edit; nil actionspkg.Effects means the default refreshTable.
+type SaveCell func(ctx *ActionCtx, row Row, value any) (*actionspkg.Effects, error)
 
 // Column is one table column: kind sugar sets the kind and its format metadata;
 // values are formatted server-side when rows are projected.
@@ -521,10 +522,10 @@ func (c *Column) Rules(rules ...string) *Column {
 // table. row is the Row or, on a TableFor table, the model record loaded
 // inside the table's scope; value is the validated cell value as V (a value
 // that does not fit V answers 422 on the column).
-func (c *Column) OnSave[T, V any](fn func(ctx *ActionCtx, row T, value V) (*Effects, error)) *Column {
+func (c *Column) OnSave[T, V any](fn func(ctx *ActionCtx, row T, value V) (*actionspkg.Effects, error)) *Column {
 	c.typedOn(typedOn[T](), false)
 	name := c.name
-	c.onSave = func(ctx *ActionCtx, row Row, value any) (*Effects, error) {
+	c.onSave = func(ctx *ActionCtx, row Row, value any) (*actionspkg.Effects, error) {
 		typed, err := decodeAs[V](ctx.Ctx, value, name)
 		if err != nil {
 			return nil, err

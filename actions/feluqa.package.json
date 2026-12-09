@@ -1,0 +1,9 @@
+{
+  "id": "actions",
+  "name": "Actions",
+  "description": "Server action outcomes, handlers and client effects.",
+  "icon": "lucide:zap",
+  "status": "beta",
+  "layer": 2,
+  "since": "0.3.0"
+}

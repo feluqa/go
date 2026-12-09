@@ -1,6 +1,7 @@
 package panel
 
 import (
+	actionspkg "go.feluqa.numerimondes.com/actions"
 	formspkg "go.feluqa.numerimondes.com/forms"
 	"reflect"
 
@@ -38,11 +39,11 @@ func (a *ActionBuilder) checkRecord[T any](ctx *ActionCtx, record T) error {
 
 // RowAction is a row action on a TableFor[T] table: fn gets the clicked
 // record, loaded inside the table's scope. Nil effects notify and refresh.
-func (s *S) RowAction[T any](name string, fn func(ctx *ActionCtx, record T) (*Effects, error)) *ActionBuilder {
+func (s *S) RowAction[T any](name string, fn func(ctx *ActionCtx, record T) (*actionspkg.Effects, error)) *ActionBuilder {
 	a := s.Action(name)
 	tail := s.tailOr(nil, "action.done")
 
-	return a.Handle(func(ctx *ActionCtx) (Outcome, error) {
+	return a.Handle(func(ctx *ActionCtx) (actionspkg.Outcome, error) {
 		record, err := rowRecord[T](s, ctx, a)
 		if err != nil {
 			return nil, err
@@ -59,13 +60,13 @@ func (s *S) RowAction[T any](name string, fn func(ctx *ActionCtx, record T) (*Ef
 // BulkAction is a bulk action on a TableFor[T] table: fn gets the selection
 // as the table's scoped model query, the checked keys or, when the user picked
 // every matching row, the table's tab, search and filters.
-func (s *S) BulkAction[T any](name string, fn func(ctx *ActionCtx, records *model.Builder[T]) (*Effects, error)) *ActionBuilder {
+func (s *S) BulkAction[T any](name string, fn func(ctx *ActionCtx, records *model.Builder[T]) (*actionspkg.Effects, error)) *ActionBuilder {
 	a := s.Action(name)
 	tail := s.tailOr(nil, "action.done")
 
-	return a.Handle(func(ctx *ActionCtx) (Outcome, error) {
+	return a.Handle(func(ctx *ActionCtx) (actionspkg.Outcome, error) {
 		if len(ctx.Selection) == 0 && !ctx.AllMatching {
-			return NewEffects().Notify(ctx.Trans("table.nothing_selected"), "warning"), nil
+			return actionspkg.NewEffects().Notify(ctx.Trans("table.nothing_selected"), "warning"), nil
 		}
 		records, err := bulkRecords[T](s, ctx, a)
 		if err != nil {
@@ -161,7 +162,7 @@ func bulkRecords[T any](s *S, ctx *ActionCtx, owner *ActionBuilder) (*model.Buil
 type EditFor[T, F any] struct {
 	Form                  *FormBuilder
 	Fill                  func(record T) F
-	Save                  func(ctx *ActionCtx, record T, in F) (*Effects, error)
+	Save                  func(ctx *ActionCtx, record T, in F) (*actionspkg.Effects, error)
 	Name, Title, SaveName string
 }
 
@@ -181,7 +182,7 @@ func (s *S) EditActionFor[T, F any](opts EditFor[T, F]) *ActionBuilder {
 
 		return formspkg.RecordOf(opts.Fill(record))
 	}
-	save := func(ctx *ActionCtx) (*Effects, error) {
+	save := func(ctx *ActionCtx) (*actionspkg.Effects, error) {
 		record, err := rowRecord[T](s, ctx, edit)
 		if err != nil {
 			return nil, err
@@ -228,7 +229,7 @@ func (s *S) ViewActionFor[T any](opts ViewFor[T]) *ActionBuilder {
 // CreateFor configures CreateActionFor: Store gets the typed input.
 type CreateFor[F any] struct {
 	Form          *FormBuilder
-	Store         func(ctx *ActionCtx, in F) (*Effects, error)
+	Store         func(ctx *ActionCtx, in F) (*actionspkg.Effects, error)
 	DefaultRecord map[string]any
 	Name, Title   string
 }
@@ -236,7 +237,7 @@ type CreateFor[F any] struct {
 // CreateActionFor is CreateAction with typed input.
 func (s *S) CreateActionFor[F any](opts CreateFor[F]) *ActionBuilder {
 	opts.Form.expectInput(reflect.TypeFor[F]())
-	store := func(ctx *ActionCtx) (*Effects, error) {
+	store := func(ctx *ActionCtx) (*actionspkg.Effects, error) {
 		in, err := decodeData[F](ctx.Ctx, ctx.Form)
 		if err != nil {
 			return nil, err

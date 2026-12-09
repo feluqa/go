@@ -2,6 +2,7 @@ package panel_test
 
 import (
 	"encoding/json"
+	actionspkg "go.feluqa.numerimondes.com/actions"
 	formspkg "go.feluqa.numerimondes.com/forms"
 	"os"
 	"path/filepath"
@@ -96,9 +97,9 @@ func kitchenSink(s *panelpkg.S) any {
 
 func noRows(*panelpkg.Ctx, map[string]any) ([]map[string]any, error) { return nil, nil }
 
-func noEffects(*panelpkg.ActionCtx) (panelpkg.Outcome, error) { return panelpkg.NewEffects(), nil }
+func noEffects(*panelpkg.ActionCtx) (actionspkg.Outcome, error) { return actionspkg.NewEffects(), nil }
 
-func noSave(*panelpkg.ActionCtx, panelpkg.Row, any) (*panelpkg.Effects, error) { return nil, nil }
+func noSave(*panelpkg.ActionCtx, panelpkg.Row, any) (*actionspkg.Effects, error) { return nil, nil }
 
 func lexicalHello() map[string]any {
 	text := map[string]any{"detail": 0, "format": 0, "mode": "normal", "style": "", "text": "Hello", "type": "text", "version": 1}
@@ -193,7 +194,7 @@ func postForm(s *panelpkg.S) *panelpkg.FormBuilder {
 			s.Action("save").Label("Save").Color("primary").Keybinding("mod+s").Submit(),
 			s.Action("cancel").Label("Cancel").URL("/panel/posts"),
 		),
-	).Record(map[string]any{"title": "Hello"}).OnSubmit(func(ctx *panelpkg.ActionCtx, _ map[string]any) (panelpkg.Outcome, error) { return noEffects(ctx) })
+	).Record(map[string]any{"title": "Hello"}).OnSubmit(func(ctx *panelpkg.ActionCtx, _ map[string]any) (actionspkg.Outcome, error) { return noEffects(ctx) })
 }
 
 func postsTable(s *panelpkg.S) *panelpkg.TableBuilder {
@@ -212,8 +213,8 @@ func postsTable(s *panelpkg.S) *panelpkg.TableBuilder {
 		),
 		panelpkg.Col("status").Badge(panelpkg.Badges{"in_progress": {Label: "In progress", Color: "warning"}}),
 		panelpkg.Col("published").Label("Published").Toggle().
-			OnSave(func(*panelpkg.ActionCtx, panelpkg.Row, any) (*panelpkg.Effects, error) {
-				return panelpkg.NewEffects().RefreshTable("posts"), nil
+			OnSave(func(*panelpkg.ActionCtx, panelpkg.Row, any) (*actionspkg.Effects, error) {
+				return actionspkg.NewEffects().RefreshTable("posts"), nil
 			}),
 		panelpkg.Col("title_edit").Label("Title (editable)").TextInput().Rules("required|max:200").OnSave(noSave),
 		panelpkg.Col("status_edit").Label("Status (editable)").SelectColumn().Options(statusOptions...).
@@ -276,17 +277,17 @@ func modalActions(s *panelpkg.S) []*panelpkg.ActionBuilder {
 			Load: func(*panelpkg.ActionCtx) (map[string]any, error) {
 				return map[string]any{"title": "Hello", "published": true}, nil
 			},
-			Save:  func(*panelpkg.ActionCtx) (*panelpkg.Effects, error) { return panelpkg.NewEffects(), nil },
+			Save:  func(*panelpkg.ActionCtx) (*actionspkg.Effects, error) { return actionspkg.NewEffects(), nil },
 			Title: "Edit post",
 		}),
 		s.Action("validate").Label("Validate").Modal("Validate", s.Stack(
-			s.Action("runValidation").Label("Check").Color("primary").Handle(func(*panelpkg.ActionCtx) (panelpkg.Outcome, error) {
-				return panelpkg.NewEffects().HaltModal("Title is required."), nil
+			s.Action("runValidation").Label("Check").Color("primary").Handle(func(*panelpkg.ActionCtx) (actionspkg.Outcome, error) {
+				return actionspkg.NewEffects().HaltModal("Title is required."), nil
 			}, panelpkg.NeedForm),
 		)),
 		s.CreateAction(panelpkg.CreateOpts{
 			Form:          s.Form("createPost", s.Text("title").Label("Title").Required()),
-			Store:         func(*panelpkg.ActionCtx) (*panelpkg.Effects, error) { return panelpkg.NewEffects(), nil },
+			Store:         func(*panelpkg.ActionCtx) (*actionspkg.Effects, error) { return actionspkg.NewEffects(), nil },
 			DefaultRecord: map[string]any{"title": ""},
 		}),
 		s.ViewAction(panelpkg.ViewOpts{

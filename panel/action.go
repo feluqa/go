@@ -3,6 +3,7 @@ package panel
 import (
 	"errors"
 	"fmt"
+	actionspkg "go.feluqa.numerimondes.com/actions"
 	"go.feluqa.numerimondes.com/support"
 	"slices"
 
@@ -25,18 +26,8 @@ const (
 	NeedSelection Need = "selection"
 )
 
-// Outcome is what a handler returns: *Effects, a Redirect, or nil for the default.
-type Outcome interface {
-	outcome()
-}
-
-// Redirect sends the browser to a URL after a form submit (an Inertia location visit).
-type Redirect string
-
-func (Redirect) outcome() {}
-
 // ActionHandler runs a server action or a form submit.
-type ActionHandler func(ctx *ActionCtx) (Outcome, error)
+type ActionHandler func(ctx *ActionCtx) (actionspkg.Outcome, error)
 
 // ModalQuery loads a modal's data when it opens.
 type ModalQuery func(ctx *ActionCtx) (map[string]any, error)
@@ -419,79 +410,9 @@ func consumesForm(spec map[string]any) bool {
 	return spec["type"] == "server" && slices.Contains(needs, NeedForm)
 }
 
-// Effects are what the client runs after an action, in call order. The set is closed.
-type Effects struct {
-	list []map[string]any
-}
-
-func (*Effects) outcome() {}
-
-// NewEffects starts an empty effect list.
-func NewEffects() *Effects { return &Effects{list: []map[string]any{}} }
-
-func (e *Effects) push(effect map[string]any) *Effects {
-	e.list = append(e.list, effect)
-
-	return e
-}
-
-// Notify is a toast; only "error" and "warning" style differently (default "success").
-func (e *Effects) Notify(message string, level ...string) *Effects {
-	return e.push(map[string]any{"kind": "notify", "message": message, "level": orDefault(level, "success")})
-}
-
-// Redirect is a client-side navigation through the router.
-func (e *Effects) Redirect(href string) *Effects {
-	return e.push(map[string]any{"kind": "redirect", "href": href})
-}
-
-// RefreshTable refetches the named table; without a name, the enclosing or every table.
-func (e *Effects) RefreshTable(table ...string) *Effects {
-	effect := map[string]any{"kind": "refreshTable"}
-	if len(table) > 0 && table[0] != "" {
-		effect["table"] = table[0]
-	}
-
-	return e.push(effect)
-}
-
-// ResetForm resets the nearest enclosing form, or a named one.
-func (e *Effects) ResetForm(form ...string) *Effects {
-	effect := map[string]any{"kind": "resetForm"}
-	if len(form) > 0 && form[0] != "" {
-		effect["form"] = form[0]
-	}
-
-	return e.push(effect)
-}
-
-// CloseModal closes the modal the action ran in.
-func (e *Effects) CloseModal() *Effects { return e.push(map[string]any{"kind": "closeModal"}) }
-
-// SetFormData replaces keys in the nearest enclosing form, leaving it dirty.
-func (e *Effects) SetFormData(data map[string]any) *Effects {
-	return e.push(map[string]any{"kind": "setFormData", "data": data})
-}
-
-// HaltModal shows a message inside the still-open modal (default level "error").
-func (e *Effects) HaltModal(message string, level ...string) *Effects {
-	return e.push(map[string]any{"kind": "haltModal", "message": message, "level": orDefault(level, "error")})
-}
-
-// CopyToClipboard writes text to the clipboard and toasts.
-func (e *Effects) CopyToClipboard(text string) *Effects {
-	return e.push(map[string]any{"kind": "copyToClipboard", "text": text})
-}
-
-// List is the effects in call order.
-func (e *Effects) List() []map[string]any { return e.list }
-
-// Wire implements Node.
-func (e *Effects) Wire(ctx *Ctx) (any, error) { return materialize(ctx, e.list) }
-
 // CloseButton is a server round-trip that only closes the modal.
 func (s *S) CloseButton(name, label string) *ActionBuilder {
-	return s.Action(name).Label(label).Handle(func(*ActionCtx) (Outcome, error) {
-		return NewEffects().CloseModal(), nil
+	return s.Action(name).Label(label).Handle(func(*ActionCtx) (actionspkg.Outcome, error) {
+		return actionspkg.NewEffects().CloseModal(), nil
 	})
 }

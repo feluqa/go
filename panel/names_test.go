@@ -1,11 +1,12 @@
 package panel
 
 import (
+	actionspkg "go.feluqa.numerimondes.com/actions"
 	"strings"
 	"testing"
 )
 
-func noop(*ActionCtx) (*Effects, error) { return NewEffects(), nil }
+func noop(*ActionCtx) (*actionspkg.Effects, error) { return actionspkg.NewEffects(), nil }
 
 // mustPanic runs fn and returns its panic message.
 func mustPanic(t *testing.T, fn func()) string {
@@ -40,8 +41,8 @@ func TestTwoTablesWithDeleteActionOnOnePagePanic(t *testing.T) {
 func TestDistinctDeleteNamesResolveToTheirOwnTable(t *testing.T) {
 	s := NewS(nil)
 	var hit string
-	posts := s.DeleteAction(func(*ActionCtx) (*Effects, error) { hit = "posts"; return nil, nil })
-	users := s.DeleteAction(func(*ActionCtx) (*Effects, error) { hit = "users"; return nil, nil }, "delete-user")
+	posts := s.DeleteAction(func(*ActionCtx) (*actionspkg.Effects, error) { hit = "posts"; return nil, nil })
+	users := s.DeleteAction(func(*ActionCtx) (*actionspkg.Effects, error) { hit = "users"; return nil, nil }, "delete-user")
 	s.Table("posts").RowActions(posts)
 	s.Table("users").RowActions(users)
 	s.checkNames(s.Ctx())
@@ -86,8 +87,8 @@ func TestClientOnlyActionsMayShareAName(t *testing.T) {
 func TestAnExcludedRegistrationNeitherClashesNorShadows(t *testing.T) {
 	s := NewS(nil)
 	var hit string
-	s.Action("publish").Handle(func(*ActionCtx) (Outcome, error) { hit = "draft"; return nil, nil })
-	s.Action("publish").When(false).Handle(func(*ActionCtx) (Outcome, error) { hit = "published"; return nil, nil })
+	s.Action("publish").Handle(func(*ActionCtx) (actionspkg.Outcome, error) { hit = "draft"; return nil, nil })
+	s.Action("publish").When(false).Handle(func(*ActionCtx) (actionspkg.Outcome, error) { hit = "published"; return nil, nil })
 	s.checkNames(s.Ctx())
 
 	action, ok := s.ReachableAction(s.Ctx(), "publish")

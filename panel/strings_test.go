@@ -1,6 +1,7 @@
 package panel_test
 
 import (
+	actionspkg "go.feluqa.numerimondes.com/actions"
 	formspkg "go.feluqa.numerimondes.com/forms"
 	"strings"
 	"testing"
@@ -47,9 +48,9 @@ func stringsPanel() *panelpkg.Panel {
 						s.Text("note").Label("A plain label").Placeholder("post.placeholder"),
 					).Title("post.main"),
 					s.Tabs(s.Tab("post.tab").Children(s.ActionsRow(
-						s.Action("publish").Label("post.publish").Confirm("post.confirm").Handle(func(*panelpkg.ActionCtx) (panelpkg.Outcome, error) { return nil, nil }),
+						s.Action("publish").Label("post.publish").Confirm("post.confirm").Handle(func(*panelpkg.ActionCtx) (actionspkg.Outcome, error) { return nil, nil }),
 					))),
-				).Record(map[string]any{"title": "post.title", "note": "post.help"}).OnSubmit(func(*panelpkg.ActionCtx, map[string]any) (panelpkg.Outcome, error) { return nil, nil })
+				).Record(map[string]any{"title": "post.title", "note": "post.help"}).OnSubmit(func(*panelpkg.ActionCtx, map[string]any) (actionspkg.Outcome, error) { return nil, nil })
 
 				return form, nil
 			},

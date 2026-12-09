@@ -1,6 +1,7 @@
 package panel_test
 
 import (
+	actionspkg "go.feluqa.numerimondes.com/actions"
 	formspkg "go.feluqa.numerimondes.com/forms"
 	"slices"
 	"testing"
@@ -25,8 +26,8 @@ func TestReplaceRulesChangesWhatTheFormValidates(t *testing.T) {
 			return s.Form("client",
 				s.Select("kind").Options(formspkg.Opt("person", "Person"), formspkg.Opt("company", "Company")),
 				name,
-				s.Action("save").Handle(func(*panelpkg.ActionCtx) (panelpkg.Outcome, error) {
-					return panelpkg.NewEffects().Notify("saved"), nil
+				s.Action("save").Handle(func(*panelpkg.ActionCtx) (actionspkg.Outcome, error) {
+					return actionspkg.NewEffects().Notify("saved"), nil
 				}, panelpkg.NeedForm),
 			), nil
 		},

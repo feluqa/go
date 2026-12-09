@@ -1,6 +1,7 @@
 package panel_test
 
 import (
+	actionspkg "go.feluqa.numerimondes.com/actions"
 	"testing"
 
 	panelpkg "go.feluqa.numerimondes.com/panel"
@@ -12,14 +13,14 @@ import (
 // A handler that refuses with panelpkg.Invalid puts each message under its
 // field, on a form submit and on an action alike.
 func TestAHandlerRefusesFieldByField(t *testing.T) {
-	refuse := func(*panelpkg.ActionCtx) (panelpkg.Outcome, error) {
+	refuse := func(*panelpkg.ActionCtx) (actionspkg.Outcome, error) {
 		return nil, panelpkg.Invalid(panelpkg.ValidationErrors{"slug": {"This slug is taken."}})
 	}
 	panel := &panelpkg.Panel{Prefix: "/panel", AllowGuests: true, Pages: []*panelpkg.Page{{
 		Path: "post", Title: "Post",
 		View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
 			return s.Form("post", s.Text("slug"), s.Action("check").Handle(refuse, panelpkg.NeedForm)).OnSubmit(
-				func(actx *panelpkg.ActionCtx, _ map[string]any) (panelpkg.Outcome, error) { return refuse(actx) },
+				func(actx *panelpkg.ActionCtx, _ map[string]any) (actionspkg.Outcome, error) { return refuse(actx) },
 			), nil
 		},
 	}}}
@@ -44,7 +45,7 @@ func TestTheBarePrefixOpensPanelHome(t *testing.T) {
 // handler gets the framework request (session, auth, client IP).
 func TestAHandlerRefusesWithTheFrameworksInputError(t *testing.T) {
 	var sawRequest bool
-	refuse := func(actx *panelpkg.ActionCtx) (panelpkg.Outcome, error) {
+	refuse := func(actx *panelpkg.ActionCtx) (actionspkg.Outcome, error) {
 		sawRequest = actx.Request != nil && actx.Request.Request != nil
 		return nil, &web.InputError{Fields: validation.Errors{{Field: "email", Messages: []string{"These credentials do not match our records."}}}}
 	}
@@ -52,7 +53,7 @@ func TestAHandlerRefusesWithTheFrameworksInputError(t *testing.T) {
 		Path: "login", Title: "Sign in", Public: true, Layout: "center",
 		View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
 			return s.Form("login", s.Text("email"), s.Action("check").Handle(refuse, panelpkg.NeedForm)).OnSubmit(
-				func(actx *panelpkg.ActionCtx, _ map[string]any) (panelpkg.Outcome, error) { return refuse(actx) },
+				func(actx *panelpkg.ActionCtx, _ map[string]any) (actionspkg.Outcome, error) { return refuse(actx) },
 			), nil
 		},
 	}}}
