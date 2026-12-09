@@ -27,6 +27,8 @@ function findPackageRoot(start: string): string {
 const packageRoot = findPackageRoot(dirname(fileURLToPath(import.meta.url)))
 const virtualId = 'virtual:feluqa/pages'
 const resolvedVirtualId = '\0' + virtualId
+const virtualFeaturesId = 'virtual:feluqa/features'
+const resolvedVirtualFeaturesId = '\0' + virtualFeaturesId
 const sourceExtensions = new Set(['.tsx', '.ts', '.jsx', '.js'])
 
 function sourceFiles(dir: string): string[] {
@@ -67,21 +69,15 @@ function componentName(file: string, root: string): string {
   return relative(root, file).replaceAll(sep, '/').replace(/\.[^.]+$/, '')
 }
 
-function buildRegistry(root: string, options: FeluqaOptions, features: string[]): { source: string; entry: string } {
+function buildRegistry(root: string, options: FeluqaOptions, features: string[]): { source: string; featuresSource: string; entry: string } {
   const appRoot = resolve(root, options.pages ?? 'resources/js/pages')
   const appFiles = sourceFiles(appRoot)
   const moduleFiles = (options.modules ?? []).flatMap((name) => sourceFiles(join(packageRoot, 'src/modules', name, 'pages')).map((file) => ({ file, name })))
   const feluqaFiles = sourceFiles(join(packageRoot, 'src/pages')).filter((file) => componentName(file, join(packageRoot, 'src/pages')) !== 'errors/ErrorPage')
-  const enabled = new Set(features)
-  const featureFiles = [
-    ...(enabled.has('dates') ? sourceFiles(join(packageRoot, 'src/features/dates')) : []),
-    ...(enabled.has('tables') ? sourceFiles(join(packageRoot, 'src/features/tables')) : []),
-  ]
   const all = [
     ...appFiles.map((file) => ({ file, base: appRoot, priority: 0, ns: '' })),
     ...moduleFiles.map(({ file, name }) => ({ file, base: join(packageRoot, 'src/modules', name, 'pages'), priority: 1, ns: `feluqa/${name}/` })),
     ...feluqaFiles.map((file) => ({ file, base: join(packageRoot, 'src/pages'), priority: 2, ns: 'feluqa/' })),
-    ...featureFiles.map((file) => ({ file, base: join(packageRoot, 'src/features'), priority: 3, ns: 'feluqa/features/' })),
   ]
   const imports: string[] = []
   const entries: string[] = []
@@ -101,7 +97,10 @@ function buildRegistry(root: string, options: FeluqaOptions, features: string[])
   }
   const entry = `import ${JSON.stringify(join(packageRoot, 'src/ui/styles/index.css'))};\nimport { createFeluqaApp } from ${JSON.stringify(join(packageRoot, 'src/runtime/index.ts'))};\ncreateFeluqaApp();\n`
   const source = `${imports.join('\n')}\nconst pages = {${entries.join(',')}};\nexport async function resolveFeluqaPage(name) { const load = pages[name]; if (!load) { const mod = await import(${JSON.stringify(join(packageRoot, 'src/pages/errors/UnsupportedPage.tsx'))}); return () => mod.UnsupportedPage({ component: name }); } const mod = await load(); return mod.default ?? mod[Object.keys(mod).find((key) => typeof mod[key] === 'function')]; }\n`
-  return { source, entry }
+  const featureImports = features.filter((feature) => sourceFiles(join(packageRoot, 'src/features', feature)).length > 0)
+    .map((feature) => `${JSON.stringify(feature)}: () => import(${JSON.stringify(join(packageRoot, 'src/features', feature, 'index.tsx'))})`)
+  const featuresSource = `const features = {${featureImports.join(',')}};\nexport function resolveFeluqaFeature(name) { const load = features[name]; return load ? load() : Promise.resolve(null); }\n`
+  return { source, featuresSource, entry }
 }
 
 export default function feluqa(options: FeluqaOptions = {}): PluginOption[] {
@@ -129,9 +128,10 @@ export default function feluqa(options: FeluqaOptions = {}): PluginOption[] {
       checkFeatureDependencies(root, features)
       registry = buildRegistry(root, options, features)
     },
-    resolveId(id) { if (id === virtualId) return resolvedVirtualId; if (id === 'virtual:feluqa/entry') return '\0virtual:feluqa/entry' },
+    resolveId(id) { if (id === virtualId) return resolvedVirtualId; if (id === virtualFeaturesId) return resolvedVirtualFeaturesId; if (id === 'virtual:feluqa/entry') return '\0virtual:feluqa/entry' },
     load(id) {
       if (id === resolvedVirtualId) return registry?.source ?? 'export async function resolveFeluqaPage(){ throw new Error("Feluqa page registry is not ready") }'
+      if (id === resolvedVirtualFeaturesId) return registry?.featuresSource ?? 'export function resolveFeluqaFeature(){ return Promise.resolve(null) }'
       if (id === '\0virtual:feluqa/entry') return registry?.entry ?? ''
     },
     configureServer(server) {

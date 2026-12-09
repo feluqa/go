@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)))
-const kinds = JSON.parse(readFileSync(resolve(root, 'contracts/renderer-types.json'), 'utf8'))
+const kinds = JSON.parse(readFileSync(resolve(root, 'internal/e2e/testdata/contracts/renderer-types.json'), 'utf8'))
 const source = readFileSync(resolve(root, 'frontend/src/runtime/Renderer.tsx'), 'utf8')
 const list = (name) => {
   const match = source.match(new RegExp(`export const ${name} = \\[([\\s\\S]*?)\\] as const`))

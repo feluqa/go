@@ -2,6 +2,7 @@
 @import 'tw-animate-css';
 @import './theme.css';
 @import './panel-layout.css';
+@import './panel-table.css';
 
 @custom-variant dark (&:is(.dark *));
 

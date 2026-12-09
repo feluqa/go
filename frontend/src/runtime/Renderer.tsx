@@ -1,15 +1,25 @@
-import React, { createContext, useContext } from 'react'
+import React, { createContext, lazy, Suspense, useContext } from 'react'
 import { useForm } from '@inertiajs/react'
+import { resolveFeluqaFeature } from 'virtual:feluqa/features'
 
 type WireNode = { kind: string; name?: string; options?: Record<string, any>; meta?: Record<string, any> }
 type RenderContext = { apiBase: string; data: Record<string, Record<string, any>>; errors: Record<string, string> }
 export const explicitRendererKinds = [
-  'action', 'actionGroup', 'boolean', 'checkbox', 'checkboxlist', 'colorpicker', 'date', 'daterange', 'datetime', 'displayAlert', 'displayDivider', 'displayHtml', 'displayImage', 'displayKeyValue', 'displayText', 'displayValue', 'flex', 'form', 'in', 'keyvalue', 'list', 'liveRegion', 'localeSwitcher', 'logo', 'media', 'navMenu', 'notifications', 'number', 'otp', 'password', 'radio', 'relation', 'repeater', 'richtext', 'row', 'section', 'select', 'slider', 'slug', 'spacer', 'stat', 'tabs', 'tags', 'text', 'textarea', 'themeToggle', 'time', 'togglebuttons', 'unsavedIndicator', 'upload', 'userMenu',
+  'action', 'actionGroup', 'boolean', 'checkbox', 'checkboxlist', 'colorpicker', 'date', 'daterange', 'datetime', 'displayAlert', 'displayDivider', 'displayHtml', 'displayImage', 'displayKeyValue', 'displayText', 'displayValue', 'flex', 'form', 'in', 'keyvalue', 'list', 'liveRegion', 'localeSwitcher', 'logo', 'media', 'navMenu', 'notifications', 'number', 'otp', 'password', 'radio', 'relation', 'repeater', 'richtext', 'row', 'section', 'select', 'slider', 'slug', 'spacer', 'stat', 'table', 'tabs', 'tags', 'text', 'textarea', 'themeToggle', 'time', 'togglebuttons', 'unsavedIndicator', 'upload', 'userMenu',
 ] as const
-export const fallbackRendererKinds = ['chart:*', 'displayRichtext', 'mediaLibrary', 'table'] as const
+export const fallbackRendererKinds = ['chart:*', 'displayRichtext', 'mediaLibrary'] as const
 
 const PageContext = createContext<RenderContext>({ apiBase: '', data: {}, errors: {} })
 const FormContext = createContext<{ name: string; data: Record<string, any>; setData: (key: string, value: any) => void; post: (url: string) => void; processing: boolean } | null>(null)
+
+function TableUnavailable() {
+  return <div className="fu-unsupported" role="note"><strong>Table feature is not enabled</strong><p>Enable the optional tables feature and install its peer dependencies.</p></div>
+}
+
+const LazyTable = lazy(async () => {
+  const feature = await resolveFeluqaFeature('tables') as { TableRenderer?: React.ComponentType<any> } | null
+  return { default: feature?.TableRenderer ?? TableUnavailable }
+})
 
 function labelOf(node: WireNode): string { return String(node.options?.label ?? node.name ?? '') }
 function childrenOf(node: WireNode): WireNode[] { return Array.isArray(node.options?.children) ? node.options!.children : [] }
@@ -50,6 +60,7 @@ function FormNode({ node }: { node: WireNode }) {
 
 function NodeRenderer({ node }: { node: WireNode }) {
   const options = node.options ?? {}
+  const page = useContext(PageContext)
   switch (node.kind) {
     case 'form': return <FormNode node={node} />
     case 'text': case 'textarea': case 'password': case 'number': case 'date': case 'datetime': case 'time': case 'daterange': case 'radio': case 'checkboxlist': case 'togglebuttons': case 'in': case 'select': case 'slider': case 'otp': case 'upload': case 'media': case 'repeater': case 'relation': case 'slug': case 'boolean': case 'checkbox': case 'colorpicker': case 'keyvalue': case 'tags': case 'richtext': return <Field node={node} />
@@ -60,7 +71,8 @@ function NodeRenderer({ node }: { node: WireNode }) {
     case 'displayImage': return <img src={String(options.src ?? '')} alt={String(options.alt ?? '')} />
     case 'displayKeyValue': return <dl>{(options.entries ?? []).map((entry: any, i: number) => <React.Fragment key={i}><dt>{entry.label}</dt><dd>{entry.value}</dd></React.Fragment>)}</dl>
     case 'displayValue': return <span>{String(options.value ?? '')}</span>
-    case 'displayRichtext': case 'mediaLibrary': case 'table': return <div className="fu-unsupported" role="note"><strong>Unsupported component: {node.kind}</strong><p>This component has a visible fallback in this build.</p></div>
+    case 'displayRichtext': case 'mediaLibrary': return <div className="fu-unsupported" role="note"><strong>Unsupported component: {node.kind}</strong><p>This component has a visible fallback in this build.</p></div>
+    case 'table': return <Suspense fallback={<p role="status">Loading table…</p>}><LazyTable node={node} apiBase={page.apiBase} /></Suspense>
     case 'chart:bar': case 'chart:line': case 'chart:area': return <div className="fu-unsupported" role="note"><strong>Chart renderer: {node.kind}</strong></div>
     case 'section': return <section className="fu-card"><header className="fu-card-header"><h2 className="fu-card-title">{options.heading ?? options.title}</h2>{options.description && <p>{options.description}</p>}</header><div className="fu-card-content">{childrenOf(node).map((child, i) => <NodeRenderer key={i} node={child} />)}</div></section>
     case 'flex': case 'row': case 'actionGroup': return <div className="fu-stack" data-kind={node.kind}>{childrenOf(node).map((child, i) => <NodeRenderer key={i} node={child} />)}</div>
