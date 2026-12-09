@@ -1,6 +1,7 @@
 package panel
 
 import (
+	querydata "go.feluqa.numerimondes.com/data"
 	"strconv"
 
 	"go.laravel.com/inertia"
@@ -78,7 +79,7 @@ func (c *endpointCtx) bindEmbeds(rules map[string][]string, children []any, reco
 	return func(validated map[string]any) map[string]any {
 		for key, document := range cleaned {
 			if dataHas(validated, key) {
-				DataSet(validated, key, document)
+				querydata.Set(validated, key, document)
 			}
 		}
 

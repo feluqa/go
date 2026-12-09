@@ -1,10 +1,9 @@
 package testkit
 
 import (
+	querydata "go.feluqa.numerimondes.com/data"
 	"slices"
 	"strings"
-
-	panelpkg "go.feluqa.numerimondes.com/panel"
 )
 
 // Table is one table on the page. Search, Filter, Sort, Tab, Page and PerPage
@@ -229,7 +228,7 @@ func (t *Table) AssertCell(record any, column string, value any) *Table {
 	} else {
 		root, _, _ := strings.Cut(column, ".")
 		t.column(root)
-		got = panelpkg.DataGet(row, column)
+		got = querydata.Get(row, column)
 	}
 	if !looseEqual(got, value) {
 		t.visit.t.Fatalf("testkit: cell [%s] of record [%s] is %s, expected %s", column, keyText(t.visit.t, record), show(got), show(value))
@@ -299,7 +298,7 @@ func (t *Table) call(name string, form, row Bag, selection []any) *Result {
 }
 
 func (t *Table) with(k string, value any) *Table {
-	panelpkg.DataSet(t.query, k, value)
+	querydata.Set(t.query, k, value)
 	t.fetched = nil
 
 	return t

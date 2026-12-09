@@ -1,6 +1,7 @@
 package panel
 
 import (
+	querydata "go.feluqa.numerimondes.com/data"
 	"net/http"
 	"regexp"
 	"strings"
@@ -308,9 +309,9 @@ func declaredKeysOnly(input map[string]any, rules map[string][]string) map[strin
 			continue
 		}
 		if !containers[key] {
-			DataSet(picked, key, DataGet(input, key))
+			querydata.Set(picked, key, querydata.Get(input, key))
 		} else if !dataHas(picked, key) {
-			DataSet(picked, key, map[string]any{})
+			querydata.Set(picked, key, map[string]any{})
 		}
 	}
 

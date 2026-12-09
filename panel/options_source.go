@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"strings"
 
-	"go.feluqa.numerimondes.com/data"
+	querydata "go.feluqa.numerimondes.com/data"
 	"go.laravel.com/model"
 )
 
@@ -48,7 +48,7 @@ func fromModel[T any](query func(ctx *Ctx, deps map[string]string) *model.Builde
 			q = q.WhereIn(meta.table+"."+meta.key, keys)
 		} else {
 			if lookup.Search != "" {
-				q = data.Contains(q, meta.table+"."+label, lookup.Search)
+				q = querydata.Contains(q, meta.table+"."+label, lookup.Search)
 			}
 			q = q.OrderBy(meta.table + "." + label).Limit(cmpOr(lookup.Limit, defaultSearchLimit))
 		}
@@ -246,9 +246,9 @@ func depsAt(data any, key string, declared []string) map[string]string {
 		prefix = key[:i+1]
 	}
 	for _, name := range declared {
-		value := DataGet(data, prefix+name)
+		value := querydata.Get(data, prefix+name)
 		if prefix != "" && !dataHas(data, prefix+name) {
-			value = DataGet(data, name)
+			value = querydata.Get(data, name)
 		}
 		if text, ok := scalarText(value); ok && text != "" {
 			out[name] = text

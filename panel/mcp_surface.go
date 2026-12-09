@@ -3,6 +3,7 @@ package panel
 import (
 	"encoding/json"
 	"fmt"
+	querydata "go.feluqa.numerimondes.com/data"
 	"slices"
 	"strconv"
 	"strings"
@@ -480,7 +481,7 @@ func (c *endpointCtx) assertSendable(form *FormBuilder, input map[string]any) er
 		}
 		remote := !excludesKind(field.FieldKind(), files)
 		for _, at := range sentAt(key, input) {
-			if !unchangedFile(jsonValue(at[1]), jsonValue(DataGet(stored, at[0].(string))), remote) {
+			if !unchangedFile(jsonValue(at[1]), jsonValue(querydata.Get(stored, at[0].(string))), remote) {
 				changed = append(changed, at[0].(string))
 			}
 		}

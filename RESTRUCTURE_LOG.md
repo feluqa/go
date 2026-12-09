@@ -88,3 +88,4 @@
 - `panel.WhereContains` and its SQL substring implementation moved to `data.Contains`; the panel's SQL and option/media handlers now call the data package. `ContainsOn` exposes the connection-aware variant used by the SQL driver.
 - Related database column metadata now belongs to `data.RelatedColumn`; table columns and model metadata consume the lower-layer type directly.
 - Query contracts `Target`, `Clause`, `Window`, and `QueryDriver` now belong to `data`. Driver operations accept `context.Context`; the existing panel SQL driver adapts without importing panel request types. Consumers import `data` directly; no panel type aliases remain.
+- Nested map/list path reads and writes moved to `data.Get` and `data.Set`; validation, panel handlers, MCP file operations, and testkit now depend on that owner package.

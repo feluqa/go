@@ -1,6 +1,7 @@
 package panel
 
 import (
+	querydata "go.feluqa.numerimondes.com/data"
 	"slices"
 	"sort"
 	"strconv"
@@ -38,36 +39,6 @@ func dataHas(data any, key string) bool {
 	}
 
 	return true
-}
-
-// DataGet is Arr::get over a dot path; nil when absent.
-func DataGet(data any, key string) any {
-	current := data
-	for _, segment := range strings.Split(key, ".") {
-		next, ok := dataChild(current, segment)
-		if !ok {
-			return nil
-		}
-		current = next
-	}
-
-	return current
-}
-
-// DataSet writes value at a dot path into target, creating lists for numeric segments.
-// Lists are built as maps first and converted by finishLists.
-func DataSet(target map[string]any, key string, value any) {
-	segments := strings.Split(key, ".")
-	current := target
-	for _, segment := range segments[:len(segments)-1] {
-		next, ok := current[segment].(map[string]any)
-		if !ok {
-			next = map[string]any{}
-			current[segment] = next
-		}
-		current = next
-	}
-	current[segments[len(segments)-1]] = value
 }
 
 // finishLists turns maps whose keys are exactly 0..n-1 back into lists, recursively,
@@ -108,7 +79,7 @@ func expandKey(data any, key string) []string {
 	tail := key[star+1:]
 	container := data
 	if head != "" {
-		container = DataGet(data, head)
+		container = querydata.Get(data, head)
 	}
 	prefix := ""
 	if head != "" {

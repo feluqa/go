@@ -209,7 +209,7 @@ func exportCells(ctx *Ctx, table *TableBuilder, columns []*Column, rows []Row, k
 		for j, col := range columns {
 			var value any
 			if spec := col.ExportSpec(); spec != nil && spec.As != nil {
-				value = spec.As(DataGet(row, col.Name()), row)
+				value = spec.As(querydata.Get(row, col.Name()), row)
 			} else {
 				value = projected[i][col.Name()]
 			}

@@ -264,7 +264,7 @@ func (d SQLDriver) loadRelated(ctx context.Context, rows []Row, target querydata
 		if k := row[localKey]; k != nil {
 			value = values[fmt.Sprint(k)]
 		}
-		DataSet(row, target.Field, value)
+		querydata.Set(row, target.Field, value)
 	}
 
 	return nil

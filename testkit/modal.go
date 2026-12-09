@@ -1,9 +1,8 @@
 package testkit
 
 import (
+	querydata "go.feluqa.numerimondes.com/data"
 	"sort"
-
-	panelpkg "go.feluqa.numerimondes.com/panel"
 )
 
 // Modal is an opened modal action: the data its query loaded, then a submit
@@ -44,7 +43,7 @@ func (m *Modal) AssertFormData(expected Bag) *Modal {
 	}
 	sort.Strings(keys)
 	for _, k := range keys {
-		if got := panelpkg.DataGet(m.data, k); !looseEqual(got, expected[k]) {
+		if got := querydata.Get(m.data, k); !looseEqual(got, expected[k]) {
 			m.visit.t.Fatalf("testkit: modal [%s] opens with a different [%s]: %s. Data: %s", m.name, k, show(got), show(m.data))
 		}
 	}
@@ -55,7 +54,7 @@ func (m *Modal) AssertFormData(expected Bag) *Modal {
 // Fill sets form values over what the modal opened with.
 func (m *Modal) Fill(data Bag) *Modal {
 	for k, v := range data {
-		panelpkg.DataSet(m.data, k, v)
+		querydata.Set(m.data, k, v)
 	}
 
 	return m

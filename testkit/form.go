@@ -1,10 +1,9 @@
 package testkit
 
 import (
+	querydata "go.feluqa.numerimondes.com/data"
 	"sort"
 	"strings"
-
-	panelpkg "go.feluqa.numerimondes.com/panel"
 )
 
 // Form is one form on the page: fill over its record, then submit or call one of its actions.
@@ -32,7 +31,7 @@ func (f *Form) Fill(data Bag) *Form {
 		if known != nil && !known[root] && !inRecord {
 			f.visit.t.Fatalf("testkit: form [%s] has no field [%s]", f.name, root)
 		}
-		panelpkg.DataSet(f.data, k, data[k])
+		querydata.Set(f.data, k, data[k])
 	}
 
 	return f

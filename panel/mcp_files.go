@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	querydata "go.feluqa.numerimondes.com/data"
 	"go.feluqa.numerimondes.com/internal/agent"
 	filemime "go.feluqa.numerimondes.com/support/mime"
 	"io"
@@ -60,7 +61,7 @@ func sentAt(pattern string, input map[string]any) [][2]any {
 	out := [][2]any{}
 	for _, at := range expandKey(input, pattern) {
 		if !strings.Contains(at, "*") && dataHas(input, at) {
-			out = append(out, [2]any{at, DataGet(input, at)})
+			out = append(out, [2]any{at, querydata.Get(input, at)})
 		}
 	}
 
@@ -108,7 +109,7 @@ func (c *endpointCtx) fetchInto(form *FormBuilder, input map[string]any) error {
 		if err != nil {
 			return err
 		}
-		DataSet(input, target.path, resolved)
+		querydata.Set(input, target.path, resolved)
 	}
 
 	return nil

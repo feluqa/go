@@ -1,11 +1,10 @@
 package testkit
 
 import (
+	querydata "go.feluqa.numerimondes.com/data"
 	"html"
 	"regexp"
 	"strings"
-
-	panelpkg "go.feluqa.numerimondes.com/panel"
 )
 
 // Call is what an action call sends: form values, the clicked row (a row, a
@@ -112,7 +111,7 @@ func (p *Page) AssertFieldValue(name string, value any) *Page {
 	if e.modal != "" {
 		p.visit.t.Fatalf("testkit: field [%s] sits in modal [%s]: open it with OpenAction and use AssertFormData", name, e.modal)
 	}
-	if got := panelpkg.DataGet(p.visit.record(e.form), name); !looseEqual(got, value) {
+	if got := querydata.Get(p.visit.record(e.form), name); !looseEqual(got, value) {
 		p.visit.t.Fatalf("testkit: field [%s] holds %s, expected %s", name, show(got), show(value))
 	}
 

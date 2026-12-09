@@ -480,12 +480,12 @@ func projectRows(ctx *Ctx, table *TableBuilder, rows []Row, keyName string) []Ro
 			if link := col.LinkClosure(); link != nil {
 				value = link(row)
 			} else {
-				value = cellValue(ctx, col, DataGet(row, col.Name()), row)
+				value = cellValue(ctx, col, querydata.Get(row, col.Name()), row)
 			}
 			projected[col.Name()] = value
 		}
 		if groups != "" && projected[groups] == nil {
-			projected[groups] = DataGet(row, groups)
+			projected[groups] = querydata.Get(row, groups)
 		}
 		if url := table.RecordURLResolver(); url != nil {
 			projected["_recordUrl"] = url(row)
@@ -598,7 +598,7 @@ func (st tableStep) attachGroupSummaries(filtered any, rows []Row, projected []R
 			start = i
 			order = append(order, start)
 		}
-		raw := DataGet(row, group)
+		raw := querydata.Get(row, group)
 		if !slices.ContainsFunc(runs[start], func(v any) bool { return sameJSON(v, raw) }) {
 			runs[start] = append(runs[start], raw)
 		}

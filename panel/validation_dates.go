@@ -2,6 +2,7 @@ package panel
 
 import (
 	"fmt"
+	querydata "go.feluqa.numerimondes.com/data"
 	supportformat "go.feluqa.numerimondes.com/support/format"
 	"strings"
 	"time"
@@ -28,7 +29,7 @@ func passesDateRule(ctx *Ctx, in ruleInput, t target) bool {
 	}
 	other, ok := dateExpression(ctx, in.params[0])
 	if !ok {
-		other, ok = dateValue(ctx, DataGet(in.data, dependentKey(in.params[0], t)))
+		other, ok = dateValue(ctx, querydata.Get(in.data, dependentKey(in.params[0], t)))
 	}
 	if !ok {
 		return in.name == "after" || in.name == "after_or_equal"

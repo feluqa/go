@@ -3,6 +3,7 @@ package panel
 import (
 	"encoding/json"
 	"fmt"
+	querydata "go.feluqa.numerimondes.com/data"
 	"math"
 	"net/url"
 	"regexp"
@@ -64,7 +65,7 @@ func Validate(ctx *Ctx, data map[string]any, rules map[string][]string, opts Val
 			if len(messages) > 0 {
 				errs[key] = messages
 			} else if present {
-				DataSet(validated, key, validatedValue(DataGet(data, key), pattern, list, patterns, ctx.ContentLocales))
+				querydata.Set(validated, key, validatedValue(querydata.Get(data, key), pattern, list, patterns, ctx.ContentLocales))
 			}
 		}
 	}
@@ -191,7 +192,7 @@ var implicitRules = map[string]bool{
 }
 
 func checkKey(ctx *Ctx, data any, t target, opts ValidateOptions) ([]string, error) {
-	value := DataGet(data, t.key)
+	value := querydata.Get(data, t.key)
 	present := dataHas(data, t.key)
 	skipOptional := !present || (contains(t.list, "nullable") && value == nil)
 	kind := sizeKind(t.list, value)
@@ -242,7 +243,7 @@ func passes(ctx *Ctx, in ruleInput, t target, opts ValidateOptions) (bool, strin
 	case "confirmed":
 		other := in.key + "_confirmation"
 
-		return dataHas(in.data, other) && looseEqual(DataGet(in.data, other), in.value), "", nil
+		return dataHas(in.data, other) && looseEqual(querydata.Get(in.data, other), in.value), "", nil
 	case "distinct":
 		if strings.Contains(t.pattern, "*") {
 			return distinctAmongSiblings(in, t), "", nil
@@ -302,7 +303,7 @@ func distinctAmongSiblings(in ruleInput, t target) bool {
 	}
 	own := norm(in.value)
 	for _, key := range expandKey(in.data, t.pattern) {
-		if key != t.key && norm(DataGet(in.data, key)) == own {
+		if key != t.key && norm(querydata.Get(in.data, key)) == own {
 			return false
 		}
 	}
@@ -379,7 +380,7 @@ func ruleMessage(ctx *Ctx, in ruleInput, t target, opts ValidateOptions) string 
 	if !ok {
 		attr = attribute(t.key)
 	}
-	value := displayValue(DataGet(in.data, first))
+	value := displayValue(querydata.Get(in.data, first))
 	if in.name == "multiple_of" {
 		value = first
 	}
@@ -542,7 +543,7 @@ func param(in ruleInput, i int) float64 {
 func others(in ruleInput) []any {
 	out := make([]any, len(in.params))
 	for i, p := range in.params {
-		out[i] = DataGet(in.data, p)
+		out[i] = querydata.Get(in.data, p)
 	}
 
 	return out
