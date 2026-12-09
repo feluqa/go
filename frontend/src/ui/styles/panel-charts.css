@@ -1,0 +1,7 @@
+.fu-chart { display: grid; gap: .75rem; min-width: 0; }
+.fu-chart header p { margin: .25rem 0 0; color: var(--muted-foreground); }
+.fu-chart svg { width: 100%; overflow: visible; }
+.fu-chart svg text { fill: currentColor; font-size: 11px; }
+.fu-chart-legend { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.fu-chart-legend span { display: inline-flex; align-items: center; gap: .35rem; font-size: .875rem; }
+.fu-chart-legend i { display: inline-block; width: .65rem; height: .65rem; border-radius: 50%; }

@@ -5,9 +5,9 @@ import { resolveFeluqaFeature } from 'virtual:feluqa/features'
 type WireNode = { kind: string; name?: string; options?: Record<string, any>; meta?: Record<string, any> }
 type RenderContext = { apiBase: string; data: Record<string, Record<string, any>>; errors: Record<string, string> }
 export const explicitRendererKinds = [
-  'action', 'actionGroup', 'boolean', 'checkbox', 'checkboxlist', 'colorpicker', 'date', 'daterange', 'datetime', 'displayAlert', 'displayDivider', 'displayHtml', 'displayImage', 'displayKeyValue', 'displayText', 'displayValue', 'flex', 'form', 'in', 'keyvalue', 'list', 'liveRegion', 'localeSwitcher', 'logo', 'media', 'mediaLibrary', 'navMenu', 'notifications', 'number', 'otp', 'password', 'radio', 'relation', 'repeater', 'richtext', 'row', 'section', 'select', 'slider', 'slug', 'spacer', 'stat', 'table', 'tabs', 'tags', 'text', 'textarea', 'themeToggle', 'time', 'togglebuttons', 'unsavedIndicator', 'upload', 'userMenu',
+  'action', 'actionGroup', 'boolean', 'chart:area', 'chart:bar', 'chart:line', 'checkbox', 'checkboxlist', 'colorpicker', 'date', 'daterange', 'datetime', 'displayAlert', 'displayDivider', 'displayHtml', 'displayImage', 'displayKeyValue', 'displayText', 'displayValue', 'flex', 'form', 'in', 'keyvalue', 'list', 'liveRegion', 'localeSwitcher', 'logo', 'media', 'mediaLibrary', 'navMenu', 'notifications', 'number', 'otp', 'password', 'radio', 'relation', 'repeater', 'richtext', 'row', 'section', 'select', 'slider', 'slug', 'spacer', 'stat', 'table', 'tabs', 'tags', 'text', 'textarea', 'themeToggle', 'time', 'togglebuttons', 'unsavedIndicator', 'upload', 'userMenu',
 ] as const
-export const fallbackRendererKinds = ['chart:*', 'displayRichtext'] as const
+export const fallbackRendererKinds = ['displayRichtext'] as const
 
 const PageContext = createContext<RenderContext>({ apiBase: '', data: {}, errors: {} })
 const FormContext = createContext<{ name: string; data: Record<string, any>; setData: (key: string, value: any) => void; post: (url: string) => void; processing: boolean } | null>(null)
@@ -41,6 +41,11 @@ const LazyRichText = lazy(async () => {
 const LazyDisplayRichText = lazy(async () => {
   const feature = await resolveFeluqaFeature('richtext') as { DisplayRichText?: React.ComponentType<any> } | null
   return { default: feature?.DisplayRichText ?? RichTextUnavailable }
+})
+function ChartsUnavailable() { return <div className="fu-unsupported" role="note"><strong>Charts feature is not enabled</strong></div> }
+const LazyChart = lazy(async () => {
+  const feature = await resolveFeluqaFeature('charts') as { Chart?: React.ComponentType<any> } | null
+  return { default: feature?.Chart ?? ChartsUnavailable }
 })
 
 function labelOf(node: WireNode): string { return String(node.options?.label ?? node.name ?? '') }
@@ -99,7 +104,7 @@ function NodeRenderer({ node }: { node: WireNode }) {
     case 'displayRichtext': return <Suspense fallback={<p role="status">Loading rich text…</p>}><LazyDisplayRichText state={options.state} /></Suspense>
     case 'mediaLibrary': return <Suspense fallback={<p role="status">Loading media…</p>}><LazyMediaLibrary node={node} apiBase={page.apiBase} /></Suspense>
     case 'table': return <Suspense fallback={<p role="status">Loading table…</p>}><LazyTable node={node} apiBase={page.apiBase} /></Suspense>
-    case 'chart:bar': case 'chart:line': case 'chart:area': return <div className="fu-unsupported" role="note"><strong>Chart renderer: {node.kind}</strong></div>
+    case 'chart:bar': case 'chart:line': case 'chart:area': return <Suspense fallback={<p role="status">Loading chart…</p>}><LazyChart node={node} /></Suspense>
     case 'section': return <section className="fu-card"><header className="fu-card-header"><h2 className="fu-card-title">{options.heading ?? options.title}</h2>{options.description && <p>{options.description}</p>}</header><div className="fu-card-content">{childrenOf(node).map((child, i) => <NodeRenderer key={i} node={child} />)}</div></section>
     case 'flex': case 'row': case 'actionGroup': return <div className="fu-stack" data-kind={node.kind}>{childrenOf(node).map((child, i) => <NodeRenderer key={i} node={child} />)}</div>
     case 'tabs': return <div>{childrenOf(node).map((child, i) => <NodeRenderer key={i} node={child} />)}</div>

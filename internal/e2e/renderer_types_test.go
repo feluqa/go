@@ -19,7 +19,7 @@ func TestFrontendRendererTypes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	kinds := map[string]bool{"chart:*": true}
+	kinds := map[string]bool{"chart:area": true, "chart:bar": true, "chart:line": true}
 	for _, entry := range entries {
 		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".go") || strings.HasSuffix(entry.Name(), "_test.go") {
 			continue
