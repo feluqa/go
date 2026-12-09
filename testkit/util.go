@@ -7,12 +7,12 @@ import (
 	"strconv"
 	"testing"
 
-	panelpkg "go.feluqa.numerimondes.com/panel"
+	supportformat "go.feluqa.numerimondes.com/support/format"
 )
 
 func itoa(i int) string { return strconv.Itoa(i) }
 
-func text(v any) string { return panelpkg.ToString(v) }
+func text(v any) string { return supportformat.ToString(v) }
 
 func show(v any) string {
 	raw, err := json.Marshal(v)

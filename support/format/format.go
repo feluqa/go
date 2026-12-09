@@ -9,6 +9,29 @@ import (
 	"time"
 )
 
+// ToString converts a value to the string form used by serialized Feluqa data.
+func ToString(value any) string {
+	switch v := value.(type) {
+	case nil:
+		return ""
+	case string:
+		return v
+	case bool:
+		if v {
+			return "1"
+		}
+		return ""
+	case float64:
+		return strconv.FormatFloat(v, 'f', -1, 64)
+	case float32:
+		return strconv.FormatFloat(float64(v), 'f', -1, 32)
+	case fmt.Stringer:
+		return v.String()
+	default:
+		return fmt.Sprint(value)
+	}
+}
+
 var dateFormats = map[string]string{"date": "Y-m-d", "datetime": "Y-m-d H:i:s", "time": "H:i"}
 
 // ApplyKindFormat formats date, number, and money values for serialized display.

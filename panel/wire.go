@@ -3,6 +3,7 @@ package panel
 import (
 	"encoding/json"
 	"fmt"
+	"go.feluqa.numerimondes.com/support"
 	supporttext "go.feluqa.numerimondes.com/support/text"
 	"reflect"
 )
@@ -260,3 +261,6 @@ func nodeList(list any) []Node {
 
 	return out
 }
+
+// toAnyList is the panel boundary adapter for the shared support conversion.
+func toAnyList[T any](items []T) []any { return support.AnyList(items) }

@@ -12,6 +12,7 @@ import (
 
 	panelpkg "go.feluqa.numerimondes.com/panel"
 	"go.feluqa.numerimondes.com/schemas"
+	supportformat "go.feluqa.numerimondes.com/support/format"
 )
 
 const contracts = "../internal/e2e/testdata/contracts"
@@ -137,7 +138,7 @@ func postForm(s *panelpkg.S) *panelpkg.FormBuilder {
 			Multiple().Rules("in:read,write,delete").
 			Creatable([]panelpkg.Field{s.Text("name").Label("Permission name").Required()},
 				func(_ *panelpkg.Ctx, v map[string]any) (panelpkg.Choice, error) {
-					return panelpkg.Opt(v["name"], panelpkg.ToString(v["name"])), nil
+					return panelpkg.Opt(v["name"], supportformat.ToString(v["name"])), nil
 				}),
 		s.Select("car_id").Searchable().Options(
 			panelpkg.Choice{Value: 12, Label: "Toyota Camry", Display: &panelpkg.ChoiceDisplay{
@@ -219,7 +220,7 @@ func postsTable(s *panelpkg.S) *panelpkg.TableBuilder {
 			Rules("required|numeric|min:0").OnSave(noSave),
 		panelpkg.Col("rank").Number().Prefix("#").Label("Rank"),
 		panelpkg.Col("view").Label("View").Link(func(row panelpkg.Row) string {
-			return "/panel/posts/" + panelpkg.ToString(row["id"])
+			return "/panel/posts/" + supportformat.ToString(row["id"])
 		}, true, "external-link"),
 		panelpkg.Col("car").Label("Авто").Group(panelpkg.Col("car_name").Emphasized(), panelpkg.Col("car_plate").Muted()),
 	).

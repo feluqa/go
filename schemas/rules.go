@@ -1,8 +1,8 @@
-package panel
+package schemas
 
 import (
 	"fmt"
-	"go.feluqa.numerimondes.com/schemas"
+	"go.feluqa.numerimondes.com/support"
 	supportformat "go.feluqa.numerimondes.com/support/format"
 	"regexp"
 	"slices"
@@ -10,9 +10,9 @@ import (
 	"strings"
 )
 
-// appendRules appends Laravel rule strings, deduplicated. A regex rule must
+// AppendRules adds Laravel rule strings without duplicates. A regex rule must
 // come as its own list element: "|" inside the pattern would be split.
-func appendRules(owner string, existing []string, rules []string) []string {
+func AppendRules(owner string, existing []string, rules []string) []string {
 	var list []string
 	for _, rule := range rules {
 		if strings.Contains(rule, "regex:") {
@@ -36,8 +36,8 @@ var (
 	valuedConstraints    = []string{"min", "max", "regex", "in"}
 )
 
-// toConstraints maps rules onto the client's constraint vocabulary; other rules are server-only.
-func toConstraints(rules []string) map[string]any {
+// ToConstraints maps rules onto the client's constraint vocabulary; other rules are server-only.
+func ToConstraints(rules []string) map[string]any {
 	out := map[string]any{}
 	for _, rule := range rules {
 		name, value, hasValue := strings.Cut(rule, ":")
@@ -55,9 +55,9 @@ func toConstraints(rules []string) map[string]any {
 func castConstraint(name, value string) any {
 	switch name {
 	case "in":
-		return toAnyList(ParseCSV(value))
+		return support.AnyList(ParseCSV(value))
 	case "min", "max":
-		if isNumeric(value) {
+		if IsNumeric(value) {
 			if n, err := strconv.ParseInt(strings.TrimSpace(value), 10, 64); err == nil {
 				return n
 			}
@@ -73,7 +73,8 @@ func castConstraint(name, value string) any {
 
 var numericPattern = regexp.MustCompile(`(?i)^\s*[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?\s*$`)
 
-func isNumeric(value any) bool {
+// IsNumeric reports whether a value has a numeric string or scalar form.
+func IsNumeric(value any) bool {
 	switch v := value.(type) {
 	case string:
 		return numericPattern.MatchString(v)
@@ -136,8 +137,8 @@ func barePattern(value string) string {
 	return value[1:end]
 }
 
-// condToRequiredRule is the Laravel rule that reproduces a field-comparison Cond.
-func condToRequiredRule(cond schemas.Cond) string {
+// RequiredRule returns the Laravel rule that reproduces a field comparison.
+func RequiredRule(cond Cond) string {
 	f := cond.Field()
 	value := cond.Data()["value"]
 	switch cond.Operator() {
@@ -156,7 +157,7 @@ func condToRequiredRule(cond schemas.Cond) string {
 	case "empty":
 		return "required_without:" + f
 	}
-	panic(fmt.Sprintf("panel: RequiredIf: operator %q is not supported server-side", cond.Operator()))
+	panic(fmt.Sprintf("schemas: RequiredIf: operator %q is not supported server-side", cond.Operator()))
 }
 
 func ruleValue(value any) string {
@@ -166,7 +167,7 @@ func ruleValue(value any) string {
 	case bool:
 		text = strconv.FormatBool(v)
 	default:
-		text = phpString(v)
+		text = supportformat.ToString(v)
 	}
 	if strings.Contains(text, ",") {
 		panic(fmt.Sprintf("panel: RequiredIf: value %q contains a comma, which a Laravel rule string cannot encode", text))
@@ -177,18 +178,9 @@ func ruleValue(value any) string {
 
 func ruleList(values any) string {
 	parts := []string{}
-	for _, value := range asList(values) {
+	for _, value := range anyList(values) {
 		parts = append(parts, ruleValue(value))
 	}
 
 	return strings.Join(parts, ",")
-}
-
-func toAnyList[T any](in []T) []any {
-	out := make([]any, len(in))
-	for i, v := range in {
-		out[i] = v
-	}
-
-	return out
 }

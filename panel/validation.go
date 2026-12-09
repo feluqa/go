@@ -14,6 +14,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/dlclark/regexp2"
+	"go.feluqa.numerimondes.com/schemas"
 	supportformat "go.feluqa.numerimondes.com/support/format"
 )
 
@@ -233,7 +234,7 @@ func ruleParams(name, raw string, has bool) []string {
 		return []string{raw}
 	}
 
-	return ParseCSV(raw)
+	return schemas.ParseCSV(raw)
 }
 
 func passes(ctx *Ctx, in ruleInput, t target, opts ValidateOptions) (bool, string, error) {
@@ -511,7 +512,7 @@ func matchesAny(value any, params []string) bool {
 }
 
 func sizeOf(in ruleInput) float64 {
-	if in.sizeKind == "numeric" && isNumeric(in.value) {
+	if in.sizeKind == "numeric" && schemas.IsNumeric(in.value) {
 		f, _ := supportformat.ToFloat(in.value)
 
 		return f
@@ -691,10 +692,10 @@ func init() {
 		"min":       func(in ruleInput) bool { return sizeOf(in) >= param(in, 0) },
 		"multiple_of": func(in ruleInput) bool {
 			f, _ := supportformat.ToFloat(in.value)
-			return isNumeric(in.value) && math.Mod(f, param(in, 0)) == 0
+			return schemas.IsNumeric(in.value) && math.Mod(f, param(in, 0)) == 0
 		},
 		"not_in":   func(in ruleInput) bool { return !matchesAny(in.value, in.params) },
-		"numeric":  func(in ruleInput) bool { return isNumeric(in.value) },
+		"numeric":  func(in ruleInput) bool { return schemas.IsNumeric(in.value) },
 		"present":  func(in ruleInput) bool { return dataHas(in.data, in.key) },
 		"required": func(in ruleInput) bool { return filled(in.value) },
 		"required_if": requiredWhen(func(in ruleInput) bool {

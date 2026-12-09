@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	supportformat "go.feluqa.numerimondes.com/support/format"
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
 	"go.laravel.com/inertia"
@@ -406,7 +407,7 @@ func fillPageURL(pattern string, params []any) (string, error) {
 			value = params[next]
 			next++
 		}
-		text := ToString(value)
+		text := supportformat.ToString(value)
 		if value == nil || text == "" {
 			return "", fmt.Errorf("panel: page %q needs a value for {%s}", pattern, m[1])
 		}

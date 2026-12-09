@@ -2,11 +2,10 @@ package panel
 
 import (
 	"encoding/json"
-	"fmt"
-	"strconv"
 
 	"go.feluqa.numerimondes.com/support"
 	"go.feluqa.numerimondes.com/support/enum"
+	supportformat "go.feluqa.numerimondes.com/support/format"
 )
 
 // Choice is one entry of a fixed option list. Values ship as strings, as form
@@ -75,30 +74,8 @@ func EnumBadges[E enum.Enum[E]]() Badges {
 
 // phpString is PHP's (string) cast: true is "1", false is "", nil is "".
 func phpString(value any) string {
-	switch v := value.(type) {
-	case nil:
-		return ""
-	case string:
-		return v
-	case bool:
-		if v {
-			return "1"
-		}
-		return ""
-	case float64:
-		return strconv.FormatFloat(v, 'f', -1, 64)
-	case float32:
-		return strconv.FormatFloat(float64(v), 'f', -1, 32)
-	case fmt.Stringer:
-		return v.String()
-	}
-
-	return fmt.Sprint(value)
+	return supportformat.ToString(value)
 }
-
-// ToString is a form or row value as text, the way the wire compares values:
-// true is "1", false and nil are "", numbers print without a trailing ".0".
-func ToString(value any) string { return phpString(value) }
 
 // RecordOf is a struct (a model) as a form record: its JSON fields by their JSON names.
 func RecordOf(v any) (map[string]any, error) {

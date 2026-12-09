@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"go.feluqa.numerimondes.com/schemas"
 	"go.feluqa.numerimondes.com/support/enum"
 )
 
@@ -537,7 +538,7 @@ func (c *Column) Options(choices ...Choice) *Column {
 
 // Rules are Laravel rules checked before OnSave runs.
 func (c *Column) Rules(rules ...string) *Column {
-	c.editRules = appendRules(c.name, c.editRules, rules)
+	c.editRules = schemas.AppendRules(c.name, c.editRules, rules)
 
 	return c
 }
@@ -775,7 +776,7 @@ func (c *Column) editableWire(ctx *Ctx) (map[string]any, error) {
 		return nil, err
 	}
 	editable := map[string]any{"as": c.editAs}
-	if constraints := toConstraints(c.editRules); len(constraints) > 0 {
+	if constraints := schemas.ToConstraints(c.editRules); len(constraints) > 0 {
 		editable["constraints"] = constraints
 	}
 	if len(c.editOptions) > 0 {

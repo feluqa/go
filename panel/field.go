@@ -161,7 +161,7 @@ func (c *fieldCore) Wire(ctx *Ctx) (any, error) {
 	if c.copyable != nil {
 		options["copyable"] = c.copyable
 	}
-	if constraints := toConstraints(c.RuleList()); len(constraints) > 0 {
+	if constraints := schemas.ToConstraints(c.RuleList()); len(constraints) > 0 {
 		options["constraints"] = constraints
 	}
 	for _, key := range childListKeys {
@@ -242,7 +242,7 @@ func (f *FieldBase[F]) Required() F {
 func (f *FieldBase[F]) RequiredIf(cond schemas.Cond) F {
 	f.meta.put("requiredIf", cond)
 
-	return f.Rules(condToRequiredRule(cond))
+	return f.Rules(schemas.RequiredRule(cond))
 }
 
 // MarkAsRequired shows the required marker without adding a rule.
@@ -250,7 +250,7 @@ func (f *FieldBase[F]) MarkAsRequired(state ...bool) F { return f.Set("required"
 
 // Rules appends Laravel rules ("integer|min:0"); pass a regex rule as its own argument.
 func (f *FieldBase[F]) Rules(rules ...string) F {
-	f.rules = appendRules(f.name, f.rules, rules)
+	f.rules = schemas.AppendRules(f.name, f.rules, rules)
 
 	return f.self
 }
@@ -272,7 +272,7 @@ func (f *FieldBase[F]) RulesForLocale(locale string, rules ...string) F {
 	if f.localeRules == nil {
 		f.localeRules = map[string][]string{}
 	}
-	f.localeRules[locale] = appendRules(f.name, nil, rules)
+	f.localeRules[locale] = schemas.AppendRules(f.name, nil, rules)
 
 	return f.self
 }
