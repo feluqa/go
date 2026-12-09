@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"go.feluqa.numerimondes.com/support"
 	"unicode/utf8"
 
 	"github.com/microcosm-cc/bluemonday"
@@ -157,7 +158,7 @@ func (a *AlertBlock) Title(title string) *AlertBlock {
 }
 
 // Color is info, success, warning or danger.
-func (a *AlertBlock) Color(color Color) *AlertBlock {
+func (a *AlertBlock) Color(color support.Color) *AlertBlock {
 	a.color = string(color)
 
 	return a
@@ -435,7 +436,7 @@ func booleanMeta(styles []BooleanStyle) map[string]any {
 // Badge is how one value renders as a badge.
 type Badge struct {
 	Label string
-	Color Color
+	Color support.Color
 }
 
 // Badges maps a stored value to its badge.

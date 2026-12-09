@@ -2,6 +2,7 @@ package panel
 
 import (
 	"fmt"
+	"go.feluqa.numerimondes.com/support"
 	"net/url"
 	"regexp"
 	"strings"
@@ -70,7 +71,7 @@ type NavEntry struct {
 	Badge  string
 	// BadgeFn resolves the badge per request (a count query); it wins over Badge.
 	BadgeFn    func(ctx *Ctx) (string, error)
-	BadgeColor Color
+	BadgeColor support.Color
 }
 
 // Crumb is one breadcrumb; the current page has no URL.
@@ -110,12 +111,12 @@ type NavLink struct {
 type Appearance struct {
 	DisableDarkMode bool
 	// DefaultThemeMode is the theme before the visitor picks one; ThemeSystem by default.
-	DefaultThemeMode ThemeMode
+	DefaultThemeMode support.ThemeMode
 	// MaxContentWidth centers the page content: SizeSm … Size7xl, SizeFull, SizeProse.
-	MaxContentWidth Size
-	Density         Density
+	MaxContentWidth support.Size
+	Density         support.Density
 	// StylePreset is the shadcn style; StyleVega by default.
-	StylePreset StylePreset
+	StylePreset support.StylePreset
 }
 
 // PaletteCommand is a ⌘K palette entry: a URL, or a client handler.
@@ -140,8 +141,8 @@ type Palette struct {
 
 // EnvironmentBadge is the header's environment indicator.
 type EnvironmentBadge struct {
-	Label string `json:"label"`
-	Color Color  `json:"color"`
+	Label string        `json:"label"`
+	Color support.Color `json:"color"`
 }
 
 // Chrome is the shell in the DSL; nil areas keep the stock shell.
@@ -254,7 +255,7 @@ type Panel struct {
 	DisableUnsavedGuard bool
 
 	// Navigation is the shell layout; NavSidebar by default.
-	Navigation Navigation
+	Navigation support.Navigation
 	// NavigationGroups order and label the sidebar groups pages name in NavEntry.Group.
 	NavigationGroups []NavGroup
 	// NavigationItems are extra sidebar links that are not pages (docs, the site).

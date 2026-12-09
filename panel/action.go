@@ -3,6 +3,7 @@ package panel
 import (
 	"errors"
 	"fmt"
+	"go.feluqa.numerimondes.com/support"
 	"slices"
 
 	"go.laravel.com/web"
@@ -130,10 +131,12 @@ func (a *ActionBuilder) opt(key string, value any) *ActionBuilder {
 func (a *ActionBuilder) Label(label string) *ActionBuilder { return a.opt("label", label) }
 
 // Color tints the trigger, e.g. "danger" for a destructive action.
-func (a *ActionBuilder) Color(color Color) *ActionBuilder { return a.opt("color", string(color)) }
+func (a *ActionBuilder) Color(color support.Color) *ActionBuilder {
+	return a.opt("color", string(color))
+}
 
 // Badge is a count after the label, optionally tinted.
-func (a *ActionBuilder) Badge(count any, color ...Color) *ActionBuilder {
+func (a *ActionBuilder) Badge(count any, color ...support.Color) *ActionBuilder {
 	a.opts["badge"] = phpString(count)
 	if len(color) > 0 {
 		a.opts["badgeColor"] = string(color[0])
@@ -208,7 +211,7 @@ func (a *ActionBuilder) Modal(title string, body Node, description ...string) *A
 }
 
 // ModalWidth is the modal width: sm … 7xl, full.
-func (a *ActionBuilder) ModalWidth(width Size) *ActionBuilder {
+func (a *ActionBuilder) ModalWidth(width support.Size) *ActionBuilder {
 	a.modalSize = oneOf(string(width), modalSizes, "modal width")
 
 	return a
@@ -230,7 +233,7 @@ func (a *ActionBuilder) Authorize(ability string, args ...any) *ActionBuilder {
 }
 
 // Size is the trigger size: sm, md, lg.
-func (a *ActionBuilder) Size(size Size) *ActionBuilder {
+func (a *ActionBuilder) Size(size support.Size) *ActionBuilder {
 	return a.opt("size", oneOf(string(size), buttonSizes, "button size"))
 }
 

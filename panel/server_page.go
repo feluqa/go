@@ -3,6 +3,7 @@ package panel
 import (
 	"encoding/json"
 	"fmt"
+	"go.feluqa.numerimondes.com/support"
 	"net/http"
 	"slices"
 	"sort"
@@ -262,7 +263,7 @@ func (p *Panel) environmentProp(r *web.Request) any {
 		out.Label = strings.ToUpper(p.Environment[:1]) + p.Environment[1:]
 	}
 	if out.Color == "" {
-		out.Color = Color(environmentColors[p.Environment])
+		out.Color = support.Color(environmentColors[p.Environment])
 	}
 	if out.Color == "" {
 		out.Color = "gray"

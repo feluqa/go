@@ -3,6 +3,7 @@ package panel
 import (
 	"context"
 	"fmt"
+	"go.feluqa.numerimondes.com/support"
 	"slices"
 	"strings"
 
@@ -44,7 +45,7 @@ func WithAppearance(r *web.Request, panel *Panel, change func(a *Appearance)) *w
 
 // WithNavigation changes the panel's Navigation layout for the rest of one
 // request, as WithAppearance does for the appearance.
-func WithNavigation(r *web.Request, layout Navigation) *web.Request {
+func WithNavigation(r *web.Request, layout support.Navigation) *web.Request {
 	if !slices.Contains(navigations, string(layout)) {
 		panic(fmt.Errorf("panel: unknown navigation %q; expected one of: %s", layout, strings.Join(navigations, ", ")))
 	}
@@ -55,13 +56,13 @@ func WithNavigation(r *web.Request, layout Navigation) *web.Request {
 }
 
 // Navigations are the layouts Panel.Navigation takes.
-func Navigations() []Navigation {
-	return []Navigation{NavSidebar, NavTopbar, NavTopbarSidebar, NavRailSidebar}
+func Navigations() []support.Navigation {
+	return []support.Navigation{support.NavSidebar, support.NavTopbar, support.NavTopbarSidebar, support.NavRailSidebar}
 }
 
 // StylePresets are the shadcn styles Appearance.StylePreset takes.
-func StylePresets() []StylePreset {
-	return []StylePreset{StyleVega, StyleNova, StyleMaia, StyleLyra, StyleMira, StyleLuma, StyleSera, StyleRhea}
+func StylePresets() []support.StylePreset {
+	return []support.StylePreset{support.StyleVega, support.StyleNova, support.StyleMaia, support.StyleLyra, support.StyleMira, support.StyleLuma, support.StyleSera, support.StyleRhea}
 }
 
 func (p *Panel) appearanceFor(r *web.Request) Appearance {

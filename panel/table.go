@@ -2,6 +2,7 @@ package panel
 
 import (
 	"fmt"
+	"go.feluqa.numerimondes.com/support"
 	"reflect"
 	"slices"
 )
@@ -234,13 +235,13 @@ func (t *TableBuilder) FiltersFormColumns(columns int) *TableBuilder {
 }
 
 // FiltersFormWidth is the filters modal width: SizeSm, SizeMd, SizeLg, SizeFull.
-func (t *TableBuilder) FiltersFormWidth(width Size) *TableBuilder {
+func (t *TableBuilder) FiltersFormWidth(width support.Size) *TableBuilder {
 	return t.Set("filtersFormWidth", oneOf(string(width), filterWidths, "filters form width"))
 }
 
 // DefaultSort is the sort when the request has none (and the fallback for an unknown sort).
-func (t *TableBuilder) DefaultSort(field string, dir ...SortDirection) *TableBuilder {
-	return t.Set("defaultSort", map[string]any{"field": field, "dir": oneOf(orDefault(strs(dir), "asc"), []string{"asc", "desc"}, "sort direction")})
+func (t *TableBuilder) DefaultSort(field string, dir ...support.SortDirection) *TableBuilder {
+	return t.Set("defaultSort", map[string]any{"field": field, "dir": oneOf(orDefault(support.Strings(dir), "asc"), []string{"asc", "desc"}, "sort direction")})
 }
 
 // Poll refetches the rows every N seconds (at least 5).

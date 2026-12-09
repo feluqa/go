@@ -1,4 +1,4 @@
-package panel
+package support
 
 // Color is a semantic color of the client's theme. A color the host registered
 // on the client (registerTableColor) is Color("brand"); each builder still
@@ -91,7 +91,7 @@ const (
 	DensityCompact Density = "compact"
 )
 
-func strs[T ~string](values []T) []string {
+func Strings[T ~string](values []T) []string {
 	out := make([]string, len(values))
 	for i, v := range values {
 		out[i] = string(v)

@@ -2,6 +2,7 @@ package panel
 
 import (
 	"errors"
+	"go.feluqa.numerimondes.com/support"
 	"net/url"
 	"strings"
 
@@ -85,7 +86,7 @@ func (p *Panel) loginPage(path string) *Page {
 		Path: path, Title: "Sign in", Layout: "center", Public: true,
 		Middleware: []web.Middleware{auth.RedirectIfAuthenticated{}},
 		View: func(s *S, _ *PageCtx) (Node, error) {
-			actions := []*ActionBuilder{s.Action("submit").Label("Sign in").Color(ColorPrimary).Submit()}
+			actions := []*ActionBuilder{s.Action("submit").Label("Sign in").Color(support.ColorPrimary).Submit()}
 			if p.Registration != nil {
 				actions = append(actions, s.Action("register").Label("Create account").URL(p.pageURL(registrationPath)).Link())
 			}
@@ -133,7 +134,7 @@ func (p *Panel) registrationPage() *Page {
 				s.Password("password").Label("Password").Required().Rules("min:12"),
 				s.Password("password_confirmation").Label("Confirm password").Required(),
 				s.ActionsRow(
-					s.Action("submit").Label("Create account").Color(ColorPrimary).Submit(),
+					s.Action("submit").Label("Create account").Color(support.ColorPrimary).Submit(),
 					s.Action("login").Label("Sign in instead").URL(p.LoginPath).Link(),
 				),
 			).OnSubmit(func(ctx *ActionCtx, input registrationForm) (Outcome, error) {
@@ -173,7 +174,7 @@ func (p *Panel) forgotPasswordPage() *Page {
 		View: func(s *S, _ *PageCtx) (Node, error) {
 			return s.FormFor[forgotPasswordInput]("forgot-password",
 				s.Text("email").Label("Email").Required().Rules("email", "max:255"),
-				s.ActionsRow(s.Action("send").Label("Send reset link").Color(ColorPrimary).Submit()),
+				s.ActionsRow(s.Action("send").Label("Send reset link").Color(support.ColorPrimary).Submit()),
 			).OnSubmit(func(ctx *ActionCtx, input forgotPasswordInput) (Outcome, error) {
 				if err := p.PasswordReset.Send(ctx.Request, strings.ToLower(strings.TrimSpace(input.Email))); err != nil {
 					return nil, err
@@ -194,7 +195,7 @@ func (p *Panel) resetPasswordPage() *Page {
 				s.Text("email").Label("Email").Required().Rules("email", "max:255"),
 				s.Password("password").Label("New password").Required().Rules("min:12"),
 				s.Password("password_confirmation").Label("Confirm password").Required(),
-				s.ActionsRow(s.Action("reset").Label("Reset password").Color(ColorPrimary).Submit()),
+				s.ActionsRow(s.Action("reset").Label("Reset password").Color(support.ColorPrimary).Submit()),
 			).Record(resetPasswordInput{Email: page.Request.URL.Query().Get("email")}).OnSubmit(func(ctx *ActionCtx, input resetPasswordInput) (Outcome, error) {
 				if input.Password != input.PasswordConfirmation {
 					return nil, Invalid(ValidationErrors{"password_confirmation": {"The passwords do not match."}})

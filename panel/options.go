@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strconv"
 
+	"go.feluqa.numerimondes.com/support"
 	"go.feluqa.numerimondes.com/support/enum"
 )
 
@@ -66,7 +67,7 @@ func EnumChoices[E enum.Enum[E]]() []Choice {
 func EnumBadges[E enum.Enum[E]]() Badges {
 	out := Badges{}
 	for _, c := range enum.Cases[E]() {
-		out[enum.Value(c)] = Badge{Label: enum.Label(c), Color: Color(enum.Color(c))}
+		out[enum.Value(c)] = Badge{Label: enum.Label(c), Color: support.Color(enum.Color(c))}
 	}
 
 	return out
