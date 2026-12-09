@@ -3,8 +3,8 @@
   "feluqa": {
     "module": "go.feluqa.numerimondes.com",
     "version": "0.3.0",
-    "commit": "b3491aa54096e6463bc21839c90c9d4bdd37ace8",
-    "committedAt": "2026-12-09T21:43:16Z",
+    "commit": "eb7c97998ee4b3ef22faee90203458307b45f3dc",
+    "committedAt": "2026-12-09T22:33:35Z",
     "dirty": true
   },
   "laravelGo": {
@@ -36,10 +36,7 @@
       "dir": ".",
       "goName": "feluqa",
       "doc": "Package feluqa starts Feluqa applications and installs its foundation packages.",
-      "dependsOn": [
-        "go.feluqa.numerimondes.com/config",
-        "go.feluqa.numerimondes.com/permissions"
-      ]
+      "dependsOn": []
     },
     {
       "id": "actions",
@@ -90,10 +87,7 @@
       "dir": "auth",
       "goName": "auth",
       "doc": "Package auth defines replaceable authentication flows and verification services.",
-      "dependsOn": [
-        "go.feluqa.numerimondes.com/forms",
-        "go.feluqa.numerimondes.com/i18n"
-      ]
+      "dependsOn": []
     },
     {
       "id": "config",
@@ -127,10 +121,7 @@
       "dir": "data",
       "goName": "data",
       "doc": "Package data contains database query operations shared by Feluqa features.",
-      "dependsOn": [
-        "go.feluqa.numerimondes.com/support",
-        "go.feluqa.numerimondes.com/support/format"
-      ]
+      "dependsOn": []
     },
     {
       "id": "forms",
@@ -147,13 +138,7 @@
       "dir": "forms",
       "goName": "forms",
       "doc": "Package forms defines fields, options, validation, and form data decoding.",
-      "dependsOn": [
-        "go.feluqa.numerimondes.com/data",
-        "go.feluqa.numerimondes.com/schemas",
-        "go.feluqa.numerimondes.com/support",
-        "go.feluqa.numerimondes.com/support/enum",
-        "go.feluqa.numerimondes.com/support/format"
-      ]
+      "dependsOn": []
     },
     {
       "id": "i18n",
@@ -187,12 +172,7 @@
       "dir": "mcp",
       "goName": "mcp",
       "doc": "Package mcp exposes Feluqa resources and operations through MCP.",
-      "dependsOn": [
-        "go.feluqa.numerimondes.com/data",
-        "go.feluqa.numerimondes.com/forms",
-        "go.feluqa.numerimondes.com/support/mime",
-        "go.feluqa.numerimondes.com/support/netguard"
-      ]
+      "dependsOn": []
     },
     {
       "id": "media",
@@ -208,12 +188,8 @@
       "importPath": "go.feluqa.numerimondes.com/media",
       "dir": "media",
       "goName": "media",
-      "doc": "Package media defines upload, image conversion, and media library contracts.",
-      "dependsOn": [
-        "go.feluqa.numerimondes.com/support/mime",
-        "go.feluqa.numerimondes.com/support/netguard",
-        "go.feluqa.numerimondes.com/support/svg"
-      ]
+      "doc": "Package media defines media-library configuration and remote URL import.",
+      "dependsOn": []
     },
     {
       "id": "modules/common",
@@ -247,9 +223,7 @@
       "dir": "modules/crm",
       "goName": "crm",
       "doc": "Package crm is the empty plugin boundary for future CRM features.",
-      "dependsOn": [
-        "go.feluqa.numerimondes.com/panel"
-      ]
+      "dependsOn": []
     },
     {
       "id": "modules/erp",
@@ -266,9 +240,7 @@
       "dir": "modules/erp",
       "goName": "erp",
       "doc": "Package erp is the empty plugin boundary for future ERP features.",
-      "dependsOn": [
-        "go.feluqa.numerimondes.com/panel"
-      ]
+      "dependsOn": []
     },
     {
       "id": "notifications",
@@ -285,9 +257,7 @@
       "dir": "notifications",
       "goName": "notifications",
       "doc": "Package notifications defines notification payloads and storage contracts.",
-      "dependsOn": [
-        "go.feluqa.numerimondes.com/support"
-      ]
+      "dependsOn": []
     },
     {
       "id": "panel",
@@ -304,27 +274,7 @@
       "dir": "panel",
       "goName": "panel",
       "doc": "Package panel is the Go port of feluqa/panel: panel pages written in a Go DSL serialize to the StructureNode JSON that the shared React client renders.",
-      "dependsOn": [
-        "go.feluqa.numerimondes.com/actions",
-        "go.feluqa.numerimondes.com/agents/skills",
-        "go.feluqa.numerimondes.com/auth",
-        "go.feluqa.numerimondes.com/data",
-        "go.feluqa.numerimondes.com/forms",
-        "go.feluqa.numerimondes.com/mcp",
-        "go.feluqa.numerimondes.com/media",
-        "go.feluqa.numerimondes.com/notifications",
-        "go.feluqa.numerimondes.com/schemas",
-        "go.feluqa.numerimondes.com/support",
-        "go.feluqa.numerimondes.com/support/enum",
-        "go.feluqa.numerimondes.com/support/format",
-        "go.feluqa.numerimondes.com/support/markup",
-        "go.feluqa.numerimondes.com/support/mime",
-        "go.feluqa.numerimondes.com/support/names",
-        "go.feluqa.numerimondes.com/support/svg",
-        "go.feluqa.numerimondes.com/support/text",
-        "go.feluqa.numerimondes.com/tables",
-        "go.feluqa.numerimondes.com/widgets"
-      ]
+      "dependsOn": []
     },
     {
       "id": "permissions",
@@ -358,10 +308,7 @@
       "dir": "schemas",
       "goName": "schemas",
       "doc": "Package schemas contains declarative conditions and shared page schema values.",
-      "dependsOn": [
-        "go.feluqa.numerimondes.com/support",
-        "go.feluqa.numerimondes.com/support/format"
-      ]
+      "dependsOn": []
     },
     {
       "id": "site",
@@ -398,142 +345,6 @@
       "dependsOn": []
     },
     {
-      "id": "support/enum",
-      "name": "Enums",
-      "npmName": "@feluqa/support-enum",
-      "description": "Labels and colors for common enumerated values.",
-      "license": "EPL-2.0",
-      "version": "0.3.0",
-      "icon": "lucide:list-checks",
-      "status": "beta",
-      "layer": 0,
-      "since": "0.3.0",
-      "importPath": "go.feluqa.numerimondes.com/support/enum",
-      "dir": "support/enum",
-      "goName": "enum",
-      "doc": "Package enum provides labels and colors for common enumerated values.",
-      "dependsOn": []
-    },
-    {
-      "id": "format",
-      "name": "Formatting",
-      "npmName": "@feluqa/format",
-      "description": "Numeric, date, and money formatting for serialized values.",
-      "license": "EPL-2.0",
-      "version": "0.3.0",
-      "icon": "lucide:whole-word",
-      "status": "beta",
-      "layer": 0,
-      "since": "0.3.0",
-      "importPath": "go.feluqa.numerimondes.com/support/format",
-      "dir": "support/format",
-      "goName": "format",
-      "doc": "Package format provides locale-independent numeric and date display formatting.",
-      "dependsOn": []
-    },
-    {
-      "id": "support/markup",
-      "name": "Markup",
-      "npmName": "@feluqa/support-markup",
-      "description": "HTML sanitizing and Markdown rendering policies.",
-      "license": "EPL-2.0",
-      "version": "0.3.0",
-      "icon": "lucide:code-xml",
-      "status": "beta",
-      "layer": 0,
-      "since": "0.3.0",
-      "importPath": "go.feluqa.numerimondes.com/support/markup",
-      "dir": "support/markup",
-      "goName": "markup",
-      "doc": "Package markup sanitizes HTML and renders Markdown for display.",
-      "dependsOn": []
-    },
-    {
-      "id": "mime",
-      "name": "MIME",
-      "npmName": "@feluqa/mime",
-      "description": "Content sniffing, media type normalization, and accepted-type checks.",
-      "license": "EPL-2.0",
-      "version": "0.3.0",
-      "icon": "lucide:file-type-2",
-      "status": "beta",
-      "layer": 0,
-      "since": "0.3.0",
-      "importPath": "go.feluqa.numerimondes.com/support/mime",
-      "dir": "support/mime",
-      "goName": "mime",
-      "doc": "Package mime identifies content types from bytes and applies safe upload rules.",
-      "dependsOn": []
-    },
-    {
-      "id": "names",
-      "name": "Names",
-      "npmName": "@feluqa/names",
-      "description": "Deterministic duplicate-key checks for schema registries.",
-      "license": "EPL-2.0",
-      "version": "0.3.0",
-      "icon": "lucide:tags",
-      "status": "beta",
-      "layer": 0,
-      "since": "0.3.0",
-      "importPath": "go.feluqa.numerimondes.com/support/names",
-      "dir": "support/names",
-      "goName": "names",
-      "doc": "Package names finds duplicate string keys in deterministic order.",
-      "dependsOn": []
-    },
-    {
-      "id": "support/netguard",
-      "name": "Network Guard",
-      "npmName": "@feluqa/support-netguard",
-      "description": "SSRF-safe validation for remote network requests.",
-      "license": "EPL-2.0",
-      "version": "0.3.0",
-      "icon": "lucide:shield-check",
-      "status": "beta",
-      "layer": 0,
-      "since": "0.3.0",
-      "importPath": "go.feluqa.numerimondes.com/support/netguard",
-      "dir": "support/netguard",
-      "goName": "netguard",
-      "doc": "Package netguard validates public network destinations for remote fetches.",
-      "dependsOn": []
-    },
-    {
-      "id": "svg",
-      "name": "SVG",
-      "npmName": "@feluqa/svg",
-      "description": "Safe SVG parsing and sanitization for uploaded media.",
-      "license": "EPL-2.0",
-      "version": "0.3.0",
-      "icon": "lucide:shield-check",
-      "status": "beta",
-      "layer": 0,
-      "since": "0.3.0",
-      "importPath": "go.feluqa.numerimondes.com/support/svg",
-      "dir": "support/svg",
-      "goName": "svg",
-      "doc": "Package svg sanitizes untrusted SVG documents and recognizes SVG filenames.",
-      "dependsOn": []
-    },
-    {
-      "id": "text",
-      "name": "Text",
-      "npmName": "@feluqa/text",
-      "description": "Display text translation for serialized component options.",
-      "license": "EPL-2.0",
-      "version": "0.3.0",
-      "icon": "lucide:languages",
-      "status": "beta",
-      "layer": 0,
-      "since": "0.3.0",
-      "importPath": "go.feluqa.numerimondes.com/support/text",
-      "dir": "support/text",
-      "goName": "text",
-      "doc": "Package text transforms display text within serialized component options.",
-      "dependsOn": []
-    },
-    {
       "id": "tables",
       "name": "Tables",
       "npmName": "@feluqa/tables",
@@ -548,10 +359,7 @@
       "dir": "tables",
       "goName": "tables",
       "doc": "Package tables defines table schemas and data export contracts.",
-      "dependsOn": [
-        "go.feluqa.numerimondes.com/data",
-        "go.feluqa.numerimondes.com/support/format"
-      ]
+      "dependsOn": []
     },
     {
       "id": "testkit",
@@ -568,12 +376,7 @@
       "dir": "testkit",
       "goName": "testkit",
       "doc": "Package testkit provides helpers for exercising Feluqa panels.",
-      "dependsOn": [
-        "go.feluqa.numerimondes.com/data",
-        "go.feluqa.numerimondes.com/forms",
-        "go.feluqa.numerimondes.com/panel",
-        "go.feluqa.numerimondes.com/support/format"
-      ]
+      "dependsOn": []
     },
     {
       "id": "widgets",

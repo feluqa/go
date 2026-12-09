@@ -61,7 +61,7 @@ func (c *Container) Collapsed(collapsed ...bool) *Container {
 // Gap is the 0-12 gap scale of a stack, row or grid.
 func (c *Container) Gap(gap int) *Container {
 	c.only("Gap", "stack", "row", "grid")
-	c.opts["gap"] = validateGap(gap, c.kind+" gap")
+	c.opts["gap"] = schemas.ValidateGap(gap, c.kind+" gap")
 
 	return c
 }
@@ -126,28 +126,28 @@ func (s *S) Flex(children ...Node) *Flex {
 
 // Direction is "row" or "col".
 func (f *Flex) Direction(direction string) *Flex {
-	f.opts["direction"] = oneOf(direction, []string{"row", "col"}, "flex direction")
+	f.opts["direction"] = schemas.OneOf(direction, []string{"row", "col"}, "flex direction")
 
 	return f
 }
 
 // Justify is start, center, end, between, around or evenly.
 func (f *Flex) Justify(justify string) *Flex {
-	f.opts["justify"] = oneOf(justify, []string{"start", "center", "end", "between", "around", "evenly"}, "flex justify")
+	f.opts["justify"] = schemas.OneOf(justify, []string{"start", "center", "end", "between", "around", "evenly"}, "flex justify")
 
 	return f
 }
 
 // Align is start, center, end, stretch or baseline.
 func (f *Flex) Align(align string) *Flex {
-	f.opts["align"] = oneOf(align, []string{"start", "center", "end", "stretch", "baseline"}, "flex align")
+	f.opts["align"] = schemas.OneOf(align, []string{"start", "center", "end", "stretch", "baseline"}, "flex align")
 
 	return f
 }
 
 // Gap is the 0-12 gap scale.
 func (f *Flex) Gap(gap int) *Flex {
-	f.opts["gap"] = validateGap(gap, "flex gap")
+	f.opts["gap"] = schemas.ValidateGap(gap, "flex gap")
 
 	return f
 }
@@ -216,7 +216,7 @@ func (s *Section) Description(text string) *Section { return s.set("description"
 
 // Icon beside the title, left (default) or right.
 func (s *Section) Icon(name string, position ...string) *Section {
-	return s.set("icon", iconWire(name, position))
+	return s.set("icon", schemas.IconValue(name, position))
 }
 
 // Aside is a display node beside the section body.
@@ -263,7 +263,7 @@ func (s *Section) OpenURLInNewTab(newTab ...bool) *Section {
 
 // Variant is "card" (default) or "plain".
 func (s *Section) Variant(variant string) *Section {
-	return s.set("variant", oneOf(variant, []string{"card", "plain"}, "section variant"))
+	return s.set("variant", schemas.OneOf(variant, []string{"card", "plain"}, "section variant"))
 }
 
 // Class adds CSS classes.
@@ -341,7 +341,7 @@ func (t *TabSpec) Columns(columns schemas.Columns) *TabSpec {
 
 // Icon beside the label.
 func (t *TabSpec) Icon(name string, position ...string) *TabSpec {
-	t.icon = iconWire(name, position)
+	t.icon = schemas.IconValue(name, position)
 
 	return t
 }
@@ -504,7 +504,7 @@ func (s *S) Logo() *RawNode { return newNode("logo", nil, "", nil) }
 func (s *S) LocaleSwitcher(variant ...string) *RawNode {
 	options := map[string]any{}
 	if len(variant) > 0 {
-		options["variant"] = oneOf(variant[0], []string{"buttons", "dropdown"}, "locale switcher variant")
+		options["variant"] = schemas.OneOf(variant[0], []string{"buttons", "dropdown"}, "locale switcher variant")
 	}
 
 	return newNode("localeSwitcher", options, "", nil)

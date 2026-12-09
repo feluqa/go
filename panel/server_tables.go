@@ -5,6 +5,7 @@ import (
 	actionspkg "go.feluqa.numerimondes.com/actions"
 	querydata "go.feluqa.numerimondes.com/data"
 	formspkg "go.feluqa.numerimondes.com/forms"
+	tablepkg "go.feluqa.numerimondes.com/tables"
 	"net/http"
 	"net/url"
 )
@@ -108,7 +109,7 @@ func effectsOrNil(e *actionspkg.Effects) actionspkg.Outcome {
 }
 
 // findRow is the row with this key inside the table's scope.
-func (c *endpointCtx) findRow(st tableStep, id any) (Row, error) {
+func (c *endpointCtx) findRow(st tableStep, id any) (tablepkg.Row, error) {
 	if !isKeyValue(id) {
 		return nil, unprocessable("Missing record id.")
 	}
@@ -191,7 +192,7 @@ func reorder(c *endpointCtx) (any, error) {
 		return effectsBody(effectsOrNil(effects), fallback), nil
 	}
 	for index, id := range ids {
-		if err := st.driver.Update(st.ctx, query, id, Row{column: index}); err != nil {
+		if err := st.driver.Update(st.ctx, query, id, tablepkg.Row{column: index}); err != nil {
 			return nil, err
 		}
 	}

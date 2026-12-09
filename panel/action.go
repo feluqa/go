@@ -4,7 +4,9 @@ import (
 	"errors"
 	"fmt"
 	actionspkg "go.feluqa.numerimondes.com/actions"
+	"go.feluqa.numerimondes.com/schemas"
 	"go.feluqa.numerimondes.com/support"
+	tablepkg "go.feluqa.numerimondes.com/tables"
 	"slices"
 
 	"go.laravel.com/web"
@@ -32,7 +34,7 @@ type ActionCtx struct {
 	// Form is the validated form payload (declared keys only) when the action needs actionspkg.NeedForm.
 	Form map[string]any
 	// Row is the clicked table row when the action needs actionspkg.NeedRow.
-	Row map[string]any
+	Row tablepkg.Row
 	// Selection is the checked keys when the action needs actionspkg.NeedSelection.
 	Selection []any
 	// Params are the page's route params plus the payload's params.
@@ -193,7 +195,7 @@ func (a *ActionBuilder) Modal(title string, body Node, description ...string) *A
 
 // ModalWidth is the modal width: sm … 7xl, full.
 func (a *ActionBuilder) ModalWidth(width support.Size) *ActionBuilder {
-	a.modalSize = oneOf(string(width), modalSizes, "modal width")
+	a.modalSize = schemas.OneOf(string(width), modalSizes, "modal width")
 
 	return a
 }
@@ -215,7 +217,7 @@ func (a *ActionBuilder) Authorize(ability string, args ...any) *ActionBuilder {
 
 // Size is the trigger size: sm, md, lg.
 func (a *ActionBuilder) Size(size support.Size) *ActionBuilder {
-	return a.opt("size", oneOf(string(size), buttonSizes, "button size"))
+	return a.opt("size", schemas.OneOf(string(size), buttonSizes, "button size"))
 }
 
 // Outlined is an outlined trigger.
@@ -250,7 +252,7 @@ func (a *ActionBuilder) Query(fn ModalQuery, needs ...actionspkg.Need) *ActionBu
 
 // Icon is a Lucide icon name, left (default) or right of the label.
 func (a *ActionBuilder) Icon(name string, position ...string) *ActionBuilder {
-	a.tail["icon"] = iconWire(name, position)
+	a.tail["icon"] = schemas.IconValue(name, position)
 
 	return a
 }

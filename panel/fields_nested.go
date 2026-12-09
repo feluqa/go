@@ -6,6 +6,8 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+
+	"go.feluqa.numerimondes.com/schemas"
 )
 
 // StoredFile is where an upload landed.
@@ -54,7 +56,7 @@ func (f *UploadField) Directory(dir string) *UploadField { return f.Set("directo
 
 // Visibility is "public" (default) or "private".
 func (f *UploadField) Visibility(visibility string) *UploadField {
-	return f.Set("visibility", oneOf(visibility, []string{"public", "private"}, "upload visibility"))
+	return f.Set("visibility", schemas.OneOf(visibility, []string{"public", "private"}, "upload visibility"))
 }
 
 // MaxSize is the max upload size in bytes (default 5 MiB).
@@ -62,7 +64,7 @@ func (f *UploadField) MaxSize(bytes int64) *UploadField { return f.Set("maxSize"
 
 // ConvertTo converts the stored image: webp, jpeg or png.
 func (f *UploadField) ConvertTo(format string) *UploadField {
-	return f.setImage("convertTo", oneOf(format, []string{"webp", "jpeg", "png"}, "convertTo format"))
+	return f.setImage("convertTo", schemas.OneOf(format, []string{"webp", "jpeg", "png"}, "convertTo format"))
 }
 
 // Quality is the encoder quality (1-100) of the converted image.
@@ -178,7 +180,7 @@ func (f *MediaField) Accept(mimes ...string) *MediaField { return f.Set("accept"
 
 // Variant is "inline" (default) or "preview"; single-select only.
 func (f *MediaField) Variant(variant string) *MediaField {
-	return f.Set("variant", oneOf(variant, []string{"inline", "preview"}, "media variant"))
+	return f.Set("variant", schemas.OneOf(variant, []string{"inline", "preview"}, "media variant"))
 }
 
 // RepeaterField is rows of sub-fields; it may nest another repeater.

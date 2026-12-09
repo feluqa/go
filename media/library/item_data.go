@@ -1,4 +1,4 @@
-package media
+package library
 
 // ItemData returns the media library's client representation. link resolves a
 // path on the row's disk to its public URL.

@@ -1,37 +1,8 @@
 package panel
 
 import (
-	"fmt"
 	"go.feluqa.numerimondes.com/schemas"
-	"slices"
-	"strings"
 )
-
-func oneOf(value string, allowed []string, label string) string {
-	if !slices.Contains(allowed, value) {
-		panic(fmt.Sprintf("panel: invalid %s %q, allowed: %s", label, value, strings.Join(allowed, ", ")))
-	}
-
-	return value
-}
-
-func validateGap(value int, label string) int {
-	if value < 0 || value > 12 {
-		panic(fmt.Sprintf("panel: invalid %s %d, must be between 0 and 12", label, value))
-	}
-
-	return value
-}
-
-// Icon is a Lucide icon name; Position is "left" (default) or "right".
-func iconWire(name string, position []string) map[string]any {
-	pos := "left"
-	if len(position) > 0 && position[0] != "" {
-		pos = oneOf(position[0], []string{"left", "right"}, "icon position")
-	}
-
-	return map[string]any{"name": name, "position": pos}
-}
 
 // metaBag is node meta plus the client-side visibility ops every node builder shares.
 type metaBag struct {

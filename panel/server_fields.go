@@ -4,6 +4,7 @@ import (
 	"fmt"
 	querydata "go.feluqa.numerimondes.com/data"
 	formspkg "go.feluqa.numerimondes.com/forms"
+	tablepkg "go.feluqa.numerimondes.com/tables"
 	"net/http"
 	"strings"
 )
@@ -230,7 +231,7 @@ func (c *endpointCtx) relationSourceOptions(field *RelationField, body map[strin
 	return map[string]any{"option": out[0]}, nil
 }
 
-func (c *endpointCtx) relationOption(row Row, key, label string) map[string]any {
+func (c *endpointCtx) relationOption(row tablepkg.Row, key, label string) map[string]any {
 	return map[string]any{"value": phpString(row[key]), "label": phpString(pickTranslation(c.ctx(), row[label]))}
 }
 

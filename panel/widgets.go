@@ -2,6 +2,7 @@ package panel
 
 import (
 	"fmt"
+	"go.feluqa.numerimondes.com/schemas"
 	"go.feluqa.numerimondes.com/support"
 	widgetspkg "go.feluqa.numerimondes.com/widgets"
 )
@@ -53,7 +54,7 @@ func (st *StatBuilder) Value(value any) *StatBuilder {
 func (st *StatBuilder) Description(text string, color ...support.Color) *StatBuilder {
 	st.opts["description"] = text
 	if len(color) > 0 {
-		st.opts["descriptionColor"] = oneOf(string(color[0]), semanticColors, "description color")
+		st.opts["descriptionColor"] = schemas.OneOf(string(color[0]), semanticColors, "description color")
 	}
 
 	return st
@@ -61,7 +62,7 @@ func (st *StatBuilder) Description(text string, color ...support.Color) *StatBui
 
 // Delta is a change indicator next to the value: direction up, down or flat.
 func (st *StatBuilder) Delta(text, direction string) *StatBuilder {
-	st.opts["delta"] = map[string]any{"text": text, "direction": oneOf(direction, []string{"up", "down", "flat"}, "delta direction")}
+	st.opts["delta"] = map[string]any{"text": text, "direction": schemas.OneOf(direction, []string{"up", "down", "flat"}, "delta direction")}
 
 	return st
 }
@@ -75,7 +76,7 @@ func (st *StatBuilder) Color(color support.Color) *StatBuilder {
 
 // Trend is an arrow after the description: up or down.
 func (st *StatBuilder) Trend(direction string) *StatBuilder {
-	st.opts["trend"] = oneOf(direction, []string{"up", "down"}, "trend direction")
+	st.opts["trend"] = schemas.OneOf(direction, []string{"up", "down"}, "trend direction")
 
 	return st
 }
@@ -84,7 +85,7 @@ func (st *StatBuilder) Trend(direction string) *StatBuilder {
 func (st *StatBuilder) Sparkline(numbers []float64, position ...string) *StatBuilder {
 	st.opts["sparkline"] = numbers
 	delete(st.opts, "sparklinePosition")
-	if len(position) > 0 && oneOf(position[0], []string{"inline", "bottom"}, "sparkline position") == "bottom" {
+	if len(position) > 0 && schemas.OneOf(position[0], []string{"inline", "bottom"}, "sparkline position") == "bottom" {
 		st.opts["sparklinePosition"] = "bottom"
 	}
 
@@ -93,7 +94,7 @@ func (st *StatBuilder) Sparkline(numbers []float64, position ...string) *StatBui
 
 // SparklineColor tints the sparkline: success, warning, danger, primary.
 func (st *StatBuilder) SparklineColor(color support.Color) *StatBuilder {
-	st.opts["sparklineColor"] = oneOf(string(color), append(append([]string{}, semanticColors...), "primary"), "sparkline color")
+	st.opts["sparklineColor"] = schemas.OneOf(string(color), append(append([]string{}, semanticColors...), "primary"), "sparkline color")
 
 	return st
 }
@@ -139,7 +140,7 @@ func (st *StatBuilder) ParamFields() []Field { return st.params }
 
 // Icon is a Lucide icon, left (default) or right of the label.
 func (st *StatBuilder) Icon(name string, position ...string) *StatBuilder {
-	st.tail["icon"] = iconWire(name, position)
+	st.tail["icon"] = schemas.IconValue(name, position)
 
 	return st
 }
@@ -251,7 +252,7 @@ var chartTypes = []string{"line", "bar", "area", "pie", "donut"}
 
 // Chart is a chart (line, bar, area, pie, donut), registered by name.
 func (s *S) Chart(name, chartType string) *ChartBuilder {
-	c := &ChartBuilder{name: name, chartType: oneOf(chartType, chartTypes, "chart type"), opts: map[string]any{}}
+	c := &ChartBuilder{name: name, chartType: schemas.OneOf(chartType, chartTypes, "chart type"), opts: map[string]any{}}
 	c.Meta.bind(c)
 	c.Gate.bind(c)
 
@@ -368,7 +369,7 @@ func (i *ListItem) Meta(meta string) *ListItem {
 
 // Color is the status dot: success, warning, danger, muted.
 func (i *ListItem) Color(color support.Color) *ListItem {
-	i.color = oneOf(string(color), listColors, "list item color")
+	i.color = schemas.OneOf(string(color), listColors, "list item color")
 
 	return i
 }

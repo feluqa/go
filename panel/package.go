@@ -11,12 +11,14 @@ import (
 	"time"
 
 	"go.feluqa.numerimondes.com/agents/skills"
+	panelfrontend "go.feluqa.numerimondes.com/panel/frontend"
 	"go.feluqa.numerimondes.com/schemas"
 	supportformat "go.feluqa.numerimondes.com/support/format"
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
 	"go.laravel.com/inertia"
 	"go.laravel.com/routing"
+	"go.laravel.com/web"
 )
 
 // Host is the feluqa panel package: one or more panels installed in a Laravel
@@ -214,14 +216,24 @@ func (a *Host) Register(app *laravel.Registrar) error {
 	for _, p := range a.panels {
 		p.devFrontend(app)
 	}
-	if err := registerFrontends(a.panels, app.Assets); err != nil {
+	builds := make([]panelfrontend.Build, len(a.panels))
+	names := make([]string, len(a.panels))
+	for i, p := range a.panels {
+		builds[i] = p.frontend()
+		names[i] = p.id()
+	}
+	frontends, err := panelfrontend.Register(names, builds, app.Assets)
+	if err != nil {
 		return err
+	}
+	for i, assets := range frontends {
+		a.panels[i].frontendAssets = assets
 	}
 	viewFiles, err := fs.Sub(clientViews, "views")
 	if err != nil {
 		return err
 	}
-	app.Views(clientViewNamespace, viewFiles)
+	app.Views(panelfrontend.ViewNamespace, viewFiles)
 	app.Services(a)
 	app.Commands(skills.NewInstallCommand(a.packageSkills))
 	app.Web(func(route *routing.Router, _ *config.Config) {
@@ -353,7 +365,9 @@ func (page *Page) routeName() string {
 // routes registers the panel: a named GET route per page and one catch-all for
 // the endpoints, logout and the locale switch, all behind Panel.Middleware.
 func (p *Panel) routes(route *routing.Router) {
-	route = route.Without(inertia.Middleware{}).Middleware(newClientRoot(p))
+	route = route.Without(inertia.Middleware{}).Middleware(panelfrontend.NewRoot(p.frontendAssets, func(r *web.Request) string {
+		return p.currentLocale(r, p.user(r))
+	}))
 	route.Middleware(p.Middleware...).Group(func(route *routing.Router) {
 		for _, page := range p.Pages {
 			name := page.RouteName

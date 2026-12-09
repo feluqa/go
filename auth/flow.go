@@ -9,7 +9,6 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"net"
 	"net/mail"
 	"slices"
 	"strings"
@@ -433,15 +432,10 @@ func validEmail(value string) bool {
 
 func limit(r *web.Request, prefix, ip, target string, l rate.Limit) error {
 	if ip == "" {
-		ip = r.RemoteAddr
-		if host, _, err := net.SplitHostPort(ip); err == nil {
-			ip = host
-		}
+		ip = clientIP(r)
 	}
-	if ip != "" {
-		if _, err := rate.Attempt(r, prefix+":ip:"+ip, l); err != nil {
-			return err
-		}
+	if _, err := rate.Attempt(r, prefix+":ip:"+ip, l); err != nil {
+		return err
 	}
 	if target != "" {
 		sum := sha256.Sum256([]byte(target))

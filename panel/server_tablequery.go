@@ -174,16 +174,7 @@ func (st tableStep) applyFilterState(query any) (any, error) {
 
 func (st tableStep) pageWindow() (int, int) {
 	fallback, options := st.table.PerPage()
-	perPage := fallback
-	if requested, err := strconv.Atoi(textParam(st.params["perPage"])); err == nil && slices.Contains(options, requested) {
-		perPage = requested
-	}
-	page, err := strconv.Atoi(textParam(st.params["page"]))
-	if err != nil || page < 1 {
-		page = 1
-	}
-
-	return page, perPage
+	return tables.RequestWindow(st.params, fallback, options)
 }
 
 func (st tableStep) countTabs() (map[string]int, error) {
@@ -286,24 +277,12 @@ func (st tableStep) applySort(query any) (any, error) {
 }
 
 func (st tableStep) requestedSort() (string, string) {
-	field := textParam(st.params["sort"])
-	if field == "" {
-		return "", ""
-	}
 	defaultField, _ := st.table.DefaultSortSpec()
-	allowed := field == defaultField
+	allowed := []string{}
 	for _, col := range st.table.SortableColumns(st.ctx) {
-		allowed = allowed || col.Name() == field
+		allowed = append(allowed, col.Name())
 	}
-	if !allowed {
-		return "", ""
-	}
-	dir := "asc"
-	if st.params["dir"] == "desc" {
-		dir = "desc"
-	}
-
-	return field, dir
+	return tables.RequestedSort(st.params, defaultField, allowed)
 }
 
 // applyFilters: declared filter fields only, so a table without filters ignores the param.
@@ -351,7 +330,7 @@ func emptyValue(v any) bool {
 
 // projectRows is the rows as the client receives them: an allowlist of the key and
 // the visible columns, formatted server-side; editable cells stay raw.
-func projectRows(ctx *Ctx, table *TableBuilder, rows []Row, keyName string) []Row {
+func projectRows(ctx *Ctx, table *TableBuilder, rows []tables.Row, keyName string) []tables.Row {
 	columns := table.VisibleColumns(ctx)
 	values := table.VisibleLeafColumns(ctx)
 	meta := []*Column{}
@@ -360,9 +339,9 @@ func projectRows(ctx *Ctx, table *TableBuilder, rows []Row, keyName string) []Ro
 		meta = append(meta, c.GroupColumns()...)
 	}
 	groups := table.GroupsColumn()
-	out := make([]Row, len(rows))
+	out := make([]tables.Row, len(rows))
 	for i, row := range rows {
-		projected := Row{}
+		projected := tables.Row{}
 		if key := row[keyName]; key != nil {
 			projected[keyName] = key
 			projected["_key"] = key
@@ -390,7 +369,7 @@ func projectRows(ctx *Ctx, table *TableBuilder, rows []Row, keyName string) []Ro
 	return out
 }
 
-func cellValue(ctx *Ctx, col *Column, raw any, row Row) any {
+func cellValue(ctx *Ctx, col *Column, raw any, row tables.Row) any {
 	value := raw
 	if col.IsTranslatable() {
 		value = pickTranslation(ctx, raw)
@@ -405,7 +384,7 @@ func cellValue(ctx *Ctx, col *Column, raw any, row Row) any {
 	return applyKindFormat(ctx, col.KindName(), col.KindMeta(), value)
 }
 
-func attachResolved(target Row, key string, columns []*Column, row Row, pick func(*Column) RowFunc) {
+func attachResolved(target tables.Row, key string, columns []*Column, row tables.Row, pick func(*Column) tables.RowFunc) {
 	values := map[string]any{}
 	for _, col := range columns {
 		fn := pick(col)
@@ -475,7 +454,7 @@ func (st tableStep) footerSummaries(filtered any) (map[string][]any, error) {
 }
 
 // attachGroupSummaries puts each row group's summaries on the first row of its run.
-func (st tableStep) attachGroupSummaries(filtered any, rows []Row, projected []Row) error {
+func (st tableStep) attachGroupSummaries(filtered any, rows []tables.Row, projected []tables.Row) error {
 	group := st.table.GroupsColumn()
 	if group == "" {
 		return nil

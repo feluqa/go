@@ -1,6 +1,7 @@
 package panel
 
 import (
+	actionspkg "go.feluqa.numerimondes.com/actions"
 	querydata "go.feluqa.numerimondes.com/data"
 	formspkg "go.feluqa.numerimondes.com/forms"
 	"go.feluqa.numerimondes.com/tables"
@@ -29,7 +30,7 @@ func tableExport(c *endpointCtx) (any, error) {
 	ctx := c.ctx()
 	table, okTable := c.res.s.ReachableTable(ctx, c.arg(0))
 	action, okAction := c.res.s.ReachableAction(ctx, c.arg(1))
-	if !okTable || !okAction || action.specMap()["type"] != "custom" || action.specMap()["handler"] != ExportHandler || !table.HasHeaderOrBulkAction(ctx, action.Name()) {
+	if !okTable || !okAction || action.specMap()["type"] != "custom" || action.specMap()["handler"] != actionspkg.ExportHandler || !table.HasHeaderOrBulkAction(ctx, action.Name()) {
 		return nil, notFound("Export not found on this table.")
 	}
 	params := bag(action.specMap()["params"])
@@ -102,7 +103,7 @@ func tableExport(c *endpointCtx) (any, error) {
 	headers := exportHeaders(columns)
 	contentType := "text/csv; charset=UTF-8"
 	write := func(w io.Writer) error { return tables.WriteCSV(w, headers, rows, phpString) }
-	if format == ExportXLSX {
+	if format == actionspkg.ExportXLSX {
 		contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 		write = func(w io.Writer) error { return tables.WriteXLSX(w, headers, rows, phpString) }
 	}
@@ -198,7 +199,7 @@ func exportHeaders(columns []*Column) []any {
 }
 
 // exportCells is one list per row: Export.As when set, else the projected screen value.
-func exportCells(ctx *Ctx, table *TableBuilder, columns []*Column, rows []Row, keyName string) [][]any {
+func exportCells(ctx *Ctx, table *TableBuilder, columns []*Column, rows []tables.Row, keyName string) [][]any {
 	projected := projectRows(ctx, table, rows, keyName)
 	out := make([][]any, len(rows))
 	for i, row := range rows {

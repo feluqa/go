@@ -1,4 +1,4 @@
-package media
+package uploads
 
 import (
 	"errors"
@@ -9,9 +9,27 @@ import (
 	"path/filepath"
 )
 
+// Incoming is file data after it has been read and before policy validation.
+type Incoming struct {
+	Data    []byte
+	Name    string
+	Claimed string
+}
+
+// File describes a local file to add to the media library.
+type File struct {
+	Path     string
+	Body     io.Reader
+	Name     string
+	Mime     string
+	Key      string
+	FolderID *int64
+	Alt      string
+}
+
 // ReadIncoming reads a local file description into memory, with a one-byte
 // allowance beyond maxBytes so ValidateUpload can reject oversized content.
-func ReadIncoming(in MediaFile, maxBytes int64) (Incoming, error) {
+func ReadIncoming(in File, maxBytes int64) (Incoming, error) {
 	name := in.Name
 	if name == "" {
 		name = filepath.Base(in.Path)

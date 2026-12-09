@@ -99,7 +99,7 @@ func noRows(*panelpkg.Ctx, map[string]any) ([]map[string]any, error) { return ni
 
 func noEffects(*panelpkg.ActionCtx) (actionspkg.Outcome, error) { return actionspkg.NewEffects(), nil }
 
-func noSave(*panelpkg.ActionCtx, panelpkg.Row, any) (*actionspkg.Effects, error) { return nil, nil }
+func noSave(*panelpkg.ActionCtx, tablepkg.Row, any) (*actionspkg.Effects, error) { return nil, nil }
 
 func lexicalHello() map[string]any {
 	text := map[string]any{"detail": 0, "format": 0, "mode": "normal", "style": "", "text": "Hello", "type": "text", "version": 1}
@@ -213,7 +213,7 @@ func postsTable(s *panelpkg.S) *panelpkg.TableBuilder {
 		),
 		panelpkg.Col("status").Badge(panelpkg.Badges{"in_progress": {Label: "In progress", Color: "warning"}}),
 		panelpkg.Col("published").Label("Published").Toggle().
-			OnSave(func(*panelpkg.ActionCtx, panelpkg.Row, any) (*actionspkg.Effects, error) {
+			OnSave(func(*panelpkg.ActionCtx, tablepkg.Row, any) (*actionspkg.Effects, error) {
 				return actionspkg.NewEffects().RefreshTable("posts"), nil
 			}),
 		panelpkg.Col("title_edit").Label("Title (editable)").TextInput().Rules("required|max:200").OnSave(noSave),
@@ -222,7 +222,7 @@ func postsTable(s *panelpkg.S) *panelpkg.TableBuilder {
 		panelpkg.Col("price").Label("Price (editable)").NumberInput().Step("0.01").Suffix("USD").
 			Rules("required|numeric|min:0").OnSave(noSave),
 		panelpkg.Col("rank").Number().Prefix("#").Label("Rank"),
-		panelpkg.Col("view").Label("View").Link(func(row panelpkg.Row) string {
+		panelpkg.Col("view").Label("View").Link(func(row tablepkg.Row) string {
 			return "/panel/posts/" + supportformat.ToString(row["id"])
 		}, true, "external-link"),
 		panelpkg.Col("car").Label("Авто").Group(panelpkg.Col("car_name").Emphasized(), panelpkg.Col("car_plate").Muted()),
@@ -238,9 +238,9 @@ func postsTable(s *panelpkg.S) *panelpkg.TableBuilder {
 		EmptyState("No posts yet", "Create your first post to get started.", "file-text").
 		HeaderActions(
 			s.Action("createPost").Label("New post").Icon("pencil").URL("/panel/posts/create"),
-			s.ExportAction(panelpkg.ExportOpts{Filename: "posts"}),
+			s.ExportAction(actionspkg.ExportOpts{Filename: "posts"}),
 		).
-		RecordURL(func(panelpkg.Row) string { return "/panel/posts/1" }).
+		RecordURL(func(tablepkg.Row) string { return "/panel/posts/1" }).
 		OpenRecordURLInNewTab().
 		DefaultSort("views", "desc").
 		Reorderable("sort_order").

@@ -232,7 +232,7 @@ type modelDriver struct {
 }
 
 // Rows implements querydata.QueryDriver.
-func (d modelDriver) Rows(ctx context.Context, query any, window querydata.Window) ([]Row, error) {
+func (d modelDriver) Rows(ctx context.Context, query any, window querydata.Window) ([]tables.Row, error) {
 	rows, err := d.SQLDriver.Rows(ctx, query, window)
 	if err != nil || !window.Records {
 		return rows, err
@@ -261,7 +261,7 @@ func (d modelDriver) Rows(ctx context.Context, query any, window querydata.Windo
 
 // rowAs is the row as a callback typed on T takes it: the map itself for Row,
 // else the typed record the driver attached.
-func rowAs[T any](row Row) T {
+func rowAs[T any](row tables.Row) T {
 	if same, ok := any(row).(T); ok {
 		return same
 	}
@@ -275,7 +275,7 @@ func rowAs[T any](row Row) T {
 
 // typedOn is T's type when a callback is typed on a record, nil for Row.
 func typedOn[T any]() reflect.Type {
-	if reflect.TypeFor[T]() == reflect.TypeFor[Row]() {
+	if reflect.TypeFor[T]() == reflect.TypeFor[tables.Row]() {
 		return nil
 	}
 

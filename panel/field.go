@@ -2,6 +2,7 @@ package panel
 
 import (
 	"fmt"
+	formspkg "go.feluqa.numerimondes.com/forms"
 	"go.feluqa.numerimondes.com/schemas"
 	"reflect"
 	"slices"
@@ -504,7 +505,7 @@ func (d *Dependencies[F]) KeepValueOnParentChange(keep ...bool) F {
 
 // WhenParentEmpty is "disabled" (default) or "empty" (enabled, empty list) while a parent is empty.
 func (d *Dependencies[F]) WhenParentEmpty(mode string) F {
-	if oneOf(mode, []string{"disabled", "empty"}, "WhenParentEmpty mode") == "empty" {
+	if schemas.OneOf(mode, []string{"disabled", "empty"}, "WhenParentEmpty mode") == "empty" {
 		return d.m.set("whenParentEmpty", "empty")
 	}
 	delete(d.m.c.opts, "whenParentEmpty")
@@ -567,7 +568,7 @@ type Keyboard[F any] struct{ m mixin[F] }
 // InputMode picks the touch keyboard: none, text, decimal, numeric, tel, search, email, url.
 // It does not validate the value.
 func (i *Keyboard[F]) InputMode(mode string) F {
-	return i.m.set("inputMode", oneOf(mode, []string{"none", "text", "decimal", "numeric", "tel", "search", "email", "url"}, "input mode"))
+	return i.m.set("inputMode", schemas.OneOf(mode, []string{"none", "text", "decimal", "numeric", "tel", "search", "email", "url"}, "input mode"))
 }
 
 func orDefault(values []string, fallback string) string {
@@ -634,4 +635,21 @@ func build[F fluentField[F]](self F, base *FieldBase[F], kind, name string, mixi
 	}
 
 	return self
+}
+
+// TypedField adapter methods expose only the information forms needs to check
+// a typed input contract; request-dependent field behavior stays in panel.
+func (c *fieldCore) InputName() string            { return c.name }
+func (c *fieldCore) InputKind() string            { return c.kind }
+func (c *fieldCore) InputTranslatable() bool      { return c.IsTranslatable() }
+func (c *fieldCore) InputValueType() reflect.Type { return c.valueType }
+func (c *fieldCore) InputMultiple() bool          { return c.opts["multiple"] == true }
+func (c *fieldCore) InputChildren() []formspkg.TypedField {
+	out := []formspkg.TypedField{}
+	for _, child := range c.childFields() {
+		if field, ok := child.(Field); ok {
+			out = append(out, field.core())
+		}
+	}
+	return out
 }

@@ -6,7 +6,9 @@ import (
 	querydata "go.feluqa.numerimondes.com/data"
 	formspkg "go.feluqa.numerimondes.com/forms"
 	mediapkg "go.feluqa.numerimondes.com/media"
+	uploadspkg "go.feluqa.numerimondes.com/media/uploads"
 	notificationpkg "go.feluqa.numerimondes.com/notifications"
+	panelfrontend "go.feluqa.numerimondes.com/panel/frontend"
 	"go.feluqa.numerimondes.com/support"
 	"net/url"
 	"regexp"
@@ -181,8 +183,8 @@ type Panel struct {
 	// shadcn-style cards, stats, charts and layout builders as other pages.
 	// When set, the package registers /dashboard and uses it as Home by default.
 	Dashboard      func(s *S, ctx *PageCtx) (Node, error)
-	frontendBuild  *FrontendBuild
-	frontendAssets *frontendAssets
+	frontendBuild  *panelfrontend.Build
+	frontendAssets *panelfrontend.Assets
 	authConfig     *authpkg.Config
 	// User reads the signed-in user; nil (or a nil result) is a guest.
 	User func(r *web.Request) any
@@ -276,7 +278,7 @@ type Panel struct {
 	Favicon         string
 
 	// Uploads limits the file and image fields' uploads.
-	Uploads mediapkg.Uploads
+	Uploads uploadspkg.Config
 	// Media turns on the media library API under {prefix}/api/media (MediaLibraryPage,
 	// the media picker field).
 	Media *mediapkg.Config

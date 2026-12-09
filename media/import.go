@@ -13,9 +13,38 @@ import (
 	"strings"
 	"time"
 
+	"go.feluqa.numerimondes.com/media/uploads"
 	filemime "go.feluqa.numerimondes.com/support/mime"
 	"go.feluqa.numerimondes.com/support/netguard"
 )
+
+const (
+	ReasonBlockedURL  = "blocked_url"
+	ReasonDownload    = "download_failed"
+	ReasonStoreFailed = "store_failed"
+)
+
+// MediaImport describes a remote file to add to the media library.
+type MediaImport struct {
+	URL      string
+	FolderID *int64
+	Name     string
+	Alt      string
+}
+
+// ImportError describes a failed remote media fetch.
+type ImportError struct {
+	Reason string
+	cause  error
+}
+
+// NewImportError wraps the cause of a remote fetch failure.
+func NewImportError(reason string, cause error) *ImportError {
+	return &ImportError{Reason: reason, cause: cause}
+}
+
+func (e *ImportError) Error() string { return "media: import failed: " + e.Reason }
+func (e *ImportError) Unwrap() error { return e.cause }
 
 // Downloaded is a remote file that passed the media library's URL, host,
 // response, MIME, and size checks.
@@ -35,7 +64,7 @@ var mediaClient = netguard.NewHTTP(0, func(*http.Request, []*http.Request) error
 func Download(ctx context.Context, config *Config, raw string) (Downloaded, error) {
 	target, err := url.Parse(raw)
 	if err != nil || (target.Scheme != "http" && target.Scheme != "https") || !publicHost(target.Hostname()) || !hostAllowed(config, target.Hostname()) {
-		return Downloaded{}, NewMediaRefusal("blocked_url", nil)
+		return Downloaded{}, uploads.NewRefusal(ReasonBlockedURL, nil)
 	}
 	if config == nil {
 		config = &Config{}
@@ -49,7 +78,7 @@ func Download(ctx context.Context, config *Config, raw string) (Downloaded, erro
 	response, err := fetch(ctx, target.String())
 	if err != nil {
 		if errors.Is(err, netguard.ErrNonPublic) {
-			return Downloaded{}, NewMediaRefusal("blocked_url", err)
+			return Downloaded{}, uploads.NewRefusal(ReasonBlockedURL, err)
 		}
 		return Downloaded{}, NewImportError("download_failed", err)
 	}
@@ -59,17 +88,17 @@ func Download(ctx context.Context, config *Config, raw string) (Downloaded, erro
 	}
 	header := filemime.BaseType(response.Header.Get("Content-Type"))
 	if header != "" && !filemime.Allows(header, config.AcceptTypes()) {
-		return Downloaded{}, NewMediaRefusal("mime_not_allowed", nil)
+		return Downloaded{}, uploads.NewRefusal(uploads.ReasonMIMEForbidden, nil)
 	}
 	if response.ContentLength > config.MaxBytes() {
-		return Downloaded{}, NewMediaRefusal("file_too_large", nil)
+		return Downloaded{}, uploads.NewRefusal(uploads.ReasonTooLarge, nil)
 	}
 	data, err := io.ReadAll(io.LimitReader(response.Body, config.MaxBytes()+1))
 	if err != nil {
 		return Downloaded{}, NewImportError("download_failed", err)
 	}
 	if int64(len(data)) > config.MaxBytes() {
-		return Downloaded{}, NewMediaRefusal("file_too_large", nil)
+		return Downloaded{}, uploads.NewRefusal(uploads.ReasonTooLarge, nil)
 	}
 	return Downloaded{Data: data, Name: filenameFromURL(target), Claimed: header}, nil
 }

@@ -5,9 +5,12 @@ import (
 	"errors"
 	"io"
 	"log/slog"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
+
+	"go.laravel.com/web"
 )
 
 type capturedSender struct{ code string }
@@ -139,6 +142,18 @@ func TestOTPVerifierLimitsByIPAndTarget(t *testing.T) {
 		if limiter.keys[i] != key {
 			t.Errorf("limiter key %d = %q, want %q", i, limiter.keys[i], key)
 		}
+	}
+}
+
+func TestClientIPUsesLaravelResolvedAddress(t *testing.T) {
+	raw := httptest.NewRequest("GET", "/", nil)
+	raw.RemoteAddr = "192.0.2.8:4312"
+	request := web.NewRequest(raw)
+	if got := clientIP(request); got != "192.0.2.8" {
+		t.Fatalf("clientIP = %q", got)
+	}
+	if got := clientIP(context.Background()); got != "unknown" {
+		t.Fatalf("missing request clientIP = %q", got)
 	}
 }
 

@@ -37,11 +37,13 @@ directory names, package file counts, test placement, and forbidden identifiers.
 - `notifications`, `widgets`, and `media` own their data contracts and feature logic.
 - `auth` owns flows, steps, verification and reset helpers; `panel` supplies HTTP integration.
 - `panel` assembles package APIs, panels, routes, request context and Inertia integration.
-- Each Go package may own its frontend beside its Go source in `<package>/frontend/`: pages,
+- Each catalog owner package may own its frontend beside its Go source in `<package>/frontend/`: pages,
   components, blocks, templates, feature renderers, hooks, and styles belong to the concept that
-  uses them. The package's root `package.json` declares npm metadata and one nested `feluqa` object
-  for the website catalog and internal dependency graph. `frontend/` is the shared runtime, UI SDK,
-  Vite plugin, and build coordinator; it discovers package-owned sources during build/prepack.
+  uses them. Its root `package.json` declares npm metadata and one nested `feluqa` object for the
+  website catalog and internal dependency graph. Nested Go subpackages have `doc.go` and inherit
+  their nearest catalog owner's layer and metadata; they do not create extra catalog entries or
+  repeat `package.json`. `frontend/` is the shared runtime, UI SDK, Vite plugin, and build
+  coordinator; it discovers package-owned sources during build/prepack.
 - `modules/crm` and `modules/erp` are plugins. Each owns its frontend source under
   `modules/<name>/frontend/` and each has its own root `package.json`. The Vite plugin discovers
   enabled module pages and follows their imports; npm prepack packages these sources with the
@@ -63,8 +65,8 @@ embedded `panel/dist` bundle. See [frontend build](frontend-build.md) and [views
 ## Versioning and discovery
 
 `feluqa.json` is the handwritten Feluqa version and Laravel for Go series source. `make sync`
-copies the Feluqa version to `frontend/package.json` and every Go package `package.json`. Each
-package's root manifest holds
-standard npm fields plus `feluqa` catalog metadata consumed by the generated website manifest and
-`PackageCatalog`. There is no separate package metadata file. Release notes live under `releases/`; see
+copies the Feluqa version to `frontend/package.json` and each catalog owner `package.json`. Each
+owner manifest holds standard npm fields plus `feluqa` catalog metadata consumed by the generated
+website manifest and `PackageCatalog`; nested Go subpackages inherit it. There is no separate package
+metadata file. Release notes live under `releases/`; see
 [releasing](releasing.md).

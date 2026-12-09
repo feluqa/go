@@ -25,7 +25,7 @@ func newText(content string) *TextBlock {
 
 // Variant is heading, subheading, body (default) or muted.
 func (t *TextBlock) Variant(variant string) *TextBlock {
-	t.variant = oneOf(variant, []string{"heading", "subheading", "body", "muted"}, "text variant")
+	t.variant = schemas.OneOf(variant, []string{"heading", "subheading", "body", "muted"}, "text variant")
 
 	return t
 }

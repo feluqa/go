@@ -1,7 +1,6 @@
 package panel
 
 import (
-	"context"
 	"errors"
 	"fmt"
 	actionspkg "go.feluqa.numerimondes.com/actions"
@@ -165,31 +164,11 @@ func (s *S) SaveCancel(cancelURL string, extra ...*ActionBuilder) *RawNode {
 	return s.ActionsRow(append(actions, s.Action("cancel").Label("Cancel").URL(cancelURL))...)
 }
 
-// Export formats.
-const (
-	ExportCSV  = "csv"
-	ExportXLSX = "xlsx"
-)
-
-// ExportHandler is the client handler the export dialog registers under.
-const ExportHandler = "feluqa.export"
-
-// ExportOpts configures ExportAction.
-type ExportOpts struct {
-	// Formats offered, the first preselected (default csv, xlsx).
-	Formats []string
-	// Filename without extension; defaults to the table name and date.
-	Filename string
-	// MaxRows refuses a larger export (default 50 000).
-	MaxRows int
-	Name    string
-}
-
 // ExportAction is a header or bulk action that downloads the table's rows as CSV or XLSX.
-func (s *S) ExportAction(opts ExportOpts) *ActionBuilder {
+func (s *S) ExportAction(opts actionspkg.ExportOpts) *ActionBuilder {
 	formats := opts.Formats
 	if formats == nil {
-		formats = []string{ExportCSV, ExportXLSX}
+		formats = []string{actionspkg.ExportCSV, actionspkg.ExportXLSX}
 	}
 	if len(formats) == 0 {
 		panic("panel: ExportAction needs at least one format")
@@ -206,16 +185,7 @@ func (s *S) ExportAction(opts ExportOpts) *ActionBuilder {
 		params["filename"] = opts.Filename
 	}
 
-	return s.Action(orDefault([]string{opts.Name}, "export")).Label(s.trans("action.export")).Custom(ExportHandler, params)
-}
-
-// SoftDeleteDriver is what soft deletes need from the host: the three scopes and restore/forceDelete by key.
-type SoftDeleteDriver interface {
-	Active(ctx context.Context, query any) (any, error)
-	Trashed(ctx context.Context, query any) (any, error)
-	WithTrashed(ctx context.Context, query any) (any, error)
-	Restore(ctx context.Context, keys []any) error
-	ForceDelete(ctx context.Context, keys []any) error
+	return s.Action(orDefault([]string{opts.Name}, "export")).Label(s.trans("action.export")).Custom(actionspkg.ExportHandler, params)
 }
 
 func keyOf(fn func(*Ctx, []any) error) RecordFunc {
@@ -234,7 +204,7 @@ func selectionOf(fn func(*Ctx, []any) error) RecordFunc {
 }
 
 // RestoreAction restores a trashed row.
-func (s *S) RestoreAction(driver SoftDeleteDriver) *ActionBuilder {
+func (s *S) RestoreAction(driver actionspkg.SoftDeleteDriver) *ActionBuilder {
 	tail := func() *actionspkg.Effects {
 		return actionspkg.NewEffects().Notify(s.trans("restore.notify.success")).RefreshTable()
 	}
@@ -243,7 +213,7 @@ func (s *S) RestoreAction(driver SoftDeleteDriver) *ActionBuilder {
 }
 
 // BulkRestoreAction restores the trashed selection.
-func (s *S) BulkRestoreAction(driver SoftDeleteDriver) *ActionBuilder {
+func (s *S) BulkRestoreAction(driver actionspkg.SoftDeleteDriver) *ActionBuilder {
 	tail := func() *actionspkg.Effects {
 		return actionspkg.NewEffects().Notify(s.trans("restore.notify.bulk_success")).RefreshTable()
 	}
@@ -252,7 +222,7 @@ func (s *S) BulkRestoreAction(driver SoftDeleteDriver) *ActionBuilder {
 }
 
 // ForceDeleteAction permanently deletes a trashed row.
-func (s *S) ForceDeleteAction(driver SoftDeleteDriver) *ActionBuilder {
+func (s *S) ForceDeleteAction(driver actionspkg.SoftDeleteDriver) *ActionBuilder {
 	tail := func() *actionspkg.Effects {
 		return actionspkg.NewEffects().Notify(s.trans("force_delete.notify.success")).RefreshTable()
 	}
@@ -261,7 +231,7 @@ func (s *S) ForceDeleteAction(driver SoftDeleteDriver) *ActionBuilder {
 }
 
 // BulkForceDeleteAction permanently deletes the trashed selection.
-func (s *S) BulkForceDeleteAction(driver SoftDeleteDriver) *ActionBuilder {
+func (s *S) BulkForceDeleteAction(driver actionspkg.SoftDeleteDriver) *ActionBuilder {
 	tail := func() *actionspkg.Effects {
 		return actionspkg.NewEffects().Notify(s.trans("force_delete.notify.bulk_success")).RefreshTable()
 	}
@@ -276,7 +246,7 @@ func (s *S) confirmForce(a *ActionBuilder) *ActionBuilder {
 
 // SoftDeletes prepends Active / Trashed / All tabs and appends restore and force-delete
 // row and bulk actions; call it after the table's own Tabs, RowActions and BulkActions.
-func (s *S) SoftDeletes(table *TableBuilder, driver SoftDeleteDriver) *TableBuilder {
+func (s *S) SoftDeletes(table *TableBuilder, driver actionspkg.SoftDeleteDriver) *TableBuilder {
 	if driver == nil {
 		panic(fmt.Sprintf("panel: SoftDeletes on table %q needs a driver", table.name))
 	}

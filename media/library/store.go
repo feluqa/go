@@ -1,4 +1,4 @@
-package media
+package library
 
 import (
 	"context"
@@ -6,6 +6,7 @@ import (
 	"errors"
 	"time"
 
+	"go.feluqa.numerimondes.com/media/images"
 	"go.laravel.com/db"
 )
 
@@ -35,12 +36,11 @@ type Folder struct {
 	ParentID *int64 `db:"parent_id"`
 }
 
-// Variant describes a stored resized copy.
-type Variant struct {
-	Path   string `json:"path"`
-	Width  int    `json:"width"`
-	Height int    `json:"height"`
-	Mime   string `json:"mime"`
+// Item identifies a media library record and its original URL.
+type Item struct {
+	ID      int64
+	URL     string
+	Existed bool
 }
 
 var ErrNotFound = errors.New("media: item not found")
@@ -77,8 +77,8 @@ func FolderExists(ctx context.Context, id int64) (bool, error) {
 	return FoldersQuery().WhereEq("id", id).Exists(ctx)
 }
 
-func (row Row) Variants() map[string]Variant {
-	out := map[string]Variant{}
+func (row Row) Variants() map[string]images.Variant {
+	out := map[string]images.Variant{}
 	if row.Sizes != nil {
 		_ = json.Unmarshal([]byte(*row.Sizes), &out)
 	}

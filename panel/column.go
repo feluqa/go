@@ -14,17 +14,11 @@ import (
 	tablepkg "go.feluqa.numerimondes.com/tables"
 )
 
-// Row is one table row as the driver loaded it.
-type Row = map[string]any
-
-// RowFunc computes a per-row value server-side.
-type RowFunc func(row Row) any
-
 // SortUsing is full control over ORDER BY: (query, "asc"|"desc") → query.
 type SortUsing func(ctx *Ctx, query any, direction string) (any, error)
 
 // SaveCell saves an inline edit; nil actionspkg.Effects means the default refreshTable.
-type SaveCell func(ctx *ActionCtx, row Row, value any) (*actionspkg.Effects, error)
+type SaveCell func(ctx *ActionCtx, row tablepkg.Row, value any) (*actionspkg.Effects, error)
 
 // Column is one table column: kind sugar sets the kind and its format metadata;
 // values are formatted server-side when rows are projected.
@@ -46,15 +40,15 @@ type Column struct {
 	noWrap        *bool
 	lineClamp     int
 	tooltip       string
-	tooltipFn     RowFunc
+	tooltipFn     tablepkg.RowFunc
 	description   string
-	descriptionFn RowFunc
+	descriptionFn tablepkg.RowFunc
 	emphasized    bool
 	muted         bool
 	uppercase     bool
 	translatable  bool
-	formatUsing   func(value any, row Row) any
-	linkFn        func(row Row) string
+	formatUsing   func(value any, row tablepkg.Row) any
+	linkFn        func(row tablepkg.Row) string
 	copyable      map[string]any
 	kindMeta      map[string]any
 	group         []*Column
@@ -167,14 +161,14 @@ func (c *Column) Visible(fn func(ctx *Ctx) bool) *Column {
 
 // Align is the cell and header alignment: left, center, right.
 func (c *Column) Align(align string) *Column {
-	c.align = oneOf(align, []string{"left", "center", "right"}, "column align")
+	c.align = schemas.OneOf(align, []string{"left", "center", "right"}, "column align")
 
 	return c
 }
 
 // Icon is a fixed icon beside every value.
 func (c *Column) Icon(name string, position ...string) *Column {
-	c.icon = iconWire(name, position)
+	c.icon = schemas.IconValue(name, position)
 
 	return c
 }
@@ -241,7 +235,7 @@ func (c *Column) Tooltip(text string) *Column {
 // on a TableFor table, the model record.
 func (c *Column) TooltipUsing[T, R any](fn func(row T) R) *Column {
 	c.typedOn(typedOn[T](), true)
-	c.tooltipFn = func(row Row) any { return fn(rowAs[T](row)) }
+	c.tooltipFn = func(row tablepkg.Row) any { return fn(rowAs[T](row)) }
 
 	return c
 }
@@ -257,7 +251,7 @@ func (c *Column) Description(text string) *Column {
 // the Row or, on a TableFor table, the model record.
 func (c *Column) DescriptionUsing[T, R any](fn func(row T) R) *Column {
 	c.typedOn(typedOn[T](), true)
-	c.descriptionFn = func(row Row) any { return fn(rowAs[T](row)) }
+	c.descriptionFn = func(row tablepkg.Row) any { return fn(rowAs[T](row)) }
 
 	return c
 }
@@ -294,7 +288,7 @@ func (c *Column) Uppercase(state ...bool) *Column {
 // kind formatting. row is the Row or, on a TableFor table, the model record.
 func (c *Column) FormatUsing[T any](fn func(value any, row T) any) *Column {
 	c.typedOn(typedOn[T](), true)
-	c.formatUsing = func(value any, row Row) any { return fn(value, rowAs[T](row)) }
+	c.formatUsing = func(value any, row tablepkg.Row) any { return fn(value, rowAs[T](row)) }
 
 	return c
 }
@@ -398,7 +392,7 @@ func (c *Column) Image() *Column { return c.Kind("image") }
 func (c *Column) Color() *Column { return c.Kind("color") }
 
 // Link is the link kind: (row) → url ("" for none), optionally external with an icon.
-func (c *Column) Link(url func(row Row) string, external bool, icon ...string) *Column {
+func (c *Column) Link(url func(row tablepkg.Row) string, external bool, icon ...string) *Column {
 	c.kind = "link"
 	c.linkFn = url
 	meta := map[string]any{}
@@ -525,7 +519,7 @@ func (c *Column) Rules(rules ...string) *Column {
 func (c *Column) OnSave[T, V any](fn func(ctx *ActionCtx, row T, value V) (*actionspkg.Effects, error)) *Column {
 	c.typedOn(typedOn[T](), false)
 	name := c.name
-	c.onSave = func(ctx *ActionCtx, row Row, value any) (*actionspkg.Effects, error) {
+	c.onSave = func(ctx *ActionCtx, row tablepkg.Row, value any) (*actionspkg.Effects, error) {
 		typed, err := formspkg.DecodeAs[V](ctx.Ctx, value, name)
 		if err != nil {
 			return nil, err
@@ -642,16 +636,16 @@ func (c *Column) Summaries() []*Summary { return c.summaries }
 func (c *Column) KindMeta() map[string]any { return c.kindMeta }
 
 // FormatClosure is FormatUsing, nil when unset.
-func (c *Column) FormatClosure() func(any, Row) any { return c.formatUsing }
+func (c *Column) FormatClosure() func(any, tablepkg.Row) any { return c.formatUsing }
 
 // LinkClosure is the link resolver, nil when unset.
-func (c *Column) LinkClosure() func(Row) string { return c.linkFn }
+func (c *Column) LinkClosure() func(tablepkg.Row) string { return c.linkFn }
 
 // TooltipClosure is TooltipUsing, nil when unset.
-func (c *Column) TooltipClosure() RowFunc { return c.tooltipFn }
+func (c *Column) TooltipClosure() tablepkg.RowFunc { return c.tooltipFn }
 
 // DescriptionClosure is DescriptionUsing, nil when unset.
-func (c *Column) DescriptionClosure() RowFunc { return c.descriptionFn }
+func (c *Column) DescriptionClosure() tablepkg.RowFunc { return c.descriptionFn }
 
 // Wire is the sparse wire shape: only what was set.
 func (c *Column) Wire(ctx *Ctx) (any, error) {

@@ -1,4 +1,4 @@
-package media
+package images
 
 import (
 	"bytes"
@@ -56,7 +56,7 @@ func FitInside(img image.Image, profile Profile) (image.Image, bool) {
 }
 
 // EncodeVariant encodes an image in profile's format, using converter for custom WebP encoding.
-func EncodeVariant(img image.Image, profile Profile, converter ImageConverter) ([]byte, string, string, error) {
+func EncodeVariant(img image.Image, profile Profile, converter Converter) ([]byte, string, string, error) {
 	var buf bytes.Buffer
 	switch profile.Format {
 	case "jpeg":

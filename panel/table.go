@@ -3,7 +3,9 @@ package panel
 import (
 	"fmt"
 	actionspkg "go.feluqa.numerimondes.com/actions"
+	"go.feluqa.numerimondes.com/schemas"
 	"go.feluqa.numerimondes.com/support"
+	tablepkg "go.feluqa.numerimondes.com/tables"
 	"reflect"
 	"slices"
 )
@@ -66,7 +68,7 @@ func (t *Tab) Query(fn TabQuery) *Tab {
 
 // Icon is a Lucide icon, left (default) or right.
 func (t *Tab) Icon(name string, position ...string) *Tab {
-	t.tail["icon"] = iconWire(name, position)
+	t.tail["icon"] = schemas.IconValue(name, position)
 
 	return t
 }
@@ -113,7 +115,7 @@ type TableBuilder struct {
 	filters        []Field
 	tabs           []*Tab
 	filtersIn      string
-	recordURL      func(row Row) string
+	recordURL      func(row tablepkg.Row) string
 	queryFn        TableQuery
 	reorderFn      ReorderUsing
 	perPage        int
@@ -211,7 +213,7 @@ func (t *TableBuilder) Tabs(tabs ...*Tab) *TableBuilder {
 
 // FiltersIn is where filters render: modal, inline, or an aside panel.
 func (t *TableBuilder) FiltersIn(mode string) *TableBuilder {
-	t.filtersIn = oneOf(mode, filtersInModes, "filters mode")
+	t.filtersIn = schemas.OneOf(mode, filtersInModes, "filters mode")
 
 	return t
 }
@@ -237,12 +239,12 @@ func (t *TableBuilder) FiltersFormColumns(columns int) *TableBuilder {
 
 // FiltersFormWidth is the filters modal width: SizeSm, SizeMd, SizeLg, SizeFull.
 func (t *TableBuilder) FiltersFormWidth(width support.Size) *TableBuilder {
-	return t.Set("filtersFormWidth", oneOf(string(width), filterWidths, "filters form width"))
+	return t.Set("filtersFormWidth", schemas.OneOf(string(width), filterWidths, "filters form width"))
 }
 
 // DefaultSort is the sort when the request has none (and the fallback for an unknown sort).
 func (t *TableBuilder) DefaultSort(field string, dir ...support.SortDirection) *TableBuilder {
-	return t.Set("defaultSort", map[string]any{"field": field, "dir": oneOf(orDefault(support.Strings(dir), "asc"), []string{"asc", "desc"}, "sort direction")})
+	return t.Set("defaultSort", map[string]any{"field": field, "dir": schemas.OneOf(orDefault(support.Strings(dir), "asc"), []string{"asc", "desc"}, "sort direction")})
 }
 
 // Poll refetches the rows every N seconds (at least 5).
@@ -356,7 +358,7 @@ func (t *TableBuilder) RecordURL[T any](resolver func(row T) string) *TableBuild
 		t.assertModel(typ, "RecordURL")
 		t.recordURLType = typ
 	}
-	t.recordURL = func(row Row) string { return resolver(rowAs[T](row)) }
+	t.recordURL = func(row tablepkg.Row) string { return resolver(rowAs[T](row)) }
 
 	return t.Set("recordUrl", true)
 }
@@ -454,7 +456,7 @@ func (t *TableBuilder) QueryClosure() TableQuery { return t.queryFn }
 func (t *TableBuilder) ReorderClosure() ReorderUsing { return t.reorderFn }
 
 // RecordURLResolver is RecordURL, nil when unset.
-func (t *TableBuilder) RecordURLResolver() func(Row) string { return t.recordURL }
+func (t *TableBuilder) RecordURLResolver() func(tablepkg.Row) string { return t.recordURL }
 
 // TabList is the tabs.
 func (t *TableBuilder) TabList() []*Tab { return t.tabs }

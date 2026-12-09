@@ -257,9 +257,9 @@ func markAddedFields(ctx *Ctx, before map[*FormBuilder][]string, root any) error
 
 // inputHolds reports a typed form whose input struct has a field named name.
 func (f *FormBuilder) inputHolds(name string) bool {
-	if f.inputType == nil || deref(f.inputType).Kind() != reflect.Struct {
+	if f.inputType == nil || formspkg.Dereference(f.inputType).Kind() != reflect.Struct {
 		return false
 	}
 
-	return slices.ContainsFunc(formspkg.StructFields(deref(f.inputType)), func(sf formspkg.InputField) bool { return sf.Name == name })
+	return slices.ContainsFunc(formspkg.StructFields(formspkg.Dereference(f.inputType)), func(sf formspkg.InputField) bool { return sf.Name == name })
 }

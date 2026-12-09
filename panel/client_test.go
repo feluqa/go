@@ -8,6 +8,7 @@ import (
 	"testing/fstest"
 
 	panelpkg "go.feluqa.numerimondes.com/panel"
+	panelfrontend "go.feluqa.numerimondes.com/panel/frontend"
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
 	"go.laravel.com/inertia"
@@ -27,7 +28,7 @@ func TestPanelCanUseAnAppBuild(t *testing.T) {
 		"assets/custom.js":    {Data: []byte("console.log('custom')")},
 		"assets/custom.css":   {Data: []byte("body{color:green}")},
 	}
-	p := postsPanel().Frontend(panelpkg.FrontendBuild{Namespace: "app-build", Files: files, Entry: "virtual:feluqa/entry"})
+	p := postsPanel().Frontend(panelfrontend.Build{Namespace: "app-build", Files: files, Entry: "virtual:feluqa/entry"})
 	client := install(t, p)
 	client.Get("/panel/posts").AssertOK().AssertSee("/vendor/app-build/assets/custom.js").AssertSee("/vendor/app-build/assets/custom.css")
 	client.Get("/vendor/app-build/assets/custom.js").AssertOK().AssertSee("custom")

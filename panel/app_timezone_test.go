@@ -2,6 +2,7 @@ package panel_test
 
 import (
 	"context"
+	actionspkg "go.feluqa.numerimondes.com/actions"
 	"strings"
 	"testing"
 	"time"
@@ -13,6 +14,7 @@ import (
 
 	querydata "go.feluqa.numerimondes.com/data"
 	panelpkg "go.feluqa.numerimondes.com/panel"
+	tables "go.feluqa.numerimondes.com/tables"
 	testkit "go.feluqa.numerimondes.com/testkit"
 )
 
@@ -65,7 +67,7 @@ func TestAnUnknownAPPTIMEZONEStopsTheStart(t *testing.T) {
 }
 
 // fixedRows is a QueryDriver over a fixed list of rows.
-type fixedRows []panelpkg.Row
+type fixedRows []tables.Row
 
 func (d fixedRows) Where(q any, _ querydata.Clause) (any, error)                 { return q, nil }
 func (d fixedRows) SearchAny(q any, _ []querydata.Target, _ string) (any, error) { return q, nil }
@@ -76,7 +78,7 @@ func (d fixedRows) Aggregate(context.Context, any, string, querydata.Target) (an
 	return nil, nil
 }
 func (d fixedRows) KeyName() string { return "id" }
-func (d fixedRows) Rows(_ context.Context, _ any, w querydata.Window) ([]panelpkg.Row, error) {
+func (d fixedRows) Rows(_ context.Context, _ any, w querydata.Window) ([]tables.Row, error) {
 	if w.Offset >= len(d) {
 		return nil, nil
 	}
@@ -94,7 +96,7 @@ func TestAnExportShowsTimesInTheAppTimezone(t *testing.T) {
 			return s.Table("events").Driver(fixedRows{{"id": 1, "at": at}}).
 				Query(func(*panelpkg.Ctx) (any, error) { return nil, nil }).
 				Columns(panelpkg.Col("at").Label("At")).
-				HeaderActions(s.ExportAction(panelpkg.ExportOpts{})), nil
+				HeaderActions(s.ExportAction(actionspkg.ExportOpts{})), nil
 		},
 	}}}
 	client := laraveltest.New(t, laravel.Options{

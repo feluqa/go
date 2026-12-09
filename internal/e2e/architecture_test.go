@@ -113,6 +113,8 @@ func TestArchitectureRules(t *testing.T) {
 	var violations []string
 	packageLayers := map[string]int{}
 	packageDirs := map[string]string{}
+	packageOwners := map[string]string{}
+	packageOwnerMetadata := map[string]packageMetadata{}
 	for _, p := range packages {
 		rel, err := filepath.Rel(root, p.Dir)
 		if err != nil {
@@ -120,19 +122,34 @@ func TestArchitectureRules(t *testing.T) {
 		}
 		rel = filepath.ToSlash(rel)
 		packageDirs[p.ImportPath] = rel
+		meta, ownerDir, hasOwner := metadataForDir(rel, metadataByDir)
 		layer, ok := packageLayer(rel, metadataByDir)
 		if !ok && !strings.Contains(rel, "/internal/") && !strings.HasPrefix(rel, "internal/") {
 			violations = append(violations, rel+": missing architecture layer")
 		}
 		packageLayers[p.ImportPath] = layer
+		if hasOwner {
+			packageOwners[p.ImportPath] = ownerDir
+			packageOwnerMetadata[p.ImportPath] = meta
+		}
 
 		internal := rel == "internal" || strings.HasPrefix(rel, "internal/") || strings.Contains(rel, "/internal/")
 		if !internal {
 			if !hasNamedFile(p.GoFiles, "doc.go") && !hasNamedFile(p.CgoFiles, "doc.go") {
 				violations = append(violations, rel+": missing doc.go")
 			}
-			if _, ok := metadataByDir[rel]; !ok {
-				violations = append(violations, rel+": missing package.json with feluqa metadata")
+			if !hasOwner {
+				violations = append(violations, rel+": missing catalog owner package.json with feluqa metadata")
+			}
+			if rel != "." {
+				parent := filepath.ToSlash(filepath.Dir(rel))
+				if parent != "." {
+					if _, parentOwner, ok := metadataForDir(parent, metadataByDir); ok {
+						if _, err := os.Stat(filepath.Join(p.Dir, "package.json")); err == nil {
+							violations = append(violations, rel+": nested Go subpackage must inherit package metadata from "+parentOwner)
+						}
+					}
+				}
 			}
 		}
 
@@ -154,7 +171,7 @@ func TestArchitectureRules(t *testing.T) {
 	for _, p := range packages {
 		fromLayer := packageLayers[p.ImportPath]
 		fromDir := packageDirs[p.ImportPath]
-		meta := metadataByDir[fromDir]
+		meta := packageOwnerMetadata[p.ImportPath]
 		for _, imported := range p.Imports {
 			if imported != module && !strings.HasPrefix(imported, module+"/") {
 				continue
@@ -174,14 +191,18 @@ func TestArchitectureRules(t *testing.T) {
 				continue
 			}
 			if toLayer == fromLayer {
-				fromID := meta.ID
-				toID := metadataByDir[packageDirs[imported]].ID
-				if !allowedSameLayerEdge(fromID, toID, meta.DependsOn, imported) {
-					violations = append(violations, fmt.Sprintf("%s (L%d) has forbidden same-layer import of %s", p.ImportPath, fromLayer, imported))
+				if packageOwners[p.ImportPath] != packageOwners[imported] {
+					fromID := meta.ID
+					toID := packageOwnerMetadata[imported].ID
+					if !allowedSameLayerEdge(fromID, toID, meta.DependsOn, imported) {
+						violations = append(violations, fmt.Sprintf("%s (L%d) has forbidden same-layer import of %s", p.ImportPath, fromLayer, imported))
+					}
 				}
 			}
-			if strings.HasPrefix(fromDir, "modules/") && strings.HasPrefix(packageDirs[imported], "modules/") && fromDir != packageDirs[imported] {
-				toID := metadataByDir[packageDirs[imported]].ID
+			fromOwner := packageOwners[p.ImportPath]
+			toOwner := packageOwners[imported]
+			if strings.HasPrefix(fromOwner, "modules/") && strings.HasPrefix(toOwner, "modules/") && fromOwner != toOwner {
+				toID := packageOwnerMetadata[imported].ID
 				if !allowedModuleDependency(meta.DependsOn, toID, imported) {
 					violations = append(violations, p.ImportPath+" imports module "+imported+" without a declared dependency")
 				}
@@ -232,7 +253,7 @@ func TestArchitectureRules(t *testing.T) {
 }
 
 func packageLayer(dir string, metadata map[string]packageMetadata) (int, bool) {
-	if meta, ok := metadata[dir]; ok {
+	if meta, _, ok := metadataForDir(dir, metadata); ok {
 		return meta.Layer, true
 	}
 	switch {
@@ -259,6 +280,25 @@ func packageLayer(dir string, metadata map[string]packageMetadata) (int, bool) {
 	default:
 		return 0, false
 	}
+}
+
+// metadataForDir returns the nearest catalog owner for a Go package directory.
+// Nested Go packages inherit their owner's layer and declared dependencies.
+func metadataForDir(dir string, metadata map[string]packageMetadata) (packageMetadata, string, bool) {
+	for candidate := dir; ; {
+		if meta, ok := metadata[candidate]; ok {
+			return meta, candidate, true
+		}
+		if candidate == "." || candidate == "" {
+			break
+		}
+		parent := filepath.ToSlash(filepath.Dir(candidate))
+		if parent == candidate || parent == "." {
+			break
+		}
+		candidate = parent
+	}
+	return packageMetadata{}, "", false
 }
 
 func allowedSameLayerEdge(from, to string, declared []string, importPath string) bool {

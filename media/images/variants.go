@@ -1,4 +1,4 @@
-package media
+package images
 
 import (
 	"context"
@@ -12,7 +12,7 @@ import (
 // WriteVariants stores a resized copy per profile next to the original
 // (dir/stem-profile.ext). A width-only profile no narrower than the image is
 // skipped. When a write fails, the variants already written are deleted.
-func WriteVariants(ctx context.Context, d *storage.Disk, img image.Image, original string, profiles []Profile, uploads Uploads) (map[string]Variant, error) {
+func WriteVariants(ctx context.Context, d *storage.Disk, img image.Image, original string, profiles []Profile, converter Converter) (map[string]Variant, error) {
 	out := map[string]Variant{}
 	stem := strings.TrimSuffix(original, path.Ext(original))
 	for _, profile := range profiles {
@@ -20,7 +20,7 @@ func WriteVariants(ctx context.Context, d *storage.Disk, img image.Image, origin
 		if !ok {
 			continue
 		}
-		data, mime, ext, err := EncodeVariant(resized, profile, uploads.Images)
+		data, mime, ext, err := EncodeVariant(resized, profile, converter)
 		if err == nil {
 			variantPath := stem + "-" + profile.Name + "." + ext
 			err = d.Put(ctx, variantPath, data)

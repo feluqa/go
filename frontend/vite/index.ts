@@ -169,7 +169,7 @@ function buildRegistry(root: string, options: FeluqaOptions, features: string[])
   const styleImports = [existsSync(appStyles) ? appStyles : '', join(packageRoot, 'src/ui/styles/index.css'), ...packageStyles].filter(Boolean)
     .map((path) => `import ${JSON.stringify(path)};`).join('\n')
   const entry = `${styleImports}\nimport { createFeluqaApp } from ${JSON.stringify(join(packageRoot, 'src/runtime/index.ts'))};\ncreateFeluqaApp();\n`
-  const source = `${imports.join('\n')}\nconst pages = {${entries.join(',')}};\nexport async function resolveFeluqaPage(name) { const load = pages[name]; if (!load) { const mod = await import(${JSON.stringify(join(packageRoot, 'src/runtime/UnsupportedPage.tsx'))}); return () => mod.UnsupportedPage({ component: name }); } const mod = await load(); return mod.default ?? mod[Object.keys(mod).find((key) => typeof mod[key] === 'function')]; }\n`
+  const source = `${imports.join('\n')}\nconst pages = {${entries.join(',')}};\nexport async function resolveFeluqaPage(name) { const load = pages[name]; if (!load) { const mod = await import(${JSON.stringify(join(packageRoot, 'src/pages/errors/UnsupportedPage.tsx'))}); return () => mod.UnsupportedPage({ component: name }); } const mod = await load(); return mod.default ?? mod[Object.keys(mod).find((key) => typeof mod[key] === 'function')]; }\n`
   const available = packageFeatures(enabledExtensions)
   const featureImports = features.map((feature) => `${JSON.stringify(feature)}: () => import(${JSON.stringify(join(available.get(feature)!, 'index.tsx'))})`)
   const featuresSource = `const features = {${featureImports.join(',')}};\nexport function resolveFeluqaFeature(name) { const load = features[name]; return load ? load() : Promise.resolve(null); }\n`
@@ -188,6 +188,9 @@ export default function feluqa(options: FeluqaOptions = {}): PluginOption[] {
           '@feluqa/frontend/runtime': join(packageRoot, 'src/runtime'),
           '@feluqa/frontend': packageRoot,
         } },
+        // Vite's dev optimizer must convert ReactDOM's CommonJS client entry
+        // to ESM before the Inertia bootstrap imports the named createRoot export.
+        optimizeDeps: { include: ['react-dom/client'] },
         publicDir: false,
         build: { manifest: true, emptyOutDir: true, outDir: options.outDir ?? 'public/build', rollupOptions: { input: 'virtual:feluqa/entry' } },
       }

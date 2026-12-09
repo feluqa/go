@@ -45,8 +45,10 @@ type Challenge struct {
 	Consumed      bool
 }
 
-// ChallengeStore persists hashes and atomically updates attempts. Save must
-// enforce cooldown for a targetKey across all service instances.
+// ChallengeStore persists only challenge digests. Update must atomically
+// load, modify, and store a challenge so concurrent checks cannot exceed the
+// attempt limit or consume a code more than once. Save must enforce cooldown
+// for a targetKey across all service instances.
 type ChallengeStore interface {
 	Save(context.Context, Challenge, time.Duration) error
 	Load(context.Context, string) (Challenge, error)
@@ -210,14 +212,16 @@ func (v *OTPVerifier) limitTarget(ctx context.Context, operation, target string)
 }
 
 func clientIP(ctx context.Context) string {
-	if r, ok := ctx.(*web.Request); ok && r.RemoteAddr != "" {
+	if r, ok := ctx.(*web.Request); ok {
 		if ip := r.IP(); ip != "" {
 			return ip
 		}
-		if host, _, err := net.SplitHostPort(r.RemoteAddr); err == nil {
-			return host
+		if r.RemoteAddr != "" {
+			if host, _, err := net.SplitHostPort(r.RemoteAddr); err == nil {
+				return host
+			}
+			return r.RemoteAddr
 		}
-		return r.RemoteAddr
 	}
 	return "unknown"
 }

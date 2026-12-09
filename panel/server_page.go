@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	formspkg "go.feluqa.numerimondes.com/forms"
+	"go.feluqa.numerimondes.com/schemas"
 	"go.feluqa.numerimondes.com/support"
 	"net/http"
 	"slices"
@@ -303,7 +304,7 @@ func (p *Panel) paletteProp(ctx *Ctx) any {
 		setIf(item, "href", c.URL)
 		setIf(item, "handler", c.Handler)
 		if c.Icon != "" {
-			item["icon"] = iconWire(c.Icon, nil)
+			item["icon"] = schemas.IconValue(c.Icon, nil)
 		}
 		setIf(item, "group", c.Group)
 		if c.NewTab {
@@ -463,7 +464,7 @@ func (p *Panel) pageItem(ctx *Ctx, page *Page) (navItem, error) {
 	}
 	item := navItem{"label": label, "href": p.pageURL(page.Path), "order": nav.Order}
 	if nav.Icon != "" {
-		item["icon"] = iconWire(nav.Icon, nil)
+		item["icon"] = schemas.IconValue(nav.Icon, nil)
 	}
 	badge := nav.Badge
 	if nav.BadgeFn != nil {
@@ -572,7 +573,7 @@ func (p *Panel) wireGroup(ctx *Ctx, key string, items []navItem) map[string]any 
 			declared = append(declared, [2]string{d[0], ctx.Text(d[1])})
 		}
 		if def.Icon != "" {
-			out["icon"] = iconWire(def.Icon, nil)
+			out["icon"] = schemas.IconValue(def.Icon, nil)
 		}
 		if def.Collapsible || def.Collapsed {
 			out["collapsible"] = true
@@ -646,7 +647,7 @@ func (p *Panel) allowedLinks(r *web.Request, ctx *Ctx, links []NavLink) []NavLin
 func linkItem(ctx *Ctx, link NavLink) navItem {
 	item := navItem{"label": labelText(ctx, link.Label, link.LabelFn), "href": link.URL}
 	if link.Icon != "" {
-		item["icon"] = iconWire(link.Icon, nil)
+		item["icon"] = schemas.IconValue(link.Icon, nil)
 	}
 	if link.NewTab {
 		item["newTab"] = true

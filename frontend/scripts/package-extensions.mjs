@@ -8,18 +8,23 @@ const repository = resolve(frontend, '..')
 const output = join(frontend, 'dist/packages')
 const ignored = new Set(['.git', 'node_modules', 'vendor', 'dist', '.cache', '.tmp', 'frontend'])
 
-async function packageRoots(directory) {
+async function packageRoots(directory, inheritedOwner = false) {
   const found = []
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     if (!entry.isDirectory() || ignored.has(entry.name)) continue
     const root = join(directory, entry.name)
+    let nextOwner = inheritedOwner
     try {
       const pkg = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'))
-      if (pkg.feluqa?.id) found.push({ root, pkg })
+      if (pkg.feluqa?.id) {
+        if (inheritedOwner) throw new Error(`${root}/package.json: nested Go subpackages inherit owner metadata`)
+        found.push({ root, pkg })
+        nextOwner = true
+      }
     } catch (error) {
       if (error?.code !== 'ENOENT' && !(error instanceof SyntaxError)) throw error
     }
-    found.push(...await packageRoots(root))
+    found.push(...await packageRoots(root, nextOwner))
   }
   return found
 }

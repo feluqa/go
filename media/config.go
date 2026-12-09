@@ -7,13 +7,12 @@ import (
 	"slices"
 	"time"
 
-	"go.laravel.com/db"
-	"go.laravel.com/schema"
+	"go.feluqa.numerimondes.com/media/images"
 )
 
 // Media turns on the media library's API under {prefix}/api/media: the
 // MediaLibraryPage, the media picker field and URL import all use it. Rows live
-// in Laravel's feluqa_media and feluqa_media_folders tables (MediaMigration), so a
+// in Laravel's feluqa_media and feluqa_media_folders tables (library.MediaMigration), so a
 // Go panel and a Laravel app can share one database.
 type Config struct {
 	// Disk is the storage disk new files go to; "public" by default.
@@ -31,7 +30,7 @@ type Config struct {
 	Quality int
 	// Profiles are the resized variants made for every raster image; nil takes
 	// DefaultProfiles, an empty non-nil list makes none.
-	Profiles []Profile
+	Profiles []images.Profile
 	// Gate is the ability (Panel.Abilities / Panel.Can) every media call needs;
 	// empty leaves the API open to every panel user.
 	Gate string
@@ -45,19 +44,8 @@ type Config struct {
 	Fetch func(ctx context.Context, url string) (*http.Response, error)
 }
 
-// Profile is one resized variant: the image is scaled to fit inside
-// Width×Height, never upscaled. Height 0 is a width-only (responsive) profile,
-// skipped for an image no wider than Width.
-type Profile struct {
-	Name    string
-	Width   int
-	Height  int
-	Format  string
-	Quality int
-}
-
 // DefaultProfiles are PHP's defaults: a 320×320 thumb and srcset widths.
-var DefaultProfiles = []Profile{
+var DefaultProfiles = []images.Profile{
 	{Name: "thumb", Width: 320, Height: 320},
 	{Name: "sm", Width: 640},
 	{Name: "md", Width: 1024},
@@ -73,10 +61,8 @@ var DefaultAccept = []string{
 }
 
 const (
-	TableName        = "feluqa_media"
-	FoldersTableName = "feluqa_media_folders"
-	DefaultMaxSize   = 10 * 1024 * 1024
-	DirectoryName    = "feluqa-media"
+	DefaultMaxSize = 10 * 1024 * 1024
+	DirectoryName  = "feluqa-media"
 )
 
 var Formats = []string{"webp", "jpeg", "png"}
@@ -84,7 +70,7 @@ var Formats = []string{"webp", "jpeg", "png"}
 func (m *Config) DiskName() string { return defaultString(m.Disk, "public") }
 
 func (m *Config) AcceptTypes() []string {
-	if m.Accept == nil {
+	if m == nil || m.Accept == nil {
 		return DefaultAccept
 	}
 
@@ -92,7 +78,7 @@ func (m *Config) AcceptTypes() []string {
 }
 
 func (m *Config) MaxBytes() int64 {
-	if m.MaxSize <= 0 {
+	if m == nil || m.MaxSize <= 0 {
 		return DefaultMaxSize
 	}
 
@@ -100,7 +86,7 @@ func (m *Config) MaxBytes() int64 {
 }
 
 func (m *Config) ImportTimeoutValue() time.Duration {
-	if m.ImportTimeout <= 0 {
+	if m == nil || m.ImportTimeout <= 0 {
 		return 30 * time.Second
 	}
 
@@ -108,12 +94,12 @@ func (m *Config) ImportTimeoutValue() time.Duration {
 }
 
 // profiles are the configured profiles with the defaults filled in.
-func (m *Config) ProfilesWithDefaults() []Profile {
+func (m *Config) ProfilesWithDefaults() []images.Profile {
 	list := m.Profiles
 	if list == nil {
 		list = DefaultProfiles
 	}
-	out := make([]Profile, len(list))
+	out := make([]images.Profile, len(list))
 	for i, p := range list {
 		if p.Format == "" {
 			p.Format = defaultString(m.Format, "webp")
@@ -145,39 +131,6 @@ func (m *Config) Validate() error {
 	return nil
 }
 
-// MediaMigration creates the media library's tables, the same as the PHP
-// package's migrations. Add it to the host's migration list.
-var MediaMigration = db.Migration{Name: "2026_01_01_000001_create_feluqa_media_tables", Run: createMediaTables}
-
-func createMediaTables(ctx context.Context) error {
-	err := schema.Create(ctx, FoldersTableName, func(table *schema.Blueprint) {
-		table.ID()
-		table.String("name")
-		table.ForeignID("parent_id").Nullable().References(FoldersTableName).NullOnDelete()
-		table.Timestamps()
-	})
-	if err != nil {
-		return err
-	}
-
-	return schema.Create(ctx, TableName, func(table *schema.Blueprint) {
-		table.ID()
-		table.ForeignID("folder_id").Nullable().References(FoldersTableName).NullOnDelete()
-		table.String("name")
-		table.String("disk")
-		table.String("path")
-		table.String("mime").Length(100)
-		table.BigInteger("size").Unsigned()
-		table.Integer("width").Unsigned().Nullable()
-		table.Integer("height").Unsigned().Nullable()
-		table.JSON("sizes").Nullable()
-		table.String("alt").Nullable()
-		table.Text("description").Nullable()
-		table.JSON("tags").Nullable()
-		table.Timestamps()
-	})
-}
-
 func defaultString(value, fallback string) string {
 	if value != "" {
 		return value
@@ -186,7 +139,7 @@ func defaultString(value, fallback string) string {
 }
 
 // SelectProfiles returns configured profiles filtered by name.
-func (m *Config) SelectProfiles(only []string) ([]Profile, error) {
+func (m *Config) SelectProfiles(only []string) ([]images.Profile, error) {
 	all := m.ProfilesWithDefaults()
 	if len(only) == 0 {
 		return all, nil
@@ -205,7 +158,7 @@ func (m *Config) SelectProfiles(only []string) ([]Profile, error) {
 		}
 		allowed[name] = true
 	}
-	out := make([]Profile, 0, len(allowed))
+	out := make([]images.Profile, 0, len(allowed))
 	for _, profile := range all {
 		if allowed[profile.Name] {
 			out = append(out, profile)

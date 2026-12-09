@@ -27,11 +27,12 @@ export default defineConfig({
 
 Run `npm run build` from the app root. App pages take precedence over an enabled module page,
 which takes precedence over a package-owned Feluqa page with the same component name. In this Go
-repository, each Go package owns its extensions under `<package>/frontend/` (for example,
+repository, each catalog owner package owns its extensions under `<package>/frontend/` (for example,
 `auth/frontend/pages`, `tables/frontend/features`, and `media/frontend/components`). CRM and ERP
-own `modules/<name>/frontend/`. The root `package.json` in each Go package contains standard npm
-metadata and one `feluqa` object for catalog fields. The shared frontend prepack discovers these
-directories and copies them to generated `dist/packages/`; no package-specific UI is authored in
+own `modules/<name>/frontend/`. The root `package.json` in each catalog owner package contains standard npm
+metadata and one `feluqa` object for catalog fields. Nested Go subpackages inherit their owner's
+metadata and do not repeat `package.json`. The shared frontend prepack discovers owner directories
+and copies their frontends to generated `dist/packages/`; no package-specific UI is authored in
 `frontend/src/pages` or `frontend/src/modules`.
 
 When the app root contains a Go `go.mod`, the plugin checks that its Feluqa Go version matches the

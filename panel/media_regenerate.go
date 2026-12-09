@@ -4,37 +4,29 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	mediapkg "go.feluqa.numerimondes.com/media"
-	"maps"
-	"slices"
+	imagespkg "go.feluqa.numerimondes.com/media/images"
+	librarypkg "go.feluqa.numerimondes.com/media/library"
 	"time"
 )
-
-// RegenerateResult counts what RegenerateMedia did; Failed are rows it could
-// not process, with why.
-type RegenerateResult struct {
-	Media, Variants int
-	Failed          []error
-}
 
 // RegenerateMedia builds the variants stored media lacks from their originals,
 // for media uploaded before a profile was added or changed (PHP's
 // feluqa:media-regenerate). only limits it to the named profiles; force rebuilds
 // existing variants too and deletes files the new set does not use. SVG and
 // rows whose original is missing or not decodable are skipped.
-func (p *Panel) RegenerateMedia(ctx context.Context, only []string, force bool) (RegenerateResult, error) {
+func (p *Panel) RegenerateMedia(ctx context.Context, only []string, force bool) (imagespkg.RegenerateResult, error) {
 	if p.Media == nil {
-		return RegenerateResult{}, errors.New("panel: the panel has no Media")
+		return imagespkg.RegenerateResult{}, errors.New("panel: the panel has no Media")
 	}
 	profiles, err := p.Media.SelectProfiles(only)
 	if err != nil {
-		return RegenerateResult{}, err
+		return imagespkg.RegenerateResult{}, err
 	}
-	out := RegenerateResult{}
+	out := imagespkg.RegenerateResult{}
 	var after int64
 	for {
-		rows, err := mediapkg.MediaRows().Where("mime", "like", "image/%").WhereNe("mime", "image/svg+xml").
-			Where("id", ">", after).OrderBy("id").Limit(100).Get[mediapkg.Row](ctx)
+		rows, err := librarypkg.MediaRows().Where("mime", "like", "image/%").WhereNe("mime", "image/svg+xml").
+			Where("id", ">", after).OrderBy("id").Limit(100).Get[librarypkg.Row](ctx)
 		if err != nil {
 			return out, err
 		}
@@ -57,13 +49,9 @@ func (p *Panel) RegenerateMedia(ctx context.Context, only []string, force bool) 
 	}
 }
 
-func (p *Panel) regenerate(ctx context.Context, row mediapkg.Row, profiles []mediapkg.Profile, force bool) (int, error) {
+func (p *Panel) regenerate(ctx context.Context, row librarypkg.Row, profiles []imagespkg.Profile, force bool) (int, error) {
 	existing := row.Variants()
-	wanted := slices.DeleteFunc(slices.Clone(profiles), func(profile mediapkg.Profile) bool {
-		_, has := existing[profile.Name]
-
-		return has && !force
-	})
+	wanted := imagespkg.ProfilesToRegenerate(existing, profiles, force)
 	if len(wanted) == 0 {
 		return 0, nil
 	}
@@ -75,37 +63,25 @@ func (p *Panel) regenerate(ctx context.Context, row mediapkg.Row, profiles []med
 	if err != nil {
 		return 0, nil
 	}
-	img := mediapkg.DecodeImage(data)
+	img := imagespkg.DecodeImage(data)
 	if img == nil {
 		return 0, nil
 	}
-	written, err := mediapkg.WriteVariants(ctx, d, img, row.Path, wanted, p.Uploads)
+	written, err := imagespkg.WriteVariants(ctx, d, img, row.Path, wanted, p.Uploads.Images)
 	if err != nil {
 		return 0, err
 	}
-	sizes := maps.Clone(existing)
-	stale := []string{}
-	for _, profile := range wanted {
-		if old, had := existing[profile.Name]; had {
-			if fresh, ok := written[profile.Name]; !ok || fresh.Path != old.Path {
-				stale = append(stale, old.Path)
-			}
-		}
-		delete(sizes, profile.Name)
-	}
-	maps.Copy(sizes, written)
-	text, err := mediapkg.JSONText(sizes)
+	updated, stale := imagespkg.MergeRegeneratedVariants(existing, written, wanted)
+	text, err := librarypkg.JSONText(updated)
 	if err == nil {
-		_, err = mediapkg.MediaQuery().WhereEq("id", row.ID).Update(ctx, map[string]any{"sizes": text, "updated_at": time.Now().UTC()})
+		_, err = librarypkg.MediaQuery().WhereEq("id", row.ID).Update(ctx, map[string]any{"sizes": text, "updated_at": time.Now().UTC()})
 	}
 	if err != nil {
-		// A file the row still names was overwritten in place; only new paths go.
-		kept := mediapkg.VariantPaths(existing)
-		mediapkg.DeleteFiles(ctx, d, slices.DeleteFunc(mediapkg.VariantPaths(written), func(path string) bool { return slices.Contains(kept, path) }))
+		imagespkg.DeleteFiles(ctx, d, imagespkg.UnreferencedVariantPaths(existing, written))
 
 		return 0, err
 	}
-	mediapkg.DeleteFiles(ctx, d, stale)
+	imagespkg.DeleteFiles(ctx, d, stale)
 
 	return len(written), nil
 }
