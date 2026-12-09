@@ -63,6 +63,14 @@ export function TableRenderer({ node, apiBase }: Props) {
   }, [apiBase, desc, name, page, perPage, reload, search, sort])
 
   useEffect(() => { void load() }, [load])
+  useEffect(() => {
+    const refresh = (event: Event) => {
+      const tableName = (event as CustomEvent<{ table?: string }>).detail?.table
+      if (!tableName || tableName === name) setReload((value) => value + 1)
+    }
+    window.addEventListener('feluqa:refreshTable', refresh)
+    return () => window.removeEventListener('feluqa:refreshTable', refresh)
+  }, [name])
 
   const columns = useMemo<ColumnDef<Row>[]>(() => (options.columns ?? []).map((column: any) => ({
     id: String(column.name),

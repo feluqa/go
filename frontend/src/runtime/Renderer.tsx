@@ -1,6 +1,7 @@
 import React, { createContext, lazy, Suspense, useContext } from 'react'
 import { useForm } from '@inertiajs/react'
 import { resolveFeluqaFeature } from 'virtual:feluqa/features'
+import { applyFeluqaEffects, inertiaFlash } from './effects'
 
 type WireNode = { kind: string; name?: string; options?: Record<string, any>; meta?: Record<string, any> }
 type RenderContext = { apiBase: string; data: Record<string, Record<string, any>>; errors: Record<string, string> }
@@ -10,7 +11,8 @@ export const explicitRendererKinds = [
 export const fallbackRendererKinds = ['displayRichtext'] as const
 
 const PageContext = createContext<RenderContext>({ apiBase: '', data: {}, errors: {} })
-const FormContext = createContext<{ name: string; data: Record<string, any>; setData: (key: string, value: any) => void; post: (url: string) => void; processing: boolean } | null>(null)
+type FormState = { name: string; data: Record<string, any>; errors: Record<string, string>; setData: (key: string, value: any) => void; submit: (url: string) => void; action: (url: string, name: string) => void; setError: (key: string, value: string) => void; reset: () => void; processing: boolean }
+const FormContext = createContext<FormState | null>(null)
 
 function TableUnavailable() {
   return <div className="fu-unsupported" role="note"><strong>Table feature is not enabled</strong><p>Enable the optional tables feature and install its peer dependencies.</p></div>
@@ -57,7 +59,7 @@ function Field({ node }: { node: WireNode }) {
   const name = node.name ?? ''
   const options = node.options ?? {}
   const value = form?.data[name] ?? options.value ?? ''
-  const error = page.errors[name]
+  const error = form?.errors[name] ?? page.errors[name]
   if (node.kind === 'upload') return <div className="fu-field"><label className="fu-field-label" htmlFor={name}>{labelOf(node)}{options.required ? ' *' : ''}</label><Suspense fallback={<p role="status">Loading upload…</p>}><LazyUploadField node={node} name={name} options={options} apiBase={page.apiBase} value={value} onChange={(next: any) => form?.setData(name, next)} /></Suspense>{error && <p role="alert" className="fu-field-error">{error}</p>}</div>
   if (node.kind === 'media') return <div className="fu-field"><label className="fu-field-label" htmlFor={name}>{labelOf(node)}{options.required ? ' *' : ''}</label><Suspense fallback={<p role="status">Loading media…</p>}><LazyMediaLibrary node={node} apiBase={page.apiBase} value={value} onChange={(next: any) => form?.setData(name, next)} /></Suspense>{error && <p role="alert" className="fu-field-error">{error}</p>}</div>
   if (node.kind === 'richtext') return <div className="fu-field"><label className="fu-field-label" htmlFor={name}>{labelOf(node)}{options.required ? ' *' : ''}</label><Suspense fallback={<p role="status">Loading editor…</p>}><LazyRichText name={name} value={value} options={options} onChange={(next: any) => form?.setData(name, next)} /></Suspense>{error && <p role="alert" className="fu-field-error">{error}</p>}</div>
@@ -84,8 +86,22 @@ function FormNode({ node }: { node: WireNode }) {
   const page = useContext(PageContext)
   const name = node.name ?? String(node.options?.name ?? '')
   const form = useForm(page.data[name] ?? {})
-  const value = { name, data: form.data as Record<string, any>, setData: (key: string, item: any) => form.setData(key, item), post: (url: string) => form.post(url), processing: form.processing }
-  return <FormContext.Provider value={value}><form className="fu-form" onSubmit={(event) => event.preventDefault()}>{childrenOf(node).map((child, index) => <NodeRenderer key={`${child.kind}-${child.name ?? index}`} node={child} />)}</form></FormContext.Provider>
+  const value: FormState = {
+    name,
+    data: form.data as Record<string, any>,
+    errors: form.errors as Record<string, string>,
+    setData: (key, item) => form.setData(key, item),
+    setError: (key, message) => form.setError(key, message),
+    reset: () => form.reset(),
+    submit: (url) => form.post(url, { onSuccess: (page) => applyFeluqaEffects(inertiaFlash(page), { name, reset: () => form.reset(), setData: (key, item) => form.setData(key, item) }) }),
+    action: (url, actionName) => {
+      void fetch(url, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, body: JSON.stringify({ payload: { form: form.data } }) })
+        .then(async (response) => { const result = await response.json().catch(() => ({})); if (!response.ok) throw Object.assign(new Error(String(result.message ?? 'The action failed.')), { errors: result.errors }); applyFeluqaEffects(result.effects, { name, reset: () => form.reset(), setData: (key, item) => form.setData(key, item) }) })
+        .catch((reason: any) => { if (reason.errors && typeof reason.errors === 'object') for (const [key, messages] of Object.entries(reason.errors)) form.setError(key, Array.isArray(messages) ? String(messages[0]) : String(messages)); else form.setError(actionName, reason instanceof Error ? reason.message : 'The action failed.') })
+    },
+    processing: form.processing,
+  }
+  return <FormContext.Provider value={value}><form className="fu-form" onSubmit={(event) => { event.preventDefault(); value.submit(`${page.apiBase}/forms/${encodeURIComponent(name)}`) }}>{childrenOf(node).map((child, index) => <NodeRenderer key={`${child.kind}-${child.name ?? index}`} node={child} />)}</form></FormContext.Provider>
 }
 
 function NodeRenderer({ node }: { node: WireNode }) {
@@ -132,7 +148,8 @@ function ActionNode({ node }: { node: WireNode }) {
   const href = spec.href
   const onClick = () => {
     if (spec.type === 'visit' && href) window.location.assign(href)
-    else if (spec.type === 'server' && form) form.post(`${page.apiBase}/actions/${encodeURIComponent(node.name ?? '')}`)
+    else if (spec.type === 'submit' && form) form.submit(`${page.apiBase}/forms/${encodeURIComponent(String(spec.form ?? form.name))}`)
+    else if (spec.type === 'server' && form) form.action(`${page.apiBase}/actions/${encodeURIComponent(node.name ?? '')}`, node.name ?? '')
   }
   return <button className="fu-button" type="button" disabled={form?.processing} onClick={onClick}>{label}</button>
 }
