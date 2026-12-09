@@ -15,6 +15,13 @@
 - [x] retrofit R0 8a7b29d
 - [x] retrofit R1 b452624
 - [x] retrofit R2 8b2abe2 + d3d6d07
+- [x] main merge a5dbf5b
+- [x] step6 support/mime 787e03e
+- [x] step6 support/svg 3e81e1c
+- [x] step6 support/text 5ff5d32
+- [x] step6 support value types 84b79e3
+- [x] step6 support/names 290fc21
+- [x] step6 support/format 0735c10
 
 ## Decisions
 
@@ -30,10 +37,13 @@
 - Laravel for Go v0.3.0 tightens auth generics: `auth.Users`, `auth.Session`, login, and reset helpers require `auth.Authenticatable`; email verification requires `auth.MustVerifyEmail`. Existing Feluqa callers compile unchanged. v0.3 adds built-in email verification link/mail APIs and uses the current cache/signing contracts for reset flows. Hash remains bcrypt via `hash.Make`/`Check`/`NeedsRehash`; rate limiting uses `rate.Attempt`/`Check`/`Hit`/`Clear`. Existing view and Inertia callers compile against v0.3 without source changes.
 - R2 generated the kitchen-sink fixture from Go serialization, inferred a strict schema from that output, and relocated contracts under `internal/e2e/testdata/contracts`. The missing-component fallback is now `UnsupportedPage`; the panel error page remains `ErrorPage`, so the build emits one `ErrorPage-*.js` asset. Removed the obsolete restructure spec and extension guide. R2's repository-wide forbidden-term check and remaining cleanup are still required.
 - R2 source-term test passes. It keeps required upstream names for React Day Picker and TanStack pagination and Laravel `TemporarySignedURL`; these are documented file exceptions. Generated `panel/dist` and sample-app build outputs are skipped because bundled third-party code contains unrelated matches. The Vite alias option uses a computed key so authored source remains clear.
+- `panel/` is being decomposed like Filament: `support` now owns MIME classification, SVG sanitization, display text translation, shared appearance/value types, and duplicate-key detection. The request-aware registration filter remains in `panel`; its duplicate-key primitive lives in `support/names`.
+- The L0 `support` package family is extracted: root support values plus `enum`, `format`, `mime`, `names`, `netguard`, `svg`, and `text` subpackages. The formatting package receives a location from the panel adapter instead of importing panel context.
 
 ## Blockers
 
 - R2 is complete: `TestRepositoryHasNoRetiredSurfaceTerms` passes for authored sources, with explicit file exceptions and generated-output exclusions described above.
+- The active plan was restored and updated in `REFACTOR.md` at the user's request; the term scanner skips that planning document.
 
 - R3-R5 and Steps 6-7, 9-14 remain incomplete; progress must continue before the work can be reported complete.
 

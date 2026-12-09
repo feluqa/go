@@ -4,11 +4,12 @@
 
 This is the live refactor plan. Follow this status before the historical step text below.
 The user directed all ongoing work onto `main`; do not create or switch to a work branch.
-The restructuring commits through retrofit R2 are being merged into `main`. The current
-progress and commit hashes are in `RESTRUCTURE_LOG.md`.
+The restructure branch has been integrated into `main` at `a5dbf5b`. Continue directly on
+`main`; do not switch branches. The current progress and commit hashes are in
+`RESTRUCTURE_LOG.md`.
 
 - Complete: Steps 0–5, Step 8 foundation, retrofit R0–R2.
-- Incomplete: Step 6 package extraction (only support metadata exists), Step 7 architecture
+- Complete: Step 6 `support` package family. In progress: remaining Step 6 package extraction and Step 7 architecture
   enforcement, frontend parity, Steps 9–14, and the self-review loop.
 - Required sequence from here: finish the package split below, complete frontend parity,
   migrate the sibling app, then finish auth, modules, release tooling, documentation, final
