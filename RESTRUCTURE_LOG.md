@@ -10,6 +10,7 @@
 - [x] step6 media/library configuration 2cf54af
 - [x] step6 media/item contracts 63f6d93
 - [x] step6 media/image processing d47d37f
+- [x] step6 media/storage models e8fd5e2
 
 - [x] step0 3096dc1
 - [x] step1 branch restructure/v0.3; no dirty snapshot was needed
@@ -117,3 +118,4 @@
 - `media.Config`, `media.Profile`, media table migration, profile validation/defaults, and public table/directory constants now belong to `media`. `panel.Panel.Media` uses `*media.Config`; request handlers remain adapters. The media-library page remains in `panel` because it builds the panel DSL.
 - `media.MediaFile`, `MediaImport`, `MediaItem`, `MediaRefusal`, and the idempotent-import migration now live in `media`; `Panel.AddMedia` and `Panel.ImportMedia` return the package-owned item/refusal types. The former panel migration symbol is `media.KeyMigration`, with no panel wrapper.
 - Raster size checks, decompression-bounded decoding, profile resizing, and image encoding now live in `media`; `panel` retains only storage writes and variant cleanup, delegating the pixel processing to the owning package.
+- Media/folder row and variant models, SQL selection queries, JSON persistence helpers, missing-item error, and folder/item projections without URL resolution now live in `media`. The panel adds Laravel disk URLs at its request boundary.
