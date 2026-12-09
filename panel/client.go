@@ -61,7 +61,7 @@ var defaultClient = sync.OnceValue(func() *Client {
 		panic(err)
 	}
 
-	return &Client{Namespace: "feluqa-panel", Files: files, Entry: "app.tsx"}
+	return &Client{Namespace: "feluqa-panel", Files: files, Entry: "virtual:feluqa/entry"}
 })
 
 // DefaultClient is the prebuilt browser client embedded in this package. It

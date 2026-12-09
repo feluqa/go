@@ -6,8 +6,9 @@
 - [x] step3 291c8ec (moves) + b2df177 (package/import updates); monolith moved to `panel/`; frontend/UI, MCP, testkit, skills, enum, bundle and views relocated
 - [x] step4 c9ba15a (site moves) + 70f4dd3 (root shims/views); root wrappers/registries removed; panel view registration is direct; full Go gate passes
 - [x] step5 80298a8; admin naming removed from code, paths, routes, and strings (excluding generated dist until Step 8)
-- [x] step6-support pending commit; metadata and package docs added for support, enum, and netguard
-- [x] step8a pending commit; root frontend package metadata, dependency split and TypeScript configuration created
+- [x] step6-support 764989b; metadata and package docs added for support, enum, and netguard
+- [x] step8a 71d9c42; root frontend package metadata, dependency split and TypeScript configuration created
+- [x] step8b pending commit; Vite plugin, runtime bootstrap, fallback page, standalone config and Make targets implemented
 
 ## Decisions
 
@@ -19,6 +20,7 @@
 - Step 6 extraction is being staged bottom-up; support packages already separated in the tree receive metadata first. Types coupled to panel request/context remain in `panel` until their lower-layer interfaces are introduced.
 - Frontend dependency decision: `react-hook-form` remains a regular dependency because the existing `ui/primitives/form.tsx` imports it; `@tanstack/react-table`, date libraries, and Radix icons are optional peers for feature-scoped imports.
 - TypeScript 6 rejects deprecated `baseUrl`; package aliases use relative `paths` targets instead.
+- The first unified standalone build emitted manifest entry `virtual:feluqa/entry`; the embedded default client now resolves that entry. Its output is awaiting the Step 8f final bundle commit.
 
 ## Blockers
 

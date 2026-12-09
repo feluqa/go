@@ -41,7 +41,7 @@ func TestAHostWithoutAClientBuildGetsTheDefaultClient(t *testing.T) {
 
 	page := client.Get("/panel/posts").AssertOK().
 		AssertSee(`<script type="module" src="http://example.com/vendor/feluqa-panel/` + entry + `?id=`).
-		AssertSee(`<link rel="stylesheet" href="http://example.com/vendor/feluqa-panel/assets/app-`).
+		AssertSee(`<link rel="stylesheet" href="http://example.com/vendor/feluqa-panel/assets/entry-`).
 		AssertSee(`<html lang="en">`).
 		AssertSee(`data-page="app"`)
 	if !strings.Contains(page.Body, `"component":"panel/page"`) {
@@ -146,71 +146,10 @@ func TestABundleThePanelCannotLoadStopsTheStart(t *testing.T) {
 	}
 }
 
-func TestPluginsLoadOnTopOfTheDefaultClient(t *testing.T) {
-	panel := postsPanel()
-	panel.ClientPlugins = []*panelpkg.Client{ownBundle("blog-rating")}
-	client := install(t, panel)
-	app := bundleEntry(t, panelpkg.DefaultClient())
-
-	page := client.Get("/panel/posts").AssertOK().
-		AssertSee(`<script type="importmap">{"imports":{`).
-		AssertSee(`"react":"http://example.com/vendor/feluqa-panel/assets/shared-react-`).
-		AssertSee(`<link rel="stylesheet" href="http://example.com/vendor/blog-rating/assets/main-1.css?id=`).
-		AssertSeeInOrder(`type="importmap"`, `/vendor/blog-rating/assets/main-1.js`, `/vendor/feluqa-panel/`+app)
-	if strings.Count(page.Body, `<script type="module"`) != 2 {
-		t.Fatalf("want the plugin and the client scripts:\n%s", page.Body)
+func TestDefaultBuildUsesTheViteManifestWithoutImportMaps(t *testing.T) {
+	client := install(t, postsPanel())
+	page := client.Get("/panel/posts").AssertOK().AssertSee("/vendor/feluqa-panel/assets/entry-")
+	if strings.Contains(page.Body, "importmap") {
+		t.Fatalf("the unified build emitted an import map: %s", page.Body)
 	}
-	client.Get("/vendor/blog-rating/assets/main-1.js").AssertOK()
-
-	// A plugin changes the panel's version: a page loaded before it reloads.
-	plain := install(t, postsPanel())
-	stale := plain.WithHeader("X-Inertia", "true").Get("/panel/posts").Header.Get("X-Inertia-Version")
-	client.WithHeader("X-Inertia", "true").WithHeader("X-Inertia-Version", stale).Get("/panel/posts").AssertConflict()
-}
-
-func TestPluginsNeedAClientThatSharesItsModules(t *testing.T) {
-	host := postsPanel()
-	host.Client = panelpkg.HostClient()
-	host.ClientPlugins = []*panelpkg.Client{ownBundle("blog-rating")}
-	if err := startErr(host); err == nil || !strings.Contains(err.Error(), "HostClient") {
-		t.Errorf("a HostClient panel took plugins: %v", err)
-	}
-
-	own := postsPanel()
-	own.Client = ownBundle("site-panel")
-	own.ClientPlugins = []*panelpkg.Client{ownBundle("blog-rating")}
-	if err := startErr(own); err == nil || !strings.Contains(err.Error(), "importmap.json") {
-		t.Errorf("a client without shared modules took plugins: %v", err)
-	}
-
-	broken := postsPanel()
-	broken.ClientPlugins = []*panelpkg.Client{{Namespace: "x", Files: fstest.MapFS{}, Entry: "main.tsx"}}
-	if err := startErr(broken); err == nil {
-		t.Error("a plugin without a manifest started")
-	}
-}
-
-// pluginPackage adds a client plugin, as the cms does.
-type pluginPackage struct{ plugin *panelpkg.Client }
-
-func (pkg pluginPackage) ExtendPanel(p *panelpkg.Panel) error {
-	p.ClientPlugins = append(p.ClientPlugins, pkg.plugin)
-
-	return nil
-}
-
-func TestAPackagesPluginIsLeftOutOnAHostClientPanel(t *testing.T) {
-	panel := postsPanel()
-	panel.Client = panelpkg.HostClient()
-	panel.Packages = []panelpkg.Package{pluginPackage{plugin: ownBundle("feluqa-cms")}}
-	if err := startErr(panel); err != nil {
-		t.Fatalf("a HostClient panel with a package's plugin did not start: %v", err)
-	}
-	if len(panel.ClientPlugins) != 0 {
-		t.Errorf("the package's plugin stayed: %v", panel.ClientPlugins)
-	}
-
-	withDefault := postsPanel()
-	withDefault.Packages = []panelpkg.Package{pluginPackage{plugin: ownBundle("feluqa-cms")}}
-	install(t, withDefault).Get("/panel/posts").AssertOK().AssertSee("/vendor/feluqa-cms/assets/main-1.js")
 }
