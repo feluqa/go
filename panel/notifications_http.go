@@ -1,7 +1,6 @@
 package panel
 
 import (
-	"encoding/json"
 	"net/http"
 	"regexp"
 	"strconv"
@@ -158,15 +157,6 @@ func notificationLinks(v any) []any {
 	}
 
 	return out
-}
-
-func jsonRoundTrip(in, out any) error {
-	raw, err := json.Marshal(in)
-	if err != nil {
-		return err
-	}
-
-	return json.Unmarshal(raw, out)
 }
 
 // userKey is a user's "id" as text, read like the user prop is.

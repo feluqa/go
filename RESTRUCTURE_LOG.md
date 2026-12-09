@@ -53,10 +53,10 @@
 - [~] R3 tables: page serialization and CSV/XLSX encoding moved to `tables`; panel query/HTTP adapters remain coupled.
 - [~] R3 schemas: columns, ordered entries, rules, conditions, and tab wire type belong to `schemas`; contextual DSL builders remain in panel.
 - [~] R3 forms: validation, decoding, choice types, rich-text schema, canonical `forms.Schema`/`forms.Data` and serialized shape live in `forms`; field DSL adapters remain in panel.
-- [~] R3 MCP: tool/context contracts moved into `mcp`; panel is now the provider. Focused integration check still needs a combined run.
-- [~] R3 skills: reusable install command moved into `agents/skills`; panel retains package discovery/wiring only.
+- [~] R3 MCP: provider-independent protocol schemas, file validation/normalization, remote file policy and agent errors live in `mcp`; panel retains HTTP/provider adapters. Focused MCP tests and panel build pass.
+- [~] R3 skills: source collection and install command moved into `agents/skills`; panel retains package discovery/wiring only. Focused tests and panel build pass.
 - [~] R3 notifications: bell config, polling policy, stores, and payload contracts live in `notifications`; HTTP polling remains in panel.
-- [~] R3 media: upload validation, URL import policy, filenames, and incoming file contracts live in `media`; HTTP/storage adapters remain in panel.
+- [~] R3 media: upload validation, URL import policy, filenames, incoming file contracts, media item serialization, variant storage, and local file reads live in `media`; HTTP and Laravel disk URL adapters remain in panel.
 - [~] R3 auth: registry, default schema-driven flows, Laravel user/reset/email adapters, and OTP core exist; panel wiring and durable OTP storage remain open.
 - [~] R3 modules: CRM/ERP source discovery and app-over-module smoke coverage added; module dirs remain empty skeletons.
 - [x] npm package identity/publication: `@feluqa/frontend@0.3.0` is published and verified with `npm view`; package typecheck and pack dry-run pass. The user completed browser authentication after the CLI 2FA rejection.
@@ -87,7 +87,7 @@
 - The active plan was restored and updated in `REFACTOR.md` at the user's request; the term scanner skips that planning document.
 
 - The current shared worktree has uncommitted package extractions and generated frontend output; the final build and architecture gate have not yet run against the combined state.
-- `panel/` still has 65 non-test Go files; the package-count architecture rule remains unmet while extraction continues.
+- `panel/` still has 68 non-test Go files; the package-count architecture rule remains unmet while extraction continues.
 - Laravel v0.3 flow routing, password reset URLs, signed email verification routes, and the starter app's `.Auth(...)` migration are integrated. Remaining auth gaps: registration/reset/email verification still require model-specific adapters; there is no built-in persistent SQL ChallengeStore; the phone optional/required/OTP builder is not exposed; multiple panels may contend for Laravel's global reset/verification route names.
 - Module frontend trees are owned by `modules/crm` and `modules/erp` and have components/pages/hooks/styles extension points. They contain structure/readmes only; no CRM/ERP business logic was added.
 - Steps 6-7, 9-14 and the self-review remain incomplete; do not report completion until their deliverables and gates pass.
@@ -175,6 +175,10 @@
 - The sample app's user CRUD now lives under panel/resources/users/{actions,pages,schemas,tables}. panel/panel.go keeps panel construction, Laravel auth adapters, and the access gate; the users package returns its registered pages because Feluqa's current public model is page-based rather than a Resource registry. route:list and Go compilation passed after this move.
 - Laravel v0.3 auth integration now registers the named password reset route with {token} and the signed email verification endpoint; route tests cover their generated links. The default LogVerifier uses the same hashed OTP, TTL, attempt, cooldown, and rate-limit policy. Remaining auth work is recorded under Blockers.
 - The skills source collector and its integration test moved into agents/skills; panel now collects package sources and delegates to that package. Focused skills tests and panel build pass.
+- MCP now owns protocol-facing helpers for schemas, agent errors, paths, input validation, upload references and file normalization. The remaining panel/mcp files are request/provider adapters tied to panel state; focused MCP tests and the panel build pass.
+- Reusable media item serialization, variant storage/cleanup, and incoming file reads now live in media; Laravel disk URL resolution and request handling stay in panel adapters. Focused media tests and package build pass.
+- The npm report tool and its short/long reports were audited: the package identity is @feluqa/frontend@0.3.0, it records 139 dry-run packed files and resolves 58 lockfile dependencies. The 14 peers absent from the runtime dependency graph are host-provided peers; registry freshness enrichment is unavailable for local lockfile dependencies. The tool uses npm pack --dry-run with lifecycle scripts disabled and creates no tarball or publication.
+- Current combined root source passes `GOWORK=off go build ./...`; the architecture test still reports only the panel non-test file-count violation.
 - build-manifest.sh now slurps the go list JSON stream when collecting package directories. A fresh manifest generation passes with 30 Go package entries, Feluqa v0.3.0, Laravel for Go v0.3.0, and npm @feluqa/frontend v0.3.0.
 
 ## App migration

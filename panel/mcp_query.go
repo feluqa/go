@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strings"
 
+	mcppkg "go.feluqa.numerimondes.com/mcp"
 	"go.feluqa.numerimondes.com/tables"
 )
 
@@ -33,7 +34,7 @@ func (c *endpointCtx) describeTable(table *TableBuilder) (map[string]any, error)
 		if err != nil {
 			return nil, err
 		}
-		options := bag(bag(jsonValue(wired))["options"])
+		options := bag(bag(mcppkg.JSONValue(wired))["options"])
 		entry := map[string]any{"name": field.FieldName(), "kind": field.FieldKind(), "value": filterValueShape(field)}
 		if label := field.core().LabelText(); label != "" {
 			entry["label"] = ctx.Text(label)
@@ -262,7 +263,7 @@ func (c *endpointCtx) serveOptions(field Field, what, search string, deps map[st
 		return nil, err
 	}
 	options := []any{}
-	list, _ := bag(jsonValue(answer))["options"].([]any)
+	list, _ := bag(mcppkg.JSONValue(answer))["options"].([]any)
 	for _, o := range list {
 		option := bag(o)
 		options = append(options, map[string]any{"value": option["value"], "label": option["label"]})

@@ -2,9 +2,9 @@
 set -euo pipefail
 
 # Generate <script-name>.short.json and <script-name>.long.json for an npm package,
-# computed from the registry the same way npmgraph.js.org does it:
-# dependencies + optionalDependencies are followed, devDependencies are ignored,
-# peerDependencies are checked but not installed.
+# computed from npm's lockfile for local packages (and from the registry for
+# published sources): dependencies + optionalDependencies are followed,
+# devDependencies are ignored, peerDependencies are checked but not installed.
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 SCRIPT_NAME="$(basename -- "${BASH_SOURCE[0]}" .sh)"
@@ -99,9 +99,35 @@ NPM_VERSION="$(npm -v)"
 export NPM_VERSION
 REGISTRY="$(npm config get registry)"
 
+# npm owns the package file-selection rules. Generate its dry-run manifest in
+# a private temporary directory; lifecycle scripts are disabled and no archive
+# is written or published.
+PACK_TMP=""
+PACK_MANIFEST=""
+if [[ -z "$PACKAGE_SPEC" && -n "$SOURCE" && ! "$SOURCE" =~ ^https?:// ]]; then
+    if [[ -d "$SOURCE" ]]; then
+        PACK_DIR="$(cd -- "$SOURCE" && pwd)"
+    elif [[ -f "$SOURCE" ]]; then
+        PACK_DIR="$(cd -- "$(dirname -- "$SOURCE")" && pwd)"
+    else
+        PACK_DIR=""
+    fi
+    if [[ -n "$PACK_DIR" && -f "$PACK_DIR/package.json" ]]; then
+        PACK_TMP="$(mktemp -d)"
+        PACK_MANIFEST="$PACK_TMP/pack.json"
+        if ! npm pack --dry-run --json --ignore-scripts --offline --cache "$PACK_TMP/npm-cache" -- "$PACK_DIR" >"$PACK_MANIFEST"; then
+            rm -rf -- "$PACK_TMP"
+            err "npm pack dry-run could not inspect the local package."
+            exit 1
+        fi
+    fi
+fi
+cleanup() { [[ -z "$PACK_TMP" ]] || rm -rf -- "$PACK_TMP"; }
+trap cleanup EXIT
+
 SOURCE="$SOURCE" SHORT_OUT="$SHORT_OUT" LONG_OUT="$LONG_OUT" PACKAGE_SPEC="$PACKAGE_SPEC" \
 INCLUDE_DEV="$INCLUDE_DEV" ENRICH="$ENRICH" GH_AUTH="$GH_AUTH" C_BOLD="$BOLD" C_CYAN="$CYAN" C_RESET="$RESET" \
-NPM_BIN="$NPM_BIN" NPM_ROOT="$NPM_ROOT" REGISTRY="$REGISTRY" node - <<'EOF'
+NPM_BIN="$NPM_BIN" NPM_ROOT="$NPM_ROOT" REGISTRY="$REGISTRY" PACK_MANIFEST="$PACK_MANIFEST" node - <<'EOF'
 const fs = require("node:fs");
 const path = require("node:path");
 const env = process.env;
@@ -161,6 +187,8 @@ async function resolve(name, range) {
 
 const modules = new Map(); // "name@version" -> { pkg, doc, deps }
 const unresolved = [];
+let packageLock = null;
+let packageRoot = null;
 
 let overrides = {};
 function entriesOf(pkg, isRoot) {
@@ -190,6 +218,59 @@ async function visit(pkg, doc, isRoot = false) {
     } catch (e) {
       unresolved.push({ from: key, name, range, error: e.message });
     }
+  }));
+  node.deps.sort((a, b) => a.key.localeCompare(b.key));
+  return key;
+}
+
+function readPackageLock(dir) {
+  const file = dir && path.join(dir, "package-lock.json");
+  if (!file || !fs.existsSync(file)) return null;
+  try { return parseJson(fs.readFileSync(file, "utf8"), file); }
+  catch { return null; }
+}
+
+function lockedPathFor(parentLocation, name) {
+  const dirs = [];
+  if (parentLocation) {
+    dirs.push(path.posix.join(parentLocation, "node_modules"));
+    let ancestor = parentLocation;
+    while (true) {
+      const marker = "/node_modules/";
+      const cut = ancestor.lastIndexOf(marker);
+      if (cut < 0) break;
+      ancestor = ancestor.slice(0, cut + marker.length - 1);
+      dirs.push(ancestor);
+    }
+  }
+  dirs.push("node_modules");
+  for (const modulesDir of dirs) {
+    const candidate = path.posix.join(modulesDir, name);
+    if (packageLock?.packages?.[candidate]) return candidate;
+  }
+  return null;
+}
+
+async function visitLocked(pkg, location, isRoot = false) {
+  const key = `${pkg.name}@${pkg.version}`;
+  if (modules.has(key)) return key;
+  const node = { key, pkg, doc: null, deps: [] };
+  modules.set(key, node);
+  await Promise.all(entriesOf(pkg, isRoot).map(async ({ name, range, type }) => {
+    const target = lockedPathFor(location, name);
+    const entry = target && packageLock?.packages?.[target];
+    if (!entry?.version) {
+      unresolved.push({ from: key, name, range, error: "Not present in the local package-lock.json" });
+      return;
+    }
+    let childPkg = { ...entry, name: target.slice(target.lastIndexOf("node_modules/") + 13) };
+    const manifest = path.join(packageRoot, target, "package.json");
+    if (fs.existsSync(manifest)) {
+      try { childPkg = { ...childPkg, ...parseJson(fs.readFileSync(manifest, "utf8"), manifest) }; }
+      catch {}
+    }
+    const childKey = await visitLocked(childPkg, target, false);
+    node.deps.push({ key: childKey, range, type });
   }));
   node.deps.sort((a, b) => a.key.localeCompare(b.key));
   return key;
@@ -263,6 +344,26 @@ async function loadRoot() {
   if (!fs.existsSync(file)) throw new Error(`No package.json in ${source}`);
   const pkg = parseJson(fs.readFileSync(file, "utf8"), file);
   return { pkg, doc: null, kind: "local", label: path.basename(file), shown: file, dir: path.basename(file) === "package.json" ? path.dirname(file) : null };
+}
+
+// Ask npm's packlist implementation what a local package would contain, but
+// never run lifecycle scripts or write a tarball. A private temporary cache
+// keeps npm from changing the user's cache or needing registry access.
+function packContents(root) {
+  if (root.kind !== "local" || !env.PACK_MANIFEST) return null;
+  const packs = JSON.parse(fs.readFileSync(env.PACK_MANIFEST, "utf8"));
+  const pack = packs[0];
+  if (!pack || !Array.isArray(pack.files)) throw new Error("npm pack returned no file manifest.");
+  return {
+    method: "npm pack --dry-run --ignore-scripts --offline",
+    tarball: pack.filename,
+    size: pack.size,
+    unpackedSize: pack.unpackedSize,
+    shasum: pack.shasum,
+    integrity: pack.integrity,
+    fileCount: pack.files.length,
+    files: pack.files.map(({ path: file, size, mode }) => ({ path: file, size, mode })),
+  };
 }
 
 // Installed versions from package-lock.json (local sources only).
@@ -449,6 +550,8 @@ async function main() {
   }
   root.pkg.version ||= "0.0.0";
   banner(root);
+  packageRoot = root.dir || null;
+  packageLock = root.kind === "local" ? readPackageLock(packageRoot) : null;
 
   const ignoredOverrides = [];
   if (!root.doc) {
@@ -459,8 +562,11 @@ async function main() {
   }
   const lock = readLock(root.dir);
 
-  const rootKey = await visit(root.pkg, root.doc, true);
+  const rootKey = packageLock?.packages
+    ? await visitLocked(root.pkg, "", true)
+    : await visit(root.pkg, root.doc, true);
   const sorted = [...modules.values()].sort((a, b) => a.key.localeCompare(b.key));
+  const pack = packContents(root);
 
   const peers = [];
   const byMaintainer = {};
@@ -528,10 +634,21 @@ async function main() {
       source: { kind: root.kind, value: root.label },
       includesDevDependencies: env.INCLUDE_DEV === "1",
       lockfileRead: Boolean(lock),
+      dependencyVersionsFrom: packageLock?.packages ? "package-lock.json" : "npm registry",
+      dependencyMetadata: {
+        dependencies: root.pkg.dependencies || {},
+        optionalDependencies: root.pkg.optionalDependencies || {},
+        peerDependencies: root.pkg.peerDependencies || {},
+        peerDependenciesMeta: root.pkg.peerDependenciesMeta || {},
+        devDependencies: root.pkg.devDependencies || {},
+      },
+      packing: pack,
     },
     agentContext: {
       howToRead: [
-        "Versions are what the registry resolves today; \"installed\" (when present) comes from package-lock.json.",
+        packageLock?.packages
+          ? "Local dependency versions come from package-lock.json; current registry update checks require a published package source."
+          : "Dependency versions come from the registry; \"installed\" (when present) comes from package-lock.json.",
         "Missing peer dependencies are often normal for a library: the host application provides them.",
         "Do not add transitive modules to package.json; upgrade the direct parent shown in requiredThrough[1].",
         "A null value means unknown, not zero.",

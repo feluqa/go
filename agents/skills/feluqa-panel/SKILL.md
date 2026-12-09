@@ -1,53 +1,74 @@
 ---
 name: feluqa-panel
-description: Builds Feluqa panels in Go from the installed module's documentation. Use when changing panel pages, forms, tables, actions, Vite modules, plugins, auth integration, or testkit tests.
+description: Designs and builds multi-panel Feluqa applications in Go with panel providers, shared resources, clusters, standalone pages, widgets, policies, actions, and schemas. Use when changing panel architecture or scaffolding a resource.
 ---
 
-# Feluqa panel
+# Feluqa Panels
 
-Before editing the repository, read [`../../../RULES.md`](../../../RULES.md). It is binding.
+Before editing Feluqa, read [`../../../RULES.md`](../../../RULES.md). It is binding. In host applications, read their `AGENTS.md` and follow their local conventions too.
 
 ## Read the installed API
 
-The installed version's Go documentation is the API reference. Read it before using or changing a
-panel API:
+The installed module documentation is authoritative. Inspect it before writing panel code:
 
 ```sh
 go doc go.feluqa.numerimondes.com/panel
 go doc go.feluqa.numerimondes.com/panel Panel
+go doc go.feluqa.numerimondes.com/panel S
 go doc -all go.feluqa.numerimondes.com/testkit
 ```
 
-The module's source and runnable examples are available from its repository directory:
+The Feluqa source module and runnable examples can be located with:
 
 ```sh
 .agents/skills/feluqa-panel/scripts/source-path.sh
 ```
 
-| Need | Where |
-|---|---|
-| Pages, forms, tables, actions | `go doc go.feluqa.numerimondes.com/panel S` and the builder docs |
-| Auth flows and verification | `go doc go.feluqa.numerimondes.com/auth` |
-| Agent protocol | `go doc go.feluqa.numerimondes.com/mcp` |
-| Test helpers | `go doc -all go.feluqa.numerimondes.com/testkit` |
-| Shared frontend and Vite | `docs/frontend-build.md` and `@feluqa/frontend` README |
-| Simple HTML sites | `docs/views.md` |
+Feluqa has its own Go API. The current panel package centers on `Panel`, `Page`, and the `S` builder; verify every proposed `Resource`, `Cluster`, action, or schema API against the installed version before using it.
 
-## Concepts
+## Directory convention
 
-- **Panel** assembles pages, routes, plugins, user access and the Inertia integration.
-- **S** is the page builder for fields, layouts, forms, tables, actions and widgets.
-- **Flow** is an auth package workflow; apps customize it through `.Auth(...)`.
-- **Outcome** is a handler result such as effects or a redirect.
-- **Plugin** registers module resources before all plugins boot.
-- **Frontend** uses the shared Vite runtime. App pages override enabled module pages, which override Feluqa pages.
-- **Site** renders simple content through Go `html/template`; it is independent from the React frontend.
+Keep application panel code under `panels/`. Never add a vague top-level `panel/` directory or a generic `panel.go` provider. Use explicit provider names and keep reusable resources independent of a specific panel:
 
-## Practices
+```text
+panels/
+├── registry.go
+├── providers/
+│   └── <panel_id>_panel.go
+├── clusters/
+│   └── <cluster>/
+│       ├── <cluster>_cluster.go
+│       └── pages/
+├── pages/
+├── widgets/
+└── resources/
+    └── <plural_entity>/
+        ├── <singular>_resource.go
+        ├── policy.go
+        ├── actions/
+        ├── pages/
+        ├── relation_managers/
+        ├── schemas/
+        ├── tables/
+        └── widgets/
+```
 
-- Typed forms use the JSON field names declared by their input types.
-- Server-side validation remains authoritative; client validation is immediate feedback.
-- Scope table queries so rows, counts, tabs, exports and actions share the same data boundary.
-- Test pages with `testkit`; tests should exercise the real endpoints, gates and validation.
-- Keep module pages, components, hooks and styles inside `modules/<name>/frontend/`.
-- This skill is installed by `skills:install`; rerun the installer after upgrading the Go module.
+A resource may be registered by multiple providers. Keep panel identity, URL prefix, and panel-specific access policy in the provider's registration/configuration. Do not bake a panel ID or prefix into shared resource code. If the installed API has no resource abstraction, compose reusable `Page` values and builders using the actual API rather than inventing one.
+
+## Responsibilities
+
+- Providers wire the panel ID, prefix, brand, driver, caller resolution, auth, gates, clusters, standalone pages, and resources supported by the installed API.
+- Schemas define typed inputs and form or read-only display builders.
+- Tables define columns, sorting, search, filters, empty states, and row or bulk actions. Scope queries so rows, counts, tabs, exports, and actions share one data boundary.
+- Actions own normalization, validation, authorization, and persistence. Keep raw mutations out of page and table composition.
+- Policies centralize access checks against the authenticated caller. UI visibility is not authorization.
+- Pages compose schemas, tables, and actions into routes and remain thin.
+- Clusters group related pages and navigation when supported by the host application's routing model.
+
+## Scaffolding
+
+Run `scripts/scaffold-resource.sh <singular_snake> <plural_snake> [panel_id]` from the host application's module root. Review every generated file against the installed Feluqa API and the host's model and authorization conventions before implementing behavior. The scaffold creates package skeletons only; it does not guess application-specific model fields or framework APIs.
+
+## Code and verification
+
+Use ASCII English in Go identifiers, strings, and comments. Test resource endpoints, gates, and validation with `go.feluqa.numerimondes.com/testkit`. Follow host repository test and build instructions.

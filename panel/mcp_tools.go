@@ -1,12 +1,9 @@
 package panel
 
 import (
-	actionspkg "go.feluqa.numerimondes.com/actions"
 	mcppkg "go.feluqa.numerimondes.com/mcp"
 	"net/url"
-	"regexp"
 	"sort"
-	"strconv"
 	"strings"
 
 	"go.laravel.com/web"
@@ -175,7 +172,7 @@ func (p *Panel) mcpExecute(r *web.Request, args map[string]any) (any, error) {
 	if action == nil {
 		return c.mcpSubmitForm(name, input)
 	}
-	if err := assertNeedsSent(id, action.Needs(), args); err != nil {
+	if err := mcppkg.ValidateNeeds(id, action.Needs(), args); err != nil {
 		return nil, err
 	}
 	payload := map[string]any{}
@@ -185,7 +182,7 @@ func (p *Panel) mcpExecute(r *web.Request, args map[string]any) (any, error) {
 	if row := bag(args["row"]); len(row) > 0 {
 		payload["row"] = row
 	}
-	if keys := selectionKeys(args["selection"]); len(keys) > 0 {
+	if keys := mcppkg.SelectionKeys(args["selection"]); len(keys) > 0 {
 		payload["selection"] = keys
 	}
 	if table := c.bulkTableOf(name); table != "" {
@@ -200,7 +197,7 @@ func (p *Panel) mcpExecute(r *web.Request, args map[string]any) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	effects, _ := jsonValue(wired).([]any)
+	effects, _ := mcppkg.JSONValue(wired).([]any)
 	for i, effect := range effects {
 		effects[i] = p.locateEffect(effect)
 	}
@@ -230,7 +227,7 @@ func (c *endpointCtx) mcpSubmitForm(name string, input map[string]any) (any, err
 		return nil, err
 	}
 
-	return map[string]any{"ok": true, "effects": jsonValue(wired)}, nil
+	return map[string]any{"ok": true, "effects": mcppkg.JSONValue(wired)}, nil
 }
 
 // locateEffect adds the page and params a redirect effect opens.
@@ -262,84 +259,6 @@ func (p *Panel) locate(href string) map[string]any {
 	}
 
 	return map[string]any{"page": page.Path, "params": params}
-}
-
-var hints = map[string]string{
-	"form": "Pass form with the fields search() lists.", "row": "Pass a row from query().",
-	"selection": "Pass the `_key` of rows from query() as selection.",
-}
-
-// assertNeedsSent refuses a call that omits what the handler reads, so it never
-// runs on a missing row or selection and reports a false success.
-func assertNeedsSent(id string, needs []actionspkg.Need, args map[string]any) error {
-	_, hasForm := args["form"].(map[string]any)
-	row, hasRow := args["row"].(map[string]any)
-	list, _ := args["selection"].([]any)
-	hasSelection := len(list) > 0
-	for _, k := range list {
-		hasSelection = hasSelection && isRowKey(k)
-	}
-	given := map[string]bool{"form": hasForm, "row": hasRow, "selection": hasSelection}
-	missing, tips := []string{}, []string{}
-	for _, need := range needs {
-		if ok, known := given[string(need)]; known && !ok {
-			missing = append(missing, string(need))
-			tips = append(tips, hints[string(need)])
-		}
-	}
-	if len(missing) > 0 {
-		return agentErr("%q needs %s. %s", id, strings.Join(missing, ", "), strings.Join(tips, " "))
-	}
-	for _, need := range needs {
-		if need == actionspkg.NeedRow {
-			key := row["_key"]
-			if key == nil {
-				key = row["id"]
-			}
-			if !isRowKey(key) {
-				return agentErr(`%q needs a row with its key "_key". Pass a row from query() unchanged.`, id)
-			}
-		}
-	}
-
-	return nil
-}
-
-func isRowKey(k any) bool {
-	switch v := k.(type) {
-	case float64:
-		return v == float64(int64(v))
-	case string:
-		return v != ""
-	}
-
-	return false
-}
-
-var canonicalInt = regexp.MustCompile(`^(0|-?[1-9]\d*)$`)
-
-// selectionKeys are row keys as the browser sends them: an integer string goes back to a number.
-func selectionKeys(value any) []any {
-	list, _ := value.([]any)
-	out := make([]any, len(list))
-	for i, k := range list {
-		out[i] = k
-		if s, ok := k.(string); ok && canonicalInt.MatchString(s) {
-			if n, err := strconv.ParseInt(s, 10, 64); err == nil {
-				out[i] = float64(n)
-			}
-		}
-	}
-
-	return out
-}
-
-// jsonValue is a wired value as decoded JSON (maps of any, float64 numbers).
-func jsonValue(v any) any {
-	var out any
-	_ = jsonRoundTrip(v, &out)
-
-	return out
 }
 
 func sortedKeys[V any](m map[string]V) []string {

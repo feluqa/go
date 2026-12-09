@@ -4,6 +4,8 @@ import (
 	"errors"
 	"strings"
 	"testing"
+
+	"go.feluqa.numerimondes.com/actions"
 )
 
 func TestPanelToolSchemas(t *testing.T) {
@@ -42,5 +44,22 @@ func TestValuesAtExpandsRepeatedFields(t *testing.T) {
 	got := ValuesAt("items.*.file", input)
 	if len(got) != 2 || got[0].Path != "items.0.file" || got[0].Value != "a" || got[1].Path != "items.1.file" || got[1].Value != "b" {
 		t.Fatalf("ValuesAt() = %#v", got)
+	}
+}
+
+func TestValidateNeeds(t *testing.T) {
+	err := ValidateNeeds("posts:update", []actions.Need{actions.NeedForm, actions.NeedRow}, map[string]any{"row": map[string]any{"_key": "7"}})
+	if err == nil || !strings.Contains(err.Error(), "needs form") {
+		t.Fatalf("missing form error = %v", err)
+	}
+	if err := ValidateNeeds("posts:update", []actions.Need{actions.NeedRow}, map[string]any{"row": map[string]any{"_key": 7.0}}); err != nil {
+		t.Fatalf("valid row key refused: %v", err)
+	}
+	if !IsRowKey(float64(7)) || IsRowKey(float64(7.5)) || IsRowKey(true) {
+		t.Fatal("IsRowKey accepted an invalid row key")
+	}
+	keys := SelectionKeys([]any{"7", "01", "-2", "x"})
+	if keys[0] != float64(7) || keys[1] != "01" || keys[2] != float64(-2) || keys[3] != "x" {
+		t.Fatalf("SelectionKeys() = %#v", keys)
 	}
 }

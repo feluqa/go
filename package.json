@@ -11,8 +11,6 @@
     "layer": 6,
     "since": "0.3.0",
     "dependsOn": [],
-    "frontendFeatures": [],
-    "frontend": "frontend",
     "name": "Feluqa"
   }
 }

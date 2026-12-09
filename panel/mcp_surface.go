@@ -149,7 +149,7 @@ func (c *endpointCtx) describeAction(id string, action *ActionBuilder, form *For
 	if err != nil {
 		return nil, err
 	}
-	options := bag(bag(jsonValue(wired))["options"])
+	options := bag(bag(mcppkg.JSONValue(wired))["options"])
 	entry := map[string]any{"id": id, "kind": "action"}
 	if label, ok := options["label"].(string); ok && label != "" {
 		entry["label"] = label
@@ -204,7 +204,7 @@ func (c *endpointCtx) actionTables() map[string]string {
 			}
 		}
 	}
-	walk(jsonValue(wired), "")
+	walk(mcppkg.JSONValue(wired), "")
 
 	return out
 }
@@ -252,7 +252,7 @@ func (c *endpointCtx) describeForm(form *FormBuilder, withValues bool) (map[stri
 			}
 		}
 		if len(values) > 0 {
-			out["values"] = jsonValue(values)
+			out["values"] = mcppkg.JSONValue(values)
 		}
 	}
 
@@ -318,7 +318,7 @@ func (c *endpointCtx) describeFields(fields map[string]Field, rules map[string][
 		if err != nil {
 			return nil, nil, nil, err
 		}
-		options := bag(bag(jsonValue(wired))["options"])
+		options := bag(bag(mcppkg.JSONValue(wired))["options"])
 		minItems, _ := options["minItems"].(float64)
 		rowMandatory[name] = mandatory && (slices.Contains(rules[name], "required") || minItems > 0)
 		container := false
@@ -474,7 +474,7 @@ func (c *endpointCtx) assertSendable(form *FormBuilder, input map[string]any) er
 		}
 		remote := !mcppkg.ExcludesKind(field.FieldKind(), files)
 		for _, at := range mcppkg.ValuesAt(key, input) {
-			if !mcppkg.UnchangedFile(jsonValue(at.Value), jsonValue(querydata.Get(stored, at.Path)), remote) {
+			if !mcppkg.UnchangedFile(mcppkg.JSONValue(at.Value), mcppkg.JSONValue(querydata.Get(stored, at.Path)), remote) {
 				changed = append(changed, at.Path)
 			}
 		}
