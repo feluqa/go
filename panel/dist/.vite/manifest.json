@@ -1,56 +1,67 @@
 {
-  "_jsx-runtime-rbb68QuG.js": {
-    "file": "assets/jsx-runtime-rbb68QuG.js",
+  "_jsx-runtime-CceOqGu0.js": {
+    "file": "assets/jsx-runtime-CceOqGu0.js",
     "name": "jsx-runtime",
     "imports": [
       "virtual:feluqa/entry"
     ]
   },
+  "src/features/media/index.tsx": {
+    "file": "assets/media-2rph957Q.js",
+    "name": "media",
+    "src": "src/features/media/index.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "virtual:feluqa/entry",
+      "_jsx-runtime-CceOqGu0.js"
+    ]
+  },
   "src/features/tables/index.tsx": {
-    "file": "assets/tables-DoTmb7kj.js",
+    "file": "assets/tables-HOi1Jl6w.js",
     "name": "tables",
     "src": "src/features/tables/index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "virtual:feluqa/entry",
-      "_jsx-runtime-rbb68QuG.js"
+      "_jsx-runtime-CceOqGu0.js"
     ]
   },
   "src/pages/errors/UnsupportedPage.tsx": {
-    "file": "assets/UnsupportedPage-tAjy8wTP.js",
+    "file": "assets/UnsupportedPage-BiKSyYYw.js",
     "name": "UnsupportedPage",
     "src": "src/pages/errors/UnsupportedPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "virtual:feluqa/entry",
-      "_jsx-runtime-rbb68QuG.js"
+      "_jsx-runtime-CceOqGu0.js"
     ]
   },
   "src/pages/panel/ErrorPage.tsx": {
-    "file": "assets/ErrorPage-DBj92PJX.js",
+    "file": "assets/ErrorPage-MEcYiKBv.js",
     "name": "ErrorPage",
     "src": "src/pages/panel/ErrorPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "virtual:feluqa/entry",
-      "_jsx-runtime-rbb68QuG.js"
+      "_jsx-runtime-CceOqGu0.js"
     ]
   },
   "src/pages/panel/Page.tsx": {
-    "file": "assets/Page-CoFVuSb8.js",
+    "file": "assets/Page-rvKNclZp.js",
     "name": "Page",
     "src": "src/pages/panel/Page.tsx",
     "isDynamicEntry": true,
     "imports": [
       "virtual:feluqa/entry",
-      "_jsx-runtime-rbb68QuG.js"
+      "_jsx-runtime-CceOqGu0.js"
     ],
     "dynamicImports": [
-      "src/features/tables/index.tsx"
+      "src/features/tables/index.tsx",
+      "src/features/media/index.tsx"
     ]
   },
   "virtual:feluqa/entry": {
-    "file": "assets/entry-DTTmBcuS.js",
+    "file": "assets/entry-BXVoNh34.js",
     "name": "entry",
     "src": "virtual:feluqa/entry",
     "isEntry": true,
@@ -60,7 +71,7 @@
       "src/pages/panel/Page.tsx"
     ],
     "css": [
-      "assets/entry-ThCg1rR4.css"
+      "assets/entry-CKcTQwBG.css"
     ]
   }
 }

@@ -22,3 +22,4 @@
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
 }
+@import './panel-media.css';

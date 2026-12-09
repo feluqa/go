@@ -5,9 +5,9 @@ import { resolveFeluqaFeature } from 'virtual:feluqa/features'
 type WireNode = { kind: string; name?: string; options?: Record<string, any>; meta?: Record<string, any> }
 type RenderContext = { apiBase: string; data: Record<string, Record<string, any>>; errors: Record<string, string> }
 export const explicitRendererKinds = [
-  'action', 'actionGroup', 'boolean', 'checkbox', 'checkboxlist', 'colorpicker', 'date', 'daterange', 'datetime', 'displayAlert', 'displayDivider', 'displayHtml', 'displayImage', 'displayKeyValue', 'displayText', 'displayValue', 'flex', 'form', 'in', 'keyvalue', 'list', 'liveRegion', 'localeSwitcher', 'logo', 'media', 'navMenu', 'notifications', 'number', 'otp', 'password', 'radio', 'relation', 'repeater', 'richtext', 'row', 'section', 'select', 'slider', 'slug', 'spacer', 'stat', 'table', 'tabs', 'tags', 'text', 'textarea', 'themeToggle', 'time', 'togglebuttons', 'unsavedIndicator', 'upload', 'userMenu',
+  'action', 'actionGroup', 'boolean', 'checkbox', 'checkboxlist', 'colorpicker', 'date', 'daterange', 'datetime', 'displayAlert', 'displayDivider', 'displayHtml', 'displayImage', 'displayKeyValue', 'displayText', 'displayValue', 'flex', 'form', 'in', 'keyvalue', 'list', 'liveRegion', 'localeSwitcher', 'logo', 'media', 'mediaLibrary', 'navMenu', 'notifications', 'number', 'otp', 'password', 'radio', 'relation', 'repeater', 'richtext', 'row', 'section', 'select', 'slider', 'slug', 'spacer', 'stat', 'table', 'tabs', 'tags', 'text', 'textarea', 'themeToggle', 'time', 'togglebuttons', 'unsavedIndicator', 'upload', 'userMenu',
 ] as const
-export const fallbackRendererKinds = ['chart:*', 'displayRichtext', 'mediaLibrary'] as const
+export const fallbackRendererKinds = ['chart:*', 'displayRichtext'] as const
 
 const PageContext = createContext<RenderContext>({ apiBase: '', data: {}, errors: {} })
 const FormContext = createContext<{ name: string; data: Record<string, any>; setData: (key: string, value: any) => void; post: (url: string) => void; processing: boolean } | null>(null)
@@ -21,6 +21,19 @@ const LazyTable = lazy(async () => {
   return { default: feature?.TableRenderer ?? TableUnavailable }
 })
 
+function MediaUnavailable() {
+  return <div className="fu-unsupported" role="note"><strong>Media feature is not enabled</strong><p>Enable the media feature in the Feluqa Vite plugin.</p></div>
+}
+
+const LazyMediaLibrary = lazy(async () => {
+  const feature = await resolveFeluqaFeature('media') as { MediaLibrary?: React.ComponentType<any> } | null
+  return { default: feature?.MediaLibrary ?? MediaUnavailable }
+})
+const LazyUploadField = lazy(async () => {
+  const feature = await resolveFeluqaFeature('media') as { UploadField?: React.ComponentType<any> } | null
+  return { default: feature?.UploadField ?? MediaUnavailable }
+})
+
 function labelOf(node: WireNode): string { return String(node.options?.label ?? node.name ?? '') }
 function childrenOf(node: WireNode): WireNode[] { return Array.isArray(node.options?.children) ? node.options!.children : [] }
 
@@ -31,6 +44,8 @@ function Field({ node }: { node: WireNode }) {
   const options = node.options ?? {}
   const value = form?.data[name] ?? options.value ?? ''
   const error = page.errors[name]
+  if (node.kind === 'upload') return <div className="fu-field"><label className="fu-field-label" htmlFor={name}>{labelOf(node)}{options.required ? ' *' : ''}</label><Suspense fallback={<p role="status">Loading upload…</p>}><LazyUploadField node={node} name={name} options={options} apiBase={page.apiBase} value={value} onChange={(next: any) => form?.setData(name, next)} /></Suspense>{error && <p role="alert" className="fu-field-error">{error}</p>}</div>
+  if (node.kind === 'media') return <div className="fu-field"><label className="fu-field-label" htmlFor={name}>{labelOf(node)}{options.required ? ' *' : ''}</label><Suspense fallback={<p role="status">Loading media…</p>}><LazyMediaLibrary node={node} apiBase={page.apiBase} value={value} onChange={(next: any) => form?.setData(name, next)} /></Suspense>{error && <p role="alert" className="fu-field-error">{error}</p>}</div>
   const common = { id: name, name, value: Array.isArray(value) ? value.join(', ') : value, disabled: options.disabled === true, required: options.required === true, placeholder: options.placeholder, onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => form?.setData(name, event.target.value), 'aria-invalid': error ? true : undefined, 'aria-describedby': error ? `${name}-error` : undefined }
   let input: React.ReactNode
   switch (node.kind) {
@@ -71,7 +86,8 @@ function NodeRenderer({ node }: { node: WireNode }) {
     case 'displayImage': return <img src={String(options.src ?? '')} alt={String(options.alt ?? '')} />
     case 'displayKeyValue': return <dl>{(options.entries ?? []).map((entry: any, i: number) => <React.Fragment key={i}><dt>{entry.label}</dt><dd>{entry.value}</dd></React.Fragment>)}</dl>
     case 'displayValue': return <span>{String(options.value ?? '')}</span>
-    case 'displayRichtext': case 'mediaLibrary': return <div className="fu-unsupported" role="note"><strong>Unsupported component: {node.kind}</strong><p>This component has a visible fallback in this build.</p></div>
+    case 'displayRichtext': return <div className="fu-unsupported" role="note"><strong>Unsupported component: {node.kind}</strong><p>This component has a visible fallback in this build.</p></div>
+    case 'mediaLibrary': return <Suspense fallback={<p role="status">Loading media…</p>}><LazyMediaLibrary node={node} apiBase={page.apiBase} /></Suspense>
     case 'table': return <Suspense fallback={<p role="status">Loading table…</p>}><LazyTable node={node} apiBase={page.apiBase} /></Suspense>
     case 'chart:bar': case 'chart:line': case 'chart:area': return <div className="fu-unsupported" role="note"><strong>Chart renderer: {node.kind}</strong></div>
     case 'section': return <section className="fu-card"><header className="fu-card-header"><h2 className="fu-card-title">{options.heading ?? options.title}</h2>{options.description && <p>{options.description}</p>}</header><div className="fu-card-content">{childrenOf(node).map((child, i) => <NodeRenderer key={i} node={child} />)}</div></section>
