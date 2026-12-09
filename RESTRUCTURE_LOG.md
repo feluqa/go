@@ -9,6 +9,7 @@
 - [x] step6 media/upload contracts 11ac131
 - [x] step6 media/library configuration 2cf54af
 - [x] step6 media/item contracts 63f6d93
+- [x] step6 media/image processing d47d37f
 
 - [x] step0 3096dc1
 - [x] step1 branch restructure/v0.3; no dirty snapshot was needed
@@ -115,3 +116,4 @@
 - `media.Uploads` and `media.ImageConverter` now own upload sanitizing and image-conversion configuration. `panel.Panel.Uploads` consumes that package contract, and the panel retains only calls through its exported sanitizer method.
 - `media.Config`, `media.Profile`, media table migration, profile validation/defaults, and public table/directory constants now belong to `media`. `panel.Panel.Media` uses `*media.Config`; request handlers remain adapters. The media-library page remains in `panel` because it builds the panel DSL.
 - `media.MediaFile`, `MediaImport`, `MediaItem`, `MediaRefusal`, and the idempotent-import migration now live in `media`; `Panel.AddMedia` and `Panel.ImportMedia` return the package-owned item/refusal types. The former panel migration symbol is `media.KeyMigration`, with no panel wrapper.
+- Raster size checks, decompression-bounded decoding, profile resizing, and image encoding now live in `media`; `panel` retains only storage writes and variant cleanup, delegating the pixel processing to the owning package.

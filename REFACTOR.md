@@ -15,7 +15,8 @@ The restructure branch has been integrated into `main` at `a5dbf5b`. Continue di
   serialization, and the rich-text state schema; `tables` owns the export contract; `actions`
   owns action outcomes and client effects; `notifications` owns payloads, storage contracts,
   builder, and storage implementations; `widgets` owns the stat result contract; `media`
-  owns upload sanitizing, image-conversion, library configuration, item contracts, and migrations. These are
+  owns upload sanitizing, image-conversion, library configuration, item contracts, migrations,
+  and raster processing. These are
   partial package extractions, not completion of the full Step 6
   mappings. Latest implementation commits are recorded in
   `RESTRUCTURE_LOG.md`; work remains on `main`.
