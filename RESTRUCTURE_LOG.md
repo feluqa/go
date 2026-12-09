@@ -11,6 +11,7 @@
 - [x] step6 media/item contracts 63f6d93
 - [x] step6 media/image processing d47d37f
 - [x] step6 media/storage models e8fd5e2
+- [x] step8 R4 interactive table batch 2691db7
 
 - [x] step0 3096dc1
 - [x] step1 branch restructure/v0.3; no dirty snapshot was needed
@@ -55,6 +56,8 @@
 - `react-hook-form` remains a regular dependency because `ui/primitives/form.tsx` imports it. Date and table feature dependencies are optional peers.
 - TypeScript 6 rejects deprecated `baseUrl`; aliases use relative `paths` targets.
 - The standalone build emits `virtual:feluqa/entry`; the embedded default client resolves that entry.
+- The renderer coverage script reads the generated type list from `internal/e2e/testdata/contracts`; its earlier root `contracts/` path was stale after the fixture move.
+- The retired-terms scan flagged a visible table pager label; the control now reads “Back” while preserving its previous-page behavior.
 - The initial schema fixture was minimal and is explicitly superseded by R2's generated strict schema.
 - Laravel for Go v0.3.0 tightens auth generics: `auth.Users`, `auth.Session`, login, and reset helpers require `auth.Authenticatable`; email verification requires `auth.MustVerifyEmail`. Existing Feluqa callers compile unchanged. v0.3 adds built-in email verification link/mail APIs and uses the current cache/signing contracts for reset flows. Hash remains bcrypt via `hash.Make`/`Check`/`NeedsRehash`; rate limiting uses `rate.Attempt`/`Check`/`Hit`/`Clear`. Existing view and Inertia callers compile against v0.3 without source changes.
 - R2 generated the kitchen-sink fixture from Go serialization, inferred a strict schema from that output, and relocated contracts under `internal/e2e/testdata/contracts`. The missing-component fallback is now `UnsupportedPage`; the panel error page remains `ErrorPage`, so the build emits one `ErrorPage-*.js` asset. Removed the obsolete restructure spec and extension guide. R2's repository-wide forbidden-term check and remaining cleanup are still required.
@@ -88,7 +91,7 @@
 |---|---|---|---|
 | App shell/auth user | frontend/src/runtime/Renderer.tsx | rebuilt | Shell primitives and common panel shell; account/nav pieces are basic. |
 | Render/block registry | frontend/src/runtime/Renderer.tsx | rebuilt | Go wire kinds covered, with fallback cards for advanced kinds. |
-| Structure/table | frontend/src/runtime/Renderer.tsx | rebuilt | Structure/layouts render; table interactions are not yet implemented. |
+| Structure/table | frontend/src/features/tables/index.tsx | rebuilt | Optional TanStack feature now loads server rows and implements sorting, search, pagination, row actions, and bulk actions against Feluqa's API. |
 | Field renderers | frontend/src/runtime/Renderer.tsx | rebuilt | Common input fields render; rich text and upload need full feature work. |
 | Inertia form/effect/data helpers | frontend/src/runtime/index.ts, frontend/src/runtime/Renderer.tsx | rebuilt | Basic Inertia posting; advanced effects incomplete. |
 | Media | frontend/src/runtime/Renderer.tsx | missing | Upload/library implementation required in R4. |

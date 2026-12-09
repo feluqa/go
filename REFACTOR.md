@@ -40,11 +40,11 @@ over 30 non-test Go files and tests placed outside the package they test.
 
 ### Updated frontend parity
 
-Port and adapt the required MIT renderer areas from `../tbtop/packages/client`, with per-file
-license headers and the full MIT notice: interactive tables (sorting, search, pagination,
-row/bulk actions), media library and upload, rich text, charts, drag reorder, and Inertia
-form/effect helpers. Each feature is lazy-loaded and has feature-scoped optional dependencies
-with clear setup errors. Split `frontend/src/runtime/Renderer.tsx` into focused files. Keep
+The optional TanStack table feature is rebuilt against Feluqa's emitted props and API.
+Remaining work: port or rebuild media library/upload, rich text, charts, drag reorder, and
+Inertia form/effect helpers from the audited tbtop areas, with per-file MIT headers when
+source is adapted and the full notice. Keep each feature lazy with feature-scoped dependencies
+and clear setup errors. Split `frontend/src/runtime/Renderer.tsx` into focused files. Keep
 fallback rendering only for unknown kinds. Preserve the coverage test and regenerate
 `panel/dist` through the build.
 
