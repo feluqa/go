@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"go.feluqa.numerimondes.com/schemas"
 )
 
 // Columns is a grid width: Cols(n) or per breakpoint with Breakpoints.
@@ -154,10 +155,10 @@ func (m *Meta[F]) DisabledUsing(fn func(ctx *Ctx) bool) F {
 }
 
 // HiddenIf hides the node on the client while the condition holds; its value still submits.
-func (m *Meta[F]) HiddenIf(cond Cond) F { return m.SetMeta("hiddenIf", cond) }
+func (m *Meta[F]) HiddenIf(cond schemas.Cond) F { return m.SetMeta("hiddenIf", cond) }
 
 // DisabledIf disables the node on the client while the condition holds; its value still submits.
-func (m *Meta[F]) DisabledIf(cond Cond) F { return m.SetMeta("disabledIf", cond) }
+func (m *Meta[F]) DisabledIf(cond schemas.Cond) F { return m.SetMeta("disabledIf", cond) }
 
 // Gate is embedded by builders a when() gate can drop.
 type Gate[F any] struct {
