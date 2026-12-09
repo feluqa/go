@@ -52,7 +52,7 @@ func TestAFailingAfterSubmitRollsBackTheFormsSave(t *testing.T) {
 }
 
 // A save that cannot open its transaction does not run outside one: the
-// package's handler and the host's hook would no longer roll back together.
+// package's handler and the host's hook would fail to roll back together.
 func TestASaveThatCannotBeginItsTransactionDoesNotRun(t *testing.T) {
 	ran := false
 	panel := &panelpkg.Panel{Prefix: "/panel", AllowGuests: true, Pages: []*panelpkg.Page{{

@@ -182,7 +182,7 @@ func TestNoPanelToolsServesOnlyTheHostTools(t *testing.T) {
 }
 
 // With NoPanelTools and no Instructions the default names none of the
-// tools it no longer serves.
+// tools it does not serve.
 func TestNoPanelToolsDefaultInstructionsNameNoPanelTool(t *testing.T) {
 	p := panel("posts")
 	client := laraveltest.New(t, laravel.Options{Packages: []laravel.Package{

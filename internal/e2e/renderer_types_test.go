@@ -61,7 +61,7 @@ func TestFrontendRendererTypes(t *testing.T) {
 		list = append(list, kind)
 	}
 	sort.Strings(list)
-	path := filepath.Join(root, "contracts", "renderer-types.json")
+	path := filepath.Join(root, "internal", "e2e", "testdata", "contracts", "renderer-types.json")
 	actual, err := json.MarshalIndent(list, "", "  ")
 	if err != nil {
 		t.Fatal(err)

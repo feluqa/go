@@ -102,7 +102,7 @@ func mergeMaps(destination, source map[string]any) error {
 				}
 				continue
 			}
-			return fmt.Errorf("key %q is defined with incompatible or duplicate values", key)
+			return fmt.Errorf("key %q is defined with conflicting or duplicate values", key)
 		}
 		destination[key] = value
 	}

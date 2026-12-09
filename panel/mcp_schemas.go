@@ -59,7 +59,7 @@ func mcpToolList() []any {
 		map[string]any{
 			"name": "search", "description": mcpSearchDescription,
 			"inputSchema": map[string]any{"type": "object", "properties": map[string]any{
-				"page":   mcpStr("Page id (its path) from a previous search()."),
+				"page":   mcpStr("Page id (its path) from an earlier search()."),
 				"params": mcpObj(`Route params of the page as strings, e.g. {"post": "12"}.`),
 				"values": map[string]any{"type": "boolean", "description": "With `page`: include each form's current `values`."},
 			}},

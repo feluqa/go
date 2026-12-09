@@ -450,7 +450,7 @@ var extensions = map[string]string{
 	"video/webm": "webm", "video/mp4": "mp4", "audio/mpeg": "mp3", "audio/ogg": "ogg", "audio/wav": "wav",
 }
 
-// passthrough are client extensions kept for types the sniffer cannot name; none a browser runs.
+// passthrough are custom field values retained for types the sniffer cannot name; none a browser runs.
 var passthrough = strings.Fields("txt csv tsv json md rtf doc docx xls xlsx ppt pptx odt ods odp epub heic mov m4a")
 
 func extensionFor(name, mime string) string {

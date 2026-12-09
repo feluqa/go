@@ -1,48 +1,48 @@
 {
-  "_jsx-runtime-DQmYsIDn.js": {
-    "file": "assets/jsx-runtime-DQmYsIDn.js",
+  "_jsx-runtime-DA6dsZRf.js": {
+    "file": "assets/jsx-runtime-DA6dsZRf.js",
     "name": "jsx-runtime",
     "imports": [
       "virtual:feluqa/entry"
     ]
   },
-  "src/pages/errors/ErrorPage.tsx": {
-    "file": "assets/ErrorPage-DlBVEtyf.js",
-    "name": "ErrorPage",
-    "src": "src/pages/errors/ErrorPage.tsx",
+  "src/pages/errors/UnsupportedPage.tsx": {
+    "file": "assets/UnsupportedPage-BboCdJA5.js",
+    "name": "UnsupportedPage",
+    "src": "src/pages/errors/UnsupportedPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "virtual:feluqa/entry",
-      "_jsx-runtime-DQmYsIDn.js"
+      "_jsx-runtime-DA6dsZRf.js"
     ]
   },
   "src/pages/panel/ErrorPage.tsx": {
-    "file": "assets/ErrorPage-DejwbOtE.js",
+    "file": "assets/ErrorPage-S_-SFzxC.js",
     "name": "ErrorPage",
     "src": "src/pages/panel/ErrorPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "virtual:feluqa/entry",
-      "_jsx-runtime-DQmYsIDn.js"
+      "_jsx-runtime-DA6dsZRf.js"
     ]
   },
   "src/pages/panel/Page.tsx": {
-    "file": "assets/Page-31IALZFw.js",
+    "file": "assets/Page-D7W7Za-H.js",
     "name": "Page",
     "src": "src/pages/panel/Page.tsx",
     "isDynamicEntry": true,
     "imports": [
       "virtual:feluqa/entry",
-      "_jsx-runtime-DQmYsIDn.js"
+      "_jsx-runtime-DA6dsZRf.js"
     ]
   },
   "virtual:feluqa/entry": {
-    "file": "assets/entry-BEzuUSu0.js",
+    "file": "assets/entry-CZ7JryS2.js",
     "name": "entry",
     "src": "virtual:feluqa/entry",
     "isEntry": true,
     "dynamicImports": [
-      "src/pages/errors/ErrorPage.tsx",
+      "src/pages/errors/UnsupportedPage.tsx",
       "src/pages/panel/ErrorPage.tsx",
       "src/pages/panel/Page.tsx"
     ],

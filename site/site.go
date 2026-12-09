@@ -1,4 +1,4 @@
-// Package simplesite maps files in a pages directory to HTTP routes.
+// Package site maps files in a pages directory to HTTP routes.
 package site
 
 import (

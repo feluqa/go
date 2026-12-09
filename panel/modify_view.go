@@ -115,7 +115,7 @@ func (s *Spot) After(nodes ...Node) {
 	s.edit(func(list []any, i int) []any { return slices.Insert(list, i+1, toAnyList(nodes)...) })
 }
 
-// Replace puts node in the node's place; the old node's forms, tables and
+// Replace puts node in the node's place; the replaced node's forms, tables and
 // actions stop answering.
 func (s *Spot) Replace(node Node) {
 	s.edit(func(list []any, i int) []any {

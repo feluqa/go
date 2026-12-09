@@ -8,7 +8,7 @@ import (
 	"go.feluqa.numerimondes.com/support/netguard"
 )
 
-var publicOnlyClient = netguard.Client(30*time.Second, nil)
+var publicOnlyClient = netguard.NewHTTP(30*time.Second, nil)
 
 // PublicOnlyFetch is a FetchRemote that reaches only public addresses, for
 // Config.FetchRemote: loopback, private, link-local, CGNAT and reserved ranges are refused.

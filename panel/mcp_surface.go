@@ -180,7 +180,7 @@ func (c *endpointCtx) describeAction(id string, action *ActionBuilder, form *For
 	return entry, nil
 }
 
-// actionTables maps an action name to the table whose action lists hold it.
+// actionTables maps an action name to the table whose action lists include it.
 func (c *endpointCtx) actionTables() map[string]string {
 	out := map[string]string{}
 	wired, err := Materialize(c.ctx(), c.res.tree)

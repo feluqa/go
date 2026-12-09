@@ -46,9 +46,9 @@ func PublicAddr(ip netip.Addr) bool {
 	return true
 }
 
-// Client is an HTTP client that dials public addresses only. A nil checkRedirect
+// NewHTTP is an HTTP client that dials public addresses only. A nil checkRedirect
 // follows redirects (each hop is dial-checked too).
-func Client(timeout time.Duration, checkRedirect func(*http.Request, []*http.Request) error) *http.Client {
+func NewHTTP(timeout time.Duration, checkRedirect func(*http.Request, []*http.Request) error) *http.Client {
 	return &http.Client{
 		Timeout:       timeout,
 		CheckRedirect: checkRedirect,

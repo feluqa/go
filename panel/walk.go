@@ -5,12 +5,12 @@ type parent interface {
 	childList() []any
 }
 
-// actionParent is a builder whose actions (and their modal bodies) hold more nodes.
+// actionParent is a builder whose actions (and their modal bodies) contain nested nodes.
 type actionParent interface {
 	actionChildren() []any
 }
 
-// embedParent is a richtext whose embeds hold fields of their own.
+// embedParent is a richtext whose embeds contain fields of their own.
 type embedParent interface {
 	embedFields() []any
 }

@@ -65,10 +65,10 @@ import (
 var files embed.FS
 
 func init() {
-	if err := feluqa.ExposeViews(feluqa.ViewConfig{
+	if err := ({
 		Namespace: "catalog",
 		Templates: files,
-		Frontend: []feluqa.FrontendSource{{
+		Frontend: []{{
 			Framework: "react",
 			Package:   "example.com/catalog",
 			Entry:     "frontend/index.tsx",
@@ -81,8 +81,8 @@ func init() {
 
 Import the extension package (often with a blank import) in the application so
 Go links it into the binary. Its views are then available as
-`catalog::view-name`; frontend entries are available from `feluqa.ViewConfigs`
-to Feluqa's build pipeline. Run `laravel frontend:build` to build each
+`catalog::view-name`; frontend entries are discovered by `s`
+to the Vite build. Run `npm run build` to build each
 contributing package from its Go module directory. `Entry` may be omitted when
 Feluqa should generate a barrel entry from that package's TypeScript sources.
 Feluqa owns the TypeScript settings, framework plugins, Vite defaults, and

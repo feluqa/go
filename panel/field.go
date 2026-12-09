@@ -359,7 +359,7 @@ func (f *FieldBase[F]) RequiredWithout(fields ...string) F {
 func (f *FieldBase[F]) In(values ...any) F { return f.Rules("in:" + joinValues(values)) }
 
 // AllowAnyValue drops the `in` rule a choice field's fixed options add, for
-// values the options don't list (a legacy value, a client-side addition).
+// values the options don't list (a saved value or client-side addition).
 func (f *FieldBase[F]) AllowAnyValue() F {
 	f.anyValue = true
 

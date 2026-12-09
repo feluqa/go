@@ -299,7 +299,7 @@ func recordMoment(ctx *Ctx, value any) (time.Time, bool) {
 	return time.Time{}, false
 }
 
-// normalizeTranslatable puts a legacy scalar of a translatable field into the default locale.
+// normalizeTranslatable puts a single-locale scalar into the default locale.
 func normalizeTranslatable(ctx *Ctx, record map[string]any, children []any) map[string]any {
 	out := copyMap(record)
 	for _, field := range topLevelFields(children) {

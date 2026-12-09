@@ -77,7 +77,7 @@ func Validate(ctx *Ctx, data map[string]any, rules map[string][]string, opts Val
 // validatedValue is Laravel's excludeUnvalidatedArrayKeys: an array whose
 // members have rules of their own is only a container, rebuilt from those
 // members, so an undeclared key is not handed on. A translatable field's
-// container keeps the keys of locales the site no longer edits, so turning a
+// container keeps the keys of locales the site does not edit, so turning a
 // language off and on again keeps its translations.
 func validatedValue(value any, pattern string, list, patterns, locales []string) any {
 	if !contains(list, "array") {
