@@ -3,7 +3,7 @@ package panel
 import (
 	"fmt"
 	querydata "go.feluqa.numerimondes.com/data"
-	media "go.feluqa.numerimondes.com/media"
+	mediapkg "go.feluqa.numerimondes.com/media"
 	"go.feluqa.numerimondes.com/support"
 	"net/url"
 	"regexp"
@@ -280,10 +280,10 @@ type Panel struct {
 	Favicon         string
 
 	// Uploads limits the file and image fields' uploads.
-	Uploads media.Uploads
+	Uploads mediapkg.Uploads
 	// Media turns on the media library API under {prefix}/api/media (MediaLibraryPage,
 	// the media picker field).
-	Media *Media
+	Media *mediapkg.Config
 
 	// Packages extend the panel when panel.New installs it, in order: each adds
 	// its pages, field kinds, rules, nav groups and Gates to the panel the host
@@ -461,7 +461,7 @@ func (p *Panel) check() error {
 		return err
 	}
 	if p.Media != nil {
-		if err := p.Media.validate(); err != nil {
+		if err := p.Media.Validate(); err != nil {
 			return err
 		}
 	}

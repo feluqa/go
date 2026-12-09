@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	mediapkg "go.feluqa.numerimondes.com/media"
 	"maps"
 	"slices"
-	"strings"
 	"time"
 )
 
@@ -26,7 +26,7 @@ func (p *Panel) RegenerateMedia(ctx context.Context, only []string, force bool) 
 	if p.Media == nil {
 		return RegenerateResult{}, errors.New("panel: the panel has no Media")
 	}
-	profiles, err := p.Media.selectProfiles(only)
+	profiles, err := p.Media.SelectProfiles(only)
 	if err != nil {
 		return RegenerateResult{}, err
 	}
@@ -57,31 +57,9 @@ func (p *Panel) RegenerateMedia(ctx context.Context, only []string, force bool) 
 	}
 }
 
-func (m *Media) selectProfiles(only []string) ([]MediaProfile, error) {
-	all := m.profiles()
-	if len(only) == 0 {
-		return all, nil
-	}
-	names := make([]string, len(all))
-	for i, p := range all {
-		names[i] = p.Name
-	}
-	unknown := []string{}
-	for _, name := range only {
-		if !slices.Contains(names, name) {
-			unknown = append(unknown, name)
-		}
-	}
-	if len(unknown) > 0 {
-		return nil, fmt.Errorf("panel: unknown media profile(s): %s; configured: %s", strings.Join(unknown, ", "), strings.Join(names, ", "))
-	}
-
-	return slices.DeleteFunc(all, func(p MediaProfile) bool { return !slices.Contains(only, p.Name) }), nil
-}
-
-func (p *Panel) regenerate(ctx context.Context, row mediaRow, profiles []MediaProfile, force bool) (int, error) {
+func (p *Panel) regenerate(ctx context.Context, row mediaRow, profiles []mediapkg.Profile, force bool) (int, error) {
 	existing := row.variants()
-	wanted := slices.DeleteFunc(slices.Clone(profiles), func(profile MediaProfile) bool {
+	wanted := slices.DeleteFunc(slices.Clone(profiles), func(profile mediapkg.Profile) bool {
 		_, has := existing[profile.Name]
 
 		return has && !force

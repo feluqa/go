@@ -1,6 +1,7 @@
 package panel
 
 import (
+	mediapkg "go.feluqa.numerimondes.com/media"
 	"bytes"
 	"context"
 	"image"
@@ -53,7 +54,7 @@ func decodeImage(data []byte) image.Image {
 // writeVariants stores a resized copy per profile next to the original
 // (dir/stem-profile.ext). A width-only profile no narrower than the image is
 // skipped. When a write fails, the variants already written are deleted.
-func (p *Panel) writeVariants(ctx context.Context, d *storage.Disk, img image.Image, original string, profiles []MediaProfile) (map[string]mediaVariant, error) {
+func (p *Panel) writeVariants(ctx context.Context, d *storage.Disk, img image.Image, original string, profiles []mediapkg.Profile) (map[string]mediaVariant, error) {
 	out := map[string]mediaVariant{}
 	stem := strings.TrimSuffix(original, path.Ext(original))
 	for _, profile := range profiles {
@@ -88,7 +89,7 @@ func variantPaths(variants map[string]mediaVariant) []string {
 
 // fitInside scales img to fit the profile's box, never up; false when a
 // responsive profile would not make the image smaller.
-func fitInside(img image.Image, profile MediaProfile) (image.Image, bool) {
+func fitInside(img image.Image, profile mediapkg.Profile) (image.Image, bool) {
 	w, h := img.Bounds().Dx(), img.Bounds().Dy()
 	if profile.Height == 0 && w <= profile.Width {
 		return nil, false
@@ -108,7 +109,7 @@ func fitInside(img image.Image, profile MediaProfile) (image.Image, bool) {
 // encodeVariant encodes in the profile's format. WebP goes through the host's
 // Uploads.Images converter when set, else the lossless pure-Go encoder; any
 // failure falls back to PNG, like PHP when GD cannot encode a format.
-func (p *Panel) encodeVariant(img image.Image, profile MediaProfile) ([]byte, string, string, error) {
+func (p *Panel) encodeVariant(img image.Image, profile mediapkg.Profile) ([]byte, string, string, error) {
 	var buf bytes.Buffer
 	switch profile.Format {
 	case "jpeg":

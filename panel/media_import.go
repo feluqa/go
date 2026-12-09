@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	mediapkg "go.feluqa.numerimondes.com/media"
 	"io"
 	"net/http"
 	"net/netip"
@@ -35,10 +36,10 @@ func publicFetch(ctx context.Context, target string) (*http.Response, error) {
 func (p *Panel) download(ctx context.Context, raw string) (incoming, error) {
 	m := p.Media
 	target, err := url.Parse(raw)
-	if err != nil || (target.Scheme != "http" && target.Scheme != "https") || !publicHost(target.Hostname()) || !m.hostAllowed(target.Hostname()) {
+	if err != nil || (target.Scheme != "http" && target.Scheme != "https") || !publicHost(target.Hostname()) || !mediaHostAllowed(m, target.Hostname()) {
 		return incoming{}, refused(reasonBlockedURL)
 	}
-	ctx, cancel := context.WithTimeout(ctx, m.importTimeout())
+	ctx, cancel := context.WithTimeout(ctx, m.ImportTimeoutValue())
 	defer cancel()
 	fetch := m.Fetch
 	if fetch == nil {
@@ -57,17 +58,17 @@ func (p *Panel) download(ctx context.Context, raw string) (incoming, error) {
 		return incoming{}, &ingestError{reason: reasonDownloadFailed, cause: fmt.Errorf("status %d", res.StatusCode)}
 	}
 	header := filemime.BaseType(res.Header.Get("Content-Type"))
-	if header != "" && !filemime.Allows(header, m.accept()) {
+	if header != "" && !filemime.Allows(header, m.AcceptTypes()) {
 		return incoming{}, refused(reasonMimeNotAllowed)
 	}
-	if res.ContentLength > m.maxSize() {
+	if res.ContentLength > m.MaxBytes() {
 		return incoming{}, refused(reasonTooLarge)
 	}
-	data, err := io.ReadAll(io.LimitReader(res.Body, m.maxSize()+1))
+	data, err := io.ReadAll(io.LimitReader(res.Body, m.MaxBytes()+1))
 	if err != nil {
 		return incoming{}, &ingestError{reason: reasonDownloadFailed, cause: err}
 	}
-	if int64(len(data)) > m.maxSize() {
+	if int64(len(data)) > m.MaxBytes() {
 		return incoming{}, refused(reasonTooLarge)
 	}
 
@@ -88,7 +89,7 @@ func publicHost(host string) bool {
 	return true
 }
 
-func (m *Media) hostAllowed(host string) bool {
+func mediaHostAllowed(m *mediapkg.Config, host string) bool {
 	if len(m.AllowedHosts) == 0 {
 		return true
 	}

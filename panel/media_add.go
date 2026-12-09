@@ -1,6 +1,7 @@
 package panel
 
 import (
+	mediapkg "go.feluqa.numerimondes.com/media"
 	"context"
 	"errors"
 	"fmt"
@@ -41,7 +42,7 @@ type MediaFile struct {
 
 // MediaKeyMigration adds the source_key column AddMedia's Key is kept in: a
 // nullable unique string, so items the library's own upload adds stay without
-// one. List it after MediaMigration.
+// one. List it after mediapkg.MediaMigration.
 var MediaKeyMigration = db.Migration{Name: "2026_12_04_000001_add_source_key_to_feluqa_media", Run: addMediaKey}
 
 const (
@@ -50,12 +51,12 @@ const (
 )
 
 func addMediaKey(ctx context.Context) error {
-	exists, err := schema.HasColumn(ctx, mediaTable, mediaKeyColumn)
+	exists, err := schema.HasColumn(ctx, mediapkg.TableName, mediaKeyColumn)
 	if err != nil || exists {
 		return err
 	}
 
-	return schema.Alter(ctx, mediaTable, func(t *schema.Blueprint) {
+	return schema.Alter(ctx, mediapkg.TableName, func(t *schema.Blueprint) {
 		t.String(mediaKeyColumn).Length(mediaKeyMax).Nullable().Unique()
 	})
 }
@@ -142,7 +143,7 @@ func (p *Panel) readMediaFile(in MediaFile) (incoming, error) {
 		defer f.Close()
 		body = f
 	}
-	data, err := io.ReadAll(io.LimitReader(body, p.Media.maxSize()+1))
+	data, err := io.ReadAll(io.LimitReader(body, p.Media.MaxBytes()+1))
 	if err != nil {
 		return incoming{}, fmt.Errorf("panel: AddMedia: %w", err)
 	}

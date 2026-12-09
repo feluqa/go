@@ -1,6 +1,7 @@
 package panel
 
 import (
+	mediapkg "go.feluqa.numerimondes.com/media"
 	"bytes"
 	"context"
 	"errors"
@@ -75,11 +76,11 @@ func (s storedMedia) values() (db.Values, error) {
 // vet checks size and type on the content and sanitizes SVG.
 func (p *Panel) vet(file incoming) ([]byte, string, error) {
 	m := p.Media
-	if int64(len(file.data)) > m.maxSize() {
+	if int64(len(file.data)) > m.MaxBytes() {
 		return nil, "", refused(reasonTooLarge)
 	}
 	mime := filemime.BaseType(filemime.Sniff(file.data, file.claimed))
-	if !filemime.Allows(mime, m.accept()) {
+	if !filemime.Allows(mime, m.AcceptTypes()) {
 		return nil, "", refused(reasonMimeNotAllowed)
 	}
 	if mime != "image/svg+xml" {
@@ -103,12 +104,12 @@ func (p *Panel) store(ctx context.Context, file incoming) (storedMedia, error) {
 	if err != nil {
 		return storedMedia{}, err
 	}
-	diskName := p.Media.disk()
+	diskName := p.Media.DiskName()
 	d, err := disk(diskName)
 	if err != nil {
 		return storedMedia{}, storeFailed(err)
 	}
-	stored := storedMedia{disk: diskName, path: path.Join(mediaDirectory, hashName()+"."+extensionFor(file.name, mime)), mime: mime, size: int64(len(data))}
+	stored := storedMedia{disk: diskName, path: path.Join(mediapkg.DirectoryName, hashName()+"."+extensionFor(file.name, mime)), mime: mime, size: int64(len(data))}
 	if err := d.Put(ctx, stored.path, data); err != nil {
 		return storedMedia{}, storeFailed(err)
 	}
@@ -118,7 +119,7 @@ func (p *Panel) store(ctx context.Context, file incoming) (storedMedia, error) {
 	}
 	stored.sizes = map[string]mediaVariant{}
 	if img := decodeImage(data); img != nil {
-		if stored.sizes, err = p.writeVariants(ctx, d, img, stored.path, p.Media.profiles()); err != nil {
+		if stored.sizes, err = p.writeVariants(ctx, d, img, stored.path, p.Media.ProfilesWithDefaults()); err != nil {
 			deleteFiles(ctx, d, []string{stored.path})
 
 			return storedMedia{}, storeFailed(err)

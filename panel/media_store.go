@@ -1,6 +1,7 @@
 package panel
 
 import (
+	mediapkg "go.feluqa.numerimondes.com/media"
 	"context"
 	"encoding/json"
 	"errors"
@@ -48,11 +49,11 @@ var mediaColumns = []string{
 	"description", "tags", "created_at", "updated_at",
 }
 
-func mediaQuery() *db.Query { return db.Table(mediaTable) }
+func mediaQuery() *db.Query { return db.Table(mediapkg.TableName) }
 
 func mediaRows() *db.Query { return mediaQuery().Select(mediaColumns...) }
 
-func foldersQuery() *db.Query { return db.Table(mediaFoldersTable) }
+func foldersQuery() *db.Query { return db.Table(mediapkg.FoldersTableName) }
 
 func findMedia(ctx context.Context, id int64) (mediaRow, error) {
 	rows, err := mediaRows().WhereEq("id", id).Limit(1).Get[mediaRow](ctx)

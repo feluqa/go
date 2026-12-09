@@ -1,6 +1,7 @@
 package panel
 
 import (
+	mediapkg "go.feluqa.numerimondes.com/media"
 	"bytes"
 	"context"
 	"encoding/json"
@@ -230,7 +231,7 @@ func (c *mediaCall) validate(data map[string]any, rules map[string][]string) (ma
 	return out, nil
 }
 
-var folderIDRule = []string{"nullable", "integer", "exists:" + mediaFoldersTable + ",id"}
+var folderIDRule = []string{"nullable", "integer", "exists:" + mediapkg.FoldersTableName + ",id"}
 
 func (c *mediaCall) update(id int64) (*web.Response, error) {
 	row, err := findMedia(c.ctx, id)
@@ -344,7 +345,7 @@ func (c *mediaCall) uploaded() (incoming, map[string]any, error) {
 	if err != nil || form.File == nil {
 		return incoming{}, nil, required
 	}
-	if form.File.Size > c.p.Media.maxSize() {
+	if form.File.Size > c.p.Media.MaxBytes() {
 		return incoming{}, nil, refused(reasonTooLarge)
 	}
 	file, err := form.File.Open()
@@ -352,7 +353,7 @@ func (c *mediaCall) uploaded() (incoming, map[string]any, error) {
 		return incoming{}, nil, err
 	}
 	defer file.Close()
-	data, err := io.ReadAll(io.LimitReader(file, c.p.Media.maxSize()+1))
+	data, err := io.ReadAll(io.LimitReader(file, c.p.Media.MaxBytes()+1))
 	if err != nil {
 		return incoming{}, nil, err
 	}
