@@ -60,8 +60,8 @@
 //
 // # Tables
 //
-// s.TableFor[T] lists models of type T through [data.QueryDriver]
-// (the panel's SQLDriver by default): columns ([Col]), search, filters, tabs,
+// s.TableFor[T] lists models of type T through the data.QueryDriver interface
+// (data.SQLDriver by default): columns ([Col]), search, filters, tabs,
 // sorting, summaries, row and bulk actions, export and reordering. Scope
 // narrows every query of the table, so a user's rows stay theirs in counts,
 // tabs, exports and actions too.

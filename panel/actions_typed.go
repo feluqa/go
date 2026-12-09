@@ -3,6 +3,7 @@ package panel
 import (
 	"reflect"
 
+	querydata "go.feluqa.numerimondes.com/data"
 	"go.laravel.com/model"
 )
 
@@ -146,7 +147,7 @@ func bulkRecords[T any](s *S, ctx *ActionCtx, owner *ActionBuilder) (*model.Buil
 	if err != nil {
 		return nil, err
 	}
-	q, err := asQuery(matching)
+	q, err := querydata.Query(matching)
 	if err != nil {
 		return nil, err
 	}

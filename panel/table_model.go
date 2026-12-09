@@ -49,7 +49,7 @@ func (s *S) TableFor[T any](name ...string) *TableBuilder {
 	}
 	t.source = &TableSource{Table: meta.table, Key: meta.key, Columns: meta.columns}
 	t.queryFn = func(*Ctx) (any, error) { return src.query(), nil }
-	t.driver = modelDriver{SQLDriver: SQLDriver{Key: meta.key}, table: t}
+	t.driver = modelDriver{SQLDriver: querydata.SQLDriver{Key: meta.key}, table: t}
 	t.model = src
 
 	return t
@@ -226,7 +226,7 @@ func (t *TableBuilder) typedRows() bool {
 // modelDriver is SQLDriver plus the typed records of the rows it reads, when
 // the window asks for them: one keyed query per page, never one per row.
 type modelDriver struct {
-	SQLDriver
+	querydata.SQLDriver
 	table *TableBuilder
 }
 
@@ -297,7 +297,7 @@ func (t *Tab) Scope[T any](scope func(q *model.Builder[T]) *model.Builder[T]) *T
 	meta := metaOf(reflect.TypeFor[T]())
 
 	return t.Query(func(_ *Ctx, query any) (any, error) {
-		q, err := asQuery(query)
+		q, err := querydata.Query(query)
 		if err != nil {
 			return nil, err
 		}

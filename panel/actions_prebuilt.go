@@ -1,6 +1,7 @@
 package panel
 
 import (
+	"context"
 	"errors"
 	"fmt"
 )
@@ -203,11 +204,11 @@ func (s *S) ExportAction(opts ExportOpts) *ActionBuilder {
 
 // SoftDeleteDriver is what soft deletes need from the host: the three scopes and restore/forceDelete by key.
 type SoftDeleteDriver interface {
-	Active(ctx *Ctx, query any) (any, error)
-	Trashed(ctx *Ctx, query any) (any, error)
-	WithTrashed(ctx *Ctx, query any) (any, error)
-	Restore(ctx *Ctx, keys []any) error
-	ForceDelete(ctx *Ctx, keys []any) error
+	Active(ctx context.Context, query any) (any, error)
+	Trashed(ctx context.Context, query any) (any, error)
+	WithTrashed(ctx context.Context, query any) (any, error)
+	Restore(ctx context.Context, keys []any) error
+	ForceDelete(ctx context.Context, keys []any) error
 }
 
 func keyOf(fn func(*Ctx, []any) error) RecordFunc {
@@ -229,21 +230,21 @@ func selectionOf(fn func(*Ctx, []any) error) RecordFunc {
 func (s *S) RestoreAction(driver SoftDeleteDriver) *ActionBuilder {
 	tail := func() *Effects { return NewEffects().Notify(s.trans("restore.notify.success")).RefreshTable() }
 
-	return s.RecordAction("restore", keyOf(driver.Restore), tail).Label(s.trans("action.restore")).Color("gray")
+	return s.RecordAction("restore", keyOf(func(ctx *Ctx, keys []any) error { return driver.Restore(ctx, keys) }), tail).Label(s.trans("action.restore")).Color("gray")
 }
 
 // BulkRestoreAction restores the trashed selection.
 func (s *S) BulkRestoreAction(driver SoftDeleteDriver) *ActionBuilder {
 	tail := func() *Effects { return NewEffects().Notify(s.trans("restore.notify.bulk_success")).RefreshTable() }
 
-	return s.BulkRecordAction("restoreSelected", selectionOf(driver.Restore), tail).Label(s.trans("action.restore")).Color("gray")
+	return s.BulkRecordAction("restoreSelected", selectionOf(func(ctx *Ctx, keys []any) error { return driver.Restore(ctx, keys) }), tail).Label(s.trans("action.restore")).Color("gray")
 }
 
 // ForceDeleteAction permanently deletes a trashed row.
 func (s *S) ForceDeleteAction(driver SoftDeleteDriver) *ActionBuilder {
 	tail := func() *Effects { return NewEffects().Notify(s.trans("force_delete.notify.success")).RefreshTable() }
 
-	return s.confirmForce(s.RecordAction("forceDelete", keyOf(driver.ForceDelete), tail))
+	return s.confirmForce(s.RecordAction("forceDelete", keyOf(func(ctx *Ctx, keys []any) error { return driver.ForceDelete(ctx, keys) }), tail))
 }
 
 // BulkForceDeleteAction permanently deletes the trashed selection.
@@ -252,7 +253,7 @@ func (s *S) BulkForceDeleteAction(driver SoftDeleteDriver) *ActionBuilder {
 		return NewEffects().Notify(s.trans("force_delete.notify.bulk_success")).RefreshTable()
 	}
 
-	return s.confirmForce(s.BulkRecordAction("forceDeleteSelected", selectionOf(driver.ForceDelete), tail))
+	return s.confirmForce(s.BulkRecordAction("forceDeleteSelected", selectionOf(func(ctx *Ctx, keys []any) error { return driver.ForceDelete(ctx, keys) }), tail))
 }
 
 func (s *S) confirmForce(a *ActionBuilder) *ActionBuilder {
@@ -267,9 +268,9 @@ func (s *S) SoftDeletes(table *TableBuilder, driver SoftDeleteDriver) *TableBuil
 		panic(fmt.Sprintf("panel: SoftDeletes on table %q needs a driver", table.name))
 	}
 	tabs := []*Tab{
-		NewTab("active").Label(s.trans("table.tabs.active")).Query(driver.Active),
-		NewTab("trashed").Label(s.trans("table.tabs.trashed")).Query(driver.Trashed),
-		NewTab("withTrashed").Label(s.trans("table.tabs.all")).Query(driver.WithTrashed),
+		NewTab("active").Label(s.trans("table.tabs.active")).Query(func(ctx *Ctx, query any) (any, error) { return driver.Active(ctx, query) }),
+		NewTab("trashed").Label(s.trans("table.tabs.trashed")).Query(func(ctx *Ctx, query any) (any, error) { return driver.Trashed(ctx, query) }),
+		NewTab("withTrashed").Label(s.trans("table.tabs.all")).Query(func(ctx *Ctx, query any) (any, error) { return driver.WithTrashed(ctx, query) }),
 	}
 	table.Tabs(append(tabs, table.tabs...)...)
 	rowActions := append(nodeList(table.opts["rowActions"]), s.RestoreAction(driver), s.ForceDeleteAction(driver))

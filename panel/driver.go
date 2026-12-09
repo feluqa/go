@@ -10,5 +10,5 @@ func pageWindow(page, perPage int) querydata.Window {
 }
 
 func errDriver(endpoint string) error {
-	return fmt.Errorf("panel: %s needs a QueryDriver: set Panel.Driver or Table.Driver", endpoint)
+	return fmt.Errorf("panel: %s needs a data.QueryDriver: set Panel.Driver or Table.Driver", endpoint)
 }

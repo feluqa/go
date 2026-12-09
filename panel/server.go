@@ -86,7 +86,7 @@ func (p *Panel) driver(table *TableBuilder) querydata.QueryDriver {
 		return p.Driver
 	}
 
-	return DefaultDriver
+	return querydata.DefaultDriver
 }
 
 // dispatch answers one request under the panel prefix, inside the middleware

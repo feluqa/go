@@ -125,19 +125,7 @@ func includedList(ctx *Ctx, list any) []any {
 
 // asList turns any slice into []any; a nil or non-slice value is an empty list.
 func asList(list any) []any {
-	if items, ok := list.([]any); ok {
-		return items
-	}
-	rv := reflect.ValueOf(list)
-	if !rv.IsValid() || (rv.Kind() != reflect.Slice && rv.Kind() != reflect.Array) {
-		return nil
-	}
-	out := make([]any, rv.Len())
-	for i := range out {
-		out[i] = rv.Index(i).Interface()
-	}
-
-	return out
+	return support.AsList(list)
 }
 
 // Materialize turns a tree of builders into plain JSON data, as the client receives it.

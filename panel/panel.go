@@ -199,7 +199,7 @@ type Panel struct {
 	AllowGuests bool
 	// Logout runs on POST {prefix}/logout before the redirect to LoginPath.
 	Logout func(r *web.Request) error
-	// Driver runs table, relation and reorder queries; DefaultDriver when nil.
+	// Driver runs table, relation and reorder queries; data.DefaultDriver when nil.
 	Driver querydata.QueryDriver
 	// Notifications turns on the header bell and its API under {prefix}/api/notifications.
 	Notifications *Notifications

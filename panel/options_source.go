@@ -52,7 +52,7 @@ func fromModel[T any](query func(ctx *Ctx, deps map[string]string) *model.Builde
 			}
 			q = q.OrderBy(meta.table + "." + label).Limit(cmpOr(lookup.Limit, defaultSearchLimit))
 		}
-		rows, err := scanQuery(ctx, q)
+		rows, err := querydata.ScanQuery(ctx, q)
 		if err != nil {
 			return nil, err
 		}

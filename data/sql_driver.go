@@ -1,4 +1,4 @@
-package panel
+package data
 
 import (
 	"context"
@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	querydata "go.feluqa.numerimondes.com/data"
+	"go.feluqa.numerimondes.com/support"
 	"go.laravel.com/db"
 )
 
@@ -19,10 +19,12 @@ type SQLDriver struct {
 	Key string
 }
 
-// DefaultDriver is the driver a panel uses when it names none.
-var DefaultDriver querydata.QueryDriver = SQLDriver{}
+var _ QueryDriver = SQLDriver{}
 
-// KeyName implements querydata.QueryDriver.
+// DefaultDriver is the default SQL-backed query driver.
+var DefaultDriver QueryDriver = SQLDriver{}
+
+// KeyName implements QueryDriver.
 func (d SQLDriver) KeyName() string {
 	if d.Key == "" {
 		return "id"
@@ -31,18 +33,19 @@ func (d SQLDriver) KeyName() string {
 	return d.Key
 }
 
-func asQuery(query any) (*db.Query, error) {
+// Query checks that an arbitrary host query value is a Laravel database query.
+func Query(query any) (*db.Query, error) {
 	q, ok := query.(*db.Query)
 	if !ok || q == nil {
-		return nil, fmt.Errorf("panel: SQLDriver needs a *db.Query from the table's Query, got %T", query)
+		return nil, fmt.Errorf("data: SQLDriver needs a *db.Query from the table's Query, got %T", query)
 	}
 
 	return q, nil
 }
 
-// Where implements querydata.QueryDriver.
-func (d SQLDriver) Where(query any, clause querydata.Clause) (any, error) {
-	q, err := asQuery(query)
+// Where implements QueryDriver.
+func (d SQLDriver) Where(query any, clause Clause) (any, error) {
+	q, err := Query(query)
 	if err != nil {
 		return nil, err
 	}
@@ -67,11 +70,11 @@ func applyClause(q *db.Query, column, op string, value any) *db.Query {
 	case "<=":
 		return q.WhereLe(column, value)
 	case "contains":
-		return querydata.Contains(q, column, fmt.Sprint(value))
+		return Contains(q, column, fmt.Sprint(value))
 	case "dateLte":
 		return q.WhereDate(column, "<=", value)
 	case "in":
-		return whereIn(q, column, asList(value))
+		return whereIn(q, column, support.AsList(value))
 	}
 	if value == nil {
 		return q.WhereNull(column)
@@ -99,9 +102,9 @@ func whereIn(q *db.Query, column string, values []any) *db.Query {
 	})
 }
 
-// SearchAny implements querydata.QueryDriver.
-func (d SQLDriver) SearchAny(query any, targets []querydata.Target, text string) (any, error) {
-	q, err := asQuery(query)
+// SearchAny implements QueryDriver.
+func (d SQLDriver) SearchAny(query any, targets []Target, text string) (any, error) {
+	q, err := Query(query)
 	if err != nil {
 		return nil, err
 	}
@@ -119,12 +122,12 @@ func (d SQLDriver) SearchAny(query any, targets []querydata.Target, text string)
 	return q.WhereGroupOn(func(conn *db.DB, g *db.Query) *db.Query {
 		for i, target := range targets {
 			if !related[i] {
-				g = querydata.ContainsOn(conn, g, true, target.Field, text)
+				g = ContainsOn(conn, g, true, target.Field, text)
 
 				continue
 			}
 			sub, _ := d.relatedMatch(q, target, func(sub *db.Query, column string) *db.Query {
-				return querydata.ContainsOn(conn, sub, false, column, text)
+				return ContainsOn(conn, sub, false, column, text)
 			})
 			g = g.OrWhereGroup(func(e *db.Query) *db.Query { return e.WhereExists(sub) })
 		}
@@ -133,9 +136,9 @@ func (d SQLDriver) SearchAny(query any, targets []querydata.Target, text string)
 	}), nil
 }
 
-// OrderBy implements querydata.QueryDriver; a related column sorts by a correlated subquery.
-func (d SQLDriver) OrderBy(query any, target querydata.Target, dir string) (any, error) {
-	q, err := asQuery(query)
+// OrderBy implements QueryDriver; a related column sorts by a correlated subquery.
+func (d SQLDriver) OrderBy(query any, target Target, dir string) (any, error) {
+	q, err := Query(query)
 	if err != nil {
 		return nil, err
 	}
@@ -160,7 +163,7 @@ func (d SQLDriver) OrderBy(query any, target querydata.Target, dir string) (any,
 }
 
 // relatedMatch is the related table correlated to the outer row, shaped by then.
-func (d SQLDriver) relatedMatch(_ *db.Query, target querydata.Target, then func(sub *db.Query, column string) *db.Query) (*db.Query, error) {
+func (d SQLDriver) relatedMatch(_ *db.Query, target Target, then func(sub *db.Query, column string) *db.Query) (*db.Query, error) {
 	rel := target.Related
 	local := target.Table
 	if local == "" {
@@ -176,9 +179,9 @@ func (d SQLDriver) relatedMatch(_ *db.Query, target querydata.Target, then func(
 	return then(sub, rel.Table+"."+rel.Column), nil
 }
 
-// Count implements querydata.QueryDriver.
+// Count implements QueryDriver.
 func (d SQLDriver) Count(ctx context.Context, query any) (int, error) {
-	q, err := asQuery(query)
+	q, err := Query(query)
 	if err != nil {
 		return 0, err
 	}
@@ -187,8 +190,8 @@ func (d SQLDriver) Count(ctx context.Context, query any) (int, error) {
 }
 
 // Rows implements QueryDriver: the projection, then related values in one whereIn each.
-func (d SQLDriver) Rows(ctx context.Context, query any, window querydata.Window) ([]Row, error) {
-	q, err := asQuery(query)
+func (d SQLDriver) Rows(ctx context.Context, query any, window Window) ([]map[string]any, error) {
+	q, err := Query(query)
 	if err != nil {
 		return nil, err
 	}
@@ -198,7 +201,7 @@ func (d SQLDriver) Rows(ctx context.Context, query any, window querydata.Window)
 	if window.Limit > 0 {
 		q = q.Offset(window.Offset).Limit(window.Limit)
 	}
-	rows, err := scanQuery(ctx, q)
+	rows, err := ScanQuery(ctx, q)
 	if err != nil {
 		return nil, err
 	}
@@ -213,7 +216,7 @@ func (d SQLDriver) Rows(ctx context.Context, query any, window querydata.Window)
 	return rows, nil
 }
 
-func (d SQLDriver) projection(targets []querydata.Target) []string {
+func (d SQLDriver) projection(targets []Target) []string {
 	columns := []string{d.KeyName()}
 	add := func(column string) {
 		if column != "" && !slices.Contains(columns, column) {
@@ -237,7 +240,7 @@ func (d SQLDriver) projection(targets []querydata.Target) []string {
 	return columns
 }
 
-func (d SQLDriver) loadRelated(ctx context.Context, rows []Row, target querydata.Target) error {
+func (d SQLDriver) loadRelated(ctx context.Context, rows []map[string]any, target Target) error {
 	rel := target.Related
 	localKey, remoteKey := rel.ForeignKey, rel.OwnerKey
 	if rel.HasOne {
@@ -251,7 +254,7 @@ func (d SQLDriver) loadRelated(ctx context.Context, rows []Row, target querydata
 	}
 	values := map[string]any{}
 	if len(keys) > 0 {
-		related, err := scanQuery(ctx, db.Table(rel.Table).Select(remoteKey, rel.Column).WhereIn(remoteKey, keys))
+		related, err := ScanQuery(ctx, db.Table(rel.Table).Select(remoteKey, rel.Column).WhereIn(remoteKey, keys))
 		if err != nil {
 			return err
 		}
@@ -264,15 +267,15 @@ func (d SQLDriver) loadRelated(ctx context.Context, rows []Row, target querydata
 		if k := row[localKey]; k != nil {
 			value = values[fmt.Sprint(k)]
 		}
-		querydata.Set(row, target.Field, value)
+		Set(row, target.Field, value)
 	}
 
 	return nil
 }
 
-// Update implements querydata.QueryDriver.
+// Update implements QueryDriver.
 func (d SQLDriver) Update(ctx context.Context, query any, key any, values map[string]any) error {
-	q, err := asQuery(query)
+	q, err := Query(query)
 	if err != nil {
 		return err
 	}
@@ -281,9 +284,9 @@ func (d SQLDriver) Update(ctx context.Context, query any, key any, values map[st
 	return err
 }
 
-// Aggregate implements querydata.QueryDriver.
-func (d SQLDriver) Aggregate(ctx context.Context, query any, fn string, target querydata.Target) (any, error) {
-	q, err := asQuery(query)
+// Aggregate implements QueryDriver.
+func (d SQLDriver) Aggregate(ctx context.Context, query any, fn string, target Target) (any, error) {
+	q, err := Query(query)
 	if err != nil {
 		return nil, err
 	}
@@ -298,14 +301,15 @@ func (d SQLDriver) Aggregate(ctx context.Context, query any, fn string, target q
 	case "max":
 		value, err = q.Max[any](ctx, target.Field)
 	default:
-		return nil, fmt.Errorf("panel: unknown aggregate %q", fn)
+		return nil, fmt.Errorf("data: unknown aggregate %q", fn)
 	}
 
 	return scalarValue(value), err
 }
 
 // scanQuery runs q and scans every row into a map; text comes back as strings.
-func scanQuery(ctx context.Context, q *db.Query) ([]Row, error) {
+// ScanQuery executes a query and scans each result row into a map.
+func ScanQuery(ctx context.Context, q *db.Query) ([]map[string]any, error) {
 	statement, args, err := q.ToSQL(ctx)
 	if err != nil {
 		return nil, err
@@ -319,12 +323,12 @@ func scanQuery(ctx context.Context, q *db.Query) ([]Row, error) {
 	return scanRows(result)
 }
 
-func scanRows(result *sql.Rows) ([]Row, error) {
+func scanRows(result *sql.Rows) ([]map[string]any, error) {
 	columns, err := result.Columns()
 	if err != nil {
 		return nil, err
 	}
-	rows := []Row{}
+	rows := []map[string]any{}
 	for result.Next() {
 		values := make([]any, len(columns))
 		pointers := make([]any, len(columns))
@@ -334,7 +338,7 @@ func scanRows(result *sql.Rows) ([]Row, error) {
 		if err := result.Scan(pointers...); err != nil {
 			return nil, err
 		}
-		row := Row{}
+		row := map[string]any{}
 		for i, column := range columns {
 			row[column] = scalarValue(values[i])
 		}
@@ -350,65 +354,4 @@ func scalarValue(value any) any {
 	}
 
 	return value
-}
-
-// SQLSoftDeletes is SoftDeleteDriver over a deleted_at column of Table.
-type SQLSoftDeletes struct {
-	Table string
-	// Column defaults to deleted_at; Key to id.
-	Column string
-	Key    string
-}
-
-func (s SQLSoftDeletes) column() string {
-	if s.Column == "" {
-		return "deleted_at"
-	}
-
-	return s.Column
-}
-
-func (s SQLSoftDeletes) key() string {
-	if s.Key == "" {
-		return "id"
-	}
-
-	return s.Key
-}
-
-// Active implements SoftDeleteDriver.
-func (s SQLSoftDeletes) Active(_ *Ctx, query any) (any, error) {
-	q, err := asQuery(query)
-	if err != nil {
-		return nil, err
-	}
-
-	return q.WhereNull(s.column()), nil
-}
-
-// Trashed implements SoftDeleteDriver.
-func (s SQLSoftDeletes) Trashed(_ *Ctx, query any) (any, error) {
-	q, err := asQuery(query)
-	if err != nil {
-		return nil, err
-	}
-
-	return q.WhereNotNull(s.column()), nil
-}
-
-// WithTrashed implements SoftDeleteDriver.
-func (s SQLSoftDeletes) WithTrashed(_ *Ctx, query any) (any, error) { return query, nil }
-
-// Restore implements SoftDeleteDriver.
-func (s SQLSoftDeletes) Restore(ctx *Ctx, keys []any) error {
-	_, err := db.Table(s.Table).WhereIn(s.key(), keys).Update(ctx, db.Values{s.column(): nil})
-
-	return err
-}
-
-// ForceDelete implements SoftDeleteDriver.
-func (s SQLSoftDeletes) ForceDelete(ctx *Ctx, keys []any) error {
-	_, err := db.Table(s.Table).WhereIn(s.key(), keys).Delete(ctx)
-
-	return err
 }
