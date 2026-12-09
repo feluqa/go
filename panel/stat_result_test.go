@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	panelpkg "go.feluqa.numerimondes.com/panel"
+	widgetspkg "go.feluqa.numerimondes.com/widgets"
 )
 
 // A polled stat whose value answers a StatResult sends the fresh sparkline
@@ -18,7 +19,7 @@ func TestAStatResultRefreshesTheSparklineOnPoll(t *testing.T) {
 				Value(func(*panelpkg.Ctx, map[string]any) (any, error) {
 					history = append(history, float64(len(history)+1))
 
-					return panelpkg.StatResult{Value: len(history), Sparkline: history, Description: "live"}, nil
+					return widgetspkg.StatResult{Value: len(history), Sparkline: history, Description: "live"}, nil
 				}), nil
 		},
 	}}}

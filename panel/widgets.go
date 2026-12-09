@@ -3,6 +3,7 @@ package panel
 import (
 	"fmt"
 	"go.feluqa.numerimondes.com/support"
+	widgetspkg "go.feluqa.numerimondes.com/widgets"
 )
 
 const minPollSeconds = 5
@@ -12,19 +13,6 @@ var semanticColors = []string{"success", "warning", "danger"}
 // StatValue resolves a stat's value from its params (field defaults at render).
 // It may answer a StatResult to refresh the description and sparkline too.
 type StatValue func(ctx *Ctx, params map[string]any) (any, error)
-
-// StatResult is a StatValue's answer with more than the value: each render and
-// poll then also shows this description and sparkline (empty keeps the
-// builder's), so a polled tile's history moves, as PHP re-renders it.
-//
-//	Value(func(*panel.Ctx, map[string]any) (any, error) {
-//		return panel.StatResult{Value: "42 %", Sparkline: history()}, nil
-//	})
-type StatResult struct {
-	Value       any
-	Description string
-	Sparkline   []float64
-}
 
 // StatBuilder is a KPI tile with an optional delta, icon, color and sparkline.
 type StatBuilder struct {
@@ -172,7 +160,7 @@ func (st *StatBuilder) Resolve(ctx *Ctx, params map[string]any) (map[string]any,
 	if err != nil {
 		return nil, err
 	}
-	value, fresh := statResult(value)
+	value, fresh := widgetspkg.SplitStatResult(value)
 	out := map[string]any{"value": value}
 	for _, key := range []string{"description", "sparkline"} {
 		if v, ok := fresh[key]; ok {
@@ -183,26 +171,6 @@ func (st *StatBuilder) Resolve(ctx *Ctx, params map[string]any) (map[string]any,
 	}
 
 	return out, nil
-}
-
-// statResult splits a StatResult into its value and the options it refreshes.
-func statResult(value any) (any, map[string]any) {
-	r, ok := value.(StatResult)
-	if p, isPtr := value.(*StatResult); isPtr && p != nil {
-		r, ok = *p, true
-	}
-	if !ok {
-		return value, nil
-	}
-	fresh := map[string]any{}
-	if r.Description != "" {
-		fresh["description"] = r.Description
-	}
-	if len(r.Sparkline) > 0 {
-		fresh["sparkline"] = r.Sparkline
-	}
-
-	return r.Value, fresh
 }
 
 func (st *StatBuilder) resolveValue(ctx *Ctx, params map[string]any) (any, error) {
@@ -233,7 +201,7 @@ func (st *StatBuilder) Wire(ctx *Ctx) (any, error) {
 	if err != nil {
 		return nil, fmt.Errorf("stat %q: %w", st.label, err)
 	}
-	value, fresh := statResult(value)
+	value, fresh := widgetspkg.SplitStatResult(value)
 	options := map[string]any{"label": st.label, "value": value}
 	for _, key := range []string{"description", "descriptionColor", "trend", "delta", "color", "sparkline", "sparklineColor", "url"} {
 		if v, ok := fresh[key]; ok {

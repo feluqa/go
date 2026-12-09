@@ -1,0 +1,9 @@
+{
+  "id": "widgets",
+  "name": "Widgets",
+  "description": "Dashboard widget value contracts and serialized models.",
+  "icon": "lucide:layout-dashboard",
+  "status": "beta",
+  "layer": 2,
+  "since": "0.3.0"
+}
