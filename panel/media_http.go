@@ -1,11 +1,11 @@
 package panel
 
 import (
-	mediapkg "go.feluqa.numerimondes.com/media"
 	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
+	mediapkg "go.feluqa.numerimondes.com/media"
 	"io"
 	stdmime "mime"
 	"net/http"
@@ -138,7 +138,7 @@ func (c *mediaCall) fail(err error) *web.Response {
 
 		return web.JSON(map[string]any{"message": message, "errors": map[string]any{"file": []string{message}}}).
 			WithStatus(http.StatusUnprocessableEntity)
-	case errors.Is(err, errMediaMissing):
+	case errors.Is(err, mediapkg.ErrNotFound):
 		return jsonStatus(http.StatusNotFound, "Media not found.")
 	}
 
@@ -157,7 +157,7 @@ func (c *mediaCall) index() (*web.Response, error) {
 		column = sort
 	}
 	folder := q.Get("folder")
-	files := inFolder(mediaQuery(), "folder_id", folder)
+	files := inFolder(mediapkg.MediaQuery(), "folder_id", folder)
 	if search := q.Get("search"); search != "" {
 		files = data.Contains(files, "name", search)
 	}
@@ -169,12 +169,12 @@ func (c *mediaCall) index() (*web.Response, error) {
 	if desc {
 		direction = db.Desc
 	}
-	rows, err := files.Select(mediaColumns...).OrderByDirection(column, direction).OrderByDirection("id", direction).
-		Offset((page - 1) * perPage).Limit(perPage).Get[mediaRow](c.ctx)
+	rows, err := files.Select(mediapkg.MediaColumnNames()...).OrderByDirection(column, direction).OrderByDirection("id", direction).
+		Offset((page - 1) * perPage).Limit(perPage).Get[mediapkg.Row](c.ctx)
 	if err != nil {
 		return nil, err
 	}
-	children, err := inFolder(foldersQuery(), "parent_id", folder).Select("id", "name", "parent_id").OrderBy("name").Get[folderRow](c.ctx)
+	children, err := inFolder(mediapkg.FoldersQuery(), "parent_id", folder).Select("id", "name", "parent_id").OrderBy("name").Get[mediapkg.Folder](c.ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -183,7 +183,7 @@ func (c *mediaCall) index() (*web.Response, error) {
 		data[i] = mediaItem(c.ctx, row)
 	}
 
-	return web.JSON(map[string]any{"data": data, "folders": folderItems(children), "total": total, "page": page, "perPage": perPage}), nil
+	return web.JSON(map[string]any{"data": data, "folders": mediapkg.FolderItems(children), "total": total, "page": page, "perPage": perPage}), nil
 }
 
 // inFolder narrows to the root ("" folder) or one folder; a non-numeric folder matches nothing.
@@ -209,7 +209,7 @@ func queryInt(raw string, fallback int) int {
 }
 
 func (c *mediaCall) show(id int64) (*web.Response, error) {
-	row, err := findMedia(c.ctx, id)
+	row, err := mediapkg.FindMedia(c.ctx, id)
 	if err != nil {
 		return nil, err
 	}
@@ -234,7 +234,7 @@ func (c *mediaCall) validate(data map[string]any, rules map[string][]string) (ma
 var folderIDRule = []string{"nullable", "integer", "exists:" + mediapkg.FoldersTableName + ",id"}
 
 func (c *mediaCall) update(id int64) (*web.Response, error) {
-	row, err := findMedia(c.ctx, id)
+	row, err := mediapkg.FindMedia(c.ctx, id)
 	if err != nil {
 		return nil, err
 	}
@@ -258,7 +258,7 @@ func (c *mediaCall) update(id int64) (*web.Response, error) {
 	if tags, ok := data["tags"]; ok {
 		values["tags"] = nil
 		if tags != nil {
-			if values["tags"], err = jsonText(tags); err != nil {
+			if values["tags"], err = mediapkg.JSONText(tags); err != nil {
 				return nil, err
 			}
 		}
@@ -268,7 +268,7 @@ func (c *mediaCall) update(id int64) (*web.Response, error) {
 	}
 	if len(values) > 0 {
 		values["updated_at"] = time.Now().UTC()
-		if _, err := mediaQuery().WhereEq("id", row.ID).Update(c.ctx, values); err != nil {
+		if _, err := mediapkg.MediaQuery().WhereEq("id", row.ID).Update(c.ctx, values); err != nil {
 			return nil, err
 		}
 	}
@@ -302,7 +302,7 @@ func optionalID(v any) *int64 {
 }
 
 func (c *mediaCall) destroy(id int64) (*web.Response, error) {
-	row, err := findMedia(c.ctx, id)
+	row, err := mediapkg.FindMedia(c.ctx, id)
 	if err != nil {
 		return nil, err
 	}
@@ -314,7 +314,7 @@ func (c *mediaCall) destroy(id int64) (*web.Response, error) {
 }
 
 func (c *mediaCall) downloadFile(id int64) (*web.Response, error) {
-	row, err := findMedia(c.ctx, id)
+	row, err := mediapkg.FindMedia(c.ctx, id)
 	if err != nil {
 		return nil, err
 	}
@@ -383,7 +383,7 @@ func (c *mediaCall) upload() (*web.Response, error) {
 }
 
 func (c *mediaCall) replace(id int64) (*web.Response, error) {
-	row, err := findMedia(c.ctx, id)
+	row, err := mediapkg.FindMedia(c.ctx, id)
 	if err != nil {
 		return nil, err
 	}
@@ -426,12 +426,12 @@ func (c *mediaCall) importURL() (*web.Response, error) {
 }
 
 func (c *mediaCall) folders() (*web.Response, error) {
-	rows, err := foldersQuery().Select("id", "name", "parent_id").OrderBy("name").OrderBy("id").Get[folderRow](c.ctx)
+	rows, err := mediapkg.FoldersQuery().Select("id", "name", "parent_id").OrderBy("name").OrderBy("id").Get[mediapkg.Folder](c.ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	return web.JSON(folderItems(rows)), nil
+	return web.JSON(mediapkg.FolderItems(rows)), nil
 }
 
 func (c *mediaCall) createFolder() (*web.Response, error) {
@@ -443,7 +443,7 @@ func (c *mediaCall) createFolder() (*web.Response, error) {
 		return nil, err
 	}
 	now := time.Now().UTC()
-	id, err := foldersQuery().InsertGetID(c.ctx, db.Values{
+	id, err := mediapkg.FoldersQuery().InsertGetID(c.ctx, db.Values{
 		"name": data["name"], "parent_id": optionalID(data["parentId"]), "created_at": now, "updated_at": now,
 	})
 	if err == nil && id <= 0 {
@@ -452,16 +452,16 @@ func (c *mediaCall) createFolder() (*web.Response, error) {
 	if err != nil {
 		return nil, err
 	}
-	folder, found, err := findFolder(c.ctx, id)
+	folder, found, err := mediapkg.FindFolder(c.ctx, id)
 	if err != nil || !found {
 		return nil, errors.Join(err, errors.New("panel: the new folder is gone"))
 	}
 
-	return web.JSON(folderItem(folder)).WithStatus(http.StatusCreated), nil
+	return web.JSON(mediapkg.FolderItem(folder)).WithStatus(http.StatusCreated), nil
 }
 
 func (c *mediaCall) updateFolder(id int64) (*web.Response, error) {
-	if _, found, err := findFolder(c.ctx, id); err != nil || !found {
+	if _, found, err := mediapkg.FindFolder(c.ctx, id); err != nil || !found {
 		return c.missingFolder(err)
 	}
 	data, err := c.validate(c.p.readInput(c.r), map[string][]string{
@@ -488,16 +488,16 @@ func (c *mediaCall) updateFolder(id int64) (*web.Response, error) {
 	}
 	if len(values) > 0 {
 		values["updated_at"] = time.Now().UTC()
-		if _, err := foldersQuery().WhereEq("id", id).Update(c.ctx, values); err != nil {
+		if _, err := mediapkg.FoldersQuery().WhereEq("id", id).Update(c.ctx, values); err != nil {
 			return nil, err
 		}
 	}
-	folder, _, err := findFolder(c.ctx, id)
+	folder, _, err := mediapkg.FindFolder(c.ctx, id)
 	if err != nil {
 		return nil, err
 	}
 
-	return web.JSON(folderItem(folder)), nil
+	return web.JSON(mediapkg.FolderItem(folder)), nil
 }
 
 func (c *mediaCall) missingFolder(err error) (*web.Response, error) {
@@ -517,7 +517,7 @@ func ownAncestor(ctx context.Context, id int64, parent *int64) (bool, error) {
 			return true, nil
 		}
 		seen[*parent] = true
-		folder, found, err := findFolder(ctx, *parent)
+		folder, found, err := mediapkg.FindFolder(ctx, *parent)
 		if err != nil || !found {
 			return false, err
 		}
@@ -532,22 +532,22 @@ var errFolderNotEmpty = errors.New("panel: folder not empty")
 // deleteFolder refuses a folder with files or subfolders (409); the check and the
 // delete share a transaction, so nothing lands in it between them.
 func (c *mediaCall) deleteFolder(id int64) (*web.Response, error) {
-	if _, found, err := findFolder(c.ctx, id); err != nil || !found {
+	if _, found, err := mediapkg.FindFolder(c.ctx, id); err != nil || !found {
 		return c.missingFolder(err)
 	}
 	err := db.Transaction(c.ctx, func(ctx context.Context) error {
-		files, err := mediaQuery().WhereEq("folder_id", id).Exists(ctx)
+		files, err := mediapkg.MediaQuery().WhereEq("folder_id", id).Exists(ctx)
 		if err != nil {
 			return err
 		}
-		children, err := foldersQuery().WhereEq("parent_id", id).Exists(ctx)
+		children, err := mediapkg.FoldersQuery().WhereEq("parent_id", id).Exists(ctx)
 		if err != nil {
 			return err
 		}
 		if files || children {
 			return errFolderNotEmpty
 		}
-		_, err = foldersQuery().WhereEq("id", id).Delete(ctx)
+		_, err = mediapkg.FoldersQuery().WhereEq("id", id).Delete(ctx)
 
 		return err
 	})

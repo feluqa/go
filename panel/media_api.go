@@ -19,7 +19,7 @@ func (p *Panel) ImportMedia(ctx context.Context, in mediapkg.MediaImport) (media
 	}
 	file, err := p.download(ctx, in.URL)
 	if err == nil {
-		var row mediaRow
+		var row mediapkg.Row
 		if row, err = p.createMedia(ctx, file, in.FolderID, in.Name, in.Alt, ""); err == nil {
 			return mediapkg.MediaItem{ID: row.ID, URL: mediaURL(ctx, row)}, nil
 		}

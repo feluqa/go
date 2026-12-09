@@ -33,8 +33,8 @@ func (p *Panel) RegenerateMedia(ctx context.Context, only []string, force bool) 
 	out := RegenerateResult{}
 	var after int64
 	for {
-		rows, err := mediaRows().Where("mime", "like", "image/%").WhereNe("mime", "image/svg+xml").
-			Where("id", ">", after).OrderBy("id").Limit(100).Get[mediaRow](ctx)
+		rows, err := mediapkg.MediaRows().Where("mime", "like", "image/%").WhereNe("mime", "image/svg+xml").
+			Where("id", ">", after).OrderBy("id").Limit(100).Get[mediapkg.Row](ctx)
 		if err != nil {
 			return out, err
 		}
@@ -57,8 +57,8 @@ func (p *Panel) RegenerateMedia(ctx context.Context, only []string, force bool) 
 	}
 }
 
-func (p *Panel) regenerate(ctx context.Context, row mediaRow, profiles []mediapkg.Profile, force bool) (int, error) {
-	existing := row.variants()
+func (p *Panel) regenerate(ctx context.Context, row mediapkg.Row, profiles []mediapkg.Profile, force bool) (int, error) {
+	existing := row.Variants()
 	wanted := slices.DeleteFunc(slices.Clone(profiles), func(profile mediapkg.Profile) bool {
 		_, has := existing[profile.Name]
 
@@ -94,9 +94,9 @@ func (p *Panel) regenerate(ctx context.Context, row mediaRow, profiles []mediapk
 		delete(sizes, profile.Name)
 	}
 	maps.Copy(sizes, written)
-	text, err := jsonText(sizes)
+	text, err := mediapkg.JSONText(sizes)
 	if err == nil {
-		_, err = mediaQuery().WhereEq("id", row.ID).Update(ctx, map[string]any{"sizes": text, "updated_at": time.Now().UTC()})
+		_, err = mediapkg.MediaQuery().WhereEq("id", row.ID).Update(ctx, map[string]any{"sizes": text, "updated_at": time.Now().UTC()})
 	}
 	if err != nil {
 		// A file the row still names was overwritten in place; only new paths go.

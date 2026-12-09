@@ -59,14 +59,14 @@ func (p *Panel) FindMedia(ctx context.Context, key string) (item mediapkg.MediaI
 	if key == "" {
 		return mediapkg.MediaItem{}, false, nil
 	}
-	id, err := mediaQuery().WhereEq(mediapkg.SourceKeyColumn, key).Value[int64](ctx, "id")
+	id, err := mediapkg.MediaQuery().WhereEq(mediapkg.SourceKeyColumn, key).Value[int64](ctx, "id")
 	if db.IsNotFound(err) {
 		return mediapkg.MediaItem{}, false, nil
 	}
 	if err != nil {
 		return mediapkg.MediaItem{}, false, fmt.Errorf("panel: find media by key (is media.KeyMigration listed?): %w", err)
 	}
-	row, err := findMedia(ctx, id)
+	row, err := mediapkg.FindMedia(ctx, id)
 	if err != nil {
 		return mediapkg.MediaItem{}, false, err
 	}
@@ -108,7 +108,7 @@ func (p *Panel) readMediaFile(in mediapkg.MediaFile) (incoming, error) {
 }
 
 // mediaURL is the URL of the row's original file.
-func mediaURL(ctx context.Context, row mediaRow) string {
+func mediaURL(ctx context.Context, row mediapkg.Row) string {
 	url, _ := mediaItem(ctx, row)["url"].(string)
 
 	return url

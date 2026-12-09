@@ -13,8 +13,8 @@ import (
 // writeVariants stores a resized copy per profile next to the original
 // (dir/stem-profile.ext). A width-only profile no narrower than the image is
 // skipped. When a write fails, the variants already written are deleted.
-func (p *Panel) writeVariants(ctx context.Context, d *storage.Disk, img image.Image, original string, profiles []mediapkg.Profile) (map[string]mediaVariant, error) {
-	out := map[string]mediaVariant{}
+func (p *Panel) writeVariants(ctx context.Context, d *storage.Disk, img image.Image, original string, profiles []mediapkg.Profile) (map[string]mediapkg.Variant, error) {
+	out := map[string]mediapkg.Variant{}
 	stem := strings.TrimSuffix(original, path.Ext(original))
 	for _, profile := range profiles {
 		resized, ok := mediapkg.FitInside(img, profile)
@@ -25,7 +25,7 @@ func (p *Panel) writeVariants(ctx context.Context, d *storage.Disk, img image.Im
 		if err == nil {
 			variantPath := stem + "-" + profile.Name + "." + ext
 			err = d.Put(ctx, variantPath, data)
-			out[profile.Name] = mediaVariant{Path: variantPath, Width: resized.Bounds().Dx(), Height: resized.Bounds().Dy(), Mime: mime}
+			out[profile.Name] = mediapkg.Variant{Path: variantPath, Width: resized.Bounds().Dx(), Height: resized.Bounds().Dy(), Mime: mime}
 		}
 		if err != nil {
 			deleteFiles(ctx, d, variantPaths(out))
@@ -37,7 +37,7 @@ func (p *Panel) writeVariants(ctx context.Context, d *storage.Disk, img image.Im
 	return out, nil
 }
 
-func variantPaths(variants map[string]mediaVariant) []string {
+func variantPaths(variants map[string]mediapkg.Variant) []string {
 	out := make([]string, 0, len(variants))
 	for _, v := range variants {
 		out = append(out, v.Path)

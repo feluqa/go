@@ -56,13 +56,13 @@ type storedMedia struct {
 	disk, path, mime string
 	size             int64
 	width, height    *int64
-	sizes            map[string]mediaVariant
+	sizes            map[string]mediapkg.Variant
 }
 
 func (s storedMedia) files() []string { return append([]string{s.path}, variantPaths(s.sizes)...) }
 
 func (s storedMedia) values() (db.Values, error) {
-	sizes, err := jsonText(s.sizes)
+	sizes, err := mediapkg.JSONText(s.sizes)
 	if err != nil {
 		return nil, err
 	}
@@ -117,7 +117,7 @@ func (p *Panel) store(ctx context.Context, file incoming) (storedMedia, error) {
 		width, height := int64(w), int64(h)
 		stored.width, stored.height = &width, &height
 	}
-	stored.sizes = map[string]mediaVariant{}
+	stored.sizes = map[string]mediapkg.Variant{}
 	if img := mediapkg.DecodeImage(data); img != nil {
 		if stored.sizes, err = p.writeVariants(ctx, d, img, stored.path, p.Media.ProfilesWithDefaults()); err != nil {
 			deleteFiles(ctx, d, []string{stored.path})
@@ -138,16 +138,16 @@ func discard(ctx context.Context, stored storedMedia) {
 
 // createMedia stores the file and inserts its row (alt and key "" leave them
 // null); a failed insert removes the files.
-func (p *Panel) createMedia(ctx context.Context, file incoming, folderID *int64, name, alt, key string) (mediaRow, error) {
+func (p *Panel) createMedia(ctx context.Context, file incoming, folderID *int64, name, alt, key string) (mediapkg.Row, error) {
 	stored, err := p.store(ctx, file)
 	if err != nil {
-		return mediaRow{}, err
+		return mediapkg.Row{}, err
 	}
 	values, err := stored.values()
 	if err != nil {
 		discard(ctx, stored)
 
-		return mediaRow{}, err
+		return mediapkg.Row{}, err
 	}
 	now := time.Now().UTC()
 	values["folder_id"] = folderID
@@ -159,49 +159,49 @@ func (p *Panel) createMedia(ctx context.Context, file incoming, folderID *int64,
 		values[mediapkg.SourceKeyColumn] = key
 	}
 	values["created_at"], values["updated_at"] = now, now
-	id, err := mediaQuery().InsertGetID(ctx, values)
+	id, err := mediapkg.MediaQuery().InsertGetID(ctx, values)
 	if err == nil && id <= 0 {
 		err = errors.New("panel: the media insert returned no id")
 	}
 	if err != nil {
 		discard(ctx, stored)
 
-		return mediaRow{}, err
+		return mediapkg.Row{}, err
 	}
 
-	return findMedia(ctx, id)
+	return mediapkg.FindMedia(ctx, id)
 }
 
 // replaceMedia stores the new file first, points the row at it, and only then
 // removes the replaced file and variants: a refused or failed replacement keeps the current one.
-func (p *Panel) replaceMedia(ctx context.Context, row mediaRow, file incoming) (mediaRow, error) {
+func (p *Panel) replaceMedia(ctx context.Context, row mediapkg.Row, file incoming) (mediapkg.Row, error) {
 	stored, err := p.store(ctx, file)
 	if err != nil {
-		return mediaRow{}, err
+		return mediapkg.Row{}, err
 	}
 	values, err := stored.values()
 	if err == nil {
 		values["name"] = file.name
 		values["updated_at"] = time.Now().UTC()
-		_, err = mediaQuery().WhereEq("id", row.ID).Update(ctx, values)
+		_, err = mediapkg.MediaQuery().WhereEq("id", row.ID).Update(ctx, values)
 	}
 	if err != nil {
 		discard(ctx, stored)
 
-		return mediaRow{}, err
+		return mediapkg.Row{}, err
 	}
 	if d, derr := disk(row.Disk); derr == nil {
-		deleteFiles(ctx, d, row.files())
+		deleteFiles(ctx, d, row.Files())
 	}
 
-	return findMedia(ctx, row.ID)
+	return mediapkg.FindMedia(ctx, row.ID)
 }
 
 // deleteMedia deletes the row first, then its files. A database rollback cannot
 // bring back a deleted file, so the files go only once no row points at them; a
 // file that will not delete is logged and left as a harmless stray.
-func deleteMedia(ctx context.Context, row mediaRow) error {
-	if _, err := mediaQuery().WhereEq("id", row.ID).Delete(ctx); err != nil {
+func deleteMedia(ctx context.Context, row mediapkg.Row) error {
+	if _, err := mediapkg.MediaQuery().WhereEq("id", row.ID).Delete(ctx); err != nil {
 		return err
 	}
 	d, err := disk(row.Disk)
@@ -210,7 +210,7 @@ func deleteMedia(ctx context.Context, row mediaRow) error {
 
 		return nil
 	}
-	for _, file := range row.files() {
+	for _, file := range row.Files() {
 		if err := d.Delete(ctx, file); err != nil {
 			slog.WarnContext(ctx, "panel: media file not deleted", "id", row.ID, "path", file, "error", err)
 		}
