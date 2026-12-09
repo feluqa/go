@@ -111,7 +111,7 @@ github.com/yuin/goldmark/renderer
 github.com/yuin/goldmark/renderer/html
 github.com/yuin/goldmark/text
 github.com/yuin/goldmark/util
-# go.laravel.com v0.2.0
+# go.laravel.com v0.3.0
 ## explicit; go 1.27
 go.laravel.com
 go.laravel.com/auth
@@ -142,11 +142,12 @@ go.laravel.com/internal/dbrule
 go.laravel.com/internal/dot
 go.laravel.com/internal/fake
 go.laravel.com/internal/hooks
+go.laravel.com/internal/inertiadevtools
 go.laravel.com/internal/loghandler
-go.laravel.com/internal/maintenance
 go.laravel.com/internal/querycheck
 go.laravel.com/internal/querylog
 go.laravel.com/internal/reason
+go.laravel.com/internal/refusal
 go.laravel.com/internal/reload
 go.laravel.com/internal/reverb
 go.laravel.com/internal/routepattern

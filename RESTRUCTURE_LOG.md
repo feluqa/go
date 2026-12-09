@@ -24,6 +24,7 @@
 - TypeScript 6 rejects deprecated `baseUrl`; aliases use relative `paths` targets.
 - The standalone build emits `virtual:feluqa/entry`; the embedded default client resolves that entry.
 - The initial schema fixture was minimal and is explicitly superseded by R2's generated strict schema.
+- Laravel for Go v0.3.0 tightens auth generics: `auth.Users`, `auth.Session`, login, and reset helpers require `auth.Authenticatable`; email verification requires `auth.MustVerifyEmail`. Existing Feluqa callers compile unchanged. v0.3 adds built-in email verification link/mail APIs and uses the current cache/signing contracts for reset flows. Hash remains bcrypt via `hash.Make`/`Check`/`NeedsRehash`; rate limiting uses `rate.Attempt`/`Check`/`Hit`/`Clear`. Existing view and Inertia callers compile against v0.3 without source changes.
 
 ## Blockers
 

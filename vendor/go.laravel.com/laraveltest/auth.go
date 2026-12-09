@@ -19,7 +19,7 @@ import (
 // [Client.Context] also carries user for direct calls in tests:
 //
 //	err := billing.ChargeCart(client.ActingAs(&user).Context())
-func (c *Client) ActingAs[U any](user *U) *Client {
+func (c *Client) ActingAs[U auth.Authenticatable](user *U) *Client {
 	return c.WithContext(func(ctx context.Context) context.Context {
 		return auth.WithUser(ctx, user)
 	})
@@ -102,7 +102,6 @@ func (c *Client) WithContext(change func(ctx context.Context) context.Context) *
 	return &clone
 }
 
-// with returns a copy of c that sends its requests with client.
 func (c *Client) with(client *webtest.Client) *Client {
 	clone := *c
 	clone.Client = client

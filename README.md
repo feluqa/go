@@ -2,12 +2,12 @@
 
 Feluqa is a set of Go packages for applications built with Laravel for Go. The `feluqa` root package provides a small application entry point, while `views`, `config`, and `i18n` contain focused helpers.
 
-Feluqa `v0.2.x` targets Laravel for Go `v0.2.x`.
+Feluqa `v0.3.x` targets Laravel for Go `v0.3.x`.
 
 ## Install
 
 ```sh
-go get go.feluqa.numerimondes.com@v0.2.0
+go get go.feluqa.numerimondes.com@v0.3.0
 ```
 
 ## Start an application
