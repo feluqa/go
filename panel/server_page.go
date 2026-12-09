@@ -715,7 +715,7 @@ func (p *Panel) breadcrumbs(res *resolved) []Crumb {
 	return []Crumb{group, title}
 }
 
-// pageProps are the panel/page props: the tree, every included form's record and
+// pageProps are the feluqa/panel/Page props: the tree, every included form's record and
 // the shared feluqa prop.
 func (p *Panel) pageProps(res *resolved) (inertia.Props, error) {
 	ctx := res.ctx.Ctx
@@ -788,11 +788,11 @@ func (p *Panel) page(r *web.Request, path string) *web.Response {
 	if err == nil {
 		var props inertia.Props
 		if props, err = p.pageProps(res); err == nil {
-			if !p.client().host && res.page.Layout == "center" {
+			if res.page.Layout == "center" {
 				inertia.ViewData(r, "pageLayout", "simple")
 				inertia.ViewData(r, "simplePage", p.AuthPage)
 			}
-			return inertia.Render("panel/page", props)
+			return inertia.Render("feluqa/panel/Page", props)
 		}
 	}
 
@@ -817,7 +817,7 @@ func (p *Panel) pageError(r *web.Request, err error) *web.Response {
 	return errorResponse(err)
 }
 
-// errorPage is panel/error inside the shell, or the center layout for a guest.
+// errorPage is feluqa/panel/ErrorPage inside the shell, or the center layout for a guest.
 func (p *Panel) errorPage(r *web.Request, status int) *web.Response {
 	return p.renderErrorPage(r, status, false)
 }
@@ -848,7 +848,7 @@ func (p *Panel) renderErrorPage(r *web.Request, status int, refused bool) *web.R
 		shared["userMenuItems"] = []any{}
 	}
 
-	return inertia.Render("panel/error", inertia.Props{
+	return inertia.Render("feluqa/panel/ErrorPage", inertia.Props{
 		"status":  status,
 		"title":   ctx.Trans(keys[0]),
 		"message": ctx.Trans(keys[1]),

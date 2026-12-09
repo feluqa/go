@@ -1,0 +1,99 @@
+import React, { createContext, useContext } from 'react'
+import { useForm } from '@inertiajs/react'
+
+type WireNode = { kind: string; name?: string; options?: Record<string, any>; meta?: Record<string, any> }
+type RenderContext = { apiBase: string; data: Record<string, Record<string, any>>; errors: Record<string, string> }
+export const explicitRendererKinds = [
+  'action', 'actionGroup', 'boolean', 'checkbox', 'checkboxlist', 'colorpicker', 'date', 'daterange', 'datetime', 'displayAlert', 'displayDivider', 'displayHtml', 'displayImage', 'displayKeyValue', 'displayText', 'displayValue', 'flex', 'form', 'in', 'keyvalue', 'list', 'liveRegion', 'localeSwitcher', 'logo', 'media', 'navMenu', 'notifications', 'number', 'otp', 'password', 'radio', 'relation', 'repeater', 'richtext', 'row', 'section', 'select', 'slider', 'slug', 'spacer', 'stat', 'tabs', 'tags', 'text', 'textarea', 'themeToggle', 'time', 'togglebuttons', 'unsavedIndicator', 'upload', 'userMenu',
+] as const
+export const fallbackRendererKinds = ['chart:*', 'displayRichtext', 'mediaLibrary', 'table'] as const
+
+const PageContext = createContext<RenderContext>({ apiBase: '', data: {}, errors: {} })
+const FormContext = createContext<{ name: string; data: Record<string, any>; setData: (key: string, value: any) => void; post: (url: string) => void; processing: boolean } | null>(null)
+
+function labelOf(node: WireNode): string { return String(node.options?.label ?? node.name ?? '') }
+function childrenOf(node: WireNode): WireNode[] { return Array.isArray(node.options?.children) ? node.options!.children : [] }
+
+function Field({ node }: { node: WireNode }) {
+  const form = useContext(FormContext)
+  const page = useContext(PageContext)
+  const name = node.name ?? ''
+  const options = node.options ?? {}
+  const value = form?.data[name] ?? options.value ?? ''
+  const error = page.errors[name]
+  const common = { id: name, name, value: Array.isArray(value) ? value.join(', ') : value, disabled: options.disabled === true, required: options.required === true, placeholder: options.placeholder, onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => form?.setData(name, event.target.value), 'aria-invalid': error ? true : undefined, 'aria-describedby': error ? `${name}-error` : undefined }
+  let input: React.ReactNode
+  switch (node.kind) {
+    case 'textarea': input = <textarea {...common} rows={options.rows ?? 4} />; break
+    case 'select': case 'radio': case 'in':
+      input = <select {...common} onChange={(event) => form?.setData(name, event.target.value)} multiple={options.multiple === true}><option value="">Select…</option>{(options.options ?? []).map((option: any) => <option key={String(option.value ?? option[0])} value={option.value ?? option[0]}>{option.label ?? option[1]}</option>)}</select>; break
+    case 'checkbox': case 'boolean':
+      input = <input id={name} name={name} type="checkbox" checked={Boolean(value)} onChange={(event) => form?.setData(name, event.target.checked)} disabled={common.disabled} />; break
+    case 'password': input = <input {...common} type="password" autoComplete="new-password" />; break
+    case 'date': input = <input {...common} type="date" />; break
+    case 'datetime': input = <input {...common} type="datetime-local" />; break
+    case 'time': input = <input {...common} type="time" />; break
+    case 'number': case 'slider': input = <input {...common} type={node.kind === 'slider' ? 'range' : 'number'} min={options.min} max={options.max} step={options.step} />; break
+    case 'upload': input = <input {...common} type="file" multiple={options.multiple === true} onChange={(event) => form?.setData(name, event.target.files)} />; break
+    default: input = <input {...common} type={node.kind === 'text' || node.kind === 'slug' ? 'text' : 'text'} />
+  }
+  return <div className="fu-field"><label className="fu-field-label" htmlFor={name}>{labelOf(node)}{common.required ? ' *' : ''}</label>{input}{options.helperText && <p className="fu-field-description">{options.helperText}</p>}{error && <p id={`${name}-error`} role="alert" className="fu-field-error">{error}</p>}</div>
+}
+
+function FormNode({ node }: { node: WireNode }) {
+  const page = useContext(PageContext)
+  const name = node.name ?? String(node.options?.name ?? '')
+  const form = useForm(page.data[name] ?? {})
+  const value = { name, data: form.data as Record<string, any>, setData: (key: string, item: any) => form.setData(key, item), post: (url: string) => form.post(url), processing: form.processing }
+  return <FormContext.Provider value={value}><form className="fu-form" onSubmit={(event) => event.preventDefault()}>{childrenOf(node).map((child, index) => <NodeRenderer key={`${child.kind}-${child.name ?? index}`} node={child} />)}</form></FormContext.Provider>
+}
+
+function NodeRenderer({ node }: { node: WireNode }) {
+  const options = node.options ?? {}
+  switch (node.kind) {
+    case 'form': return <FormNode node={node} />
+    case 'text': case 'textarea': case 'password': case 'number': case 'date': case 'datetime': case 'time': case 'daterange': case 'radio': case 'checkboxlist': case 'togglebuttons': case 'in': case 'select': case 'slider': case 'otp': case 'upload': case 'media': case 'repeater': case 'relation': case 'slug': case 'boolean': case 'checkbox': case 'colorpicker': case 'keyvalue': case 'tags': case 'richtext': return <Field node={node} />
+    case 'displayText': return <p>{options.content}</p>
+    case 'displayHtml': return <div dangerouslySetInnerHTML={{ __html: String(options.html ?? '') }} />
+    case 'displayAlert': return <div role="status" className={`fu-alert fu-alert-${options.variant ?? 'default'}`}>{options.title && <strong>{options.title}</strong>}<div>{options.description ?? options.content}</div></div>
+    case 'displayDivider': return <hr className="fu-separator" />
+    case 'displayImage': return <img src={String(options.src ?? '')} alt={String(options.alt ?? '')} />
+    case 'displayKeyValue': return <dl>{(options.entries ?? []).map((entry: any, i: number) => <React.Fragment key={i}><dt>{entry.label}</dt><dd>{entry.value}</dd></React.Fragment>)}</dl>
+    case 'displayValue': return <span>{String(options.value ?? '')}</span>
+    case 'displayRichtext': case 'mediaLibrary': case 'table': return <div className="fu-unsupported" role="note"><strong>Unsupported component: {node.kind}</strong><p>This component has a visible fallback in this build.</p></div>
+    case 'chart:bar': case 'chart:line': case 'chart:area': return <div className="fu-unsupported" role="note"><strong>Chart renderer: {node.kind}</strong></div>
+    case 'section': return <section className="fu-card"><header className="fu-card-header"><h2 className="fu-card-title">{options.heading ?? options.title}</h2>{options.description && <p>{options.description}</p>}</header><div className="fu-card-content">{childrenOf(node).map((child, i) => <NodeRenderer key={i} node={child} />)}</div></section>
+    case 'flex': case 'row': case 'actionGroup': return <div className="fu-stack" data-kind={node.kind}>{childrenOf(node).map((child, i) => <NodeRenderer key={i} node={child} />)}</div>
+    case 'tabs': return <div>{childrenOf(node).map((child, i) => <NodeRenderer key={i} node={child} />)}</div>
+    case 'action': return <ActionNode node={node} />
+    case 'stat': return <article className="fu-card"><strong>{options.label}</strong><div>{options.value}</div></article>
+    case 'list': return <ul>{(options.items ?? []).map((item: any, i: number) => <li key={i}>{String(item.label ?? item)}</li>)}</ul>
+    case 'spacer': return <div aria-hidden="true" style={{ minHeight: options.size ?? '1rem' }} />
+    case 'logo': return <strong>{options.label ?? 'Feluqa'}</strong>
+    case 'navMenu': return <nav aria-label="Panel navigation">{(options.items ?? []).map((item: any, i: number) => <a key={i} href={item.href}>{item.label}</a>)}</nav>
+    case 'notifications': return <span aria-label="Notifications">Notifications</span>
+    case 'themeToggle': return <button type="button" onClick={() => document.documentElement.classList.toggle('dark')}>Toggle theme</button>
+    case 'userMenu': return <span>{options.label ?? 'Account'}</span>
+    case 'localeSwitcher': return <span>{options.label ?? 'Language'}</span>
+    case 'liveRegion': return <div aria-live="polite">{options.message}</div>
+    case 'unsavedIndicator': return <span role="status">Unsaved changes</span>
+    default: return <div className="fu-unsupported" role="note"><strong>Unsupported component: {node.kind}</strong><pre>{JSON.stringify(node.options ?? {}, null, 2)}</pre></div>
+  }
+}
+
+function ActionNode({ node }: { node: WireNode }) {
+  const form = useContext(FormContext)
+  const page = useContext(PageContext)
+  const spec = node.options?.spec ?? {}
+  const label = node.options?.label ?? node.name ?? 'Submit'
+  const href = spec.href
+  const onClick = () => {
+    if (spec.type === 'visit' && href) window.location.assign(href)
+    else if (spec.type === 'server' && form) form.post(`${page.apiBase}/actions/${encodeURIComponent(node.name ?? '')}`)
+  }
+  return <button className="fu-button" type="button" disabled={form?.processing} onClick={onClick}>{label}</button>
+}
+
+export function StructureRenderer({ structure, data = {}, apiBase = '', errors = {} }: { structure: WireNode[]; data?: Record<string, Record<string, any>>; apiBase?: string; errors?: Record<string, string> }) {
+  return <PageContext.Provider value={{ data, apiBase, errors }}><div className="fu-structure">{(structure ?? []).map((node, index) => <NodeRenderer key={`${node.kind}-${node.name ?? index}`} node={node} />)}</div></PageContext.Provider>
+}

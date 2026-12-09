@@ -1,8 +1,8 @@
 package panel_test
 
 import (
-	"encoding/json"
-	"io/fs"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -12,144 +12,38 @@ import (
 	"go.laravel.com/config"
 	"go.laravel.com/inertia"
 	"go.laravel.com/laraveltest"
-	"go.laravel.com/routing"
-	"go.laravel.com/web"
 )
 
-// bundleEntry is the entry script of a client's Vite build.
-func bundleEntry(t *testing.T, c *panelpkg.Client) string {
-	t.Helper()
-	raw, err := fs.ReadFile(c.Files, ".vite/manifest.json")
-	if err != nil {
+func TestEmbeddedFrontendUsesTheViteManifest(t *testing.T) {
+	client := install(t, postsPanel())
+	page := client.Get("/panel/posts").AssertOK().AssertSee(`<script type="module" src="http://example.com/vendor/feluqa-panel/assets/entry-`)
+	page.AssertSee(`<link rel="stylesheet" href="http://example.com/vendor/feluqa-panel/assets/entry-`)
+	page.AssertSee(`"component":"feluqa/panel/Page"`)
+}
+
+func TestPanelCanUseAnAppBuild(t *testing.T) {
+	files := fstest.MapFS{
+		".vite/manifest.json": {Data: []byte(`{"virtual:feluqa/entry":{"file":"assets/custom.js","css":["assets/custom.css"],"isEntry":true}}`)},
+		"assets/custom.js":    {Data: []byte("console.log('custom')")},
+		"assets/custom.css":   {Data: []byte("body{color:green}")},
+	}
+	p := postsPanel().Frontend(panelpkg.FrontendBuild{Namespace: "app-build", Files: files, Entry: "virtual:feluqa/entry"})
+	client := install(t, p)
+	client.Get("/panel/posts").AssertOK().AssertSee("/vendor/app-build/assets/custom.js").AssertSee("/vendor/app-build/assets/custom.css")
+	client.Get("/vendor/app-build/assets/custom.js").AssertOK().AssertSee("custom")
+}
+
+func TestPanelReadsTheViteDevelopmentMarker(t *testing.T) {
+	base := t.TempDir()
+	if err := os.WriteFile(filepath.Join(base, ".feluqa-dev"), []byte(`{"url":"http://localhost:5180"}`), 0600); err != nil {
 		t.Fatal(err)
 	}
-	var manifest map[string]struct {
-		File string   `json:"file"`
-		CSS  []string `json:"css"`
-	}
-	if err := json.Unmarshal(raw, &manifest); err != nil {
-		t.Fatal(err)
-	}
-
-	return manifest[c.Entry].File
-}
-
-func TestAHostWithoutAClientBuildGetsTheDefaultClient(t *testing.T) {
-	// No Views, no Vite build: the panel brings its own root view and bundle.
-	client := install(t, postsPanel())
-	entry := bundleEntry(t, panelpkg.DefaultClient())
-
-	page := client.Get("/panel/posts").AssertOK().
-		AssertSee(`<script type="module" src="http://example.com/vendor/feluqa-panel/` + entry + `?id=`).
-		AssertSee(`<link rel="stylesheet" href="http://example.com/vendor/feluqa-panel/assets/entry-`).
-		AssertSee(`<html lang="en">`).
-		AssertSee(`data-page="app"`)
-	if !strings.Contains(page.Body, `"component":"panel/page"`) {
-		t.Fatalf("the page carries no panel/page component:\n%s", page.Body)
-	}
-	client.Get("/vendor/feluqa-panel/"+entry).AssertOK().AssertHeaderContains("Content-Type", "javascript")
-}
-
-func TestAVisitWithAnOlderBundleReloadsThePage(t *testing.T) {
-	client := install(t, postsPanel())
-
-	client.WithHeader("X-Inertia", "true").WithHeader("X-Inertia-Version", "stale").Get("/panel/posts").
-		AssertConflict().AssertHeader("X-Inertia-Location", "http://example.com/panel/posts")
-	inertiaGet(client, "/panel/posts").AssertOK().AssertInertia("panel/page")
-}
-
-func TestThePanelSkipsTheHostsInertiaForItsBundle(t *testing.T) {
-	panel := postsPanel()
 	client := laraveltest.New(t, laravel.Options{
-		Packages: []laravel.Package{panelpkg.New(panel)},
-		Routes: laravel.Routes{Web: func(route *routing.Router, _ *config.Config) {
-			route.Get("/site", func(*web.Request) *web.Response { return inertia.Render("Site") })
-		}},
-		Views: fstest.MapFS{"app.html": {Data: []byte(`host root {{.Body}}`)}},
-		Middleware: func(m *laravel.Middleware, _ *config.Config) {
-			m.Web.Append(inertia.Middleware{Version: func(*web.Request) string { return "host" }})
-		},
-	}, laraveltest.Env(map[string]string{"SESSION_DRIVER": "memory", "INERTIA_SSR": "false"}))
-
-	// The host's version would answer every panel visit with a reload.
-	inertiaGet(client, "/panel/posts").AssertOK().AssertInertia("panel/page")
-	client.Get("/panel/posts").AssertOK().AssertDontSee("host root")
-	client.Get("/site").AssertOK().AssertSee("host root")
-}
-
-func TestHostClientKeepsTheHostsBuild(t *testing.T) {
-	panel := postsPanel()
-	panel.Client = panelpkg.HostClient()
-	client := laraveltest.New(t, laravel.Options{
-		Packages: []laravel.Package{panelpkg.New(panel)},
-		Views:    fstest.MapFS{"app.html": {Data: []byte(`host root {{.Body}}`)}},
-		Middleware: func(m *laravel.Middleware, _ *config.Config) {
-			m.Web.Append(inertia.Middleware{Version: func(*web.Request) string { return "host" }})
-		},
-	}, laraveltest.Env(map[string]string{"SESSION_DRIVER": "memory", "INERTIA_SSR": "false"}))
-
-	client.Get("/panel/posts").AssertOK().AssertSee("host root").AssertDontSee("/vendor/feluqa-panel/")
-	client.WithHeader("X-Inertia", "true").WithHeader("X-Inertia-Version", "host").Get("/panel/posts").
-		AssertOK().AssertInertia("panel/page")
-}
-
-// bundlePackage ships its own client, as the cms does.
-type bundlePackage struct{ client *panelpkg.Client }
-
-func (b bundlePackage) ExtendPanel(p *panelpkg.Panel) error {
-	if p.Client == nil {
-		p.Client = b.client
-	}
-
-	return nil
-}
-
-func ownBundle(namespace string) *panelpkg.Client {
-	return &panelpkg.Client{Namespace: namespace, Entry: "main.tsx", Files: fstest.MapFS{
-		".vite/manifest.json": {Data: []byte(`{"main.tsx":{"file":"assets/main-1.js","isEntry":true,"css":["assets/main-1.css"]}}`)},
-		"assets/main-1.js":    {Data: []byte(`console.log("own")`)},
-		"assets/main-1.css":   {Data: []byte(`body{}`)},
-	}}
-}
-
-func TestAPackageBundleReplacesTheDefaultAndTheHostsWins(t *testing.T) {
-	panel := postsPanel()
-	panel.Packages = []panelpkg.Package{bundlePackage{client: ownBundle("feluqa-cms")}}
-	client := install(t, panel)
-
-	client.Get("/panel/posts").AssertOK().
-		AssertSee(`/vendor/feluqa-cms/assets/main-1.css?id=`).
-		AssertSee(`/vendor/feluqa-cms/assets/main-1.js?id=`).
-		AssertDontSee("/vendor/feluqa-panel/")
-	client.Get("/vendor/feluqa-cms/assets/main-1.js").AssertOK().AssertSee(`console.log("own")`)
-
-	hosts := postsPanel()
-	hosts.Client = ownBundle("site-panel")
-	hosts.Packages = []panelpkg.Package{bundlePackage{client: ownBundle("feluqa-cms")}}
-	install(t, hosts).Get("/panel/posts").AssertOK().
-		AssertSee("/vendor/site-panel/assets/main-1.js").AssertDontSee("/vendor/feluqa-cms/")
-}
-
-func TestABundleThePanelCannotLoadStopsTheStart(t *testing.T) {
-	for name, c := range map[string]*panelpkg.Client{
-		"no namespace":  {Files: fstest.MapFS{}, Entry: "app.tsx"},
-		"dot namespace": {Namespace: "..", Files: ownBundle("x").Files, Entry: "main.tsx"},
-		"no files":      {Namespace: "x", Entry: "app.tsx"},
-		"no manifest":   {Namespace: "x", Files: fstest.MapFS{}, Entry: "app.tsx"},
-		"no entry":      {Namespace: "x", Files: ownBundle("x").Files, Entry: "app.tsx"},
-	} {
-		panel := postsPanel()
-		panel.Client = c
-		if err := startErr(panel); err == nil {
-			t.Errorf("%s: the panel started", name)
-		}
-	}
-}
-
-func TestDefaultBuildUsesTheViteManifestWithoutImportMaps(t *testing.T) {
-	client := install(t, postsPanel())
-	page := client.Get("/panel/posts").AssertOK().AssertSee("/vendor/feluqa-panel/assets/entry-")
-	if strings.Contains(page.Body, "importmap") {
-		t.Fatalf("the unified build emitted an import map: %s", page.Body)
+		Packages:   []laravel.Package{panelpkg.New(postsPanel())},
+		Middleware: func(m *laravel.Middleware, _ *config.Config) { m.Web.Append(inertia.Middleware{}) },
+	}, laraveltest.Env(map[string]string{"SESSION_DRIVER": "memory", "INERTIA_SSR": "false", "APP_BASE_PATH": base}))
+	page := client.Get("/panel/posts").AssertOK().AssertSee("http://localhost:5180/@vite/client").AssertSee("http://localhost:5180/@id/__x00__virtual:feluqa/entry")
+	if strings.Count(page.Body, `<script type="module"`) != 2 {
+		t.Fatalf("dev mode should load Vite and the Feluqa entry: %s", page.Body)
 	}
 }

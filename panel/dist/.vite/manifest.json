@@ -1,223 +1,53 @@
 {
-  "../src/fields/crop/cropDialog.tsx": {
-    "file": "assets/cropDialog-DTYLU1r9.js",
-    "name": "cropDialog",
-    "src": "../src/fields/crop/cropDialog.tsx",
-    "isDynamicEntry": true,
-    "imports": [
-      "_rolldown-runtime-BLXQ4ufn.js",
-      "_react-B0Yq0Mhs.js",
-      "_AdminErrorPage-BT1ZrUHD.js",
-      "_jsx-runtime-DsDUoChv.js"
-    ]
-  },
-  "../src/fields/dateCalendar.tsx": {
-    "file": "assets/dateCalendar-BVlQnrOO.js",
-    "name": "dateCalendar",
-    "src": "../src/fields/dateCalendar.tsx",
-    "isDynamicEntry": true,
-    "imports": [
-      "_rolldown-runtime-BLXQ4ufn.js",
-      "_react-B0Yq0Mhs.js",
-      "_AdminErrorPage-BT1ZrUHD.js",
-      "_calendar-DcDDb_Tz.js",
-      "_jsx-runtime-DsDUoChv.js"
-    ]
-  },
-  "../src/fields/daterangeCalendar.tsx": {
-    "file": "assets/daterangeCalendar-CkYaBcKb.js",
-    "name": "daterangeCalendar",
-    "src": "../src/fields/daterangeCalendar.tsx",
-    "isDynamicEntry": true,
-    "imports": [
-      "_rolldown-runtime-BLXQ4ufn.js",
-      "_react-B0Yq0Mhs.js",
-      "_AdminErrorPage-BT1ZrUHD.js",
-      "_calendar-DcDDb_Tz.js",
-      "_jsx-runtime-DsDUoChv.js"
-    ]
-  },
-  "../src/fields/richtext/richtextField.tsx": {
-    "file": "assets/richtextField-DLNL8tbA.js",
-    "name": "richtextField",
-    "src": "../src/fields/richtext/richtextField.tsx",
-    "isDynamicEntry": true,
-    "imports": [
-      "_rolldown-runtime-BLXQ4ufn.js",
-      "_AdminErrorPage-BT1ZrUHD.js",
-      "_richtextConfig-BDm1Nkcu.js",
-      "_react-B0Yq0Mhs.js",
-      "_jsx-runtime-DsDUoChv.js",
-      "_react-dom-CaSll6IN.js"
-    ]
-  },
-  "../src/fields/richtext/richtextView.tsx": {
-    "file": "assets/richtextView-CquQbCum.js",
-    "name": "richtextView",
-    "src": "../src/fields/richtext/richtextView.tsx",
-    "isDynamicEntry": true,
-    "imports": [
-      "_rolldown-runtime-BLXQ4ufn.js",
-      "_richtextConfig-BDm1Nkcu.js",
-      "_jsx-runtime-DsDUoChv.js"
-    ]
-  },
-  "../feluqa-shared:@inertiajs/react": {
-    "file": "assets/shared-inertiajs-react-DjSXtlGr.js",
-    "name": "shared-inertiajs-react",
-    "src": "../feluqa-shared:@inertiajs/react",
-    "isEntry": true,
-    "imports": [
-      "_dist-C_j0ygh8.js"
-    ]
-  },
-  "../feluqa-shared:@feluqa/inertia-admin": {
-    "file": "assets/shared-feluqa-inertia-admin--Xt07MhN.js",
-    "name": "shared-feluqa-inertia-admin",
-    "src": "../feluqa-shared:@feluqa/inertia-admin",
-    "isEntry": true,
-    "imports": [
-      "_AdminErrorPage-BT1ZrUHD.js"
-    ]
-  },
-  "../feluqa-shared:react": {
-    "file": "assets/shared-react-DhA94ETQ.js",
-    "name": "shared-react",
-    "src": "../feluqa-shared:react",
-    "isEntry": true,
-    "imports": [
-      "_rolldown-runtime-BLXQ4ufn.js",
-      "_react-B0Yq0Mhs.js"
-    ]
-  },
-  "../feluqa-shared:react-dom": {
-    "file": "assets/shared-react-dom-D08D7hd5.js",
-    "name": "shared-react-dom",
-    "src": "../feluqa-shared:react-dom",
-    "isEntry": true,
-    "imports": [
-      "_rolldown-runtime-BLXQ4ufn.js",
-      "_react-dom-CaSll6IN.js"
-    ]
-  },
-  "../feluqa-shared:react-dom/client": {
-    "file": "assets/shared-react-dom-client-DfivSa2W.js",
-    "name": "shared-react-dom-client",
-    "src": "../feluqa-shared:react-dom/client",
-    "isEntry": true,
-    "imports": [
-      "_rolldown-runtime-BLXQ4ufn.js",
-      "_client-CXrwpbbX.js"
-    ]
-  },
-  "../feluqa-shared:react/jsx-runtime": {
-    "file": "assets/shared-react-jsx-runtime-CxCGCRfQ.js",
-    "name": "shared-react-jsx-runtime",
-    "src": "../feluqa-shared:react/jsx-runtime",
-    "isEntry": true,
-    "imports": [
-      "_rolldown-runtime-BLXQ4ufn.js",
-      "_jsx-runtime-DsDUoChv.js"
-    ]
-  },
-  "_AdminErrorPage-BT1ZrUHD.js": {
-    "file": "assets/AdminErrorPage-BT1ZrUHD.js",
-    "name": "AdminErrorPage",
-    "imports": [
-      "_rolldown-runtime-BLXQ4ufn.js",
-      "_dist-C_j0ygh8.js",
-      "_react-B0Yq0Mhs.js",
-      "_react-dom-CaSll6IN.js",
-      "_jsx-runtime-DsDUoChv.js"
-    ],
-    "dynamicImports": [
-      "../src/fields/richtext/richtextView.tsx",
-      "../src/fields/dateCalendar.tsx",
-      "../src/fields/daterangeCalendar.tsx",
-      "../src/fields/richtext/richtextField.tsx",
-      "../src/fields/crop/cropDialog.tsx"
-    ]
-  },
-  "_calendar-DcDDb_Tz.js": {
-    "file": "assets/calendar-DcDDb_Tz.js",
-    "name": "calendar",
-    "imports": [
-      "_rolldown-runtime-BLXQ4ufn.js",
-      "_AdminErrorPage-BT1ZrUHD.js",
-      "_react-B0Yq0Mhs.js",
-      "_jsx-runtime-DsDUoChv.js"
-    ]
-  },
-  "_client-CXrwpbbX.js": {
-    "file": "assets/client-CXrwpbbX.js",
-    "name": "client",
-    "imports": [
-      "_rolldown-runtime-BLXQ4ufn.js",
-      "_react-B0Yq0Mhs.js",
-      "_react-dom-CaSll6IN.js"
-    ]
-  },
-  "_dist-C_j0ygh8.js": {
-    "file": "assets/dist-C_j0ygh8.js",
-    "name": "dist",
-    "imports": [
-      "_rolldown-runtime-BLXQ4ufn.js",
-      "_react-B0Yq0Mhs.js",
-      "_react-dom-CaSll6IN.js",
-      "_client-CXrwpbbX.js"
-    ]
-  },
-  "_jsx-runtime-DsDUoChv.js": {
-    "file": "assets/jsx-runtime-DsDUoChv.js",
+  "_jsx-runtime-DQmYsIDn.js": {
+    "file": "assets/jsx-runtime-DQmYsIDn.js",
     "name": "jsx-runtime",
     "imports": [
-      "_rolldown-runtime-BLXQ4ufn.js"
+      "virtual:feluqa/entry"
     ]
   },
-  "_react-B0Yq0Mhs.js": {
-    "file": "assets/react-B0Yq0Mhs.js",
-    "name": "react",
+  "src/pages/errors/ErrorPage.tsx": {
+    "file": "assets/ErrorPage-DlBVEtyf.js",
+    "name": "ErrorPage",
+    "src": "src/pages/errors/ErrorPage.tsx",
+    "isDynamicEntry": true,
     "imports": [
-      "_rolldown-runtime-BLXQ4ufn.js"
+      "virtual:feluqa/entry",
+      "_jsx-runtime-DQmYsIDn.js"
     ]
   },
-  "_react-dom-CaSll6IN.js": {
-    "file": "assets/react-dom-CaSll6IN.js",
-    "name": "react-dom",
+  "src/pages/panel/ErrorPage.tsx": {
+    "file": "assets/ErrorPage-DejwbOtE.js",
+    "name": "ErrorPage",
+    "src": "src/pages/panel/ErrorPage.tsx",
+    "isDynamicEntry": true,
     "imports": [
-      "_rolldown-runtime-BLXQ4ufn.js",
-      "_react-B0Yq0Mhs.js"
+      "virtual:feluqa/entry",
+      "_jsx-runtime-DQmYsIDn.js"
     ]
   },
-  "_richtextConfig-BDm1Nkcu.js": {
-    "file": "assets/richtextConfig-BDm1Nkcu.js",
-    "name": "richtextConfig",
+  "src/pages/panel/Page.tsx": {
+    "file": "assets/Page-31IALZFw.js",
+    "name": "Page",
+    "src": "src/pages/panel/Page.tsx",
+    "isDynamicEntry": true,
     "imports": [
-      "_rolldown-runtime-BLXQ4ufn.js",
-      "_AdminErrorPage-BT1ZrUHD.js",
-      "_react-B0Yq0Mhs.js",
-      "_react-dom-CaSll6IN.js",
-      "_jsx-runtime-DsDUoChv.js"
+      "virtual:feluqa/entry",
+      "_jsx-runtime-DQmYsIDn.js"
     ]
   },
-  "_rolldown-runtime-BLXQ4ufn.js": {
-    "file": "assets/rolldown-runtime-BLXQ4ufn.js",
-    "name": "rolldown-runtime"
-  },
-  "app.tsx": {
-    "file": "assets/app-CjwHWbzq.js",
-    "name": "app",
-    "src": "app.tsx",
+  "virtual:feluqa/entry": {
+    "file": "assets/entry-BEzuUSu0.js",
+    "name": "entry",
+    "src": "virtual:feluqa/entry",
     "isEntry": true,
-    "imports": [
-      "_rolldown-runtime-BLXQ4ufn.js",
-      "_dist-C_j0ygh8.js",
-      "_client-CXrwpbbX.js",
-      "_AdminErrorPage-BT1ZrUHD.js",
-      "_jsx-runtime-DsDUoChv.js"
+    "dynamicImports": [
+      "src/pages/errors/ErrorPage.tsx",
+      "src/pages/panel/ErrorPage.tsx",
+      "src/pages/panel/Page.tsx"
     ],
     "css": [
-      "assets/app-EEBE0v9m.css"
+      "assets/entry-xj6Dt2zq.css"
     ]
   }
 }

@@ -22,7 +22,7 @@ func TestAMissingRecordIsTheNotFoundPage(t *testing.T) {
 	}})
 
 	for _, path := range []string{"/panel/monitors/999", "/panel/wrapped/1", "/panel/raw/1"} {
-		inertiaGet(client, path).AssertNotFound().AssertInertia("panel/error").AssertProp("status", float64(404))
+		inertiaGet(client, path).AssertNotFound().AssertInertia("feluqa/panel/ErrorPage").AssertProp("status", float64(404))
 		client.Get(path).AssertNotFound()
 	}
 	client.GetJSON("/panel/monitors/999").AssertNotFound().AssertJSONPath("message", "Record not found.")

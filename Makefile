@@ -11,6 +11,7 @@ test:
 	go vet ./...
 	go test ./...
 	npm --prefix frontend run typecheck
+	npm --prefix frontend run test:renderers
 
 check: test web
 	git diff --exit-code panel/dist

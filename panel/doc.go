@@ -68,13 +68,12 @@
 //
 // # Extending the panel
 //
-// A custom field kind is a Go builder ([InitField], [FieldBase]) plus a client
-// component registered with defineFieldClient in a client plugin
-// (Panel.ClientPlugins). A library that brings a whole part of a panel, such
-// as the cms, implements [Package]: panelpkg.New calls its ExtendPanel before the
-// panel starts; one that also implements [SkillsPackage] ships agent skills.
-// The set of client effects is closed: use a custom client
-// handler or a server redirect instead of a new effect.
+// A custom field kind is a Go builder ([InitField], [FieldBase]) plus a
+// frontend renderer registered in the app's Vite build. A package that brings
+// a panel feature implements [Package]; [Host] installs its ExtendPanel hook
+// before startup checks. A package that also implements [SkillsPackage] ships
+// agent skills. The set of client effects is closed: use a server redirect
+// instead of adding an unregistered effect.
 //
 // A host changes a package's page without the package offering a slot for
 // it: [Panel.Modify] finds the page by name at start (an unknown name stops

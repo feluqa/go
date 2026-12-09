@@ -22,7 +22,9 @@
     "build": "vite build --config vite/standalone.config.ts",
     "build:plugin": "tsc -p vite/tsconfig.json",
     "prepack": "npm run build:plugin",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:smoke": "node ./scripts/smoke.mjs",
+    "test:renderers": "node ./scripts/check-renderers.mjs"
   },
   "dependencies": {
     "@radix-ui/react-alert-dialog": "^1.1.15",

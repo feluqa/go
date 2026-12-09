@@ -174,16 +174,9 @@ type Panel struct {
 	// Dashboard builds the panel's dashboard page. Its node tree uses the same
 	// shadcn-style cards, stats, charts and layout builders as other pages.
 	// When set, the package registers /dashboard and uses it as Home by default.
-	Dashboard func(s *S, ctx *PageCtx) (Node, error)
-	// Client is the browser client the panel's pages load: nil is the one a
-	// Package set, else DefaultClient, the panel's prebuilt bundle, so the host
-	// needs no client build. HostClient() keeps the host's own Vite build and
-	// root view. A Package sets it in ExtendPanel only while it is nil.
-	Client *Client
-	// ClientPlugins load on top of the client: the field clients and blocks of
-	// a package or the host, each a small build that imports the client's
-	// shared modules (see Client). A Package appends its own in ExtendPanel.
-	ClientPlugins []*Client
+	Dashboard      func(s *S, ctx *PageCtx) (Node, error)
+	frontendBuild  *FrontendBuild
+	frontendAssets *frontendAssets
 	// User reads the signed-in user; nil (or a nil result) is a guest.
 	User func(r *web.Request) any
 	// LoginPath is where guests visiting a non-public page go.

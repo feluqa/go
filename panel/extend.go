@@ -3,7 +3,6 @@ package panel
 import (
 	"errors"
 	"fmt"
-	"log/slog"
 	"net/http"
 	"reflect"
 
@@ -49,27 +48,8 @@ func (p *Panel) extend() error {
 		return nil
 	}
 	p.extended = true
-	hostPlugins := len(p.ClientPlugins)
 	p.extendErr = p.runPackages()
-	p.dropPackagePluginsOnHostClient(hostPlugins)
-
 	return p.extendErr
-}
-
-// dropPackagePluginsOnHostClient leaves out the ClientPlugins packages added
-// when the panel runs on HostClient(): the host's own Vite entry imports the
-// package's field clients and blocks, as it imports the panel's. Plugins the
-// host set itself stay, so the start check still names that mistake.
-func (p *Panel) dropPackagePluginsOnHostClient(hostPlugins int) {
-	if !p.Client.IsHost() || len(p.ClientPlugins) <= hostPlugins {
-		return
-	}
-	for _, plugin := range p.ClientPlugins[hostPlugins:] {
-		if plugin != nil {
-			slog.Info("panel: a package's client plugin is not loaded on a HostClient panel; import it in the host's entry", "panel", p.id(), "plugin", plugin.Namespace)
-		}
-	}
-	p.ClientPlugins = p.ClientPlugins[:hostPlugins:hostPlugins]
 }
 
 func (p *Panel) runPackages() error {

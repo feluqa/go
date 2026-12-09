@@ -92,7 +92,7 @@ func TestAPackageGateRefusesASignedInUser(t *testing.T) {
 	banned := client.WithHeader("X-User", "banned")
 
 	inertiaGet(banned, "/panel/posts").AssertForbidden().
-		AssertInertia("panel/error").AssertProp("layout", "center").AssertProp("feluqa.nav", []any{})
+		AssertInertia("feluqa/panel/ErrorPage").AssertProp("layout", "center").AssertProp("feluqa.nav", []any{})
 	banned.GetJSON("/panel/posts/data/nowhere").AssertForbidden().AssertJSONPath("message", "No shop access.")
 	inertiaGet(client.WithHeader("X-User", "ada"), "/panel/orders").AssertOK()
 	inertiaGet(client, "/panel/orders").AssertOK()

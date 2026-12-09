@@ -196,12 +196,17 @@ func (a *Host) Register(app *laravel.Registrar) error {
 		return err
 	}
 	a.zone = app.Env().Value("APP_TIMEZONE", time.UTC, time.LoadLocation)
-	if err := registerClients(a.panels, app.Assets, func(files fs.FS) error {
-		app.Views(clientViewNamespace, files)
-		return nil
-	}); err != nil {
+	for _, p := range a.panels {
+		p.devFrontend(app)
+	}
+	if err := registerFrontends(a.panels, app.Assets); err != nil {
 		return err
 	}
+	viewFiles, err := fs.Sub(clientViews, "views")
+	if err != nil {
+		return err
+	}
+	app.Views(clientViewNamespace, viewFiles)
 	app.Services(a)
 	app.Commands(&skillsInstallCommand{panel: a})
 	app.Web(func(route *routing.Router, _ *config.Config) {
@@ -333,11 +338,7 @@ func (page *Page) routeName() string {
 // routes registers the panel: a named GET route per page and one catch-all for
 // the endpoints, logout and the locale switch, all behind Panel.Middleware.
 func (p *Panel) routes(route *routing.Router) {
-	if c := p.client(); !c.host {
-		// The panel's bundle has its own root view and version: its Inertia
-		// replaces the host's on the panel's routes.
-		route = route.Without(inertia.Middleware{}).Middleware(newClientRoot(p))
-	}
+	route = route.Without(inertia.Middleware{}).Middleware(newClientRoot(p))
 	route.Middleware(p.Middleware...).Group(func(route *routing.Router) {
 		for _, page := range p.Pages {
 			name := page.RouteName
