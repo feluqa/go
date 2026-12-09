@@ -12,16 +12,25 @@ How to use this file:
 
 | # | Item | Default if blank | Your answer |
 |---|------|------------------|-------------|
-| A1 | Laravel for Go module path | auto-detect from `go.mod` (the `require` whose path contains `laravel`) | |
-| A2 | Laravel for Go series (`MAJOR.MINOR`) | auto-detect from `go.mod` (currently `v0.2`) | |
-| A3 | Feluqa version after this work | `0.3.0` | |
-| A4 | npm package name (must be one you can publish) | `@numerimondes/feluqa` | |
-| A5 | Default panel URL prefix | `/panel` | |
-| A6 | Locales shipped for new auth pages | `en`, `uk` (the existing ones) | |
-| A7 | Default login identifier | `email` (phone/username switchable by config) | |
-| A8 | OTP vendors bundled | none. Only the `Verifier` interface + a dev `LogVerifier` that prints codes | |
-| A9 | Frontend directory name | `frontend/` (kept, it already exists) | |
-| A10 | CRM/ERP in this work | empty skeletons only | |
+| A1 | Laravel for Go module path | auto-detect from `go.mod` (the `require` whose path contains `laravel`) | `go.laravel.com` |
+| A2 | Laravel for Go series (`MAJOR.MINOR`) | auto-detect from `go.mod` (currently `v0.2`) | `v0.2` |
+| A3 | Feluqa version after this work | `0.3.0` | `0.3.0` |
+| A4 | npm package name (must be one you can publish) | `@numerimondes/feluqa` | `@numerimondes/feluqa` |
+| A5 | Default panel URL prefix | `/panel` | `/panel` |
+| A6 | Locales shipped for new auth pages | `en`, `uk` (the existing ones) | `en`, `uk` |
+| A7 | Default login identifier | `email` (phone/username switchable by config) | `email` |
+| A8 | OTP vendors bundled | none. Only the `Verifier` interface + a dev `LogVerifier` that prints codes | none; `Verifier` + dev `LogVerifier` only |
+| A9 | Frontend directory name | `frontend/` (kept, it already exists) | `frontend/` |
+| A10 | CRM/ERP in this work | empty skeletons only | empty skeletons only |
+| A11 | Relationship to `tbtop`'s `@tbtop/inertia-admin` | use as a reference for a feature-by-feature port audit; Feluqa owns one canonical frontend implementation under `frontend/src/`; do not add the npm package or its generated chunks as runtime dependencies. Preserve upstream license/attribution for any code reused. | use as reference only; port/rebuild and audit parity; no npm/importmap runtime dependency |
+
+### Inertia and `tbtop` clarification
+
+`@tbtop/inertia-admin` is a published npm package whose source lives in `tbtop/packages/client`. It is a React renderer/integration for Inertia.js; it is not Inertia.js itself. Feluqa's Go server uses the separate `go.laravel.com/inertia` package to speak the Inertia protocol.
+
+The current Feluqa checkout is split across three different things: `panels/ui/` contains checked-in React UI primitives and styles; `panels/admin/client/bundle/` contains generated runtime assets plus an importmap entry named `@feluqa/inertia-admin`; the manifest points to `../src/...` TSX files that are not present in this checkout. That internal `@feluqa/inertia-admin` entry is not the published `@tbtop/inertia-admin` package, and the bundle alone is not enough evidence to claim a complete source-level port or feature parity.
+
+The refactor must remove this ambiguity: keep one canonical, checked-in Feluqa frontend in `frontend/src/` (UI, Inertia bootstrap/renderer, fields, and pages), build the embedded `panel/dist/` from it, and remove the importmap/`shared-*` runtime indirection. Before reusing or recreating code, compare Feluqa's current behavior with `tbtop/packages/client`, record the feature mapping and any source/license provenance in `RESTRUCTURE_LOG.md`, and preserve applicable upstream notices. `tbtop` is a reference for parity, not a runtime dependency or a second source tree.
 
 Out of scope (do NOT do): CI/CD pipelines, publishing to npm, deploying the website, writing CRM/ERP business logic.
 
@@ -220,6 +229,17 @@ Write `internal/e2e/architecture_test.go`. It runs `go list -json ./...`, maps e
 
 **How**: `frontend/` is ONE npm package (name from A4) that ships **TypeScript/TSX source** plus a compiled Vite plugin. The app's Vite compiles everything in one module graph.
 
+**Canonical source map** (this resolves the current UI/client split):
+
+| Current location | New canonical location | Treatment |
+|---|---|---|
+| `panels/ui/{primitives,composites,layouts,hooks,lib,styles}/` | `frontend/src/ui/` | Move checked-in React UI source here; keep the import surface under Feluqa's package. |
+| `panels/admin/client/bundle/` | generated `panel/dist/` | Treat as build output only. Do not move or edit minified assets by hand; regenerate from canonical source. |
+| TSX sources named by `panels/admin/client/bundle/.vite/manifest.json` (`../src/...`) | `frontend/src/runtime/`, `frontend/src/fields/`, `frontend/src/pages/` as appropriate | Source is absent from this checkout. Audit `tbtop/packages/client` and the bundle behavior, then explicitly port/rebuild the missing renderer, fields, and pages with provenance recorded; do not pretend a bundle is editable source. |
+| `panels/admin/client/bundle/importmap.json` and `shared-*` chunks | none | Remove after the unified build replaces it; React, Inertia adapter, and Feluqa runtime resolve through the single Vite graph. |
+
+Keep the Inertia protocol integration distinct from the renderer package: the Go server continues to produce Inertia page data, while the canonical React frontend consumes it. The package name `@tbtop/inertia-admin` is not used by the new build.
+
 `frontend/package.json` (shape):
 
 ```json
@@ -295,7 +315,7 @@ Expose it as a panel option (spelling illustrative): `panel.New("app").Frontend(
 
 **Dev inside this repo**: `frontend/` is an npm workspace root, a sample app in `internal/e2e/app/` consumes it via `"@numerimondes/feluqa": "workspace:*"` (or `file:../../frontend`), and `go.work` is NOT used. It exists only to prove the unified build works.
 
-**Renames**: importmap entry `shared-feluqa-inertia-admin` disappears with the importmap; `AdminErrorPage` becomes `ErrorPage` (`src/pages/errors/ErrorPage.tsx`).
+**Renames**: the importmap entry `@feluqa/inertia-admin` and its `shared-feluqa-inertia-admin` chunk disappear with the importmap; this is Feluqa's current generated runtime label, not `@tbtop/inertia-admin`. `AdminErrorPage` becomes `ErrorPage` (`src/pages/errors/ErrorPage.tsx`).
 
 `.gitattributes`: `panel/dist/** linguist-generated=true -diff`.
 CI check (document it in `Makefile`, don't write CI): `make web && git diff --exit-code panel/dist`.
@@ -751,7 +771,7 @@ Create `RESTRUCTURE_LOG.md` with sections `## Decisions`, `## Blockers`, `## Not
 
 **Step 7: Architecture test.** Add `internal/e2e/architecture_test.go` (section 4). Fix every violation. Gate.
 
-**Step 8: Unified frontend build.** Implement section 5: `frontend/package.json`, the Vite plugin in `frontend/vite/`, the runtime (`createFeluqaApp`, app-first page resolver), the `panel.Frontend(...)` option with the three modes, `make web` writing `panel/dist`, `.gitattributes`. Build the sample app in `internal/e2e/app/` and write a smoke test that `vite build` succeeds there and that a same-named app page overrides a Feluqa page. Delete `frontend/_old/` and the importmap mechanism. Gate: `make web` succeeds, then build/vet/test.
+**Step 8: Unified frontend build.** Implement section 5: `frontend/package.json`, the Vite plugin in `frontend/vite/`, the runtime (`createFeluqaApp`, app-first page resolver), the `panel.Frontend(...)` option with the three modes, `make web` writing `panel/dist`, `.gitattributes`. Move `panels/ui/` source into `frontend/src/ui/`; reconstruct/port the missing renderer and field/page sources using the Part A11 audit against `tbtop/packages/client`, and record parity/provenance in `RESTRUCTURE_LOG.md`. Do not import `@tbtop/inertia-admin` or preserve the old `@feluqa/inertia-admin` importmap chunk. Build the sample app in `internal/e2e/app/` and write a smoke test that `vite build` succeeds there and that a same-named app page overrides a Feluqa page. Delete `frontend/_old/` and the importmap mechanism. Gate: `make web` succeeds, then build/vet/test.
 
 **Step 9: Auth package (Go).** Implement section 6: `auth` package, default flows, `Verifier`, `ChallengeStore`, `LogVerifier`, the builder. Delete `auth_pages.go` entirely. Tests (use `testkit`): defaults work with zero config; phone required + OTP; phone required without OTP; phone optional; wrong/expired/over-attempted OTP; `Replace`/`Disable` of unknown ID fails at startup; forgot-password gives identical responses for known and unknown accounts; rate limiting. Gate.
 
