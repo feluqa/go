@@ -23,6 +23,7 @@ How to use this file:
 | A9 | Frontend directory name | `frontend/` (kept, it already exists) | `frontend/` |
 | A10 | CRM/ERP in this work | empty skeletons only | empty skeletons only |
 | A11 | Relationship to `tbtop`'s `@tbtop/inertia-admin` | use as a reference for a feature-by-feature port audit; Feluqa owns one canonical frontend implementation under `frontend/src/`; do not add the npm package or its generated chunks as runtime dependencies. Preserve upstream license/attribution for any code reused. | use as reference only; port/rebuild and audit parity; no npm/importmap runtime dependency |
+| A12 | Dependency boundaries | dependencies may stay specific to the package/feature that uses them; avoid duplicated implementations and unused/transitive frontend baggage; integrations should work through one documented setup | keep dependencies local to their actual Go package or opt-in frontend feature; deduplicate shared runtime dependencies; no repeated code; one seamless setup/build/runtime path |
 
 ### Inertia and `tbtop` clarification
 
@@ -31,6 +32,8 @@ How to use this file:
 The current Feluqa checkout is split across three different things: `panels/ui/` contains checked-in React UI primitives and styles; `panels/admin/client/bundle/` contains generated runtime assets plus an importmap entry named `@feluqa/inertia-admin`; the manifest points to `../src/...` TSX files that are not present in this checkout. That internal `@feluqa/inertia-admin` entry is not the published `@tbtop/inertia-admin` package, and the bundle alone is not enough evidence to claim a complete source-level port or feature parity.
 
 The refactor must remove this ambiguity: keep one canonical, checked-in Feluqa frontend in `frontend/src/` (UI, Inertia bootstrap/renderer, fields, and pages), build the embedded `panel/dist/` from it, and remove the importmap/`shared-*` runtime indirection. Before reusing or recreating code, compare Feluqa's current behavior with `tbtop/packages/client`, record the feature mapping and any source/license provenance in `RESTRUCTURE_LOG.md`, and preserve applicable upstream notices. `tbtop` is a reference for parity, not a runtime dependency or a second source tree.
+
+Unification means one canonical source tree, dependency graph, build, and integration path; it does not mean every feature must import every dependency. Keep a dependency at the smallest package or opt-in feature that needs it, share/dedupe runtime dependencies such as React, and do not maintain parallel implementations of the same renderer or UI behavior. The host app should get one documented, seamless setup and runtime.
 
 Out of scope (do NOT do): CI/CD pipelines, publishing to npm, deploying the website, writing CRM/ERP business logic.
 
@@ -44,7 +47,7 @@ Write your findings to ./DISCOVERY.md (the only file you may create), then stop.
 
 Answer each item with file paths and 2-5 lines of evidence:
 1. go.mod: module path, Go version, the Laravel for Go module path and exact version, every other direct dependency.
-2. Run `go build ./... && go vet ./... && go test ./...`. Report pass/fail per module (root and panels/).
+2. Run the build, vet, and test commands separately in BOTH Go modules: from the repository root, run `go build ./...`, `go vet ./...`, and `go test ./...`; then repeat all three from `./panels`. Report each command's pass/fail and concise error summary by module. Do not let one failed command prevent checking the other module.
 3. Auth UI: where do login / forgot-password / reset / register pages come from? Run
    grep -rniE "forgot|login|password|otp" --include=*.go --include=*.tsx --include=*.ts --include=*.html . -l | grep -v node_modules
    Is there TSX source in the repo, or only the compiled bundle? How does panels/admin/auth_pages.go register them?
@@ -53,6 +56,8 @@ Answer each item with file paths and 2-5 lines of evidence:
 6. frontend/build.mjs and frontend/vite.library.mjs: how do they work? In particular, how are the "shared-*" chunks and importmap.json produced and consumed at runtime? How would an app add its own pages today?
 7. Count occurrences of "admin" (case-insensitive) outside node_modules and icons/, grouped by kind (Go identifier, path, string, comment, JSON key, TSX).
 8. List any public Go API that apps already use (constructors, options) so the new design can keep their names.
+9. Compare `../tbtop/packages/client` (`@tbtop/inertia-admin`) with Feluqa's `panels/ui/` and `panels/admin/client/`: identify the package's source entry points and feature areas, which Feluqa frontend sources are checked in versus only represented in generated assets, whether the `@feluqa/inertia-admin` importmap entry proves a direct dependency or source-level port, and a concise feature/parity map. Report paths and license/attribution evidence; do not copy or modify source.
+10. Map every frontend dependency to the Go package or frontend feature that uses it. Flag duplicate implementations/dependencies, unnecessary dependencies spread across unrelated features, or setup/runtime steps that fragment host integration. Recommend the smallest package/feature boundaries that preserve one seamless build and runtime without pulling unused dependencies into applications.
 ```
 
 ---
@@ -81,11 +86,11 @@ Answer each item with file paths and 2-5 lines of evidence:
 | # | Decision | Why |
 |---|----------|-----|
 | 1 | One Go module at the repo root. Delete `panels/go.mod` and `panels/go.sum`. | One module = one version, one tag, one `go.sum`. Two modules cause version skew and `replace` hacks, and the manifest could not say what "Feluqa vX" means. Packages are the unit of modularity, not modules. |
-| 2 | One Go package per concept, named after the concept (Filament model: `forms`, `tables`, `actions`, `schemas`, `notifications`, `widgets`, `support`, then the assembling `panel`). | Today a feature can hide in any of ~200 files in one namespace. Afterwards "where is X?" has one answer. That is what keeps an LLM agent reliable. |
+| 2 | One Go package per concept, named after the concept (Filament model: `forms`, `tables`, `actions`, `schemas`, `notifications`, `widgets`, `support`, then the assembling `panel`). | Today a feature can hide in any of ~200 files in one namespace. Afterwards "where is X?" has one answer. That is what keeps an LLM agent reliable. Each package may keep dependencies used only by that concept; do not copy implementations or pull feature-only dependencies into unrelated packages. |
 | 3 | The word "admin" disappears from code, paths, routes and components. The assembly package is `panel`. | Feluqa will host back-offices, customer portals, CRM and ERP. "Admin" is one use case, not the product. |
 | 4 | Strict layers, enforced by a failing test. | Rules that are not enforced erode. The test makes it impossible for Luna (or a human) to add an upward import silently. |
 | 5 | Auth is a package (`auth`) made of Flows, Steps and Verifiers in a registry. Pages are schema-driven React components. | Apps differ (phone yes/no, OTP yes/no, registration yes/no). Defaults work with zero config; each variation is one line of config instead of a fork. |
-| 6 | **One npm package, distributed as source, built by the app's own Vite in one pass.** | One build, one React instance, one dev server, one command (`npm run build`) in the app. No importmap sharing hacks, no separate library build to keep in sync. See section 5. |
+| 6 | **One canonical frontend source and integration, built by the app's own Vite in one pass.** | One build, one React instance, one dev server, one command (`npm run build`) in the app. No importmap sharing hacks, no separate library build to keep in sync. Feature-only dependencies remain feature-scoped so apps do not receive unused frontend baggage. See section 5. |
 | 7 | Built bundle for zero-Node apps lives in `panel/dist/` (committed, generated). | `go get` downloads git sources, not build output, so `go:embed` assets must be in the tag. Apps with no custom pages need no Node at all. |
 | 8 | CRM and ERP are plugins under `modules/`. Core never imports them. | Core must not know what a "deal" or an "invoice" is. Modules depend on core, never the reverse. |
 | 9 | `feluqa.json` is the single hand-edited version source. `feluqa.manifest.json` is generated. | Humans edit one small file. Everything else is derived, so nothing drifts. |
@@ -228,6 +233,8 @@ Write `internal/e2e/architecture_test.go`. It runs `go list -json ./...`, maps e
 **Goal**: one unified developer experience. An app runs `npm run build` (or `npm run dev`) at ITS root. That single Vite run compiles the app's pages AND Feluqa's UI/pages together. No separate Feluqa build, no importmap tricks, one React instance.
 
 **How**: `frontend/` is ONE npm package (name from A4) that ships **TypeScript/TSX source** plus a compiled Vite plugin. The app's Vite compiles everything in one module graph.
+
+One published package does not require every app to install or load every feature dependency. Keep feature-only dependencies optional and scoped to the feature/subpath that needs them; the shared React/Inertia runtime must resolve to one instance. If an app enables a feature without its optional dependency, fail with a clear setup message. Do not duplicate a dependency or implementation merely to preserve package boundaries.
 
 **Canonical source map** (this resolves the current UI/client split):
 
