@@ -1,5 +1,7 @@
 ## Progress
 
+- [x] step6 actions/outcome-effects 90c8077
+
 - [x] step0 3096dc1
 - [x] step1 branch restructure/v0.3; no dirty snapshot was needed
 - [x] step2 8d07f68
