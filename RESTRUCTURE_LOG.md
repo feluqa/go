@@ -6,6 +6,7 @@
 - [x] step6 notifications/stores b2dc2e7
 - [x] step6 panel notification assembly 855374c
 - [x] step6 widgets/stat contract 5bad2f7
+- [x] step6 media/upload contracts 11ac131
 
 - [x] step0 3096dc1
 - [x] step1 branch restructure/v0.3; no dirty snapshot was needed
@@ -109,3 +110,4 @@
 - Notification payloads (`Data`, `Link`, `Stored`), `Store`, `MemoryNotifications`, and `SQLNotifications` live in `notifications`; panel owns the HTTP adapter and bell polling option. `NewNotification` and its fluent builder live in `notifications`; `panel.NewNotification` was removed without an alias.
 - `notifications.SQLNotifications` resolves the default user key from the user's JSON `id`; apps with other key representations use `KeyOf`. This keeps the store independent of panel serialization helpers.
 - `widgets.StatResult` and its split/render data contract moved to `widgets`; the request-aware `StatBuilder` remains an HTTP/DSL adapter in `panel` until its context and field contracts are extracted.
+- `media.Uploads` and `media.ImageConverter` now own upload sanitizing and image-conversion configuration. `panel.Panel.Uploads` consumes that package contract, and the panel retains only calls through its exported sanitizer method.
