@@ -2,6 +2,7 @@ package panel
 
 import (
 	"fmt"
+	supportformat "go.feluqa.numerimondes.com/support/format"
 	"regexp"
 	"slices"
 	"strconv"
@@ -76,7 +77,7 @@ func isNumeric(value any) bool {
 	case string:
 		return numericPattern.MatchString(v)
 	default:
-		_, ok := toFloat(value)
+		_, ok := supportformat.ToFloat(value)
 		return ok
 	}
 }

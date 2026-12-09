@@ -1,0 +1,9 @@
+{
+  "id": "format",
+  "name": "Formatting",
+  "description": "Numeric, date, and money formatting for serialized values.",
+  "icon": "lucide:whole-word",
+  "status": "beta",
+  "layer": 0,
+  "since": "0.3.0"
+}

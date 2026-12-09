@@ -14,6 +14,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/dlclark/regexp2"
+	supportformat "go.feluqa.numerimondes.com/support/format"
 )
 
 // HostRule is a rule the host implements, e.g. unique/exists against its own database.
@@ -511,7 +512,7 @@ func matchesAny(value any, params []string) bool {
 
 func sizeOf(in ruleInput) float64 {
 	if in.sizeKind == "numeric" && isNumeric(in.value) {
-		f, _ := toFloat(in.value)
+		f, _ := supportformat.ToFloat(in.value)
 
 		return f
 	}
@@ -689,7 +690,7 @@ func init() {
 		"max":       func(in ruleInput) bool { return sizeOf(in) <= param(in, 0) },
 		"min":       func(in ruleInput) bool { return sizeOf(in) >= param(in, 0) },
 		"multiple_of": func(in ruleInput) bool {
-			f, _ := toFloat(in.value)
+			f, _ := supportformat.ToFloat(in.value)
 			return isNumeric(in.value) && math.Mod(f, param(in, 0)) == 0
 		},
 		"not_in":   func(in ruleInput) bool { return !matchesAny(in.value, in.params) },
@@ -755,7 +756,7 @@ func isDate(value string) bool {
 			return false
 		}
 	}
-	_, ok := parseMoment(nil, value)
+	_, ok := supportformat.ParseMoment(nil, value)
 
 	return ok
 }

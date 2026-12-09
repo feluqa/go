@@ -3,6 +3,7 @@ package panel
 import (
 	"encoding/json"
 	"fmt"
+	supportformat "go.feluqa.numerimondes.com/support/format"
 	"reflect"
 	"regexp"
 	"time"
@@ -292,7 +293,7 @@ func recordMoment(ctx *Ctx, value any) (time.Time, bool) {
 		return *v, true
 	case string:
 		if instantPattern.MatchString(v) {
-			return parseMoment(ctx, v)
+			return supportformat.ParseMoment(ctx.location(), v)
 		}
 	}
 

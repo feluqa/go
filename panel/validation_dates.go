@@ -2,6 +2,7 @@ package panel
 
 import (
 	"fmt"
+	supportformat "go.feluqa.numerimondes.com/support/format"
 	"strings"
 	"time"
 )
@@ -65,7 +66,7 @@ func dateExpression(ctx *Ctx, expr string) (time.Time, bool) {
 		return time.Time{}, false
 	}
 
-	return parseMoment(ctx, expr)
+	return supportformat.ParseMoment(ctx.location(), expr)
 }
 
 // dependentKey puts the validated key's "*" indices into another field's key,
@@ -145,7 +146,7 @@ func passesDateFormat(ctx *Ctx, in ruleInput) (bool, error) {
 		if err != nil {
 			return false, err
 		}
-		if t, err := time.ParseInLocation(layout, s, ctx.location()); err == nil && PHPDate(t, format) == s {
+		if t, err := time.ParseInLocation(layout, s, ctx.location()); err == nil && supportformat.PHPDate(t, format) == s {
 			return true, nil
 		}
 	}
