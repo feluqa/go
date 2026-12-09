@@ -40,14 +40,14 @@ func TestAHostWithoutAClientBuildGetsTheDefaultClient(t *testing.T) {
 	entry := bundleEntry(t, admin.DefaultClient())
 
 	page := client.Get("/admin/posts").AssertOK().
-		AssertSee(`<script type="module" src="http://example.com/vendor/tbtop-admin/` + entry + `?id=`).
-		AssertSee(`<link rel="stylesheet" href="http://example.com/vendor/tbtop-admin/assets/app-`).
+		AssertSee(`<script type="module" src="http://example.com/vendor/feluqa-admin/` + entry + `?id=`).
+		AssertSee(`<link rel="stylesheet" href="http://example.com/vendor/feluqa-admin/assets/app-`).
 		AssertSee(`<html lang="en">`).
 		AssertSee(`data-page="app"`)
 	if !strings.Contains(page.Body, `"component":"admin/page"`) {
 		t.Fatalf("the page carries no admin/page component:\n%s", page.Body)
 	}
-	client.Get("/vendor/tbtop-admin/"+entry).AssertOK().AssertHeaderContains("Content-Type", "javascript")
+	client.Get("/vendor/feluqa-admin/"+entry).AssertOK().AssertHeaderContains("Content-Type", "javascript")
 }
 
 func TestAVisitWithAnOlderBundleReloadsThePage(t *testing.T) {
@@ -88,7 +88,7 @@ func TestHostClientKeepsTheHostsBuild(t *testing.T) {
 		},
 	}, laraveltest.Env(map[string]string{"SESSION_DRIVER": "memory", "INERTIA_SSR": "false"}))
 
-	client.Get("/admin/posts").AssertOK().AssertSee("host root").AssertDontSee("/vendor/tbtop-admin/")
+	client.Get("/admin/posts").AssertOK().AssertSee("host root").AssertDontSee("/vendor/feluqa-admin/")
 	client.WithHeader("X-Inertia", "true").WithHeader("X-Inertia-Version", "host").Get("/admin/posts").
 		AssertOK().AssertInertia("admin/page")
 }
@@ -114,20 +114,20 @@ func ownBundle(namespace string) *admin.Client {
 
 func TestAPackageBundleReplacesTheDefaultAndTheHostsWins(t *testing.T) {
 	panel := postsPanel()
-	panel.Packages = []admin.Package{bundlePackage{client: ownBundle("tbtop-cms")}}
+	panel.Packages = []admin.Package{bundlePackage{client: ownBundle("feluqa-cms")}}
 	client := install(t, panel)
 
 	client.Get("/admin/posts").AssertOK().
-		AssertSee(`/vendor/tbtop-cms/assets/main-1.css?id=`).
-		AssertSee(`/vendor/tbtop-cms/assets/main-1.js?id=`).
-		AssertDontSee("/vendor/tbtop-admin/")
-	client.Get("/vendor/tbtop-cms/assets/main-1.js").AssertOK().AssertSee(`console.log("own")`)
+		AssertSee(`/vendor/feluqa-cms/assets/main-1.css?id=`).
+		AssertSee(`/vendor/feluqa-cms/assets/main-1.js?id=`).
+		AssertDontSee("/vendor/feluqa-admin/")
+	client.Get("/vendor/feluqa-cms/assets/main-1.js").AssertOK().AssertSee(`console.log("own")`)
 
 	hosts := postsPanel()
 	hosts.Client = ownBundle("site-admin")
-	hosts.Packages = []admin.Package{bundlePackage{client: ownBundle("tbtop-cms")}}
+	hosts.Packages = []admin.Package{bundlePackage{client: ownBundle("feluqa-cms")}}
 	install(t, hosts).Get("/admin/posts").AssertOK().
-		AssertSee("/vendor/site-admin/assets/main-1.js").AssertDontSee("/vendor/tbtop-cms/")
+		AssertSee("/vendor/site-admin/assets/main-1.js").AssertDontSee("/vendor/feluqa-cms/")
 }
 
 func TestABundleThePanelCannotLoadStopsTheStart(t *testing.T) {
@@ -154,10 +154,10 @@ func TestPluginsLoadOnTopOfTheDefaultClient(t *testing.T) {
 
 	page := client.Get("/admin/posts").AssertOK().
 		AssertSee(`<script type="importmap">{"imports":{`).
-		AssertSee(`"@tbtop/inertia-admin":"http://example.com/vendor/tbtop-admin/assets/shared-tbtop-inertia-admin-`).
-		AssertSee(`"react":"http://example.com/vendor/tbtop-admin/assets/shared-react-`).
+		AssertSee(`"@feluqa/inertia-admin":"http://example.com/vendor/feluqa-admin/assets/shared-feluqa-inertia-admin-`).
+		AssertSee(`"react":"http://example.com/vendor/feluqa-admin/assets/shared-react-`).
 		AssertSee(`<link rel="stylesheet" href="http://example.com/vendor/blog-rating/assets/main-1.css?id=`).
-		AssertSeeInOrder(`type="importmap"`, `/vendor/blog-rating/assets/main-1.js`, `/vendor/tbtop-admin/`+app)
+		AssertSeeInOrder(`type="importmap"`, `/vendor/blog-rating/assets/main-1.js`, `/vendor/feluqa-admin/`+app)
 	if strings.Count(page.Body, `<script type="module"`) != 2 {
 		t.Fatalf("want the plugin and the client scripts:\n%s", page.Body)
 	}
@@ -203,7 +203,7 @@ func (pkg pluginPackage) ExtendPanel(p *admin.Panel) error {
 func TestAPackagesPluginIsLeftOutOnAHostClientPanel(t *testing.T) {
 	panel := postsPanel()
 	panel.Client = admin.HostClient()
-	panel.Packages = []admin.Package{pluginPackage{plugin: ownBundle("tbtop-cms")}}
+	panel.Packages = []admin.Package{pluginPackage{plugin: ownBundle("feluqa-cms")}}
 	if err := startErr(panel); err != nil {
 		t.Fatalf("a HostClient panel with a package's plugin did not start: %v", err)
 	}
@@ -212,6 +212,6 @@ func TestAPackagesPluginIsLeftOutOnAHostClientPanel(t *testing.T) {
 	}
 
 	withDefault := postsPanel()
-	withDefault.Packages = []admin.Package{pluginPackage{plugin: ownBundle("tbtop-cms")}}
-	install(t, withDefault).Get("/admin/posts").AssertOK().AssertSee("/vendor/tbtop-cms/assets/main-1.js")
+	withDefault.Packages = []admin.Package{pluginPackage{plugin: ownBundle("feluqa-cms")}}
+	install(t, withDefault).Get("/admin/posts").AssertOK().AssertSee("/vendor/feluqa-cms/assets/main-1.js")
 }

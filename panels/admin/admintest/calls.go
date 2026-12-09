@@ -81,7 +81,7 @@ func submitForm(v *visit, form string, data Bag) *Result {
 		followed := v.http.visit(v.url).bag()
 		r.errors = messages(bag(bag(followed["props"])["errors"]))
 		if len(r.errors) == 0 {
-			r.effects = effectList(bag(followed["flash"])["tbtop.effects"])
+			r.effects = effectList(bag(followed["flash"])["feluqa.effects"])
 		}
 	} else {
 		r.redirect = location

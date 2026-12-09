@@ -13,7 +13,7 @@ import (
 
 // Media turns on the media library's API under {prefix}/api/media: the
 // MediaLibraryPage, the media picker field and URL import all use it. Rows live
-// in Laravel's tbtop_media and tbtop_media_folders tables (MediaMigration), so a
+// in Laravel's feluqa_media and feluqa_media_folders tables (MediaMigration), so a
 // Go admin and a Laravel app can share one database.
 type Media struct {
 	// Disk is the storage disk new files go to; "public" by default.
@@ -73,10 +73,10 @@ var DefaultMediaAccept = []string{
 }
 
 const (
-	mediaTable        = "tbtop_media"
-	mediaFoldersTable = "tbtop_media_folders"
+	mediaTable        = "feluqa_media"
+	mediaFoldersTable = "feluqa_media_folders"
 	defaultMediaMax   = 10 * 1024 * 1024
-	mediaDirectory    = "tbtop-media"
+	mediaDirectory    = "feluqa-media"
 )
 
 var mediaFormats = []string{"webp", "jpeg", "png"}
@@ -147,7 +147,7 @@ func (m *Media) validate() error {
 
 // MediaMigration creates the media library's tables, the same as the PHP
 // package's migrations. Add it to the host's migration list.
-var MediaMigration = db.Migration{Name: "2026_01_01_000001_create_tbtop_media_tables", Run: createMediaTables}
+var MediaMigration = db.Migration{Name: "2026_01_01_000001_create_feluqa_media_tables", Run: createMediaTables}
 
 func createMediaTables(ctx context.Context) error {
 	err := schema.Create(ctx, mediaFoldersTable, func(table *schema.Blueprint) {

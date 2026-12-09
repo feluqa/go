@@ -333,9 +333,9 @@ func (c *endpointCtx) params(fields []Field) (map[string]any, error) {
 	}
 	rules := CollectRules(c.ctx(), children)
 	for name := range input {
-		rules[name] = append(rules[name], "tbtop_param_scalar")
+		rules[name] = append(rules[name], "feluqa_param_scalar")
 	}
-	hostRules := map[string]HostRule{"tbtop_param_scalar": {Check: func(_ *Ctx, value any, _ []string, key string) (bool, string, error) {
+	hostRules := map[string]HostRule{"feluqa_param_scalar": {Check: func(_ *Ctx, value any, _ []string, key string) (bool, string, error) {
 		if _, isList := value.([]any); isList {
 			return false, "The " + key + " param must be a single value.", nil
 		}

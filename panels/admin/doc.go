@@ -1,4 +1,4 @@
-// Package admin is the Go port of tbtop/admin: admin pages written in a Go DSL
+// Package admin is the Go port of feluqa/admin: admin pages written in a Go DSL
 // serialize to the StructureNode JSON that the shared React client renders.
 //
 // Install it as a Laravel for Go package in bootstrap/app.go, with one or more

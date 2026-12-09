@@ -6,7 +6,7 @@ import (
 	"go.feluqa.numerimondes.com"
 )
 
-const clientViewNamespace = "tbtop-admin-client"
+const clientViewNamespace = "feluqa-admin-client"
 
 func clientViewsConfig(files fs.FS) feluqa.ViewConfig {
 	return feluqa.ViewConfig{

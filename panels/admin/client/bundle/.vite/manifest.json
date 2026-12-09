@@ -62,58 +62,58 @@
       "_jsx-runtime-DsDUoChv.js"
     ]
   },
-  "../tbtop-shared:@inertiajs/react": {
+  "../feluqa-shared:@inertiajs/react": {
     "file": "assets/shared-inertiajs-react-DjSXtlGr.js",
     "name": "shared-inertiajs-react",
-    "src": "../tbtop-shared:@inertiajs/react",
+    "src": "../feluqa-shared:@inertiajs/react",
     "isEntry": true,
     "imports": [
       "_dist-C_j0ygh8.js"
     ]
   },
-  "../tbtop-shared:@tbtop/inertia-admin": {
-    "file": "assets/shared-tbtop-inertia-admin--Xt07MhN.js",
-    "name": "shared-tbtop-inertia-admin",
-    "src": "../tbtop-shared:@tbtop/inertia-admin",
+  "../feluqa-shared:@feluqa/inertia-admin": {
+    "file": "assets/shared-feluqa-inertia-admin--Xt07MhN.js",
+    "name": "shared-feluqa-inertia-admin",
+    "src": "../feluqa-shared:@feluqa/inertia-admin",
     "isEntry": true,
     "imports": [
       "_AdminErrorPage-BT1ZrUHD.js"
     ]
   },
-  "../tbtop-shared:react": {
+  "../feluqa-shared:react": {
     "file": "assets/shared-react-DhA94ETQ.js",
     "name": "shared-react",
-    "src": "../tbtop-shared:react",
+    "src": "../feluqa-shared:react",
     "isEntry": true,
     "imports": [
       "_rolldown-runtime-BLXQ4ufn.js",
       "_react-B0Yq0Mhs.js"
     ]
   },
-  "../tbtop-shared:react-dom": {
+  "../feluqa-shared:react-dom": {
     "file": "assets/shared-react-dom-D08D7hd5.js",
     "name": "shared-react-dom",
-    "src": "../tbtop-shared:react-dom",
+    "src": "../feluqa-shared:react-dom",
     "isEntry": true,
     "imports": [
       "_rolldown-runtime-BLXQ4ufn.js",
       "_react-dom-CaSll6IN.js"
     ]
   },
-  "../tbtop-shared:react-dom/client": {
+  "../feluqa-shared:react-dom/client": {
     "file": "assets/shared-react-dom-client-DfivSa2W.js",
     "name": "shared-react-dom-client",
-    "src": "../tbtop-shared:react-dom/client",
+    "src": "../feluqa-shared:react-dom/client",
     "isEntry": true,
     "imports": [
       "_rolldown-runtime-BLXQ4ufn.js",
       "_client-CXrwpbbX.js"
     ]
   },
-  "../tbtop-shared:react/jsx-runtime": {
+  "../feluqa-shared:react/jsx-runtime": {
     "file": "assets/shared-react-jsx-runtime-CxCGCRfQ.js",
     "name": "shared-react-jsx-runtime",
-    "src": "../tbtop-shared:react/jsx-runtime",
+    "src": "../feluqa-shared:react/jsx-runtime",
     "isEntry": true,
     "imports": [
       "_rolldown-runtime-BLXQ4ufn.js",

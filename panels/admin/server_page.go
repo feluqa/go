@@ -13,7 +13,7 @@ import (
 	"go.laravel.com/web"
 )
 
-const sessionLocale = "tbtop.locale"
+const sessionLocale = "feluqa.locale"
 
 // requestCtx is the request's admin context: user, locale, gate, timezone.
 func (p *Panel) requestCtx(r *web.Request) (*Ctx, error) {
@@ -167,7 +167,7 @@ func userProp(user any) any {
 	return out
 }
 
-// sharedProps is the tbtop prop: the panel's chrome, locale and signed-in user.
+// sharedProps is the feluqa prop: the panel's chrome, locale and signed-in user.
 func (p *Panel) sharedProps(r *web.Request, ctx *Ctx) (map[string]any, error) {
 	nav, err := p.buildNav(r, ctx)
 	if err != nil {
@@ -716,7 +716,7 @@ func (p *Panel) breadcrumbs(res *resolved) []Crumb {
 }
 
 // pageProps are the admin/page props: the tree, every included form's record and
-// the shared tbtop prop.
+// the shared feluqa prop.
 func (p *Panel) pageProps(res *resolved) (inertia.Props, error) {
 	ctx := res.ctx.Ctx
 	structure, err := Materialize(ctx, res.tree)
@@ -742,7 +742,7 @@ func (p *Panel) pageProps(res *resolved) (inertia.Props, error) {
 		"structure": structure,
 		"data":      data,
 		"params":    res.ctx.Params,
-		"tbtop":     shared,
+		"feluqa":    shared,
 	}
 	if subtitle := res.page.subtitle(res.ctx); subtitle != "" {
 		props["subtitle"] = subtitle
@@ -849,7 +849,7 @@ func (p *Panel) renderErrorPage(r *web.Request, status int, refused bool) *web.R
 		"title":   ctx.Trans(keys[0]),
 		"message": ctx.Trans(keys[1]),
 		"layout":  layout,
-		"tbtop":   shared,
+		"feluqa":  shared,
 	}).WithStatus(status)
 }
 

@@ -7,7 +7,7 @@ import (
 	"go.laravel.com/web"
 )
 
-const embedsRule = "tbtop_embeds"
+const embedsRule = "feluqa_embeds"
 
 func flashInertia(r *web.Request, key string, value any) { inertia.Flash(r, key, value) }
 

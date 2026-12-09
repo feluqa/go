@@ -33,21 +33,21 @@ func TestAPanelTakesTheAppTimezoneFromAPPTIMEZONE(t *testing.T) {
 
 	page := admintest.New(t, client.Client, "/admin").Page("event").AssertFieldValue("at", "2026-12-03T08:12:00Z")
 	if zone := sharedTimezone(page); zone != "Europe/Kyiv" {
-		t.Fatalf("tbtop.timezone = %v, want Europe/Kyiv", zone)
+		t.Fatalf("feluqa.timezone = %v, want Europe/Kyiv", zone)
 	}
 
 	page = admintest.New(t, install(t, zonedPanel()).Client, "/admin").Page("event").AssertFieldValue("at", "2026-12-03T10:12:00Z")
 	if zone := sharedTimezone(page); zone != "UTC" {
-		t.Fatalf("tbtop.timezone without APP_TIMEZONE = %v, want UTC", zone)
+		t.Fatalf("feluqa.timezone without APP_TIMEZONE = %v, want UTC", zone)
 	}
 }
 
 func sharedTimezone(page *admintest.Page) any {
 	body, _ := page.Response().JSON.(map[string]any)
 	props, _ := body["props"].(map[string]any)
-	tbtop, _ := props["tbtop"].(map[string]any)
+	feluqa, _ := props["feluqa"].(map[string]any)
 
-	return tbtop["timezone"]
+	return feluqa["timezone"]
 }
 
 // A zone name that isn't one stops the app at start.

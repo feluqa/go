@@ -17,7 +17,7 @@ import (
 	"go.laravel.com/routing"
 )
 
-// Admin is the tbtop admin package: one or more panels installed in a Laravel
+// Admin is the feluqa admin package: one or more panels installed in a Laravel
 // for Go application. List it in bootstrap/app.go:
 //
 //	Packages: []laravel.Package{
@@ -247,7 +247,7 @@ func (p *Panel) routes(route *routing.Router) {
 			}
 			route.Get(p.pageURL(page.Path), p.dispatch).Name(name)
 		}
-		route.Any(p.prefix()+"/{tbtopPath...}", p.dispatch)
+		route.Any(p.prefix()+"/{feluqaPath...}", p.dispatch)
 		if p.prefix() != "" && !p.hasHome() {
 			route.Any(p.prefix(), p.dispatch)
 		}

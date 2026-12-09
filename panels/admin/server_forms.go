@@ -163,7 +163,7 @@ func submitForm(c *endpointCtx) (any, error) {
 
 func flashEffects(r *web.Request, effects any) {
 	if r.HasSession() {
-		flashInertia(r, "tbtop.effects", effects)
+		flashInertia(r, "feluqa.effects", effects)
 	}
 }
 

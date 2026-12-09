@@ -42,7 +42,7 @@ type MediaFile struct {
 // MediaKeyMigration adds the source_key column AddMedia's Key is kept in: a
 // nullable unique string, so items the library's own upload adds stay without
 // one. List it after MediaMigration.
-var MediaKeyMigration = db.Migration{Name: "2026_12_04_000001_add_source_key_to_tbtop_media", Run: addMediaKey}
+var MediaKeyMigration = db.Migration{Name: "2026_12_04_000001_add_source_key_to_feluqa_media", Run: addMediaKey}
 
 const (
 	mediaKeyColumn = "source_key"

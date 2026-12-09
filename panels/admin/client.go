@@ -25,11 +25,11 @@ import (
 //
 // Field clients and blocks of a package or the host go on top as
 // Panel.ClientPlugins: a small build that imports react, react-dom,
-// @inertiajs/react and @tbtop/inertia-admin from the loaded client (an import
+// @inertiajs/react and @feluqa/inertia-admin from the loaded client (an import
 // map), so it registers into the same registry. See packages/go/README.md.
 type Client struct {
 	// Namespace is where Files are served, /vendor/<Namespace>/; it names the
-	// package that ships them, such as "tbtop-admin" or "tbtop-cms". A
+	// package that ships them, such as "feluqa-admin" or "feluqa-cms". A
 	// public/vendor/<Namespace>/<file> of the host overrides one file.
 	Namespace string
 	// Files is the Vite build output: .vite/manifest.json and the files it
@@ -61,13 +61,12 @@ var defaultClient = sync.OnceValue(func() *Client {
 		panic(err)
 	}
 
-	return &Client{Namespace: "tbtop-admin", Files: files, Entry: "app.tsx"}
+	return &Client{Namespace: "feluqa-admin", Files: files, Entry: "app.tsx"}
 })
 
-// DefaultClient is the admin's prebuilt client, embedded in this package and
-// in step with its version: packages/client/standalone built by
-// `bun run build:standalone` in packages/client. It shares react, react-dom,
-// @inertiajs/react and @tbtop/inertia-admin with Panel.ClientPlugins.
+// DefaultClient is the prebuilt browser client embedded in this package. It
+// shares react, react-dom, @inertiajs/react and @feluqa/inertia-admin with
+// Panel.ClientPlugins.
 func DefaultClient() *Client { return defaultClient() }
 
 // HostClient keeps the panel on the host's own client build: its pages render
@@ -108,7 +107,7 @@ func (c *Client) check() error {
 	}
 	switch {
 	case c.Namespace == "" || strings.HasPrefix(c.Namespace, ".") || strings.ContainsAny(c.Namespace, "/\\ "):
-		return fmt.Errorf("admin: Client.Namespace %q must be one path segment, such as tbtop-admin", c.Namespace)
+		return fmt.Errorf("admin: Client.Namespace %q must be one path segment, such as feluqa-admin", c.Namespace)
 	case c.Files == nil:
 		return fmt.Errorf("admin: Client %q has no Files", c.Namespace)
 	case c.Entry == "":

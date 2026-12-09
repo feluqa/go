@@ -1,4 +1,4 @@
-// Package mcp serves a tbtop admin panel to AI agents over the Model Context
+// Package mcp serves a feluqa admin panel to AI agents over the Model Context
 // Protocol: search, query and execute tools over the panel's pages, acting as
 // the user Authenticate returns, with exactly that user's permissions. Install
 // it beside the panel in bootstrap/app.go:
@@ -330,7 +330,7 @@ func (s *Server) rpcMessage(r *web.Request, raw any) map[string]any {
 		return result(map[string]any{
 			"protocolVersion": version,
 			"capabilities":    map[string]any{"tools": map[string]any{"listChanged": false}},
-			"serverInfo":      map[string]any{"name": "Tabletop Admin", "version": "1.0.0"},
+			"serverInfo":      map[string]any{"name": "Feluqa Admin", "version": "1.0.0"},
 			"instructions":    s.instructions(),
 		})
 	case "ping":

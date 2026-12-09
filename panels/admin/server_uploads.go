@@ -20,8 +20,8 @@ import (
 )
 
 const (
-	issuedSession    = "tbtop-admin.issued-uploads"
-	issuedRule       = "tbtop_issued_upload"
+	issuedSession    = "feluqa-admin.issued-uploads"
+	issuedRule       = "feluqa_issued_upload"
 	maxIssued        = 20
 	defaultMaxSize   = 5 * 1024 * 1024
 	signedURLTimeout = 5 * time.Minute

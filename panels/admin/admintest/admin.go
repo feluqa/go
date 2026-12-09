@@ -1,4 +1,4 @@
-// Package admintest drives a tbtop panel in tests the way the React client
+// Package admintest drives a feluqa panel in tests the way the React client
 // does: it visits a page, reads the structure it shipped, and calls the
 // page's real endpoints, so the page gate, authorize() and validation all run.
 //

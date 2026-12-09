@@ -164,7 +164,7 @@ const (
 )
 
 // ExportHandler is the client handler the export dialog registers under.
-const ExportHandler = "tbtop.export"
+const ExportHandler = "feluqa.export"
 
 // ExportOpts configures ExportAction.
 type ExportOpts struct {

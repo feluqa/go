@@ -8,7 +8,7 @@
     {{- /* Apply the saved theme before paint to avoid a flash of the wrong theme. */}}
     <script{{with .Data.nonce}} nonce="{{.}}"{{end}}>
         (function () {
-            var theme = document.cookie.match(/tbtop_theme=([^;]*)/);
+            var theme = document.cookie.match(/feluqa_theme=([^;]*)/);
             var value = theme ? theme[1] : 'system';
             var dark = value === 'dark' || (value === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
             document.documentElement.classList.toggle('dark', dark);

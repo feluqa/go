@@ -34,7 +34,7 @@ A panel defines its prefix, pages, signed-in user, login path, logout handler an
 
 ## Client
 
-The module embeds a prebuilt React client and serves it under `/vendor/tbtop-admin/`. The app does not need to configure Vite for the panel. The client bundle and its `tbtop` wire identifiers are retained from the upstream implementation; the Go API is exposed under Feluqa's module namespace.
+The module embeds its React client and serves it under `/vendor/feluqa-admin/`. The host app does not need to configure Vite for the panel. The client and Go package share Feluqa's Inertia page data and component protocol.
 
 ## Source and API
 

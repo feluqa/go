@@ -5,6 +5,6 @@
 		"react-dom": "assets/shared-react-dom-D08D7hd5.js",
 		"react-dom/client": "assets/shared-react-dom-client-DfivSa2W.js",
 		"react/jsx-runtime": "assets/shared-react-jsx-runtime-CxCGCRfQ.js",
-		"@tbtop/inertia-admin": "assets/shared-tbtop-inertia-admin--Xt07MhN.js"
+		"@feluqa/inertia-admin": "assets/shared-feluqa-inertia-admin--Xt07MhN.js"
 	}
 }

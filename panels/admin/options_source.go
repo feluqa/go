@@ -123,7 +123,7 @@ func (f *RelationField) FromUsing[T any](query func(ctx *Ctx, deps map[string]st
 }
 
 // sourceRule is the rule that holds a key to its field's source.
-const sourceRule = "tbtop_source"
+const sourceRule = "feluqa_source"
 
 // bindSources adds the source check to every field read From a query. A key
 // the stored records already hold under the field passes unchecked, so a

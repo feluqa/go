@@ -16,7 +16,16 @@ A page extends the shell with native Go template blocks:
 {{end}}
 ```
 
-The built-in named HTML components are `feluqa::components.button`, `feluqa::components.card`, `feluqa::components.field`, and `feluqa::components.separator`. Their shared styles are included by the website shell; another layout can include `feluqa::components.styles` once in its head.
+The `feluqa::layouts.website` layout exposes optional regions without supplying
+page controls or visual styling. `header` and `subnav` sit above the frame;
+`left-aside` and `right-aside` flank the main column. Inside `app-column`,
+`column-header` and `topbar` precede `main`, while `main-topbar`,
+`main-left-aside`, `content`, `main-right-aside`, and `main-footer` compose
+the main area. `column-footer`, `footer`, `bottom-nav`, and `overlays` provide
+the remaining regions. The host puts any controls for popover asides in its
+own header or topbar blocks.
+
+The built-in named HTML components are `feluqa::components.button`, `feluqa::components.card`, `feluqa::components.field`, and `feluqa::components.separator`. Include `feluqa::components.styles` in a layout's `styles` block when that layout uses those components.
 
 For trusted rich HTML passed into a card's `Content`, use `html/template.HTML` only for markup created by the application. Ordinary strings and attribute values remain escaped by Go's HTML template engine.
 
