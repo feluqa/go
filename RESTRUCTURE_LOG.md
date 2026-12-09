@@ -15,6 +15,7 @@
 - [x] step8 R4 media library and upload fields 9f5858e
 - [x] step8 R4 rich text display/editor e9c8615
 - [x] step8 R4 charts eb82055
+- [x] step8 R4 table row drag reorder 9d07541
 
 - [x] step0 3096dc1
 - [x] step1 branch restructure/v0.3; no dirty snapshot was needed
@@ -101,7 +102,7 @@
 | UI | frontend/src/ui/ | rebuilt | Existing checked-in UI primitives retained and assembled. |
 | Theme styles | frontend/src/ui/styles/ | rebuilt | Existing styles plus runtime theme rules. |
 | Charts | frontend/src/features/charts/Chart.tsx | rebuilt | Native SVG bar, line, and area charts consume Go wire data; no optional chart runtime dependency. |
-| Drag reorder | frontend/src/features/tables/ | missing | R4 batch remains. |
+| Table drag reorder | frontend/src/features/tables/index.tsx | rebuilt | Draggable rows reorder the loaded result and persist their ordered keys through Feluqa's scoped table reorder API. |
 
 - `Cond` and its constructors move to `schemas` as declarative values; `schemas.Cond.SchemaValue()` is consumed by the panel materializer, avoiding a dependency on `panel.Ctx`. Callers import `schemas` directly; no panel alias remains.
 - Schema source moves are committed atomically with import and serializer edits so the Go gate stays green; separating a Go move from package/import edits would leave an uncompilable intermediate commit.
@@ -132,3 +133,5 @@
 
 - R4 charts batch uses native SVG for Go-emitted bar/line/area chart data and lazy feature registration. The Go parity dump now enumerates all three chart types instead of a wildcard, so renderer coverage checks each concrete kind (57 types, one visible fallback). Typecheck, coverage, Vite build, and Go build/vet/test passed.
 - Chart parity decision: no charting peer dependency is needed for Feluqa's current three chart kinds; the rebuilt SVG renderer keeps charts opt-in as a lazy feature without increasing baseline runtime dependencies.
+
+- R4 drag-reorder batch adds pointer drag-and-drop to reorderable tables and persists the loaded row order with the existing scoped `POST tables/{name}/reorder` contract. Typecheck, renderer coverage, Vite build, and Go build/vet/test passed.
