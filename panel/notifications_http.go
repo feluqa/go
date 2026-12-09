@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	notificationpkg "go.feluqa.numerimondes.com/notifications"
 	"go.laravel.com/web"
 )
 
@@ -103,7 +104,7 @@ func owned(found bool, err error) *web.Response {
 }
 
 // projectNotification never trusts a key's presence or type in stored data.
-func projectNotification(row StoredNotification) map[string]any {
+func projectNotification(row notificationpkg.Stored) map[string]any {
 	data := row.Data
 	optional := func(v any) any {
 		if v == nil {

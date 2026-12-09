@@ -1,0 +1,9 @@
+{
+  "id": "notifications",
+  "name": "Notifications",
+  "description": "Notification payloads and storage contracts.",
+  "icon": "lucide:bell",
+  "status": "beta",
+  "layer": 2,
+  "since": "0.3.0"
+}

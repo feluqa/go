@@ -4,37 +4,22 @@ import (
 	"context"
 	"crypto/rand"
 	"fmt"
+	notificationpkg "go.feluqa.numerimondes.com/notifications"
 	"go.feluqa.numerimondes.com/support"
 	"slices"
 	"sync"
 	"time"
 )
 
-// NotificationLink is a link on a notification; links only, never a server closure.
-type NotificationLink struct {
-	Label  string `json:"label"`
-	URL    string `json:"url"`
-	NewTab bool   `json:"newTab,omitempty"`
-}
-
-// NotificationData is a notification's stored payload; only Title is always present.
-type NotificationData struct {
-	Title   string             `json:"title"`
-	Body    string             `json:"body,omitempty"`
-	Icon    string             `json:"icon,omitempty"`
-	Color   string             `json:"color,omitempty"`
-	Actions []NotificationLink `json:"actions,omitempty"`
-}
-
 // Notification builds a database notification for the header bell:
 //
 //	panel.NewNotification("Booking confirmed").Success().
 //		Link("View", "/panel/bookings/42").SendTo(ctx, store, user)
-type Notification struct{ data NotificationData }
+type Notification struct{ data notificationpkg.Data }
 
 // NewNotification starts a notification with its title.
 func NewNotification(title string) *Notification {
-	return &Notification{data: NotificationData{Title: title}}
+	return &Notification{data: notificationpkg.Data{Title: title}}
 }
 
 // Body is the text under the title.
@@ -63,42 +48,22 @@ func (n *Notification) Info() *Notification { return n.Color("info") }
 
 // Link adds a link button; newTab opens it in a new tab.
 func (n *Notification) Link(label, url string, newTab ...bool) *Notification {
-	n.data.Actions = append(n.data.Actions, NotificationLink{Label: label, URL: url, NewTab: flag(newTab)})
+	n.data.Actions = append(n.data.Actions, notificationpkg.Link{Label: label, URL: url, NewTab: flag(newTab)})
 
 	return n
 }
 
 // Data is the payload the store keeps.
-func (n *Notification) Data() NotificationData { return n.data }
+func (n *Notification) Data() notificationpkg.Data { return n.data }
 
 // SendTo stores one notification per user, now.
-func (n *Notification) SendTo(ctx context.Context, store NotificationStore, users ...any) error {
+func (n *Notification) SendTo(ctx context.Context, store notificationpkg.Store, users ...any) error {
 	return store.Send(ctx, users, n.data)
-}
-
-// StoredNotification is one stored notification, decoded.
-type StoredNotification struct {
-	ID        string
-	Data      map[string]any
-	ReadAt    *time.Time
-	CreatedAt time.Time
-}
-
-// NotificationStore is where the bell's notifications live; every call is scoped to one user.
-type NotificationStore interface {
-	// List is the user's notifications, newest first.
-	List(ctx context.Context, user any, limit int) ([]StoredNotification, error)
-	UnreadCount(ctx context.Context, user any) (int, error)
-	// MarkRead and Delete answer false when the user owns no such notification.
-	MarkRead(ctx context.Context, user any, id string) (bool, error)
-	Delete(ctx context.Context, user any, id string) (bool, error)
-	DeleteAll(ctx context.Context, user any) error
-	Send(ctx context.Context, users []any, data NotificationData) error
 }
 
 // Notifications turns on the header bell.
 type Notifications struct {
-	Store NotificationStore
+	Store notificationpkg.Store
 	// PollInterval is the bell's refresh in seconds; 0 means 30, negative means no polling.
 	PollInterval int
 }
@@ -126,7 +91,7 @@ type MemoryNotifications struct {
 }
 
 type memoryNotification struct {
-	StoredNotification
+	notificationpkg.Stored
 	owner string
 }
 
@@ -150,13 +115,13 @@ func (m *MemoryNotifications) own(user any) []int {
 }
 
 // List implements NotificationStore.
-func (m *MemoryNotifications) List(_ context.Context, user any, limit int) ([]StoredNotification, error) {
+func (m *MemoryNotifications) List(_ context.Context, user any, limit int) ([]notificationpkg.Stored, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	out := []StoredNotification{}
+	out := []notificationpkg.Stored{}
 	own := m.own(user)
 	for i := len(own) - 1; i >= 0 && len(out) < limit; i-- {
-		out = append(out, m.rows[own[i]].StoredNotification)
+		out = append(out, m.rows[own[i]].Stored)
 	}
 
 	return out, nil
@@ -222,20 +187,20 @@ func (m *MemoryNotifications) DeleteAll(_ context.Context, user any) error {
 }
 
 // Send implements NotificationStore.
-func (m *MemoryNotifications) Send(_ context.Context, users []any, data NotificationData) error {
+func (m *MemoryNotifications) Send(_ context.Context, users []any, data notificationpkg.Data) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	for _, user := range users {
 		m.rows = append(m.rows, memoryNotification{
-			StoredNotification: StoredNotification{ID: newUUID(), Data: dataMap(data), CreatedAt: time.Now().UTC()},
-			owner:              m.key(user),
+			Stored: notificationpkg.Stored{ID: newUUID(), Data: dataMap(data), CreatedAt: time.Now().UTC()},
+			owner:  m.key(user),
 		})
 	}
 
 	return nil
 }
 
-func dataMap(data NotificationData) map[string]any {
+func dataMap(data notificationpkg.Data) map[string]any {
 	out := map[string]any{}
 	_ = jsonRoundTrip(data, &out)
 

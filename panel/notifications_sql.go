@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"time"
 
+	notificationpkg "go.feluqa.numerimondes.com/notifications"
 	"go.laravel.com/db"
 )
 
@@ -46,17 +47,17 @@ func (s SQLNotifications) owned(user any) *db.Query {
 }
 
 // List implements NotificationStore.
-func (s SQLNotifications) List(ctx context.Context, user any, limit int) ([]StoredNotification, error) {
+func (s SQLNotifications) List(ctx context.Context, user any, limit int) ([]notificationpkg.Stored, error) {
 	rows, err := s.owned(user).Select("id", "data", "read_at", "created_at").
 		OrderByDesc("created_at").Limit(limit).Get[notificationRow](ctx)
 	if err != nil {
 		return nil, err
 	}
-	out := make([]StoredNotification, len(rows))
+	out := make([]notificationpkg.Stored, len(rows))
 	for i, row := range rows {
 		data := map[string]any{}
 		_ = json.Unmarshal([]byte(row.Data), &data)
-		out[i] = StoredNotification{ID: row.ID, Data: data, ReadAt: row.ReadAt, CreatedAt: row.CreatedAt}
+		out[i] = notificationpkg.Stored{ID: row.ID, Data: data, ReadAt: row.ReadAt, CreatedAt: row.CreatedAt}
 	}
 
 	return out, nil
@@ -93,7 +94,7 @@ func (s SQLNotifications) DeleteAll(ctx context.Context, user any) error {
 }
 
 // Send implements NotificationStore.
-func (s SQLNotifications) Send(ctx context.Context, users []any, data NotificationData) error {
+func (s SQLNotifications) Send(ctx context.Context, users []any, data notificationpkg.Data) error {
 	payload, err := json.Marshal(data)
 	if err != nil {
 		return err
