@@ -9,8 +9,12 @@ The restructure branch has been integrated into `main` at `a5dbf5b`. Continue di
 `RESTRUCTURE_LOG.md`.
 
 - Complete: Steps 0–5, Step 8 foundation, retrofit R0–R2.
-- Complete: Step 6 `support` package family. In progress: remaining Step 6 package extraction and Step 7 architecture
-  enforcement, frontend parity, Steps 9–14, and the self-review loop.
+- Complete: Step 6 `support` package family. Partial: `schemas` owns conditions and rule
+  operations; `data` owns literal SQL substring queries. These are partial package extractions,
+  not completion of the full Step 6 mappings. Latest implementation commits are recorded in
+  `RESTRUCTURE_LOG.md`; work remains on `main`.
+- In progress: remaining Step 6 package extraction. Pending: Step 7 architecture enforcement,
+  frontend parity, sibling-app migration, Steps 9–14, and the self-review loop.
 - Required sequence from here: finish the package split below, complete frontend parity,
   migrate the sibling app, then finish auth, modules, release tooling, documentation, final
   verification, and self-review. Never mark completion with unchecked steps or blockers.
