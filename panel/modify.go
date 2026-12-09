@@ -27,21 +27,21 @@ type pageMod struct {
 // TitleFn, Authorize, Middleware, View for a whole new body) or to add
 // EditView edits:
 //
-//	panel.Modify("blog.posts.edit", func(p *admin.Page) {
-//		p.EditView(func(s *admin.S, ctx *admin.PageCtx, v *admin.View) error {
+//	panel.Modify("blog.posts.edit", func(p *panel.Page) {
+//		p.EditView(func(s *panel.S, ctx *panel.PageCtx, v *panel.View) error {
 //			v.Section("seo").After(s.Section(s.DisplayValue(url)).Title("Telegram"))
 //			return nil
 //		})
 //	})
 //
-// A host calls it before admin.New; a package may call it from ExtendPanel,
-// also for another package's page. admin.New runs every fn after all the
+// A host calls it before panel.New; a package may call it from ExtendPanel,
+// also for another package's page. panel.New runs every fn after all the
 // packages' ExtendPanel, the packages' calls first and then the host's, each
 // group in call order, so the host's edits see the packages' ones. A name no
 // page has stops the application's start.
 func (p *Panel) Modify(name string, fn func(page *Page)) {
 	if p.extended && !p.extending {
-		panic(fmt.Sprintf("admin: Panel.Modify(%q) after admin.New: modify the panel before installing it", name))
+		panic(fmt.Sprintf("panel: Panel.Modify(%q) after panel.New: modify the panel before installing it", name))
 	}
 	p.mods = append(p.mods, pageMod{name: name, fn: fn, host: !p.extending})
 }
@@ -54,7 +54,7 @@ func (p *Panel) Modify(name string, fn func(page *Page)) {
 // node that is only sometimes there with Optional.
 func (page *Page) EditView(edit ViewEdit) {
 	if edit == nil {
-		panic(fmt.Sprintf("admin: page %q: EditView got a nil edit", page.Path))
+		panic(fmt.Sprintf("panel: page %q: EditView got a nil edit", page.Path))
 	}
 	page.edits = append(page.edits, edit)
 }
@@ -71,11 +71,11 @@ func (p *Panel) applyMods() error {
 	}
 	for _, mod := range ordered {
 		if mod.fn == nil {
-			return fmt.Errorf("admin: Modify(%q) got a nil func", mod.name)
+			return fmt.Errorf("panel: Modify(%q) got a nil func", mod.name)
 		}
 		page := p.pageNamed(mod.name)
 		if page == nil {
-			return fmt.Errorf("admin: Modify(%q): no page has that name; pages: %s", mod.name, strings.Join(p.pageNames(), ", "))
+			return fmt.Errorf("panel: Modify(%q): no page has that name; pages: %s", mod.name, strings.Join(p.pageNames(), ", "))
 		}
 		mod.fn(page)
 	}
@@ -114,12 +114,12 @@ func (page *Page) applyEdits(s *S, ctx *PageCtx, tree any, header []any) (any, [
 			return nil, nil, err
 		}
 		if v.err != nil {
-			return nil, nil, fmt.Errorf("admin: page %q: %w", page.routeName(), v.err)
+			return nil, nil, fmt.Errorf("panel: page %q: %w", page.routeName(), v.err)
 		}
 	}
 
 	if err := markAddedFields(ctx.Ctx, fields, v.root); err != nil {
-		return nil, nil, fmt.Errorf("admin: page %q: %w", page.routeName(), err)
+		return nil, nil, fmt.Errorf("panel: page %q: %w", page.routeName(), err)
 	}
 
 	return v.root, v.header, nil

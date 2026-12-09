@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	admin "go.feluqa.numerimondes.com/panel"
+	panelpkg "go.feluqa.numerimondes.com/panel"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 )
@@ -30,7 +30,7 @@ func TestStructRulesRunBesideTheFieldRules(t *testing.T) {
 	in := postInput{Title: "ab", Sections: []section{{Heading: "ok"}, {Heading: "too long"}}}
 	data := map[string]any{"title": "ab", "sections": []any{map[string]any{"heading": "ok"}, map[string]any{"heading": "too long"}}}
 
-	errs, err := admin.StructRules(context.Background(), &in, data)
+	errs, err := panelpkg.StructRules(context.Background(), &in, data)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -39,7 +39,7 @@ func TestStructRulesRunBesideTheFieldRules(t *testing.T) {
 	}
 
 	plain := struct{ Title string }{"x"}
-	if errs, err := admin.StructRules(context.Background(), &plain, nil); errs != nil || err != nil {
+	if errs, err := panelpkg.StructRules(context.Background(), &plain, nil); errs != nil || err != nil {
 		t.Fatalf("a struct without Rules passes, got %v %v", errs, err)
 	}
 }

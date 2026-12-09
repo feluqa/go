@@ -52,13 +52,13 @@ func validateColumns(value Columns, label string) any {
 
 func inRange(value int, label string) {
 	if value < 1 || value > 8 {
-		panic(fmt.Sprintf("admin: invalid %s %d, must be between 1 and 8", label, value))
+		panic(fmt.Sprintf("panel: invalid %s %d, must be between 1 and 8", label, value))
 	}
 }
 
 func oneOf(value string, allowed []string, label string) string {
 	if !slices.Contains(allowed, value) {
-		panic(fmt.Sprintf("admin: invalid %s %q, allowed: %s", label, value, strings.Join(allowed, ", ")))
+		panic(fmt.Sprintf("panel: invalid %s %q, allowed: %s", label, value, strings.Join(allowed, ", ")))
 	}
 
 	return value
@@ -66,7 +66,7 @@ func oneOf(value string, allowed []string, label string) string {
 
 func validateGap(value int, label string) int {
 	if value < 0 || value > 12 {
-		panic(fmt.Sprintf("admin: invalid %s %d, must be between 0 and 12", label, value))
+		panic(fmt.Sprintf("panel: invalid %s %d, must be between 0 and 12", label, value))
 	}
 
 	return value

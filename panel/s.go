@@ -67,7 +67,7 @@ func (s *S) Field(kind, name string) Field {
 		factory = s.ctx.panel.Fields[kind]
 	}
 	if factory == nil {
-		panic(fmt.Sprintf("admin: unknown field kind %q: declare it in Panel.Fields", kind))
+		panic(fmt.Sprintf("panel: unknown field kind %q: declare it in Panel.Fields", kind))
 	}
 
 	return factory(name)

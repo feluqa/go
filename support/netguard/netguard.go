@@ -24,7 +24,7 @@ var deniedPrefixes = []netip.Prefix{
 var nat64 = netip.MustParsePrefix("64:ff9b::/96")
 
 // ErrNonPublic is the dial error for a loopback, private or reserved address.
-var ErrNonPublic = errors.New("admin: refusing a non-public address")
+var ErrNonPublic = errors.New("panel: refusing a non-public address")
 
 // PublicAddr is whether ip is a public unicast address; an IPv4 embedded in the
 // NAT64 prefix is judged as that IPv4.

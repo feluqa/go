@@ -14,7 +14,7 @@ import (
 // Media turns on the media library's API under {prefix}/api/media: the
 // MediaLibraryPage, the media picker field and URL import all use it. Rows live
 // in Laravel's feluqa_media and feluqa_media_folders tables (MediaMigration), so a
-// Go admin and a Laravel app can share one database.
+// Go panel and a Laravel app can share one database.
 type Media struct {
 	// Disk is the storage disk new files go to; "public" by default.
 	Disk string
@@ -133,11 +133,11 @@ func (m *Media) validate() error {
 	for _, p := range m.profiles() {
 		switch {
 		case p.Name == "" || seen[p.Name]:
-			return fmt.Errorf("admin: media profile names must be unique and non-empty, got %q", p.Name)
+			return fmt.Errorf("panel: media profile names must be unique and non-empty, got %q", p.Name)
 		case p.Width < 1 || p.Height < 0:
-			return fmt.Errorf("admin: media profile %q needs a positive width and, if set, height", p.Name)
+			return fmt.Errorf("panel: media profile %q needs a positive width and, if set, height", p.Name)
 		case !slices.Contains(mediaFormats, p.Format):
-			return fmt.Errorf("admin: media profile %q has unknown format %q", p.Name, p.Format)
+			return fmt.Errorf("panel: media profile %q has unknown format %q", p.Name, p.Format)
 		}
 		seen[p.Name] = true
 	}

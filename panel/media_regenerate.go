@@ -24,7 +24,7 @@ type RegenerateResult struct {
 // rows whose original is missing or not decodable are skipped.
 func (p *Panel) RegenerateMedia(ctx context.Context, only []string, force bool) (RegenerateResult, error) {
 	if p.Media == nil {
-		return RegenerateResult{}, errors.New("admin: the panel has no Media")
+		return RegenerateResult{}, errors.New("panel: the panel has no Media")
 	}
 	profiles, err := p.Media.selectProfiles(only)
 	if err != nil {
@@ -73,7 +73,7 @@ func (m *Media) selectProfiles(only []string) ([]MediaProfile, error) {
 		}
 	}
 	if len(unknown) > 0 {
-		return nil, fmt.Errorf("admin: unknown media profile(s): %s; configured: %s", strings.Join(unknown, ", "), strings.Join(names, ", "))
+		return nil, fmt.Errorf("panel: unknown media profile(s): %s; configured: %s", strings.Join(unknown, ", "), strings.Join(names, ", "))
 	}
 
 	return slices.DeleteFunc(all, func(p MediaProfile) bool { return !slices.Contains(only, p.Name) }), nil

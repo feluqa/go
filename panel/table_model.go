@@ -104,10 +104,10 @@ func loadRecords[T any](ctx *Ctx, src *modelSource, keys []any) (map[string]any,
 // assertModel panics unless the table is a TableFor over typ.
 func (t *TableBuilder) assertModel(typ reflect.Type, method string) {
 	if t.model == nil {
-		panic(fmt.Sprintf("admin: table %q: %s takes %s, but the table is not S.TableFor[%[3]s]", t.name, method, typ))
+		panic(fmt.Sprintf("panel: table %q: %s takes %s, but the table is not S.TableFor[%[3]s]", t.name, method, typ))
 	}
 	if t.model.meta.typ != typ {
-		panic(fmt.Sprintf("admin: table %q reads %s, but %s takes %s", t.name, t.model.meta.typ, method, typ))
+		panic(fmt.Sprintf("panel: table %q reads %s, but %s takes %s", t.name, t.model.meta.typ, method, typ))
 	}
 }
 
@@ -124,7 +124,7 @@ func (t *TableBuilder) bindModelColumns(columns []*Column) {
 			continue
 		}
 		if err := t.model.meta.knows(col.name); err != nil {
-			panic(fmt.Sprintf("admin: table %q column %q: %v", t.name, col.name, err))
+			panic(fmt.Sprintf("panel: table %q column %q: %v", t.name, col.name, err))
 		}
 		head, _, _ := strings.Cut(col.name, ".")
 		if t.model.meta.hasColumn(head) {
@@ -144,7 +144,7 @@ func (t *TableBuilder) checkRowType(col *Column) {
 		return
 	}
 	if t.model == nil || t.model.meta.typ != col.rowType {
-		panic(fmt.Sprintf("admin: table %q column %q: a callback takes %s, so the table must be S.TableFor[%[3]s]", t.name, col.name, col.rowType))
+		panic(fmt.Sprintf("panel: table %q column %q: a callback takes %s, so the table must be S.TableFor[%[3]s]", t.name, col.name, col.rowType))
 	}
 }
 
@@ -159,7 +159,7 @@ func (t *TableBuilder) assertModelNames() {
 			return
 		}
 		if err := t.model.meta.knows(name); err != nil {
-			panic(fmt.Sprintf("admin: table %q %s %q: %v", t.name, what, name, err))
+			panic(fmt.Sprintf("panel: table %q %s %q: %v", t.name, what, name, err))
 		}
 	}
 	for _, name := range t.search {
@@ -187,7 +187,7 @@ func assertComputed(table string, col *Column) {
 		return
 	}
 	fail := func(what string) {
-		panic(fmt.Sprintf("admin: table %q column %q: a computed column is not in the query, so it can't be %s", table, col.name, what))
+		panic(fmt.Sprintf("panel: table %q column %q: a computed column is not in the query, so it can't be %s", table, col.name, what))
 	}
 	switch {
 	case col.IsSortable() && col.sortUsing == nil && col.sortBy == "":
@@ -264,7 +264,7 @@ func rowAs[T any](row Row) T {
 	}
 	record, ok := row[recordKey].(T)
 	if !ok {
-		panic(fmt.Sprintf("admin: no %s record on this row; typed callbacks need S.TableFor[%[1]s]", reflect.TypeFor[T]()))
+		panic(fmt.Sprintf("panel: no %s record on this row; typed callbacks need S.TableFor[%[1]s]", reflect.TypeFor[T]()))
 	}
 
 	return record

@@ -20,7 +20,7 @@ func day(value any, method string) string {
 			return v
 		}
 	}
-	panic(fmt.Sprintf("admin: Date.%s expects a Y-m-d string or a time.Time, got %v", method, value))
+	panic(fmt.Sprintf("panel: Date.%s expects a Y-m-d string or a time.Time, got %v", method, value))
 }
 
 // DateField is a calendar day picker; the value is a Y-m-d string.
@@ -71,10 +71,10 @@ func (s *S) Time(name string) *TimeField {
 // MinuteStep is the minute granularity, 1-60; not with Seconds.
 func (f *TimeField) MinuteStep(minutes int) *TimeField {
 	if minutes < 1 || minutes > 60 {
-		panic("admin: Time.MinuteStep must be between 1 and 60 minutes")
+		panic("panel: Time.MinuteStep must be between 1 and 60 minutes")
 	}
 	if f.opts["seconds"] == true {
-		panic("admin: Time.MinuteStep cannot be combined with Time.Seconds")
+		panic("panel: Time.MinuteStep cannot be combined with Time.Seconds")
 	}
 
 	return f.Set("minuteStep", minutes)
@@ -83,7 +83,7 @@ func (f *TimeField) MinuteStep(minutes int) *TimeField {
 // Seconds shows a seconds picker; not with MinuteStep.
 func (f *TimeField) Seconds() *TimeField {
 	if _, ok := f.opts["minuteStep"]; ok {
-		panic("admin: Time.Seconds cannot be combined with Time.MinuteStep")
+		panic("panel: Time.Seconds cannot be combined with Time.MinuteStep")
 	}
 
 	return f.Set("seconds", true)
@@ -92,10 +92,10 @@ func (f *TimeField) Seconds() *TimeField {
 // SecondStep is the second granularity, 1-59; call Seconds first.
 func (f *TimeField) SecondStep(seconds int) *TimeField {
 	if f.opts["seconds"] != true {
-		panic("admin: call Time.Seconds before Time.SecondStep")
+		panic("panel: call Time.Seconds before Time.SecondStep")
 	}
 	if seconds < 1 || seconds > 59 {
-		panic("admin: Time.SecondStep must be between 1 and 59 seconds")
+		panic("panel: Time.SecondStep must be between 1 and 59 seconds")
 	}
 
 	return f.Set("secondStep", seconds)

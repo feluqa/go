@@ -32,7 +32,7 @@ func (d SQLDriver) KeyName() string {
 func asQuery(query any) (*db.Query, error) {
 	q, ok := query.(*db.Query)
 	if !ok || q == nil {
-		return nil, fmt.Errorf("admin: SQLDriver needs a *db.Query from the table's Query, got %T", query)
+		return nil, fmt.Errorf("panel: SQLDriver needs a *db.Query from the table's Query, got %T", query)
 	}
 
 	return q, nil
@@ -109,7 +109,7 @@ func (d SQLDriver) SearchAny(query any, targets []Target, text string) (any, err
 			continue
 		}
 		if target.Table == "" {
-			return nil, fmt.Errorf("admin: related column %q: set Table.Source so the driver knows the table", target.Field)
+			return nil, fmt.Errorf("panel: related column %q: set Table.Source so the driver knows the table", target.Field)
 		}
 		related[i] = true
 	}
@@ -162,7 +162,7 @@ func (d SQLDriver) relatedMatch(_ *db.Query, target Target, then func(sub *db.Qu
 	rel := target.Related
 	local := target.Table
 	if local == "" {
-		return nil, fmt.Errorf("admin: related column %q: set Table.Source so the driver knows the table", target.Field)
+		return nil, fmt.Errorf("panel: related column %q: set Table.Source so the driver knows the table", target.Field)
 	}
 	sub := db.Table(rel.Table)
 	if rel.HasOne {
@@ -296,7 +296,7 @@ func (d SQLDriver) Aggregate(ctx *Ctx, query any, fn string, target Target) (any
 	case "max":
 		value, err = q.Max[any](ctx, target.Field)
 	default:
-		return nil, fmt.Errorf("admin: unknown aggregate %q", fn)
+		return nil, fmt.Errorf("panel: unknown aggregate %q", fn)
 	}
 
 	return scalarValue(value), err

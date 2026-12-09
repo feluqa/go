@@ -27,8 +27,8 @@ type NotificationData struct {
 
 // Notification builds a database notification for the header bell:
 //
-//	admin.NewNotification("Booking confirmed").Success().
-//		Link("View", "/admin/bookings/42").SendTo(ctx, store, user)
+//	panel.NewNotification("Booking confirmed").Success().
+//		Link("View", "/panel/bookings/42").SendTo(ctx, store, user)
 type Notification struct{ data NotificationData }
 
 // NewNotification starts a notification with its title.
@@ -114,7 +114,7 @@ func (n *Notifications) pollProp() any {
 }
 
 // MemoryNotifications is an in-process store for tests and demos; KeyOf names a
-// user (default: its "id" through AdminProps or JSON).
+// user (default: its "id" through panelProps or JSON).
 type MemoryNotifications struct {
 	KeyOf func(user any) string
 	mu    sync.Mutex

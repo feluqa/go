@@ -7,12 +7,12 @@ import (
 	"strconv"
 	"testing"
 
-	admin "go.feluqa.numerimondes.com/panel"
+	panelpkg "go.feluqa.numerimondes.com/panel"
 )
 
 func itoa(i int) string { return strconv.Itoa(i) }
 
-func text(v any) string { return admin.ToString(v) }
+func text(v any) string { return panelpkg.ToString(v) }
 
 func show(v any) string {
 	raw, err := json.Marshal(v)
@@ -50,7 +50,7 @@ func key(t testing.TB, record any) any {
 	case string, int, int64, int32, uint, uint64, float64:
 		return v
 	}
-	t.Fatalf("admintest: a record is a row with _key or id, or a key; got %s", show(record))
+	t.Fatalf("testkit: a record is a row with _key or id, or a key; got %s", show(record))
 
 	return nil
 }

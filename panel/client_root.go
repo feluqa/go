@@ -108,7 +108,7 @@ func registerClients(panels []*Panel, assets func(string, fs.FS), registerViews 
 	serve := func(c *Client) error {
 		if other, taken := byNamespace[c.Namespace]; taken {
 			if other != c {
-				return errors.New("admin: two clients share the namespace " + c.Namespace + "; give each its own Namespace")
+				return errors.New("panel: two clients share the namespace " + c.Namespace + "; give each its own Namespace")
 			}
 
 			return nil
@@ -143,17 +143,17 @@ func (p *Panel) checkClient(serve func(*Client) error) error {
 	}
 	if c.host {
 		if len(p.ClientPlugins) > 0 {
-			return errors.New("admin: ClientPlugins need the panel's own client, and Client is HostClient(): import the plugins in the host's entry instead")
+			return errors.New("panel: ClientPlugins need the panel's own client, and Client is HostClient(): import the plugins in the host's entry instead")
 		}
 
 		return nil
 	}
 	if len(p.ClientPlugins) > 0 && len(c.importMap) == 0 {
-		return fmt.Errorf("admin: Client %q shares no modules (no importmap.json), so it cannot load ClientPlugins", c.Namespace)
+		return fmt.Errorf("panel: Client %q shares no modules (no importmap.json), so it cannot load ClientPlugins", c.Namespace)
 	}
 	for i, plugin := range p.ClientPlugins {
 		if plugin == nil || plugin.host {
-			return fmt.Errorf("admin: ClientPlugins[%d] is not a build", i)
+			return fmt.Errorf("panel: ClientPlugins[%d] is not a build", i)
 		}
 		if err := plugin.check(); err != nil {
 			return err

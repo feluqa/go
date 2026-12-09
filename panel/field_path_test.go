@@ -7,25 +7,25 @@ import (
 	"strings"
 	"testing"
 
-	admin "go.feluqa.numerimondes.com/panel"
+	panelpkg "go.feluqa.numerimondes.com/panel"
 )
 
 // Two repeaters with a same-named field each answer for their own field:
 // the client names a row field by its path, row index left out.
 func TestAFieldEndpointFindsARepeaterRowFieldByItsPath(t *testing.T) {
-	options := func(labels ...string) admin.OptionsSearch {
-		return func(*admin.Ctx, admin.Lookup) ([]admin.Choice, error) {
-			out := []admin.Choice{}
+	options := func(labels ...string) panelpkg.OptionsSearch {
+		return func(*panelpkg.Ctx, panelpkg.Lookup) ([]panelpkg.Choice, error) {
+			out := []panelpkg.Choice{}
 			for i, l := range labels {
-				out = append(out, admin.Opt(i+1, l))
+				out = append(out, panelpkg.Opt(i+1, l))
 			}
 
 			return out, nil
 		}
 	}
-	panel := &admin.Panel{Prefix: "/admin", AllowGuests: true, Pages: []*admin.Page{{
+	panel := &panelpkg.Panel{Prefix: "/panel", AllowGuests: true, Pages: []*panelpkg.Page{{
 		Path: "post", Title: "Post",
-		View: func(s *admin.S, _ *admin.PageCtx) (admin.Node, error) {
+		View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
 			return s.Form("post",
 				s.Select("products").Search(options("top")),
 				s.Section(
@@ -47,7 +47,7 @@ func TestAFieldEndpointFindsARepeaterRowFieldByItsPath(t *testing.T) {
 		"extras.missing":              "",
 		"products.not.a.real.path.at": "",
 	} {
-		req := httptest.NewRequest(http.MethodPost, "/admin/post/select-options/"+field, strings.NewReader(`{"search":""}`))
+		req := httptest.NewRequest(http.MethodPost, "/panel/post/select-options/"+field, strings.NewReader(`{"search":""}`))
 		req.Header.Set("Content-Type", "application/json")
 		req.Header.Set("Accept", "application/json")
 		res := client.WithoutRedirects().Do(req)

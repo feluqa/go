@@ -242,7 +242,7 @@ func (s *S) DisplayRichtext(state map[string]any) *RawNode {
 }
 
 // DisplayKeyValue is a read-only list of key/value pairs, shown in the order given:
-// s.DisplayKeyValue(admin.KV("SKU", sku), admin.KV("Weight", weight)).
+// s.DisplayKeyValue(panel.KV("SKU", sku), panel.KV("Weight", weight)).
 func (s *S) DisplayKeyValue(entries ...Entry) *RawNode {
 	return newNode("displayKeyValue", map[string]any{"entries": Entries(entries)}, "", nil)
 }
@@ -307,7 +307,7 @@ func (s *S) DisplayValue(value any) *DisplayValueBlock {
 
 func (d *DisplayValueBlock) baked(kind string, meta map[string]any) *DisplayValueBlock {
 	if d.field != "" {
-		panic(fmt.Sprintf("admin: %q cannot combine with Field(); its formatting bakes at author time", kind))
+		panic(fmt.Sprintf("panel: %q cannot combine with Field(); its formatting bakes at author time", kind))
 	}
 	d.kind = kind
 	for key, value := range meta {
@@ -346,7 +346,7 @@ func (d *DisplayValueBlock) Money(currency string) *DisplayValueBlock {
 func (d *DisplayValueBlock) Field(name string) *DisplayValueBlock {
 	switch d.kind {
 	case "date", "datetime", "number", "money":
-		panic(fmt.Sprintf("admin: Field() cannot combine with a baked kind (%q)", d.kind))
+		panic(fmt.Sprintf("panel: Field() cannot combine with a baked kind (%q)", d.kind))
 	}
 	d.field = name
 

@@ -1,11 +1,11 @@
-// Package admintest drives a feluqa panel in tests the way the React client
+// Package testkit drives a feluqa panel in tests the way the React client
 // does: it visits a page, reads the structure it shipped, and calls the
 // page's real endpoints, so the page gate, authorize() and validation all run.
 //
-//	client := tests.New(t).ActingAs(&admin)
-//	panel := admintest.New(t, client.Client, "/admin")
-//	page := panel.Page("posts/{post}/edit", admintest.Params{"post": 1}).AssertOK()
-//	page.Form("post").Fill(admintest.Bag{"slug": "taken"}).Submit().AssertHasErrors("slug")
+//	client := tests.New(t).ActingAs(&panel)
+//	panel := testkit.New(t, client.Client, "/panel")
+//	page := panel.Page("posts/{post}/edit", testkit.Params{"post": 1}).AssertOK()
+//	page.Form("post").Fill(testkit.Bag{"slug": "taken"}).Submit().AssertHasErrors("slug")
 //
 // There is no implicit login: the webtest client acts as whoever it acts as.
 package testkit
@@ -62,7 +62,7 @@ func (p *Panel) Page(path string, params ...Params) *Page {
 		return url.PathEscape(fmt.Sprint(key(p.t, value)))
 	})
 	if missing != "" {
-		p.t.Fatalf("admintest: page [%s] needs the [%s] param", path, missing)
+		p.t.Fatalf("testkit: page [%s] needs the [%s] param", path, missing)
 	}
 	full := p.prefix + "/" + strings.Trim(filled, "/")
 

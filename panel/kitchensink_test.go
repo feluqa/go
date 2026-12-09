@@ -10,22 +10,22 @@ import (
 
 	"github.com/santhosh-tekuri/jsonschema/v6"
 
-	admin "go.feluqa.numerimondes.com/panel"
+	panelpkg "go.feluqa.numerimondes.com/panel"
 )
 
 const contracts = "../contracts"
 
 // kitchenSink is a line-for-line port of packages/php/tests/Fixtures/KitchenSinkPage.php.
-func kitchenSink(s *admin.S) any {
+func kitchenSink(s *panelpkg.S) any {
 
 	return s.Stack(
 		s.DisplayText("Kitchen sink").Variant("heading"),
 		s.DisplayText("Every node kind the PHP DSL can emit.").Variant("muted"),
 		s.DisplayDivider(),
 		s.Section(
-			s.DisplayValue("active").Badge(admin.Badges{"active": {Label: "Active", Color: "success"}}),
-			s.DisplayValue(true).Boolean(admin.BooleanStyle{TrueColor: "success"}),
-			s.DisplayValue("shipped").Icon(admin.IconMap{"shipped": {Icon: "truck", Color: "success"}}),
+			s.DisplayValue("active").Badge(panelpkg.Badges{"active": {Label: "Active", Color: "success"}}),
+			s.DisplayValue(true).Boolean(panelpkg.BooleanStyle{TrueColor: "success"}),
+			s.DisplayValue("shipped").Icon(panelpkg.IconMap{"shipped": {Icon: "truck", Color: "success"}}),
 			s.DisplayValue(12345).Money("USD"),
 			s.DisplayValue("2024-03-15 10:30:00").Date("Y-m-d"),
 			s.DisplayValue(1234.5).Number(2),
@@ -35,20 +35,20 @@ func kitchenSink(s *admin.S) any {
 			s.DisplayImage("/img/thumb.png").Square(),
 			s.DisplayImage("/files/report.pdf").AsLink(),
 			s.DisplayRichtext(lexicalHello()),
-			s.DisplayKeyValue(admin.KV("SKU", "A-1"), admin.KV("Weight", "2kg")),
+			s.DisplayKeyValue(panelpkg.KV("SKU", "A-1"), panelpkg.KV("Weight", "2kg")),
 		).Title("Display primitives").Description("Read-only render blocks for detail/show pages.").
-			Icon("monitor").Collapsible().Columns(admin.Cols(2)),
-		s.Grid(admin.Breakpoints{SM: 1, MD: 2, LG: 4},
+			Icon("monitor").Collapsible().Columns(panelpkg.Cols(2)),
+		s.Grid(panelpkg.Breakpoints{SM: 1, MD: 2, LG: 4},
 			s.Stat("Revenue").Value(42).Delta("+8%", "up").Icon("dollar-sign").Tooltip("Monthly revenue").
-				URL("/admin/orders").HiddenIf(admin.If("period", "=", "all")),
-			s.Stat("Signups").Value(func(*admin.Ctx, map[string]any) (any, error) { return 7, nil }).Params(
+				URL("/panel/orders").HiddenIf(panelpkg.If("period", "=", "all")),
+			s.Stat("Signups").Value(func(*panelpkg.Ctx, map[string]any) (any, error) { return 7, nil }).Params(
 				s.Select("range").Set("options", []map[string]any{
 					{"value": "7d", "label": "7 days"}, {"value": "30d", "label": "30 days"},
 				}).Default("7d"),
 			),
 			s.Chart("byMonth", "line").Data([]map[string]any{{"month": "Jan", "count": 3}}).
 				Series(map[string]any{"dataKey": "count", "label": "Posts"}).XKey("month"),
-			s.Chart("byStatus", "donut").NameKey("status").Query(noRows).HiddenIf(admin.If("view", "!=", "status")),
+			s.Chart("byStatus", "donut").NameKey("status").Query(noRows).HiddenIf(panelpkg.If("view", "!=", "status")),
 			s.Chart("byInterval", "bar").XKey("period").Query(noRows).Params(
 				s.Select("interval").Set("options", []map[string]any{
 					{"value": "day", "label": "Day"}, {"value": "week", "label": "Week"}, {"value": "month", "label": "Month"},
@@ -57,14 +57,14 @@ func kitchenSink(s *admin.S) any {
 			),
 		),
 		s.Section(
-			s.List("recent").Items(func(*admin.Ctx) ([]*admin.ListItem, error) {
-				return []*admin.ListItem{
-					s.ListItem("Home").Meta("2h").URL("/admin/pages/1").OpenURLInNewTab(),
-					s.ListItem("About").Color("success").URL("/admin/pages/2"),
+			s.List("recent").Items(func(*panelpkg.Ctx) ([]*panelpkg.ListItem, error) {
+				return []*panelpkg.ListItem{
+					s.ListItem("Home").Meta("2h").URL("/panel/pages/1").OpenURLInNewTab(),
+					s.ListItem("About").Color("success").URL("/panel/pages/2"),
 				}, nil
 			}),
 		).Title("Recently updated").URL("https://example.com/changelog").OpenURLInNewTab().
-			Actions(s.Action("openRecent").Label("Open pages").URL("/admin/pages").Link()),
+			Actions(s.Action("openRecent").Label("Open pages").URL("/panel/pages").Link()),
 		s.Section(postForm(s)).Title("Form").Icon("file-text", "right").
 			Aside(s.DisplayText("Fill every field to see full validation coverage.").Variant("muted")),
 		s.Tabs(
@@ -72,16 +72,16 @@ func kitchenSink(s *admin.S) any {
 			s.Tab("More").Name("more").Body(s.DisplayText("Second tab").Variant("muted")),
 			s.Tab("Grid").Name("grid").Children(
 				s.DisplayText("Left").Variant("body"), s.DisplayText("Right").Variant("body"),
-			).Columns(admin.Cols(2)),
+			).Columns(panelpkg.Cols(2)),
 		).Name("content"),
 		postsTable(s),
 		s.ActionsRow(modalActions(s)...),
 		s.Collapsible("Advanced options", s.Text("meta_title").Label("Meta title")),
 		s.Aside(s.Text("sidebar_note").Label("Note")),
 		s.ActionGroup("Publish actions",
-			s.Action("publish").Label("Publish").URL("/admin/posts/publish"),
-			s.Action("preview").Label("Preview").URL("/admin/posts/preview").OpenURLInNewTab(),
-			s.Action("archive").Label("Archive").Handle(noEffects, admin.NeedRow),
+			s.Action("publish").Label("Publish").URL("/panel/posts/publish"),
+			s.Action("preview").Label("Preview").URL("/panel/posts/preview").OpenURLInNewTab(),
+			s.Action("archive").Label("Archive").Handle(noEffects, panelpkg.NeedRow),
 		),
 		s.Flex(s.Text("flex_a"), s.Text("flex_b")).Direction("row").Justify("between").Align("center").Gap(4).Wrap(),
 		s.Row(s.Logo(), s.NavMenu(), s.Spacer(), s.LocaleSwitcher(), s.Notifications(), s.UserMenu()).
@@ -90,11 +90,11 @@ func kitchenSink(s *admin.S) any {
 	)
 }
 
-func noRows(*admin.Ctx, map[string]any) ([]map[string]any, error) { return nil, nil }
+func noRows(*panelpkg.Ctx, map[string]any) ([]map[string]any, error) { return nil, nil }
 
-func noEffects(*admin.ActionCtx) (admin.Outcome, error) { return admin.NewEffects(), nil }
+func noEffects(*panelpkg.ActionCtx) (panelpkg.Outcome, error) { return panelpkg.NewEffects(), nil }
 
-func noSave(*admin.ActionCtx, admin.Row, any) (*admin.Effects, error) { return nil, nil }
+func noSave(*panelpkg.ActionCtx, panelpkg.Row, any) (*panelpkg.Effects, error) { return nil, nil }
 
 func lexicalHello() map[string]any {
 	text := map[string]any{"detail": 0, "format": 0, "mode": "normal", "style": "", "text": "Hello", "type": "text", "version": 1}
@@ -103,54 +103,54 @@ func lexicalHello() map[string]any {
 	return map[string]any{"root": map[string]any{"children": []any{paragraph}, "direction": "ltr", "format": "", "indent": 0, "type": "root", "version": 1}}
 }
 
-func postForm(s *admin.S) *admin.FormBuilder {
+func postForm(s *panelpkg.S) *panelpkg.FormBuilder {
 	return s.Form("post",
 		s.Text("title").Label("Title").Prefix("Post").Suffix("title").Required().Rules("max:200").
-			ColumnSpan(admin.Breakpoints{SM: 1, MD: 2}),
+			ColumnSpan(panelpkg.Breakpoints{SM: 1, MD: 2}),
 		s.Otp("auth_code").Label("Code").Length(6).Rules("digits:6"),
 		s.Textarea("body").Label("Body").HelperText("Supports Markdown.").Tooltip("Write the post body here."),
-		s.Number("rating").Suffix("stars").Step(0.01).Rules("integer|min:0|max:5").ColumnStart(admin.Cols(2)),
+		s.Number("rating").Suffix("stars").Step(0.01).Rules("integer|min:0|max:5").ColumnStart(panelpkg.Cols(2)),
 		s.Boolean("published"),
 		s.Radio("priority").Label("Priority").Inline().Options(
-			admin.Choice{Value: "low", Label: "Low", Description: "No rush"},
-			admin.Choice{Value: "high", Label: "High", Description: "Time sensitive", Disabled: true},
+			panelpkg.Choice{Value: "low", Label: "Low", Description: "No rush"},
+			panelpkg.Choice{Value: "high", Label: "High", Description: "Time sensitive", Disabled: true},
 		),
 		s.Radio("archived").Label("Archived").Boolean(),
-		s.Date("publishedAt").HiddenIf(admin.If("published", "=", false)),
+		s.Date("publishedAt").HiddenIf(panelpkg.If("published", "=", false)),
 		s.Daterange("promo_window").Label("Promo window").DependsOn("title").
-			DisabledRanges(func(_ *admin.Ctx, deps map[string]string) ([]admin.DayRange, error) {
+			DisabledRanges(func(_ *panelpkg.Ctx, deps map[string]string) ([]panelpkg.DayRange, error) {
 				from := "2026-11-01"
 				if deps["title"] == "Hello" {
 					from = "2026-12-01"
 				}
 
-				return []admin.DayRange{{To: "2026-01-31"}, {From: "2026-06-10", To: "2026-06-20"}, {From: from}}, nil
+				return []panelpkg.DayRange{{To: "2026-01-31"}, {From: "2026-06-10", To: "2026-06-20"}, {From: from}}, nil
 			}),
 		s.Time("opensAt").Label("Opening time").MinuteStep(15),
 		s.Time("closesAt").Label("Closing time").Seconds().SecondStep(5),
-		s.Text("video_url").InputMode("url").HiddenIf(admin.If("type", "!=", "video")),
-		s.Text("company_name").Label("Company name").RequiredIf(admin.If("type", "=", "company")),
-		s.Text("caption").DisabledIf(admin.CondAll(admin.CondEq("status", "archived"), admin.CondEmpty("published_at"))),
-		s.Select("role").Prefix("Role").Set("options", []map[string]any{{"value": "admin", "label": "Admin"}}).Rules("in:admin,editor"),
-		s.Select("permissions").Options(admin.Opt("read", "Read"), admin.Opt("write", "Write"), admin.Opt("delete", "Delete")).
+		s.Text("video_url").InputMode("url").HiddenIf(panelpkg.If("type", "!=", "video")),
+		s.Text("company_name").Label("Company name").RequiredIf(panelpkg.If("type", "=", "company")),
+		s.Text("caption").DisabledIf(panelpkg.CondAll(panelpkg.CondEq("status", "archived"), panelpkg.CondEmpty("published_at"))),
+		s.Select("role").Prefix("Role").Set("options", []map[string]any{{"value": "panel", "label": "Host"}}).Rules("in:panel,editor"),
+		s.Select("permissions").Options(panelpkg.Opt("read", "Read"), panelpkg.Opt("write", "Write"), panelpkg.Opt("delete", "Delete")).
 			Multiple().Rules("in:read,write,delete").
-			Creatable([]admin.Field{s.Text("name").Label("Permission name").Required()},
-				func(_ *admin.Ctx, v map[string]any) (admin.Choice, error) {
-					return admin.Opt(v["name"], admin.ToString(v["name"])), nil
+			Creatable([]panelpkg.Field{s.Text("name").Label("Permission name").Required()},
+				func(_ *panelpkg.Ctx, v map[string]any) (panelpkg.Choice, error) {
+					return panelpkg.Opt(v["name"], panelpkg.ToString(v["name"])), nil
 				}),
 		s.Select("car_id").Searchable().Options(
-			admin.Choice{Value: 12, Label: "Toyota Camry", Display: &admin.ChoiceDisplay{
+			panelpkg.Choice{Value: 12, Label: "Toyota Camry", Display: &panelpkg.ChoiceDisplay{
 				Image: "https://cdn.example.com/cars/12.jpg", Subtitle: "Sedan · AA1234BB · black",
 			}},
-			admin.Opt(13, "No car"),
+			panelpkg.Opt(13, "No car"),
 		),
 		s.Select("plan").Options(
-			admin.Choice{Value: "pro", Label: "Pro — $49/mo", Display: &admin.ChoiceDisplay{HTML: "<b>Pro</b> <s>$99</s> $49/mo"}},
+			panelpkg.Choice{Value: "pro", Label: "Pro — $49/mo", Display: &panelpkg.ChoiceDisplay{HTML: "<b>Pro</b> <s>$99</s> $49/mo"}},
 		),
 		s.Text("intro").Translatable(),
 		s.Slug("slug").Set("fromField", "title").Rules("regex:/^[a-z0-9-]+$/"),
 		s.Richtext("content").Set("placeholder", "Start typing…").Embeds(
-			admin.NewEmbed("callout").Label("Callout").Icon("info").Summary("title").
+			panelpkg.NewEmbed("callout").Label("Callout").Icon("info").Summary("title").
 				Fields(s.Text("title").Required(), s.Textarea("text")),
 		),
 		s.Upload("attachment").Label("Attachment").Disk("public").Directory("docs").Visibility("public").
@@ -159,9 +159,9 @@ func postForm(s *admin.S) *admin.FormBuilder {
 		s.Upload("gallery").Label("Gallery").Disk("public").Directory("gallery").Accept("image/*").
 			MaxSize(5*1024*1024).Multiple().MaxFiles(5).Reorderable(),
 		s.Relation("category_id").LabelKey("name").Searchable().
-			Query(func(*admin.Ctx, map[string]string) (any, error) { return nil, nil }).
-			Creatable([]admin.Field{s.Text("name").Label("Name").Required()},
-				func(_ *admin.Ctx, v map[string]any, _ map[string]string) (map[string]any, error) {
+			Query(func(*panelpkg.Ctx, map[string]string) (any, error) { return nil, nil }).
+			Creatable([]panelpkg.Field{s.Text("name").Label("Name").Required()},
+				func(_ *panelpkg.Ctx, v map[string]any, _ map[string]string) (map[string]any, error) {
 					return map[string]any{"id": 1, "name": v["name"]}, nil
 				}),
 		s.Repeater("sections").Rules("array|max:10").MinItems(1).DefaultItems(2).
@@ -170,57 +170,57 @@ func postForm(s *admin.S) *admin.FormBuilder {
 			s.Text("label").Required(),
 			s.Repeater("children").Collapsible().Summary("label").Set("fields", []any{s.Text("label").Required()}),
 		}),
-		s.CheckboxList("tags").Options(admin.Opt("news", "News"), admin.Opt("guide", "Guide")).Rules("array"),
-		s.ToggleButtons("visibility").Options(admin.Opt("public", "Public"), admin.Opt("private", "Private")).
+		s.CheckboxList("tags").Options(panelpkg.Opt("news", "News"), panelpkg.Opt("guide", "Guide")).Rules("array"),
+		s.ToggleButtons("visibility").Options(panelpkg.Opt("public", "Public"), panelpkg.Opt("private", "Private")).
 			Rules("in:public,private"),
-		s.ToggleButtons("channels").Options(admin.Opt("email", "Email"), admin.Opt("sms", "SMS")).
+		s.ToggleButtons("channels").Options(panelpkg.Opt("email", "Email"), panelpkg.Opt("sms", "SMS")).
 			Multiple().Rules("array"),
 		s.Slider("score").Min(0).Max(10).Step(1).Rules("min:0|max:10"),
 		s.LiveRegion("titlePreview").DependsOn("title").
-			Render(func(_ *admin.Ctx, deps map[string]string, r *admin.S) ([]admin.Node, error) {
+			Render(func(_ *panelpkg.Ctx, deps map[string]string, r *panelpkg.S) ([]panelpkg.Node, error) {
 				title := deps["title"]
 				if title == "" {
 					title = "No title yet"
 				}
 
-				return []admin.Node{r.DisplayText(title).Variant("muted")}, nil
+				return []panelpkg.Node{r.DisplayText(title).Variant("muted")}, nil
 			}),
 		s.ActionsRow(
 			s.Action("save").Label("Save").Color("primary").Keybinding("mod+s").Submit(),
-			s.Action("cancel").Label("Cancel").URL("/admin/posts"),
+			s.Action("cancel").Label("Cancel").URL("/panel/posts"),
 		),
-	).Record(map[string]any{"title": "Hello"}).OnSubmit(func(ctx *admin.ActionCtx, _ map[string]any) (admin.Outcome, error) { return noEffects(ctx) })
+	).Record(map[string]any{"title": "Hello"}).OnSubmit(func(ctx *panelpkg.ActionCtx, _ map[string]any) (panelpkg.Outcome, error) { return noEffects(ctx) })
 }
 
-func postsTable(s *admin.S) *admin.TableBuilder {
-	statusOptions := []admin.Choice{admin.Opt("draft", "Draft"), admin.Opt("published", "Published")}
+func postsTable(s *panelpkg.S) *panelpkg.TableBuilder {
+	statusOptions := []panelpkg.Choice{panelpkg.Opt("draft", "Draft"), panelpkg.Opt("published", "Published")}
 
 	return s.Table("posts").Columns(
-		admin.Col("title").Label("Title").Kind("text").Sticky().IndividuallySearchable().NoWrap().Description("Headline"),
-		admin.Col("views").Label("Views").Kind("text"),
-		admin.Col("published_at").Time("H:i").Label("Published time"),
-		admin.Col("cover").Image().Circular().Alt("Avatar"),
-		admin.Col("brand_color").Color().Rounded().Label("Color"),
-		admin.Col("excerpt").Label("Excerpt").LineClamp(2).Export(admin.ColumnExport{Label: "Summary", Disabled: true}),
-		admin.Col("amount").Money("USD").Summarize(
-			admin.SummarySum("Total"), admin.SummaryCount(),
-			admin.SummaryCustom(func(*admin.Ctx, any) (any, error) { return "n/a", nil }, "Note"),
+		panelpkg.Col("title").Label("Title").Kind("text").Sticky().IndividuallySearchable().NoWrap().Description("Headline"),
+		panelpkg.Col("views").Label("Views").Kind("text"),
+		panelpkg.Col("published_at").Time("H:i").Label("Published time"),
+		panelpkg.Col("cover").Image().Circular().Alt("Avatar"),
+		panelpkg.Col("brand_color").Color().Rounded().Label("Color"),
+		panelpkg.Col("excerpt").Label("Excerpt").LineClamp(2).Export(panelpkg.ColumnExport{Label: "Summary", Disabled: true}),
+		panelpkg.Col("amount").Money("USD").Summarize(
+			panelpkg.SummarySum("Total"), panelpkg.SummaryCount(),
+			panelpkg.SummaryCustom(func(*panelpkg.Ctx, any) (any, error) { return "n/a", nil }, "Note"),
 		),
-		admin.Col("status").Badge(admin.Badges{"in_progress": {Label: "In progress", Color: "warning"}}),
-		admin.Col("published").Label("Published").Toggle().
-			OnSave(func(*admin.ActionCtx, admin.Row, any) (*admin.Effects, error) {
-				return admin.NewEffects().RefreshTable("posts"), nil
+		panelpkg.Col("status").Badge(panelpkg.Badges{"in_progress": {Label: "In progress", Color: "warning"}}),
+		panelpkg.Col("published").Label("Published").Toggle().
+			OnSave(func(*panelpkg.ActionCtx, panelpkg.Row, any) (*panelpkg.Effects, error) {
+				return panelpkg.NewEffects().RefreshTable("posts"), nil
 			}),
-		admin.Col("title_edit").Label("Title (editable)").TextInput().Rules("required|max:200").OnSave(noSave),
-		admin.Col("status_edit").Label("Status (editable)").SelectColumn().Options(statusOptions...).
+		panelpkg.Col("title_edit").Label("Title (editable)").TextInput().Rules("required|max:200").OnSave(noSave),
+		panelpkg.Col("status_edit").Label("Status (editable)").SelectColumn().Options(statusOptions...).
 			Rules("required|in:draft,published").OnSave(noSave),
-		admin.Col("price").Label("Price (editable)").NumberInput().Step("0.01").Suffix("USD").
+		panelpkg.Col("price").Label("Price (editable)").NumberInput().Step("0.01").Suffix("USD").
 			Rules("required|numeric|min:0").OnSave(noSave),
-		admin.Col("rank").Number().Prefix("#").Label("Rank"),
-		admin.Col("view").Label("View").Link(func(row admin.Row) string {
-			return "/admin/posts/" + admin.ToString(row["id"])
+		panelpkg.Col("rank").Number().Prefix("#").Label("Rank"),
+		panelpkg.Col("view").Label("View").Link(func(row panelpkg.Row) string {
+			return "/panel/posts/" + panelpkg.ToString(row["id"])
 		}, true, "external-link"),
-		admin.Col("car").Label("Авто").Group(admin.Col("car_name").Emphasized(), admin.Col("car_plate").Muted()),
+		panelpkg.Col("car").Label("Авто").Group(panelpkg.Col("car_name").Emphasized(), panelpkg.Col("car_plate").Muted()),
 	).
 		Searchable("title").
 		Filters(s.InFilter("status").Options(statusOptions...)).
@@ -232,61 +232,61 @@ func postsTable(s *admin.S) *admin.TableBuilder {
 		ColumnToggle(false).
 		EmptyState("No posts yet", "Create your first post to get started.", "file-text").
 		HeaderActions(
-			s.Action("createPost").Label("New post").Icon("pencil").URL("/admin/posts/create"),
-			s.ExportAction(admin.ExportOpts{Filename: "posts"}),
+			s.Action("createPost").Label("New post").Icon("pencil").URL("/panel/posts/create"),
+			s.ExportAction(panelpkg.ExportOpts{Filename: "posts"}),
 		).
-		RecordURL(func(admin.Row) string { return "/admin/posts/1" }).
+		RecordURL(func(panelpkg.Row) string { return "/panel/posts/1" }).
 		OpenRecordURLInNewTab().
 		DefaultSort("views", "desc").
 		Reorderable("sort_order").
-		Groups("views", admin.GroupOpts{Collapsed: true}).
+		Groups("views", panelpkg.GroupOpts{Collapsed: true}).
 		Tabs(
-			admin.NewTab("all"),
-			admin.NewTab("published").Label("Published").Icon("check").Tooltip("Published posts").
-				Description("Live posts visible to readers").Query(func(_ *admin.Ctx, q any) (any, error) { return q, nil }).Count(),
+			panelpkg.NewTab("all"),
+			panelpkg.NewTab("published").Label("Published").Icon("check").Tooltip("Published posts").
+				Description("Live posts visible to readers").Query(func(_ *panelpkg.Ctx, q any) (any, error) { return q, nil }).Count(),
 		).
 		RowActions(
 			s.Action("edit").Label("Edit").Icon("pencil").Tooltip("Edit this record").
-				HiddenIf(admin.If("published", "=", true)).Authorize("kitchen-sink-edit").Handle(noEffects, admin.NeedRow),
+				HiddenIf(panelpkg.If("published", "=", true)).Authorize("kitchen-sink-edit").Handle(noEffects, panelpkg.NeedRow),
 			s.Action("delete").Label("Delete").Color("danger").Icon("trash").
-				DisabledIf(admin.If("locked", "truthy")).Confirm("Delete?", "No undo.").Handle(noEffects, admin.NeedRow),
+				DisabledIf(panelpkg.If("locked", "truthy")).Confirm("Delete?", "No undo.").Handle(noEffects, panelpkg.NeedRow),
 		).
 		BulkActions(
-			s.Action("bulk-delete").Label("Delete selected").HiddenIf(admin.If("role", "=", "manager")).
-				Handle(noEffects, admin.NeedSelection),
+			s.Action("bulk-delete").Label("Delete selected").HiddenIf(panelpkg.If("role", "=", "manager")).
+				Handle(noEffects, panelpkg.NeedSelection),
 		).
 		SimplePagination().
-		Query(func(*admin.Ctx) (any, error) { return nil, nil })
+		Query(func(*panelpkg.Ctx) (any, error) { return nil, nil })
 }
 
-func modalActions(s *admin.S) []*admin.ActionBuilder {
-	return []*admin.ActionBuilder{
+func modalActions(s *panelpkg.S) []*panelpkg.ActionBuilder {
+	return []*panelpkg.ActionBuilder{
 		s.Action("info").Label("About").Modal("About", s.DisplayText("Modal body").Variant("muted")).Size("sm").Outlined(),
 		s.Action("details").Label("Details").Modal("Details", nil, "More info").ModalWidth("4xl").SlideOver(),
 		s.Action("copy").Label("Copy").Custom("clipboard", map[string]any{"text": "hi"}).Link(),
-		s.EditAction(admin.EditOpts{
+		s.EditAction(panelpkg.EditOpts{
 			Form: s.Form("editPost",
 				s.Text("title").Label("Title").Required().Rules("max:200"),
 				s.Boolean("published").Label("Published"),
 			),
-			Load: func(*admin.ActionCtx) (map[string]any, error) {
+			Load: func(*panelpkg.ActionCtx) (map[string]any, error) {
 				return map[string]any{"title": "Hello", "published": true}, nil
 			},
-			Save:  func(*admin.ActionCtx) (*admin.Effects, error) { return admin.NewEffects(), nil },
+			Save:  func(*panelpkg.ActionCtx) (*panelpkg.Effects, error) { return panelpkg.NewEffects(), nil },
 			Title: "Edit post",
 		}),
 		s.Action("validate").Label("Validate").Modal("Validate", s.Stack(
-			s.Action("runValidation").Label("Check").Color("primary").Handle(func(*admin.ActionCtx) (admin.Outcome, error) {
-				return admin.NewEffects().HaltModal("Title is required."), nil
-			}, admin.NeedForm),
+			s.Action("runValidation").Label("Check").Color("primary").Handle(func(*panelpkg.ActionCtx) (panelpkg.Outcome, error) {
+				return panelpkg.NewEffects().HaltModal("Title is required."), nil
+			}, panelpkg.NeedForm),
 		)),
-		s.CreateAction(admin.CreateOpts{
+		s.CreateAction(panelpkg.CreateOpts{
 			Form:          s.Form("createPost", s.Text("title").Label("Title").Required()),
-			Store:         func(*admin.ActionCtx) (*admin.Effects, error) { return admin.NewEffects(), nil },
+			Store:         func(*panelpkg.ActionCtx) (*panelpkg.Effects, error) { return panelpkg.NewEffects(), nil },
 			DefaultRecord: map[string]any{"title": ""},
 		}),
-		s.ViewAction(admin.ViewOpts{
-			Load: func(*admin.ActionCtx) (map[string]any, error) { return map[string]any{"title": "Hello"}, nil },
+		s.ViewAction(panelpkg.ViewOpts{
+			Load: func(*panelpkg.ActionCtx) (map[string]any, error) { return map[string]any{"title": "Hello"}, nil },
 			Body: s.DisplayValue(nil).Field("title"),
 		}),
 	}
@@ -294,9 +294,9 @@ func modalActions(s *admin.S) []*admin.ActionBuilder {
 
 func wireKitchenSink(t *testing.T) any {
 	t.Helper()
-	ctx := admin.NewCtx(nil)
+	ctx := panelpkg.NewCtx(nil)
 	ctx.Can = func(ability string, _ ...any) bool { return ability == "kitchen-sink-edit" }
-	wired, err := admin.Materialize(ctx, kitchenSink(admin.NewS(ctx)))
+	wired, err := panelpkg.Materialize(ctx, kitchenSink(panelpkg.NewS(ctx)))
 	if err != nil {
 		t.Fatalf("wire: %v", err)
 	}
@@ -392,8 +392,8 @@ func short(v any) string {
 }
 
 func TestKeyValueEntriesKeepTheirOrder(t *testing.T) {
-	s := admin.NewS(nil)
-	wired, err := admin.Materialize(nil, s.DisplayKeyValue(admin.KV("Zeta", 1), admin.KV("Alpha", "two")))
+	s := panelpkg.NewS(nil)
+	wired, err := panelpkg.Materialize(nil, s.DisplayKeyValue(panelpkg.KV("Zeta", 1), panelpkg.KV("Alpha", "two")))
 	if err != nil {
 		t.Fatal(err)
 	}

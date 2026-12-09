@@ -36,7 +36,7 @@ func unprocessable(message string) error {
 // submit or an action answers 422 and the client shows each message under its
 // field (keys are field names, dotted for a nested one: "rows.0.title").
 //
-//	return nil, admin.Invalid(admin.ValidationErrors{"slug": {"This slug is taken."}})
+//	return nil, panel.Invalid(panel.ValidationErrors{"slug": {"This slug is taken."}})
 func Invalid(errs ValidationErrors) error { return invalid(errs) }
 
 // fieldErrors are the errors of an Invalid refusal or of the framework's
@@ -69,7 +69,7 @@ func (p *Panel) prefix() string { return strings.TrimRight(p.Prefix, "/") }
 
 func (p *Panel) id() string {
 	if p.ID == "" {
-		return "admin"
+		return "panel"
 	}
 
 	return p.ID

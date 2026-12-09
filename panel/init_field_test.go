@@ -5,16 +5,16 @@ import (
 	"strings"
 	"testing"
 
-	admin "go.feluqa.numerimondes.com/panel"
+	panelpkg "go.feluqa.numerimondes.com/panel"
 )
 
 // picker is a field kind of another package, on the exported FieldBase.
-type picker struct{ admin.FieldBase[*picker] }
+type picker struct{ panelpkg.FieldBase[*picker] }
 
 func newPicker(name string) *picker {
 	p := &picker{}
 
-	return admin.InitField(p, &p.FieldBase, "picker", name)
+	return panelpkg.InitField(p, &p.FieldBase, "picker", name)
 }
 
 func (p *picker) Single() *picker { return p.Set("single", true) }
@@ -22,11 +22,11 @@ func (p *picker) Single() *picker { return p.Set("single", true) }
 // A kind built with InitField chains its own and the shared setters in any
 // order and serializes like a built-in field.
 func TestInitFieldBuildsAFieldKindOfAnotherPackage(t *testing.T) {
-	var f admin.Field = newPicker("author").Label("Author").Single().Required()
+	var f panelpkg.Field = newPicker("author").Label("Author").Single().Required()
 	if f.FieldKind() != "picker" || f.FieldName() != "author" {
 		t.Fatalf("kind %q, name %q", f.FieldKind(), f.FieldName())
 	}
-	wire, err := f.Wire(&admin.Ctx{Locale: "en"})
+	wire, err := f.Wire(&panelpkg.Ctx{Locale: "en"})
 	if err != nil {
 		t.Fatal(err)
 	}

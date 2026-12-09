@@ -109,7 +109,7 @@ var naiveLayouts = []string{
 	"2006-01-02",
 }
 
-// parseMoment reads a value the way Carbon::parse does for the values admin
+// parseMoment reads a value the way Carbon::parse does for the values panel
 // records hold: a naive string is a wall clock in the app timezone, a value
 // with an offset keeps its own, a time.Time is read in the app timezone.
 func parseMoment(ctx *Ctx, value any) (time.Time, bool) {

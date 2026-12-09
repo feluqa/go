@@ -1,11 +1,11 @@
-// Package mcp serves a feluqa admin panel to AI agents over the Model Context
+// Package mcp serves a feluqa panel panel to AI agents over the Model Context
 // Protocol: search, query and execute tools over the panel's pages, acting as
 // the user Authenticate returns, with exactly that user's permissions. Install
 // it beside the panel in bootstrap/app.go:
 //
-//	panel := adminpanel.Panel()
+//	panel := panelpkg.Panel()
 //	Packages: []laravel.Package{
-//		admin.New(panel),
+//		panelpkg.New(panel),
 //		mcp.New(panel, mcp.Config{Authenticate: tokenUser}),
 //	},
 //
@@ -32,7 +32,7 @@ import (
 	"strings"
 
 	"go.feluqa.numerimondes.com/internal/agent"
-	admin "go.feluqa.numerimondes.com/panel"
+	panelpkg "go.feluqa.numerimondes.com/panel"
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
@@ -49,8 +49,8 @@ type Config struct {
 	// auth.WithUser(ctx, user.(*models.User)): the MCP route has no session.
 	WithUser func(ctx context.Context, user any) context.Context
 	// Path is the endpoint under the panel prefix on the app's API routes, which
-	// carry their own /api prefix: default "mcp", so a panel at /admin serves
-	// /api/admin/mcp.
+	// carry their own /api prefix: default "mcp", so a panel at /panel serves
+	// /api/panel/mcp.
 	Path string
 	// AllowedOrigins are browser origins that may call the endpoint; a request
 	// without Origin passes.
@@ -78,7 +78,7 @@ type Config struct {
 }
 
 // Tool is a host tool. Call runs as the authenticated user (WithUser has
-// set the context); an *admin.HTTPError answers like the built-in tools'
+// set the context); an *panelpkg.HTTPError answers like the built-in tools'
 // (422 with errors as "Validation failed", 403 as "Forbidden: …"), an error
 // with an AgentMessage() string goes back verbatim, any other is reported.
 type Tool struct {
@@ -108,12 +108,12 @@ type FetchRemote func(ctx context.Context, url string) (*http.Response, error)
 
 // Server is the MCP server of one panel, a laravel.Package.
 type Server struct {
-	panel  *admin.Panel
+	panel  *panelpkg.Panel
 	config Config
 }
 
-// New returns the MCP server of panel.
-func New(panel *admin.Panel, config Config) *Server {
+// New returns the MCP server of panelpkg.
+func New(panel *panelpkg.Panel, config Config) *Server {
 	return &Server{panel: panel, config: config}
 }
 
@@ -153,11 +153,11 @@ func (s *Server) tools() agent.Tools { return agent.Of(s.panel) }
 
 func (s *Server) path() string { return strings.Trim(or(s.config.Path, "mcp"), "/") }
 
-// gateRefused answers a panel gate's error as admin.PanelGate says: an
-// *admin.HTTPError or an auth.Denial refuses with its status, any other
+// gateRefused answers a panel gate's error as panelpkg.PanelGate says: an
+// *panelpkg.HTTPError or an auth.Denial refuses with its status, any other
 // error is a failure, reported and answered 500.
 func (s *Server) gateRefused(err error) *web.Response {
-	var httpErr *admin.HTTPError
+	var httpErr *panelpkg.HTTPError
 	var denial *auth.Denial
 	switch {
 	case errors.As(err, &httpErr):
@@ -237,13 +237,13 @@ func (s *Server) originAllowed(origin string) bool {
 
 var mcpVersions = []string{"2025-06-18", "2025-03-26", "2024-11-05"}
 
-const mcpInstructions = `An admin panel, acting as the signed-in user with exactly their permissions.
+const mcpInstructions = `An panel panel, acting as the signed-in user with exactly their permissions.
 Start with ` + "`search`" + ` to list pages and what each offers; ` + "`search`" + ` with a page (and its params)
 for a record page. Read rows with ` + "`query`" + `, then run actions and forms with ` + "`execute`" + `.`
 
 // mcpHostInstructions are the default with NoPanelTools: the panel tools
 // are not served, so the guide to them would mislead.
-const mcpHostInstructions = `An admin panel, acting as the signed-in user with exactly their permissions. ` +
+const mcpHostInstructions = `An panel panel, acting as the signed-in user with exactly their permissions. ` +
 	`Use the tools listed; each says what it does.`
 
 // instructions are what initialize tells the agent.
@@ -330,7 +330,7 @@ func (s *Server) rpcMessage(r *web.Request, raw any) map[string]any {
 		return result(map[string]any{
 			"protocolVersion": version,
 			"capabilities":    map[string]any{"tools": map[string]any{"listChanged": false}},
-			"serverInfo":      map[string]any{"name": "Feluqa Admin", "version": "1.0.0"},
+			"serverInfo":      map[string]any{"name": "Feluqa Host", "version": "1.0.0"},
 			"instructions":    s.instructions(),
 		})
 	case "ping":
@@ -431,7 +431,7 @@ func (s *Server) answer(value any, err error) map[string]any {
 	if errors.As(err, &message) {
 		return fail(message.AgentMessage(), nil)
 	}
-	var httpErr *admin.HTTPError
+	var httpErr *panelpkg.HTTPError
 	if !errors.As(err, &httpErr) || httpErr.Status >= 500 {
 		s.report(err)
 

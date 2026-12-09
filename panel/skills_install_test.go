@@ -11,19 +11,19 @@ import (
 	laravel "go.laravel.com"
 	"go.laravel.com/laraveltest"
 
-	admin "go.feluqa.numerimondes.com/panel"
+	panelpkg "go.feluqa.numerimondes.com/panel"
 )
 
 type skilledPackage struct{ skills fs.FS }
 
-func (skilledPackage) ExtendPanel(*admin.Panel) error { return nil }
-func (p skilledPackage) Skills() fs.FS                { return p.skills }
+func (skilledPackage) ExtendPanel(*panelpkg.Panel) error { return nil }
+func (p skilledPackage) Skills() fs.FS                   { return p.skills }
 
 func skillsClient(t *testing.T, skills fstest.MapFS) *laraveltest.Client {
 	t.Helper()
-	panel := &admin.Panel{Prefix: "/admin", Packages: []admin.Package{skilledPackage{skills}}}
+	panel := &panelpkg.Panel{Prefix: "/panel", Packages: []panelpkg.Package{skilledPackage{skills}}}
 
-	return laraveltest.New(t, laravel.Options{Packages: []laravel.Package{admin.New(panel)}})
+	return laraveltest.New(t, laravel.Options{Packages: []laravel.Package{panelpkg.New(panel)}})
 }
 
 func readFile(t *testing.T, name string) string {
@@ -36,7 +36,7 @@ func readFile(t *testing.T, name string) string {
 	return string(body)
 }
 
-// skills:install writes the admin's skills and every panel package's into
+// skills:install writes the panel's skills and every panel package's into
 // .agents/skills, keeps them current on a rerun, leaves the app's own skills
 // alone and removes the ones no package ships any more.
 func TestSkillsInstallWritesAndUpdatesPackageSkills(t *testing.T) {
@@ -52,8 +52,8 @@ func TestSkillsInstallWritesAndUpdatesPackageSkills(t *testing.T) {
 	if got := readFile(t, filepath.Join(dir, "shop-go", "SKILL.md")); got != "v1" {
 		t.Fatalf("shop-go/SKILL.md = %q", got)
 	}
-	if _, err := os.Stat(filepath.Join(dir, "feluqa-admin", "SKILL.md")); err != nil {
-		t.Fatalf("the admin's own skill is missing: %v", err)
+	if _, err := os.Stat(filepath.Join(dir, "feluqa-panel", "SKILL.md")); err != nil {
+		t.Fatalf("the panel's own skill is missing: %v", err)
 	}
 	client.CommandArgs([]string{"skills:install", "--check", "--dir", dir}).AssertSuccessful()
 
@@ -99,8 +99,8 @@ func TestSkillsInstallWritesAndUpdatesPackageSkills(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(dir, "shop-go")); !os.IsNotExist(err) {
 		t.Fatalf("shop-go is still installed: %v", err)
 	}
-	if _, err := os.Stat(filepath.Join(dir, "feluqa-admin")); err != nil {
-		t.Fatalf("feluqa-admin went away: %v", err)
+	if _, err := os.Stat(filepath.Join(dir, "feluqa-panel")); err != nil {
+		t.Fatalf("feluqa-panel went away: %v", err)
 	}
 }
 
@@ -110,21 +110,21 @@ type otherSkilledPackage struct{ skilledPackage }
 // different contents stops the command instead of one silently winning.
 func TestSkillsInstallRefusesOneNameFromTwoPackages(t *testing.T) {
 	shop := skilledPackage{fstest.MapFS{"shop-go/SKILL.md": {Data: []byte("v1")}}}
-	twice := laraveltest.New(t, laravel.Options{Packages: []laravel.Package{admin.New(
-		&admin.Panel{ID: "a", Prefix: "/a", Packages: []admin.Package{shop}},
-		&admin.Panel{ID: "b", Prefix: "/b", Packages: []admin.Package{shop}},
+	twice := laraveltest.New(t, laravel.Options{Packages: []laravel.Package{panelpkg.New(
+		&panelpkg.Panel{ID: "a", Prefix: "/a", Packages: []panelpkg.Package{shop}},
+		&panelpkg.Panel{ID: "b", Prefix: "/b", Packages: []panelpkg.Package{shop}},
 	)}})
 	twice.CommandArgs([]string{"skills:install", "--dir", t.TempDir()}).AssertSuccessful()
 
 	// Two values of one package type with different contents clash too.
 	other := skilledPackage{fstest.MapFS{"shop-go/SKILL.md": {Data: []byte("v2")}}}
-	sameType := laraveltest.New(t, laravel.Options{Packages: []laravel.Package{admin.New(
-		&admin.Panel{Prefix: "/admin", Packages: []admin.Package{shop, other}},
+	sameType := laraveltest.New(t, laravel.Options{Packages: []laravel.Package{panelpkg.New(
+		&panelpkg.Panel{Prefix: "/panel", Packages: []panelpkg.Package{shop, other}},
 	)}})
 	sameType.CommandArgs([]string{"skills:install", "--dir", t.TempDir()}).AssertFailed().AssertErrorOutputContains("rename one")
 
-	clash := laraveltest.New(t, laravel.Options{Packages: []laravel.Package{admin.New(
-		&admin.Panel{Prefix: "/admin", Packages: []admin.Package{shop, otherSkilledPackage{other}}},
+	clash := laraveltest.New(t, laravel.Options{Packages: []laravel.Package{panelpkg.New(
+		&panelpkg.Panel{Prefix: "/panel", Packages: []panelpkg.Package{shop, otherSkilledPackage{other}}},
 	)}})
 	clash.CommandArgs([]string{"skills:install", "--dir", t.TempDir()}).AssertFailed().AssertErrorOutputContains("rename one")
 }

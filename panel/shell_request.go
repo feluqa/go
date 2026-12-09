@@ -46,7 +46,7 @@ func WithAppearance(r *web.Request, panel *Panel, change func(a *Appearance)) *w
 // request, as WithAppearance does for the appearance.
 func WithNavigation(r *web.Request, layout Navigation) *web.Request {
 	if !slices.Contains(navigations, string(layout)) {
-		panic(fmt.Errorf("admin: unknown navigation %q; expected one of: %s", layout, strings.Join(navigations, ", ")))
+		panic(fmt.Errorf("panel: unknown navigation %q; expected one of: %s", layout, strings.Join(navigations, ", ")))
 	}
 	o := shellOf(r.Context())
 	o.navigation = string(layout)

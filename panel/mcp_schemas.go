@@ -2,7 +2,7 @@ package panel
 
 // Tool descriptions and input schemas, as the PHP server (SearchTool/QueryTool/ExecuteTool) lists them.
 
-const mcpSearchDescription = `Discover what you can do in this admin panel. Without arguments: an index of every page you may
+const mcpSearchDescription = `Discover what you can do in this panel panel. Without arguments: an index of every page you may
 open, with the executable ids (actions/forms) and table names of pages that take no params. With
 ` + "`" + `page` + "`" + ` (+ ` + "`" + `params` + "`" + ` for a page whose path has params, e.g. a record id, as strings): that page's
 executables with their arguments, and its tables. Each executable lists its ` + "`" + `needs` + "`" + `
@@ -22,7 +22,7 @@ A field with ` + "`" + `options: "dynamic"` + "`" + ` lists its choices through 
 ` + "`" + `deps` + "`" + ` for the names in its ` + "`" + `dependsOn` + "`" + `). A ` + "`" + `mask` + "`" + ` formats a text value: 9 digit, a letter, * letter
 or digit, any other character literal; send the value as the mask formats it, literals included.`
 
-const mcpQueryDescription = `Read rows of a table found by search(). A row is what the admin table receives: its key
+const mcpQueryDescription = `Read rows of a table found by search(). A row is what the panel table receives: its key
 (` + "`" + `_key` + "`" + `) and its visible columns, formatted; no other record attributes.
 Pass a row unchanged as ` + "`" + `row` + "`" + ` to execute() for a row action, or keys as ` + "`" + `selection` + "`" + `. Filters take
 the value shape search() states per filter; search, columnSearch, filters, tabs, sort and perPage

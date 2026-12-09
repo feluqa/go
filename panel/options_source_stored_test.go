@@ -54,7 +54,7 @@ func TestAStoredChoiceTheSourceDroppedStillSaves(t *testing.T) {
 	}
 }
 
-func TestANewKeyTheSourceDoesNotReturnIsRefusedInTheAdminLanguage(t *testing.T) {
+func TestANewKeyTheSourceDoesNotReturnIsRefusedInThepanelLanguage(t *testing.T) {
 	record := map[string]any{"product": 7, "rows": []any{map[string]any{"products": []any{9}}}}
 	input := map[string]any{"product": 8, "rows": []any{map[string]any{"products": []any{9, 10}}}}
 	errs := sourceForm(t, "uk", record, input)

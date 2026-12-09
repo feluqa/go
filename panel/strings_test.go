@@ -6,16 +6,16 @@ import (
 
 	"go.laravel.com/web"
 
-	admin "go.feluqa.numerimondes.com/panel"
-	admintest "go.feluqa.numerimondes.com/testkit"
+	panelpkg "go.feluqa.numerimondes.com/panel"
+	testkit "go.feluqa.numerimondes.com/testkit"
 )
 
 // stringsPanel serves one page at labels/{lang}: the path picks the user's UI
 // locale, so requests in two languages hit the same panel side by side.
-func stringsPanel() *admin.Panel {
-	return &admin.Panel{
-		Prefix: "/admin", Locales: []string{"uk", "en"}, Locale: "en",
-		NavigationGroups: []admin.NavGroup{{Key: "content", Label: "post.group", Description: "post.group_help", Sections: [][2]string{{"posts", "post.section"}}}},
+func stringsPanel() *panelpkg.Panel {
+	return &panelpkg.Panel{
+		Prefix: "/panel", Locales: []string{"uk", "en"}, Locale: "en",
+		NavigationGroups: []panelpkg.NavGroup{{Key: "content", Label: "post.group", Description: "post.group_help", Sections: [][2]string{{"posts", "post.section"}}}},
 		User: func(r *web.Request) any {
 			for _, part := range strings.Split(r.URL.Path, "/") {
 				if part == "uk" || part == "en" || part == "de" {
@@ -27,28 +27,28 @@ func stringsPanel() *admin.Panel {
 		},
 		UserLocale:     func(user any) string { return user.(string) },
 		OnLocaleChange: func(*web.Request, any, string) error { return nil },
-		Abilities:      admin.Abilities{},
+		Abilities:      panelpkg.Abilities{},
 		Strings: map[string]map[string]string{
 			"en": {"post.title": "Title", "post.help": "Shown in the menu", "post.main": "Main", "post.draft": "Draft", "post.status": "Status", "post.page": "Post", "post.group": "Content", "post.group_help": "What visitors read", "post.section": "Posts", "post.tab": "Writing", "post.publish": "Publish", "post.confirm": "Publish now?", "post.placeholder": "Say it short"},
 			"uk": {"post.title": "Заголовок", "post.help": "Видно в меню", "post.main": "Основне", "post.draft": "Чернетка", "post.status": "Статус", "post.page": "Допис", "post.group": "Вміст", "post.group_help": "Що читають відвідувачі", "post.section": "Дописи", "post.tab": "Текст", "post.publish": "Опублікувати", "post.confirm": "Опублікувати зараз?", "post.placeholder": "Коротко"},
 		},
-		Pages: []*admin.Page{{
+		Pages: []*panelpkg.Page{{
 			// a page in the sidebar, under a group with a section
-			Path: "posts", Title: "post.page", Nav: &admin.NavEntry{Group: "content", Section: "posts"},
-			View: func(s *admin.S, _ *admin.PageCtx) (admin.Node, error) { return s.Stack(), nil },
+			Path: "posts", Title: "post.page", Nav: &panelpkg.NavEntry{Group: "content", Section: "posts"},
+			View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) { return s.Stack(), nil },
 		}, {
 			Path: "labels/{lang}", Title: "post.page",
-			View: func(s *admin.S, _ *admin.PageCtx) (admin.Node, error) {
+			View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
 				form := s.Form("post",
 					s.Section(
 						s.Text("title").Label("post.title").HelperText("post.help").Required(),
-						s.Select("status").Label("post.status").Options(admin.Opt("draft", "post.draft"), admin.Opt("live", "Live")),
+						s.Select("status").Label("post.status").Options(panelpkg.Opt("draft", "post.draft"), panelpkg.Opt("live", "Live")),
 						s.Text("note").Label("A plain label").Placeholder("post.placeholder"),
 					).Title("post.main"),
 					s.Tabs(s.Tab("post.tab").Children(s.ActionsRow(
-						s.Action("publish").Label("post.publish").Confirm("post.confirm").Handle(func(*admin.ActionCtx) (admin.Outcome, error) { return nil, nil }),
+						s.Action("publish").Label("post.publish").Confirm("post.confirm").Handle(func(*panelpkg.ActionCtx) (panelpkg.Outcome, error) { return nil, nil }),
 					))),
-				).Record(map[string]any{"title": "post.title", "note": "post.help"}).OnSubmit(func(*admin.ActionCtx, map[string]any) (admin.Outcome, error) { return nil, nil })
+				).Record(map[string]any{"title": "post.title", "note": "post.help"}).OnSubmit(func(*panelpkg.ActionCtx, map[string]any) (panelpkg.Outcome, error) { return nil, nil })
 
 				return form, nil
 			},
@@ -96,7 +96,7 @@ func TestHostStringsShowInTheRequestsLanguage(t *testing.T) {
 		t.Run(tc.lang, func(t *testing.T) {
 			t.Parallel()
 			for range 20 {
-				page := admintest.New(t, client.Client, "/admin").Page("labels/{lang}", admintest.Params{"lang": tc.lang}).AssertOK().AssertTitle(tc.page)
+				page := testkit.New(t, client.Client, "/panel").Page("labels/{lang}", testkit.Params{"lang": tc.lang}).AssertOK().AssertTitle(tc.page)
 				tree := page.Response().JSON
 				title := options(node(tree, "text", "title"))
 				if title["label"] != tc.title || title["helperText"] != tc.help {
@@ -138,8 +138,8 @@ func TestHostStringsShowInTheRequestsLanguage(t *testing.T) {
 func TestAValidationErrorNamesTheFieldInTheRequestsLanguage(t *testing.T) {
 	client := install(t, stringsPanel())
 	for lang, want := range map[string]string{"uk": "Заголовок", "en": "Title"} {
-		page := admintest.New(t, client.Client, "/admin").Page("labels/{lang}", admintest.Params{"lang": lang})
-		errs := page.Form("post").Fill(admintest.Bag{"title": ""}).Submit().Errors()
+		page := testkit.New(t, client.Client, "/panel").Page("labels/{lang}", testkit.Params{"lang": lang})
+		errs := page.Form("post").Fill(testkit.Bag{"title": ""}).Submit().Errors()
 		if len(errs["title"]) == 0 || !strings.Contains(errs["title"][0], want) {
 			t.Fatalf("%s: the error is %v, want it to name %q", lang, errs["title"], want)
 		}

@@ -128,14 +128,14 @@ var cropAspect = regexp.MustCompile(`^(?:free|\d+(?:\.\d+)?:\d+(?:\.\d+)?)$`)
 
 func normalizeCropAspects(aspects []string) []string {
 	if len(aspects) == 0 {
-		panic("admin: Upload.CropAspects needs at least one aspect")
+		panic("panel: Upload.CropAspects needs at least one aspect")
 	}
 	out := []string{}
 	seen := map[string]bool{}
 	for _, aspect := range aspects {
 		value := strings.TrimSpace(aspect)
 		if !cropAspect.MatchString(value) || zeroSide(value) {
-			panic(fmt.Sprintf("admin: invalid crop aspect %q: use \"W:H\" (e.g. \"16:9\") or \"free\"", aspect))
+			panic(fmt.Sprintf("panel: invalid crop aspect %q: use \"W:H\" (e.g. \"16:9\") or \"free\"", aspect))
 		}
 		if !seen[value] {
 			seen[value] = true
@@ -284,7 +284,7 @@ func (f *RelationField) SearchLimit(max int) *RelationField {
 func (f *RelationField) Creatable(fields []Field, using RelationCreate) *RelationField {
 	for _, field := range fields {
 		if field.FieldName() == "deps" {
-			panic(fmt.Sprintf("admin: relation %q: a Creatable field cannot be named \"deps\"", f.name))
+			panic(fmt.Sprintf("panel: relation %q: a Creatable field cannot be named \"deps\"", f.name))
 		}
 	}
 	f.createFn = using
@@ -329,7 +329,7 @@ type Embed struct {
 // NewEmbed starts an embed of a kind: the kind written into every stored node.
 func NewEmbed(kind string) *Embed {
 	if kind == "" {
-		panic("admin: an embed kind cannot be empty")
+		panic("panel: an embed kind cannot be empty")
 	}
 
 	return &Embed{kind: kind}
@@ -362,7 +362,7 @@ func (e *Embed) Fields(nodes ...Node) *Embed {
 	for _, found := range collectAll(fields, isField) {
 		field := found.(Field)
 		if rt, ok := field.(*RichtextField); ok && len(rt.embeds) > 0 {
-			panic(fmt.Sprintf("admin: richtext %q declares embeds inside an embed; embeds do not nest", rt.name))
+			panic(fmt.Sprintf("panel: richtext %q declares embeds inside an embed; embeds do not nest", rt.name))
 		}
 		off := false
 		field.core().translatable = &off
@@ -422,7 +422,7 @@ func (f *RichtextField) Embeds(embeds ...*Embed) *RichtextField {
 	seen := map[string]bool{}
 	for _, embed := range embeds {
 		if seen[embed.kind] {
-			panic(fmt.Sprintf("admin: richtext %q: embed kind %q is declared twice", f.name, embed.kind))
+			panic(fmt.Sprintf("panel: richtext %q: embed kind %q is declared twice", f.name, embed.kind))
 		}
 		seen[embed.kind] = true
 	}
@@ -434,7 +434,7 @@ func (f *RichtextField) Embeds(embeds ...*Embed) *RichtextField {
 // MaxEmbeds is the server-side cap on embeds per document (at least 1).
 func (f *RichtextField) MaxEmbeds(max int) *RichtextField {
 	if max < 1 {
-		panic(fmt.Sprintf("admin: richtext %q: MaxEmbeds must be at least 1, got %d", f.name, max))
+		panic(fmt.Sprintf("panel: richtext %q: MaxEmbeds must be at least 1, got %d", f.name, max))
 	}
 	f.maxEmbeds = max
 

@@ -6,19 +6,19 @@ import (
 	"strings"
 	"testing"
 
-	admin "go.feluqa.numerimondes.com/panel"
+	panelpkg "go.feluqa.numerimondes.com/panel"
 	"go.laravel.com/web"
 )
 
 // shop is a package that brings a page and a gate, as the cms does.
 type shop struct{ calls int }
 
-func (s *shop) ExtendPanel(p *admin.Panel) error {
+func (s *shop) ExtendPanel(p *panelpkg.Panel) error {
 	s.calls++
-	p.Pages = append(p.Pages, &admin.Page{Path: "orders", Title: "Orders", View: view("orders")})
+	p.Pages = append(p.Pages, &panelpkg.Page{Path: "orders", Title: "Orders", View: view("orders")})
 	p.Gates = append(p.Gates, func(_ *web.Request, user any) error {
 		if user == "banned" {
-			return &admin.HTTPError{Status: http.StatusForbidden, Message: "No shop access."}
+			return &panelpkg.HTTPError{Status: http.StatusForbidden, Message: "No shop access."}
 		}
 
 		return nil
@@ -29,7 +29,7 @@ func (s *shop) ExtendPanel(p *admin.Panel) error {
 
 type brokenPackage struct{}
 
-func (brokenPackage) ExtendPanel(*admin.Panel) error { return errors.New("no database") }
+func (brokenPackage) ExtendPanel(*panelpkg.Panel) error { return errors.New("no database") }
 
 // headerUser reads the signed-in user from X-User, a guest without it.
 func headerUser(r *web.Request) any {
@@ -40,13 +40,13 @@ func headerUser(r *web.Request) any {
 	return nil
 }
 
-func gatedPanel(pkg admin.Package) *admin.Panel {
-	return &admin.Panel{
-		Prefix:      "/admin",
+func gatedPanel(pkg panelpkg.Package) *panelpkg.Panel {
+	return &panelpkg.Panel{
+		Prefix:      "/panel",
 		AllowGuests: true,
 		User:        headerUser,
-		Pages:       []*admin.Page{{Path: "posts", Title: "Posts", View: view("posts")}},
-		Packages:    []admin.Package{pkg},
+		Pages:       []*panelpkg.Page{{Path: "posts", Title: "Posts", View: view("posts")}},
+		Packages:    []panelpkg.Package{pkg},
 	}
 }
 
@@ -55,9 +55,9 @@ func TestAPackageExtendsThePanelOnce(t *testing.T) {
 	panel := gatedPanel(pkg)
 	client := install(t, panel)
 
-	inertiaGet(client, "/admin/orders").AssertOK().AssertSee("orders")
-	inertiaGet(client, "/admin/posts").AssertOK().AssertSee("posts")
-	admin.New(panel)
+	inertiaGet(client, "/panel/orders").AssertOK().AssertSee("orders")
+	inertiaGet(client, "/panel/posts").AssertOK().AssertSee("posts")
+	panelpkg.New(panel)
 	if pkg.calls != 1 {
 		t.Errorf("ExtendPanel ran %d times, want 1", pkg.calls)
 	}
@@ -91,17 +91,17 @@ func TestAPackageGateRefusesASignedInUser(t *testing.T) {
 	client := install(t, gatedPanel(&shop{}))
 	banned := client.WithHeader("X-User", "banned")
 
-	inertiaGet(banned, "/admin/posts").AssertForbidden().
-		AssertInertia("admin/error").AssertProp("layout", "center").AssertProp("feluqa.nav", []any{})
-	banned.GetJSON("/admin/posts/data/nowhere").AssertForbidden().AssertJSONPath("message", "No shop access.")
-	inertiaGet(client.WithHeader("X-User", "ada"), "/admin/orders").AssertOK()
-	inertiaGet(client, "/admin/orders").AssertOK()
+	inertiaGet(banned, "/panel/posts").AssertForbidden().
+		AssertInertia("panel/error").AssertProp("layout", "center").AssertProp("feluqa.nav", []any{})
+	banned.GetJSON("/panel/posts/data/nowhere").AssertForbidden().AssertJSONPath("message", "No shop access.")
+	inertiaGet(client.WithHeader("X-User", "ada"), "/panel/orders").AssertOK()
+	inertiaGet(client, "/panel/orders").AssertOK()
 }
 
 func TestARefusedUserCanSignOut(t *testing.T) {
 	client := install(t, gatedPanel(&shop{})).WithHeader("X-User", "banned").WithoutRedirects()
 
-	res := client.WithHeader("X-Inertia", "true").Post("/admin/logout", nil)
+	res := client.WithHeader("X-Inertia", "true").Post("/panel/logout", nil)
 	if res.Status != http.StatusFound && res.Status != http.StatusSeeOther {
 		t.Fatalf("logout answered %d, want a redirect", res.Status)
 	}
@@ -110,7 +110,7 @@ func TestARefusedUserCanSignOut(t *testing.T) {
 func TestHostGatesRunWithoutPackages(t *testing.T) {
 	panel := postsPanel()
 	panel.User = headerUser
-	panel.Gates = []admin.PanelGate{func(_ *web.Request, user any) error {
+	panel.Gates = []panelpkg.PanelGate{func(_ *web.Request, user any) error {
 		if user != "staff" {
 			return errors.New("boom")
 		}
@@ -119,8 +119,8 @@ func TestHostGatesRunWithoutPackages(t *testing.T) {
 	}}
 	client := install(t, panel)
 
-	inertiaGet(client.WithHeader("X-User", "staff"), "/admin/posts").AssertOK()
-	inertiaGet(client.WithHeader("X-User", "eve"), "/admin/posts").AssertStatus(http.StatusInternalServerError)
+	inertiaGet(client.WithHeader("X-User", "staff"), "/panel/posts").AssertOK()
+	inertiaGet(client.WithHeader("X-User", "eve"), "/panel/posts").AssertStatus(http.StatusInternalServerError)
 	if err := panel.Admits(nil, "eve"); err == nil {
 		t.Error("Admits let eve in")
 	}

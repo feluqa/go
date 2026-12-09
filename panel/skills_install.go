@@ -22,7 +22,7 @@ import (
 
 // SkillsPackage is a [Package] that ships agent skills: Skills returns a file
 // system with one folder per skill, each holding a SKILL.md. The skills:install
-// command writes them, with the admin's own skills, into the app's
+// command writes them, with the panel's own skills, into the app's
 // .agents/skills/. Embed the folders with //go:embed so the skills always
 // match the version of the package the app builds with.
 type SkillsPackage interface {
@@ -42,10 +42,10 @@ type skillSource struct {
 	from fs.FS
 }
 
-// packageSkills are the admin's skills, then each panel package's, by folder
+// packageSkills are the panel's skills, then each panel package's, by folder
 // name. The same skill shipped twice (one package on two panels) counts once;
 // one name with different contents is an error.
-func (a *Admin) packageSkills() ([]skillSource, error) {
+func (a *Host) packageSkills() ([]skillSource, error) {
 	var out []skillSource
 	type owned struct {
 		by    string
@@ -82,7 +82,7 @@ func (a *Admin) packageSkills() ([]skillSource, error) {
 
 		return nil
 	}
-	if err := add("the admin", skills.FS); err != nil {
+	if err := add("the panel", skills.FS); err != nil {
 		return nil, err
 	}
 	for _, p := range a.panels {
@@ -99,7 +99,7 @@ func (a *Admin) packageSkills() ([]skillSource, error) {
 }
 
 type skillsInstallCommand struct {
-	admin *Admin
+	panel *Host
 	dir   string
 	check bool
 }
@@ -107,7 +107,7 @@ type skillsInstallCommand struct {
 func (*skillsInstallCommand) Name() string { return "skills:install" }
 
 func (*skillsInstallCommand) Description() string {
-	return "Write or update the agent skills of the admin and its panel packages in .agents/skills"
+	return "Write or update the agent skills of the panel and its panel packages in .agents/skills"
 }
 
 func (c *skillsInstallCommand) Flags(flags *goflag.FlagSet) {
@@ -116,7 +116,7 @@ func (c *skillsInstallCommand) Flags(flags *goflag.FlagSet) {
 }
 
 func (c *skillsInstallCommand) Run(_ context.Context, out *console.Console) error {
-	sources, err := c.admin.packageSkills()
+	sources, err := c.panel.packageSkills()
 	if err != nil {
 		return err
 	}

@@ -11,7 +11,7 @@ import (
 	"go.laravel.com/db"
 )
 
-/* What the admin reads from a go.laravel.com/model struct: its table, key, the
+/* What the panel reads from a go.laravel.com/model struct: its table, key, the
 columns it may show, and the belongs_to / has_one relations a dotted column
 reaches. The model package keeps its schema private, so this repeats its
 naming rules (TableName(), db tags, foreign_key / owner_key / local_key). */
@@ -60,7 +60,7 @@ func metaOf(t reflect.Type) *modelMeta {
 
 func readMeta(t reflect.Type) *modelMeta {
 	if t.Kind() != reflect.Struct {
-		panic(fmt.Sprintf("admin: TableFor needs a model struct, got %s", t))
+		panic(fmt.Sprintf("panel: TableFor needs a model struct, got %s", t))
 	}
 	m := &modelMeta{typ: t, name: t.Name(), table: db.TableName(t.Name()), fields: map[string][]int{}}
 	if named, ok := reflect.New(t).Interface().(interface{ TableName() string }); ok {
@@ -68,7 +68,7 @@ func readMeta(t reflect.Type) *modelMeta {
 	}
 	id, hasID := t.FieldByName("ID")
 	if !hasID {
-		panic(fmt.Sprintf("admin: model %s has no ID field", t))
+		panic(fmt.Sprintf("panel: model %s has no ID field", t))
 	}
 	for _, f := range db.Fields(t) {
 		field := t.FieldByIndex(f.Index)

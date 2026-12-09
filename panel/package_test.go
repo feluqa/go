@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	admin "go.feluqa.numerimondes.com/panel"
-	admintest "go.feluqa.numerimondes.com/testkit"
+	panelpkg "go.feluqa.numerimondes.com/panel"
+	testkit "go.feluqa.numerimondes.com/testkit"
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
 	"go.laravel.com/inertia"
@@ -18,42 +18,42 @@ import (
 )
 
 // install builds an application with the given panels, as bootstrap/app.go does.
-func install(t *testing.T, panels ...*admin.Panel) *laraveltest.Client {
+func install(t *testing.T, panels ...*panelpkg.Panel) *laraveltest.Client {
 	t.Helper()
 
 	return laraveltest.New(t, laravel.Options{
-		Packages: []laravel.Package{admin.New(panels...)},
+		Packages: []laravel.Package{panelpkg.New(panels...)},
 		Middleware: func(m *laravel.Middleware, _ *config.Config) {
 			m.Web.Append(inertia.Middleware{})
 		},
 	}, laraveltest.Env(map[string]string{"SESSION_DRIVER": "memory", "INERTIA_SSR": "false"}))
 }
 
-func startErr(panels ...*admin.Panel) error {
+func startErr(panels ...*panelpkg.Panel) error {
 	_, err := laravel.New(laravel.Options{
 		Config:   laraveltest.Config(),
 		Env:      config.NewEnv(nil),
-		Packages: []laravel.Package{admin.New(panels...)},
+		Packages: []laravel.Package{panelpkg.New(panels...)},
 	})
 
 	return err
 }
 
-func view(text string) func(*admin.S, *admin.PageCtx) (admin.Node, error) {
-	return func(s *admin.S, _ *admin.PageCtx) (admin.Node, error) { return s.DisplayText(text), nil }
+func view(text string) func(*panelpkg.S, *panelpkg.PageCtx) (panelpkg.Node, error) {
+	return func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) { return s.DisplayText(text), nil }
 }
 
-func postsPanel(middleware ...web.Middleware) *admin.Panel {
-	return &admin.Panel{
-		Prefix:      "/admin",
+func postsPanel(middleware ...web.Middleware) *panelpkg.Panel {
+	return &panelpkg.Panel{
+		Prefix:      "/panel",
 		AllowGuests: true,
-		Pages: []*admin.Page{
-			{Path: "posts", Title: "Posts", View: func(s *admin.S, _ *admin.PageCtx) (admin.Node, error) {
-				return s.Chart("posts", "bar").Query(func(*admin.Ctx, map[string]any) ([]map[string]any, error) {
+		Pages: []*panelpkg.Page{
+			{Path: "posts", Title: "Posts", View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
+				return s.Chart("posts", "bar").Query(func(*panelpkg.Ctx, map[string]any) ([]map[string]any, error) {
 					return []map[string]any{{"day": "mon", "posts": 1}}, nil
 				}), nil
 			}, Middleware: middleware},
-			{Path: "posts/{post}/edit", Title: "Edit", View: func(s *admin.S, ctx *admin.PageCtx) (admin.Node, error) {
+			{Path: "posts/{post}/edit", Title: "Edit", View: func(s *panelpkg.S, ctx *panelpkg.PageCtx) (panelpkg.Node, error) {
 				return s.DisplayText("post " + ctx.Params["post"] + " back " + ctx.URL("posts")), nil
 			}},
 			{Path: "", Title: "Home", View: view("home")},
@@ -70,21 +70,21 @@ func (m stamp) Handle(r *web.Request, next web.Next) *web.Response {
 func TestPagesAreNamedRoutes(t *testing.T) {
 	client := install(t, postsPanel())
 
-	if got, err := urls.Route(client.Context(), "admin.posts.edit", "post", 7); err != nil || !strings.HasSuffix(got, "/admin/posts/7/edit") {
+	if got, err := urls.Route(client.Context(), "panel.posts.edit", "post", 7); err != nil || !strings.HasSuffix(got, "/panel/posts/7/edit") {
 		t.Errorf("urls.Route = %q, %v", got, err)
 	}
-	if got, err := urls.Route(client.Context(), "admin.home"); err != nil || !strings.HasSuffix(got, "/admin") {
+	if got, err := urls.Route(client.Context(), "panel.home"); err != nil || !strings.HasSuffix(got, "/panel") {
 		t.Errorf("urls.Route home = %q, %v", got, err)
 	}
-	inertiaGet(client, "/admin/posts/7/edit").AssertOK().AssertSee("post 7 back /admin/posts")
+	inertiaGet(client, "/panel/posts/7/edit").AssertOK().AssertSee("post 7 back /panel/posts")
 }
 
 func TestPageMiddlewareWrapsThePageAndItsEndpoints(t *testing.T) {
 	client := install(t, postsPanel(stamp{"posts"}))
 
-	inertiaGet(client, "/admin/posts").AssertOK().AssertHeader("X-Stamp", "posts")
-	client.GetJSON("/admin/posts/data/posts").AssertOK().AssertHeader("X-Stamp", "posts")
-	inertiaGet(client, "/admin/posts/1/edit").AssertOK().AssertHeaderMissing("X-Stamp")
+	inertiaGet(client, "/panel/posts").AssertOK().AssertHeader("X-Stamp", "posts")
+	client.GetJSON("/panel/posts/data/posts").AssertOK().AssertHeader("X-Stamp", "posts")
+	inertiaGet(client, "/panel/posts/1/edit").AssertOK().AssertHeaderMissing("X-Stamp")
 }
 
 func TestPanelMiddlewareWrapsEveryRoute(t *testing.T) {
@@ -92,51 +92,51 @@ func TestPanelMiddlewareWrapsEveryRoute(t *testing.T) {
 	panel.Middleware = []web.Middleware{stamp{"panel"}}
 	client := install(t, panel)
 
-	inertiaGet(client, "/admin").AssertOK().AssertHeader("X-Stamp", "panel")
-	client.GetJSON("/admin/posts/data/posts").AssertOK().AssertHeader("X-Stamp", "panel")
-	client.GetJSON("/admin/nowhere").AssertNotFound().AssertHeader("X-Stamp", "panel")
+	inertiaGet(client, "/panel").AssertOK().AssertHeader("X-Stamp", "panel")
+	client.GetJSON("/panel/posts/data/posts").AssertOK().AssertHeader("X-Stamp", "panel")
+	client.GetJSON("/panel/nowhere").AssertNotFound().AssertHeader("X-Stamp", "panel")
 }
 
 func TestTwoPanelsServeSideBySide(t *testing.T) {
-	staff := &admin.Panel{ID: "staff", Prefix: "/staff", AllowGuests: true, Pages: []*admin.Page{{Path: "posts", View: view("staff posts")}}}
+	staff := &panelpkg.Panel{ID: "staff", Prefix: "/staff", AllowGuests: true, Pages: []*panelpkg.Page{{Path: "posts", View: view("staff posts")}}}
 	client := install(t, postsPanel(), staff)
 
 	inertiaGet(client, "/staff/posts").AssertOK().AssertSee("staff posts")
-	inertiaGet(client, "/admin/posts/3/edit").AssertOK().AssertSee("post 3")
+	inertiaGet(client, "/panel/posts/3/edit").AssertOK().AssertSee("post 3")
 	if got, _ := urls.Route(client.Context(), "staff.posts"); !strings.HasSuffix(got, "/staff/posts") {
 		t.Errorf("staff.posts = %q", got)
 	}
 }
 
 func TestBrokenPanelsStopTheApplication(t *testing.T) {
-	page := func(path string) *admin.Page { return &admin.Page{Path: path, View: view(path)} }
+	page := func(path string) *panelpkg.Page { return &panelpkg.Page{Path: path, View: view(path)} }
 	cases := map[string]struct {
-		panels []*admin.Panel
+		panels []*panelpkg.Panel
 		want   string
 	}{
-		"same ID": {[]*admin.Panel{
-			{Prefix: "/a", Pages: []*admin.Page{page("x")}},
-			{Prefix: "/b", Pages: []*admin.Page{page("x")}},
-		}, `two panels have the ID "admin"`},
-		"same prefix": {[]*admin.Panel{
-			{ID: "a", Prefix: "/admin", Pages: []*admin.Page{page("x")}},
-			{ID: "b", Prefix: "/admin/", Pages: []*admin.Page{page("x")}},
-		}, `both under the prefix "/admin"`},
-		"overlapping pages": {[]*admin.Panel{
-			{Prefix: "/admin", Pages: []*admin.Page{page("posts/{post}/edit"), page("{section}/new/edit")}},
+		"same ID": {[]*panelpkg.Panel{
+			{Prefix: "/a", Pages: []*panelpkg.Page{page("x")}},
+			{Prefix: "/b", Pages: []*panelpkg.Page{page("x")}},
+		}, `two panels have the ID "panel"`},
+		"same prefix": {[]*panelpkg.Panel{
+			{ID: "a", Prefix: "/panel", Pages: []*panelpkg.Page{page("x")}},
+			{ID: "b", Prefix: "/panel/", Pages: []*panelpkg.Page{page("x")}},
+		}, `both under the prefix "/panel"`},
+		"overlapping pages": {[]*panelpkg.Panel{
+			{Prefix: "/panel", Pages: []*panelpkg.Page{page("posts/{post}/edit"), page("{section}/new/edit")}},
 		}, "match the same URLs"},
-		"equal pages": {[]*admin.Panel{
-			{Prefix: "/admin", Pages: []*admin.Page{page("posts/{post}"), page("posts/{id}")}},
+		"equal pages": {[]*panelpkg.Panel{
+			{Prefix: "/panel", Pages: []*panelpkg.Page{page("posts/{post}"), page("posts/{id}")}},
 		}, "match the same URLs"},
-		"same route name": {[]*admin.Panel{
-			{Prefix: "/admin", Pages: []*admin.Page{page("posts/{post}/edit"), page("posts/edit")}},
-		}, `route name "admin.posts.edit"`},
-		"bad param": {[]*admin.Panel{
-			{Prefix: "/admin", Pages: []*admin.Page{page("posts/{post}x")}},
+		"same route name": {[]*panelpkg.Panel{
+			{Prefix: "/panel", Pages: []*panelpkg.Page{page("posts/{post}/edit"), page("posts/edit")}},
+		}, `route name "panel.posts.edit"`},
+		"bad param": {[]*panelpkg.Panel{
+			{Prefix: "/panel", Pages: []*panelpkg.Page{page("posts/{post}x")}},
 		}, "must be a whole segment"},
 		"no panels": {nil, "at least one panel"},
-		"unknown home": {[]*admin.Panel{
-			{Prefix: "/admin", Home: "dashbord", Pages: []*admin.Page{page("dashboard")}},
+		"unknown home": {[]*panelpkg.Panel{
+			{Prefix: "/panel", Home: "dashbord", Pages: []*panelpkg.Page{page("dashboard")}},
 		}, `Panel.Home "dashbord" names no page`},
 	}
 	for name, c := range cases {
@@ -150,13 +150,13 @@ func TestBrokenPanelsStopTheApplication(t *testing.T) {
 }
 
 func TestAMoreSpecificPageWins(t *testing.T) {
-	client := install(t, &admin.Panel{Prefix: "/admin", AllowGuests: true, Pages: []*admin.Page{
+	client := install(t, &panelpkg.Panel{Prefix: "/panel", AllowGuests: true, Pages: []*panelpkg.Page{
 		{Path: "posts/{post}", View: view("show")},
 		{Path: "posts/new", View: view("new")},
 	}})
 
-	inertiaGet(client, "/admin/posts/new").AssertOK().AssertSee("new")
-	inertiaGet(client, "/admin/posts/5").AssertOK().AssertSee("show")
+	inertiaGet(client, "/panel/posts/new").AssertOK().AssertSee("new")
+	inertiaGet(client, "/panel/posts/5").AssertOK().AssertSee("show")
 }
 
 // inertiaGet visits a page as the client does after its first load: JSON back.
@@ -177,10 +177,10 @@ func TestPanelURLFillsParams(t *testing.T) {
 		params []any
 		want   string
 	}{
-		{"posts", nil, "/admin/posts"},
-		{"posts.edit", []any{7}, "/admin/posts/7/edit"},
-		{"posts.edit", []any{map[string]any{"post": "a b"}}, "/admin/posts/a%20b/edit"},
-		{"home", nil, "/admin"},
+		{"posts", nil, "/panel/posts"},
+		{"posts.edit", []any{7}, "/panel/posts/7/edit"},
+		{"posts.edit", []any{map[string]any{"post": "a b"}}, "/panel/posts/a%20b/edit"},
+		{"home", nil, "/panel"},
 	} {
 		if got, err := panel.URL(c.name, c.params...); err != nil || got != c.want {
 			t.Errorf("URL(%q, %v) = %q, %v; want %q", c.name, c.params, got, err, c.want)
@@ -194,21 +194,21 @@ func TestPanelURLFillsParams(t *testing.T) {
 }
 
 func TestAbilitiesAndFieldKindsBelongToThePanel(t *testing.T) {
-	page := &admin.Page{Path: "posts", View: func(s *admin.S, _ *admin.PageCtx) (admin.Node, error) {
+	page := &panelpkg.Page{Path: "posts", View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
 		return s.Stack(
 			s.Form("post", s.Field("rating", "score")),
 			s.Action("publish").URL("/p").Authorize("publish"),
 			s.Action("purge").URL("/q").Authorize("purge"),
 		), nil
 	}}
-	panel := &admin.Panel{Prefix: "/admin", AllowGuests: true, Pages: []*admin.Page{page},
-		Abilities: admin.Abilities{"publish": func(any, ...any) bool { return true }},
-		Fields:    map[string]func(string) admin.Field{"rating": func(name string) admin.Field { return admin.NewCustomField("rating", name) }},
+	panel := &panelpkg.Panel{Prefix: "/panel", AllowGuests: true, Pages: []*panelpkg.Page{page},
+		Abilities: panelpkg.Abilities{"publish": func(any, ...any) bool { return true }},
+		Fields:    map[string]func(string) panelpkg.Field{"rating": func(name string) panelpkg.Field { return panelpkg.NewCustomField("rating", name) }},
 	}
-	other := &admin.Panel{ID: "other", Prefix: "/other", AllowGuests: true, Pages: []*admin.Page{page}}
+	other := &panelpkg.Panel{ID: "other", Prefix: "/other", AllowGuests: true, Pages: []*panelpkg.Page{page}}
 	client := install(t, panel, other)
 
-	res := inertiaGet(client, "/admin/posts").AssertOK().AssertSee(`"kind":"rating"`).AssertSee(`"publish"`)
+	res := inertiaGet(client, "/panel/posts").AssertOK().AssertSee(`"kind":"rating"`).AssertSee(`"publish"`)
 	if strings.Contains(res.Body, `"purge"`) {
 		t.Error("an ability the panel does not define must deny")
 	}
@@ -227,16 +227,16 @@ func (r *recorder) Errorf(format string, args ...any) {
 }
 
 func TestCheckPagesReportsEveryBrokenPage(t *testing.T) {
-	panel := &admin.Panel{Prefix: "/admin", AllowGuests: true, Pages: []*admin.Page{
+	panel := &panelpkg.Panel{Prefix: "/panel", AllowGuests: true, Pages: []*panelpkg.Page{
 		{Path: "fine", View: view("fine")},
-		{Path: "broken", View: func(s *admin.S, _ *admin.PageCtx) (admin.Node, error) {
+		{Path: "broken", View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
 			return s.Stack(s.Action("orphan")), nil
 		}},
 		{Path: "posts/{post}", View: view("post")},
 		{Path: "posts/{post}/edit", View: view("edit")},
 	}}
 	rec := &recorder{TB: t}
-	admintest.New(rec, install(t, panel).Client, "/admin").CheckPages(panel, map[string]admintest.Params{
+	testkit.New(rec, install(t, panel).Client, "/panel").CheckPages(panel, map[string]testkit.Params{
 		"posts/{post}/edit": {"post": 1},
 		"gone":              {},
 	})

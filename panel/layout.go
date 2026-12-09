@@ -90,7 +90,7 @@ func (c *Container) only(method string, kinds ...string) {
 			return
 		}
 	}
-	panic(fmt.Sprintf("admin: %s() is not available on %s", method, c.kind))
+	panic(fmt.Sprintf("panel: %s() is not available on %s", method, c.kind))
 }
 
 // Wire implements Node.
@@ -245,7 +245,7 @@ func (s *Section) Actions(actions ...*ActionBuilder) *Section {
 // URL makes the title a link.
 func (s *Section) URL(url string) *Section {
 	if url == "" {
-		panic("admin: section URL must be a non-empty string")
+		panic("panel: section URL must be a non-empty string")
 	}
 
 	return s.set("url", url)
@@ -379,7 +379,7 @@ func (s *S) Tabs(tabs ...*TabSpec) *Tabs {
 // Name makes the tabs block addressable by URL.
 func (t *Tabs) Name(name string) *Tabs {
 	if name == "" {
-		panic("admin: a named tabs block needs a non-empty name")
+		panic("panel: a named tabs block needs a non-empty name")
 	}
 	t.name = name
 
@@ -409,10 +409,10 @@ func (t *Tabs) Wire(ctx *Ctx) (any, error) {
 	for _, tab := range t.tabs {
 		if t.name != "" {
 			if tab.name == "" {
-				panic(fmt.Sprintf("admin: every tab in the named tabs block %q needs a name", t.name))
+				panic(fmt.Sprintf("panel: every tab in the named tabs block %q needs a name", t.name))
 			}
 			if seen[tab.name] {
-				panic(fmt.Sprintf("admin: duplicate tab name %q on tabs block %q", tab.name, t.name))
+				panic(fmt.Sprintf("panel: duplicate tab name %q on tabs block %q", tab.name, t.name))
 			}
 			seen[tab.name] = true
 		}
@@ -430,7 +430,7 @@ func (t *Tabs) tabWire(ctx *Ctx, tab *TabSpec) map[string]any {
 		label = tab.name
 	}
 	if label == "" {
-		panic("admin: a tab needs a label or a name")
+		panic("panel: a tab needs a label or a name")
 	}
 	out := map[string]any{"label": ctx.Text(label)}
 	if tab.name != "" {
@@ -457,13 +457,13 @@ func (t *Tabs) tabWire(ctx *Ctx, tab *TabSpec) map[string]any {
 func (t *Tabs) tabBody(tab *TabSpec) any {
 	if tab.body != nil {
 		if tab.hasChildren || tab.columns != nil {
-			panic(fmt.Sprintf("admin: tab %q cannot combine Body with Children/Columns", tab.label))
+			panic(fmt.Sprintf("panel: tab %q cannot combine Body with Children/Columns", tab.label))
 		}
 
 		return tab.body
 	}
 	if !tab.hasChildren {
-		panic(fmt.Sprintf("admin: tab %q needs a Body or Children", tab.label))
+		panic(fmt.Sprintf("panel: tab %q needs a Body or Children", tab.label))
 	}
 	if tab.columns != nil {
 		grid := newContainer("grid", tab.children)

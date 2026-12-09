@@ -5,7 +5,7 @@ import (
 	"regexp"
 	"strings"
 
-	admin "go.feluqa.numerimondes.com/panel"
+	panelpkg "go.feluqa.numerimondes.com/panel"
 )
 
 // Call is what an action call sends: form values, the clicked row (a row, a
@@ -46,7 +46,7 @@ func (p *Page) AssertForbidden() *Page { p.visit.t.Helper(); return p.AssertStat
 func (p *Page) AssertStatus(status int) *Page {
 	p.visit.t.Helper()
 	if got := p.visit.response.Status; got != status {
-		p.visit.t.Fatalf("admintest: page [%s] responded %d, expected %d%s", p.visit.path, got, status, failure(p.visit.response))
+		p.visit.t.Fatalf("testkit: page [%s] responded %d, expected %d%s", p.visit.path, got, status, failure(p.visit.response))
 	}
 
 	return p
@@ -56,7 +56,7 @@ func (p *Page) AssertStatus(status int) *Page {
 func (p *Page) AssertTitle(title string) *Page {
 	p.visit.t.Helper()
 	if got := p.visit.props()["title"]; got != title {
-		p.visit.t.Fatalf("admintest: the page title is %s, expected %s", show(got), show(title))
+		p.visit.t.Fatalf("testkit: the page title is %s, expected %s", show(got), show(title))
 	}
 
 	return p
@@ -66,7 +66,7 @@ func (p *Page) AssertTitle(title string) *Page {
 func (p *Page) AssertFieldVisible(name string) *Page {
 	p.visit.t.Helper()
 	if p.visit.field(name).meta()["hidden"] == true {
-		p.visit.t.Fatalf("admintest: field [%s] is hidden", name)
+		p.visit.t.Fatalf("testkit: field [%s] is hidden", name)
 	}
 
 	return p
@@ -77,7 +77,7 @@ func (p *Page) AssertFieldHidden(name string) *Page {
 	p.visit.t.Helper()
 	for _, e := range fields(p.visit.trees(), name) {
 		if e.meta()["hidden"] != true {
-			p.visit.t.Fatalf("admintest: field [%s] is visible", name)
+			p.visit.t.Fatalf("testkit: field [%s] is visible", name)
 		}
 	}
 
@@ -88,7 +88,7 @@ func (p *Page) AssertFieldHidden(name string) *Page {
 func (p *Page) AssertFieldDisabled(name string) *Page {
 	p.visit.t.Helper()
 	if p.visit.field(name).meta()["disabled"] != true {
-		p.visit.t.Fatalf("admintest: field [%s] is not disabled", name)
+		p.visit.t.Fatalf("testkit: field [%s] is not disabled", name)
 	}
 
 	return p
@@ -98,7 +98,7 @@ func (p *Page) AssertFieldDisabled(name string) *Page {
 func (p *Page) AssertFieldEnabled(name string) *Page {
 	p.visit.t.Helper()
 	if p.visit.field(name).meta()["disabled"] == true {
-		p.visit.t.Fatalf("admintest: field [%s] is disabled", name)
+		p.visit.t.Fatalf("testkit: field [%s] is disabled", name)
 	}
 
 	return p
@@ -110,10 +110,10 @@ func (p *Page) AssertFieldValue(name string, value any) *Page {
 	root, _, _ := strings.Cut(name, ".")
 	e := p.visit.field(root)
 	if e.modal != "" {
-		p.visit.t.Fatalf("admintest: field [%s] sits in modal [%s]: open it with OpenAction and use AssertFormData", name, e.modal)
+		p.visit.t.Fatalf("testkit: field [%s] sits in modal [%s]: open it with OpenAction and use AssertFormData", name, e.modal)
 	}
-	if got := admin.DataGet(p.visit.record(e.form), name); !looseEqual(got, value) {
-		p.visit.t.Fatalf("admintest: field [%s] holds %s, expected %s", name, show(got), show(value))
+	if got := panelpkg.DataGet(p.visit.record(e.form), name); !looseEqual(got, value) {
+		p.visit.t.Fatalf("testkit: field [%s] holds %s, expected %s", name, show(got), show(value))
 	}
 
 	return p
@@ -124,7 +124,7 @@ func (p *Page) AssertActionVisible(name string) *Page {
 	p.visit.t.Helper()
 	p.visit.props()
 	if p.visit.action(name, nil).meta()["hidden"] == true {
-		p.visit.t.Fatalf("admintest: action [%s] is hidden", name)
+		p.visit.t.Fatalf("testkit: action [%s] is hidden", name)
 	}
 
 	return p
@@ -135,7 +135,7 @@ func (p *Page) AssertActionHidden(name string) *Page {
 	p.visit.t.Helper()
 	for _, e := range named(p.visit.trees(), "action", name) {
 		if e.meta()["hidden"] != true {
-			p.visit.t.Fatalf("admintest: action [%s] is visible", name)
+			p.visit.t.Fatalf("testkit: action [%s] is visible", name)
 		}
 	}
 
@@ -162,18 +162,18 @@ func (p *Page) Form(name ...string) *Form {
 	case len(outside) == 1:
 		picked = outside[0].name()
 	default:
-		v.t.Fatalf("admintest: the page has %d forms; name one: %s", len(outside), nameList(outside))
+		v.t.Fatalf("testkit: the page has %d forms; name one: %s", len(outside), nameList(outside))
 	}
 	found := named(v.trees(), "form", picked)
 	if len(found) == 0 {
-		v.t.Fatalf("admintest: %s", v.missing("Form", picked, outside))
+		v.t.Fatalf("testkit: %s", v.missing("Form", picked, outside))
 	}
 	for _, e := range found {
 		if e.modal == "" {
 			return &Form{visit: v, name: picked, data: v.record(picked)}
 		}
 	}
-	v.t.Fatalf("admintest: form [%s] sits in modal [%s]: open it with OpenAction", picked, found[0].modal)
+	v.t.Fatalf("testkit: form [%s] sits in modal [%s]: open it with OpenAction", picked, found[0].modal)
 
 	return nil
 }
@@ -193,11 +193,11 @@ func (p *Page) Table(name ...string) *Table {
 	case len(tables) == 1:
 		picked = tables[0].name()
 	default:
-		v.t.Fatalf("admintest: the page has %d tables; name one: %s", len(tables), nameList(tables))
+		v.t.Fatalf("testkit: the page has %d tables; name one: %s", len(tables), nameList(tables))
 	}
 	found := named(v.trees(), "table", picked)
 	if len(found) == 0 {
-		v.t.Fatalf("admintest: %s", v.missing("Table", picked, tables))
+		v.t.Fatalf("testkit: %s", v.missing("Table", picked, tables))
 	}
 
 	return newTable(v, picked, found[0])

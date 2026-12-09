@@ -216,7 +216,7 @@
                 },
                 "label": "Revenue",
                 "tooltip": "Monthly revenue",
-                "url": "/admin/orders",
+                "url": "/panel/orders",
                 "value": 42
               }
             },
@@ -347,7 +347,7 @@
                 "as": "link",
                 "label": "Open pages",
                 "spec": {
-                  "href": "/admin/pages",
+                  "href": "/panel/pages",
                   "type": "visit"
                 }
               }
@@ -364,12 +364,12 @@
                     "meta": "2h",
                     "newTab": true,
                     "title": "Home",
-                    "url": "/admin/pages/1"
+                    "url": "/panel/pages/1"
                   },
                   {
                     "color": "success",
                     "title": "About",
-                    "url": "/admin/pages/2"
+                    "url": "/panel/pages/2"
                   }
                 ]
               }
@@ -631,14 +631,14 @@
                     "options": {
                       "constraints": {
                         "in": [
-                          "admin",
+                          "panel",
                           "editor"
                         ]
                       },
                       "options": [
                         {
-                          "label": "Admin",
-                          "value": "admin"
+                          "label": "Host",
+                          "value": "panel"
                         }
                       ],
                       "prefix": {
@@ -1047,7 +1047,7 @@
                           "options": {
                             "label": "Cancel",
                             "spec": {
-                              "href": "/admin/posts",
+                              "href": "/panel/posts",
                               "type": "visit"
                             }
                           }
@@ -1389,7 +1389,7 @@
                 },
                 "label": "New post",
                 "spec": {
-                  "href": "/admin/posts/create",
+                  "href": "/panel/posts/create",
                   "type": "visit"
                 }
               }
@@ -1857,7 +1857,7 @@
               "options": {
                 "label": "Publish",
                 "spec": {
-                  "href": "/admin/posts/publish",
+                  "href": "/panel/posts/publish",
                   "type": "visit"
                 }
               }
@@ -1869,7 +1869,7 @@
               "options": {
                 "label": "Preview",
                 "spec": {
-                  "href": "/admin/posts/preview",
+                  "href": "/panel/posts/preview",
                   "newTab": true,
                   "type": "visit"
                 }

@@ -16,20 +16,20 @@ import (
 	"go.laravel.com/routing"
 )
 
-// Admin is the feluqa admin package: one or more panels installed in a Laravel
+// Host is the feluqa panel package: one or more panels installed in a Laravel
 // for Go application. List it in bootstrap/app.go:
 //
 //	Packages: []laravel.Package{
-//		admin.New(adminpanel.Panel()),
+//		panel.New(panelpanel.Panel()),
 //	},
 //
 // Register checks every panel and fails the application's start on a panel the
 // client cannot render, a duplicate ID or prefix, or two pages whose paths
 // overlap. Each panel's pages become named GET routes in the web group
-// ("{panel}.{page}", e.g. admin.posts.edit), so route:list shows them and
+// ("{panel}.{page}", e.g. panel.posts.edit), so route:list shows them and
 // urls.Route builds their URLs; the page endpoints (forms, tables, actions…)
 // stay one catch-all route under the prefix.
-type Admin struct {
+type Host struct {
 	panels []*Panel
 	err    error
 	// zone is APP_TIMEZONE, the zone of every panel: a panel has none of its own.
@@ -38,8 +38,8 @@ type Admin struct {
 
 // New returns the package with its panels, each extended by its
 // Panel.Packages first.
-func New(panels ...*Panel) *Admin {
-	a := &Admin{panels: panels}
+func New(panels ...*Panel) *Host {
+	a := &Host{panels: panels}
 	for _, p := range panels {
 		if err := p.extend(); err != nil {
 			a.err = fmt.Errorf("panel %q: %w", p.id(), err)
@@ -151,17 +151,17 @@ func (p *Panel) defaultDashboard(s *S, _ *PageCtx) (Node, error) {
 	), nil
 }
 
-// From returns the Admin the context's application installed.
-func From(ctx context.Context) *Admin {
-	return laravel.ServicesOf[*Admin](ctx)
+// From returns the Host the context's application installed.
+func From(ctx context.Context) *Host {
+	return laravel.ServicesOf[*Host](ctx)
 }
 
 // Timezone is the application's zone, APP_TIMEZONE (Laravel's app.timezone),
-// that every date shown to a person is in: admin pages, mails, notifications,
+// that every date shown to a person is in: panel pages, mails, notifications,
 // exports; UTC when it is unset. Stored times stay UTC: convert one only to
-// show it. Like From, it panics when ctx's application has no Admin.
+// show it. Like From, it panics when ctx's application has no Host.
 //
-//	at := row.CreatedAt.In(admin.Timezone(ctx)).Format("02.01.2006 15:04")
+//	at := row.CreatedAt.In(panel.Timezone(ctx)).Format("02.01.2006 15:04")
 func Timezone(ctx context.Context) *time.Location {
 	if a := From(ctx); a != nil && a.zone != nil {
 		return a.zone
@@ -171,7 +171,7 @@ func Timezone(ctx context.Context) *time.Location {
 }
 
 // Panel is the installed panel with id, nil when there is none.
-func (a *Admin) Panel(id string) *Panel {
+func (a *Host) Panel(id string) *Panel {
 	for _, p := range a.panels {
 		if p.id() == id {
 			return p
@@ -182,12 +182,12 @@ func (a *Admin) Panel(id string) *Panel {
 }
 
 // Panels are the installed panels in the order New got them.
-func (a *Admin) Panels() []*Panel { return a.panels }
+func (a *Host) Panels() []*Panel { return a.panels }
 
 // Register installs the panels' routes and the package's service.
-func (a *Admin) Register(app *laravel.Registrar) error {
+func (a *Host) Register(app *laravel.Registrar) error {
 	if len(a.panels) == 0 {
-		return errors.New("admin: New needs at least one panel")
+		return errors.New("panel: New needs at least one panel")
 	}
 	if a.err != nil {
 		return a.err
@@ -203,7 +203,7 @@ func (a *Admin) Register(app *laravel.Registrar) error {
 		return err
 	}
 	app.Services(a)
-	app.Commands(&skillsInstallCommand{admin: a})
+	app.Commands(&skillsInstallCommand{panel: a})
 	app.Web(func(route *routing.Router, _ *config.Config) {
 		for _, p := range a.panels {
 			p.routes(route)
@@ -219,17 +219,17 @@ func checkPanels(panels []*Panel) error {
 	prefixes := map[string]string{}
 	for _, p := range panels {
 		if p == nil {
-			return errors.New("admin: New got a nil panel")
+			return errors.New("panel: New got a nil panel")
 		}
 		if err := p.check(); err != nil {
 			return fmt.Errorf("panel %q: %w", p.id(), err)
 		}
 		if ids[p.id()] {
-			return fmt.Errorf("admin: two panels have the ID %q; give each its own Panel.ID", p.id())
+			return fmt.Errorf("panel: two panels have the ID %q; give each its own Panel.ID", p.id())
 		}
 		ids[p.id()] = true
 		if other, taken := prefixes[p.prefix()]; taken {
-			return fmt.Errorf("admin: panels %q and %q are both under the prefix %q", other, p.id(), p.prefix())
+			return fmt.Errorf("panel: panels %q and %q are both under the prefix %q", other, p.id(), p.prefix())
 		}
 		prefixes[p.prefix()] = p.id()
 	}
@@ -243,19 +243,19 @@ func (p *Panel) checkPages() error {
 	names := map[string]string{}
 	for i, page := range p.Pages {
 		if page == nil {
-			return fmt.Errorf("admin: Pages[%d] is nil", i)
+			return fmt.Errorf("panel: Pages[%d] is nil", i)
 		}
 		if err := checkPagePath(page.Path); err != nil {
 			return err
 		}
 		for _, other := range p.Pages[:i] {
 			if pathsOverlap(other.Path, page.Path) {
-				return fmt.Errorf("admin: pages %q and %q match the same URLs; make one path more specific", other.Path, page.Path)
+				return fmt.Errorf("panel: pages %q and %q match the same URLs; make one path more specific", other.Path, page.Path)
 			}
 		}
 		name := page.routeName()
 		if other, taken := names[name]; taken {
-			return fmt.Errorf("admin: pages %q and %q both take the route name %q; set Page.Name on one", other, page.Path, p.id()+"."+name)
+			return fmt.Errorf("panel: pages %q and %q both take the route name %q; set Page.Name on one", other, page.Path, p.id()+"."+name)
 		}
 		names[name] = page.Path
 	}
@@ -271,10 +271,10 @@ func checkPagePath(path string) error {
 		}
 		m := pathParam.FindStringSubmatch(segment)
 		if m == nil {
-			return fmt.Errorf("admin: page path %q: a {param} must be a whole segment, such as posts/{post}/edit", path)
+			return fmt.Errorf("panel: page path %q: a {param} must be a whole segment, such as posts/{post}/edit", path)
 		}
 		if seen[m[1]] {
-			return fmt.Errorf("admin: page path %q names {%s} twice", path, m[1])
+			return fmt.Errorf("panel: page path %q names {%s} twice", path, m[1])
 		}
 		seen[m[1]] = true
 	}
@@ -364,8 +364,8 @@ func (p *Panel) hasHome() bool {
 }
 
 // URL is the path of one of the panel's pages by its route name, its {params}
-// filled in order: p.URL("posts.edit", post.ID) is "/admin/posts/7/edit". Pass
-// one map to fill them by name instead. urls.Route(ctx, "admin.posts.edit", "post", 7)
+// filled in order: p.URL("posts.edit", post.ID) is "/panel/posts/7/edit". Pass
+// one map to fill them by name instead. urls.Route(ctx, "panel.posts.edit", "post", 7)
 // gives the absolute URL of the same route.
 func (p *Panel) URL(page string, params ...any) (string, error) {
 	for _, candidate := range p.Pages {
@@ -374,7 +374,7 @@ func (p *Panel) URL(page string, params ...any) (string, error) {
 		}
 	}
 
-	return "", fmt.Errorf("admin: panel %q has no page named %q", p.id(), page)
+	return "", fmt.Errorf("panel: panel %q has no page named %q", p.id(), page)
 }
 
 func fillPageURL(pattern string, params []any) (string, error) {
@@ -407,12 +407,12 @@ func fillPageURL(pattern string, params []any) (string, error) {
 		}
 		text := ToString(value)
 		if value == nil || text == "" {
-			return "", fmt.Errorf("admin: page %q needs a value for {%s}", pattern, m[1])
+			return "", fmt.Errorf("panel: page %q needs a value for {%s}", pattern, m[1])
 		}
 		segments[i] = url.PathEscape(text)
 	}
 	if !byName && next < len(params) {
-		return "", fmt.Errorf("admin: page %q takes %d params, got %d", pattern, next, len(params))
+		return "", fmt.Errorf("panel: page %q takes %d params, got %d", pattern, next, len(params))
 	}
 
 	return strings.Join(segments, "/"), nil
@@ -423,7 +423,7 @@ func fillPageURL(pattern string, params []any) (string, error) {
 // panics, as any other mistake in a page does.
 func (c *Ctx) URL(page string, params ...any) string {
 	if c.panel == nil {
-		panic("admin: Ctx.URL needs a request served by a panel")
+		panic("panel: Ctx.URL needs a request served by a panel")
 	}
 	path, err := c.panel.URL(page, params...)
 	if err != nil {

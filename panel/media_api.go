@@ -35,7 +35,7 @@ type MediaRefusal struct {
 }
 
 // Error implements error.
-func (e *MediaRefusal) Error() string { return "admin: media refused: " + e.Reason }
+func (e *MediaRefusal) Error() string { return "panel: media refused: " + e.Reason }
 
 // Unwrap returns the cause of the refusal, such as a failed download.
 func (e *MediaRefusal) Unwrap() error { return e.cause }
@@ -49,7 +49,7 @@ func (e *MediaRefusal) Unwrap() error { return e.cause }
 // library's own routes do (the cms API asks for its media ability).
 func (p *Panel) ImportMedia(ctx context.Context, in MediaImport) (MediaItem, error) {
 	if p.Media == nil {
-		return MediaItem{}, errors.New("admin: ImportMedia needs Panel.Media")
+		return MediaItem{}, errors.New("panel: ImportMedia needs Panel.Media")
 	}
 	file, err := p.download(ctx, in.URL)
 	if err == nil {

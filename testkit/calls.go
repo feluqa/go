@@ -24,12 +24,12 @@ func runAction(v *visit, e entry, form, row Bag, selection []any) *Result {
 			owner = e.form
 		}
 		if owner == "" {
-			v.t.Fatalf("admintest: submit action [%s] sits in no form", e.name())
+			v.t.Fatalf("testkit: submit action [%s] sits in no form", e.name())
 		}
 
 		return (&Form{visit: v, name: owner, data: v.record(owner)}).Fill(form).Submit()
 	}
-	v.t.Fatalf("admintest: action [%s] is a [%s] action and makes no server call", e.name(), e.specType())
+	v.t.Fatalf("testkit: action [%s] is a [%s] action and makes no server call", e.name(), e.specType())
 
 	return nil
 }
@@ -97,7 +97,7 @@ func submitForm(v *visit, form string, data Bag) *Result {
 func openModal(v *visit, e entry, row Bag, selection []any) *Modal {
 	v.t.Helper()
 	if e.specType() != "modal" {
-		v.t.Fatalf("admintest: action [%s] is not a modal", e.name())
+		v.t.Fatalf("testkit: action [%s] is not a modal", e.name())
 	}
 	body := e.spec()["body"]
 	form := ""

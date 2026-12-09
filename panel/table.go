@@ -149,7 +149,7 @@ func (t *TableBuilder) Columns(columns ...*Column) *TableBuilder {
 	t.columns = append(t.columns, columns...)
 	for _, col := range t.columns {
 		if col.IsEditable() && col.onSave == nil {
-			panic(fmt.Sprintf("admin: editable column %q requires OnSave", col.name))
+			panic(fmt.Sprintf("panel: editable column %q requires OnSave", col.name))
 		}
 	}
 	assertUniqueColumns(t.columns)
@@ -161,7 +161,7 @@ func (t *TableBuilder) Columns(columns ...*Column) *TableBuilder {
 // TextColumns appends text columns from name → label pairs, in the given order.
 func (t *TableBuilder) TextColumns(pairs ...string) *TableBuilder {
 	if len(pairs)%2 != 0 {
-		panic("admin: TextColumns takes name, label pairs")
+		panic("panel: TextColumns takes name, label pairs")
 	}
 	cols := []*Column{}
 	for i := 0; i < len(pairs); i += 2 {
@@ -182,7 +182,7 @@ func (t *TableBuilder) Searchable(fields ...string) *TableBuilder {
 func (t *TableBuilder) Filters(fields ...Field) *TableBuilder {
 	for _, field := range fields {
 		if sel, ok := field.(*SelectField); ok && sel.createFn != nil {
-			panic(fmt.Sprintf("admin: table filter %q on table %q cannot use Creatable", field.FieldName(), t.name))
+			panic(fmt.Sprintf("panel: table filter %q on table %q cannot use Creatable", field.FieldName(), t.name))
 		}
 	}
 	t.filters = fields
@@ -198,7 +198,7 @@ func (t *TableBuilder) Tabs(tabs ...*Tab) *TableBuilder {
 	seen := map[string]bool{}
 	for _, tab := range tabs {
 		if seen[tab.name] {
-			panic(fmt.Sprintf("admin: duplicate tab name %q on table %q", tab.name, t.name))
+			panic(fmt.Sprintf("panel: duplicate tab name %q on table %q", tab.name, t.name))
 		}
 		seen[tab.name] = true
 	}
@@ -227,7 +227,7 @@ func (t *TableBuilder) DeferFilters(state ...bool) *TableBuilder {
 // FiltersFormColumns is the filters form's grid columns (1-12).
 func (t *TableBuilder) FiltersFormColumns(columns int) *TableBuilder {
 	if columns < 1 || columns > 12 {
-		panic(fmt.Sprintf("admin: invalid filters form columns %d; must be between 1 and 12", columns))
+		panic(fmt.Sprintf("panel: invalid filters form columns %d; must be between 1 and 12", columns))
 	}
 
 	return t.Set("filtersFormColumns", columns)
@@ -246,7 +246,7 @@ func (t *TableBuilder) DefaultSort(field string, dir ...SortDirection) *TableBui
 // Poll refetches the rows every N seconds (at least 5).
 func (t *TableBuilder) Poll(seconds int) *TableBuilder {
 	if seconds < minPollSeconds {
-		panic(fmt.Sprintf("admin: table poll interval must be at least %d seconds", minPollSeconds))
+		panic(fmt.Sprintf("panel: table poll interval must be at least %d seconds", minPollSeconds))
 	}
 
 	return t.Set("poll", seconds)
@@ -261,7 +261,7 @@ type GroupOpts struct {
 func (t *TableBuilder) Groups(column string, opts ...GroupOpts) *TableBuilder {
 	field, _ := t.DefaultSortSpec()
 	if field != column {
-		panic(fmt.Sprintf("admin: Groups(%q) requires DefaultSort(%q) first", column, column))
+		panic(fmt.Sprintf("panel: Groups(%q) requires DefaultSort(%q) first", column, column))
 	}
 	groups := map[string]any{"column": column}
 	if len(opts) > 0 && (opts[0].Collapsible || opts[0].Collapsed) {
@@ -665,7 +665,7 @@ func assertUniqueColumns(columns []*Column) {
 		}
 		for _, name := range names {
 			if seen[name] {
-				panic(fmt.Sprintf("admin: duplicate column name %q", name))
+				panic(fmt.Sprintf("panel: duplicate column name %q", name))
 			}
 			seen[name] = true
 		}
@@ -677,11 +677,11 @@ func assertStickyColumnsLead(columns []*Column) {
 	for _, col := range columns {
 		for _, child := range col.group {
 			if child.sticky {
-				panic(fmt.Sprintf("admin: column %q: Sticky goes on the group %q, not on its children", child.name, col.name))
+				panic(fmt.Sprintf("panel: column %q: Sticky goes on the group %q, not on its children", child.name, col.name))
 			}
 		}
 		if col.sticky && !leading {
-			panic(fmt.Sprintf("admin: column %q: sticky columns must come first", col.name))
+			panic(fmt.Sprintf("panel: column %q: sticky columns must come first", col.name))
 		}
 		leading = leading && col.sticky
 	}
@@ -723,6 +723,6 @@ func (t *TableBuilder) ExtraSelects() []string { return t.selects }
 // assertUntyped panics when a TableFor table is given what its model decides.
 func (t *TableBuilder) assertUntyped(method, instead string) {
 	if t.model != nil {
-		panic(fmt.Sprintf("admin: table %q is S.TableFor[%s]: %s comes from %s", t.name, t.model.meta.typ, method, instead))
+		panic(fmt.Sprintf("panel: table %q is S.TableFor[%s]: %s comes from %s", t.name, t.model.meta.typ, method, instead))
 	}
 }

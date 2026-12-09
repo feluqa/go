@@ -4,7 +4,7 @@ import (
 	"sort"
 	"strings"
 
-	admin "go.feluqa.numerimondes.com/panel"
+	panelpkg "go.feluqa.numerimondes.com/panel"
 )
 
 // entry is a wire node with the form and modal action it sits in.
@@ -111,7 +111,7 @@ func named(tree any, kind, name string) []entry {
 func fields(tree any, name string) []entry {
 	out := []entry{}
 	for _, e := range nodes(tree, "", "") {
-		if e.form != "" && admin.IsFieldKind(e.kind()) && e.name() != "" && (name == "" || e.name() == name) {
+		if e.form != "" && panelpkg.IsFieldKind(e.kind()) && e.name() != "" && (name == "" || e.name() == name) {
 			out = append(out, e)
 		}
 	}

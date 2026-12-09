@@ -9,7 +9,7 @@ import (
 	"go.laravel.com/web"
 )
 
-// The MCP protocol lives in package admin/mcp; the tools stay here because
+// The MCP protocol lives in package panel/mcp; the tools stay here because
 // they read a panel's pages from the inside.
 func init() {
 	agent.Of = func(panel any) agent.Tools { return panelTools{panel.(*Panel)} }
@@ -55,5 +55,5 @@ func reportAgentFailure(ctx context.Context, err error) {
 
 		return
 	}
-	slog.Error("admin: MCP tool failed", "error", err)
+	slog.Error("panel: MCP tool failed", "error", err)
 }

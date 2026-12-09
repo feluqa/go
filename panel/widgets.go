@@ -16,8 +16,8 @@ type StatValue func(ctx *Ctx, params map[string]any) (any, error)
 // poll then also shows this description and sparkline (empty keeps the
 // builder's), so a polled tile's history moves, as PHP re-renders it.
 //
-//	Value(func(*admin.Ctx, map[string]any) (any, error) {
-//		return admin.StatResult{Value: "42 %", Sparkline: history()}, nil
+//	Value(func(*panel.Ctx, map[string]any) (any, error) {
+//		return panel.StatResult{Value: "42 %", Sparkline: history()}, nil
 //	})
 type StatResult struct {
 	Value       any
@@ -130,7 +130,7 @@ func (st *StatBuilder) OpenURLInNewTab(state ...bool) *StatBuilder {
 // Poll re-resolves the value every N seconds (at least 5).
 func (st *StatBuilder) Poll(seconds int) *StatBuilder {
 	if seconds < minPollSeconds {
-		panic(fmt.Sprintf("admin: stat poll interval must be at least %d seconds", minPollSeconds))
+		panic(fmt.Sprintf("panel: stat poll interval must be at least %d seconds", minPollSeconds))
 	}
 	st.poll = seconds
 
@@ -329,7 +329,7 @@ func (c *ChartBuilder) Params(fields ...Field) *ChartBuilder {
 // Poll refetches every N seconds (at least 5); only with Query.
 func (c *ChartBuilder) Poll(seconds int) *ChartBuilder {
 	if seconds < minPollSeconds {
-		panic(fmt.Sprintf("admin: chart poll interval must be at least %d seconds", minPollSeconds))
+		panic(fmt.Sprintf("panel: chart poll interval must be at least %d seconds", minPollSeconds))
 	}
 
 	return c.Set("poll", seconds)

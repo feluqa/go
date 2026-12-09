@@ -36,7 +36,7 @@ func checkRules(ctx *Ctx, rules map[string][]string) error {
 	for _, key := range keys {
 		for _, rule := range rules[key] {
 			if err := checkRule(ctx, rule, rules, hostRules); err != nil {
-				return fmt.Errorf("admin: field %q: rule %q: %w", key, rule, err)
+				return fmt.Errorf("panel: field %q: rule %q: %w", key, rule, err)
 			}
 		}
 	}

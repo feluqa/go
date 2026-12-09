@@ -247,7 +247,7 @@ func (c *Column) NoWrap(state ...bool) *Column {
 // LineClamp wraps onto at most N lines.
 func (c *Column) LineClamp(lines int) *Column {
 	if lines < 1 {
-		panic(fmt.Sprintf("admin: column %q: LineClamp needs at least 1 line, got %d", c.name, lines))
+		panic(fmt.Sprintf("panel: column %q: LineClamp needs at least 1 line, got %d", c.name, lines))
 	}
 	c.lineClamp, c.wrap, c.noWrap = lines, nil, nil
 
@@ -335,7 +335,7 @@ func (c *Column) Summarize(summaries ...*Summary) *Column {
 	for _, summary := range summaries {
 		aggregate := summary.kind == "sum" || summary.kind == "avg" || summary.kind == "min" || summary.kind == "max"
 		if aggregate && (strings.Contains(c.name, ".") || c.related != nil) {
-			panic(fmt.Sprintf("admin: column %q: Summary %s needs a column of the table's own query; use SummaryUsing for a relation value", c.name, summary.kind))
+			panic(fmt.Sprintf("panel: column %q: Summary %s needs a column of the table's own query; use SummaryUsing for a relation value", c.name, summary.kind))
 		}
 	}
 	c.summaries = summaries
@@ -504,7 +504,7 @@ func (c *Column) Step(step any) *Column {
 		}
 	}
 	if value == nil {
-		panic("admin: Column.Step only accepts a positive number, a positive numeric string, or \"any\"")
+		panic("panel: Column.Step only accepts a positive number, a positive numeric string, or \"any\"")
 	}
 	c.editInput["step"] = value
 
@@ -567,7 +567,7 @@ func (c *Column) Related(rel RelatedColumn) *Column {
 		rel.OwnerKey = "id"
 	}
 	if rel.Relation == "" || rel.Table == "" || rel.Column == "" || rel.ForeignKey == "" {
-		panic(fmt.Sprintf("admin: column %q: Related needs Relation, Table, Column and ForeignKey", c.name))
+		panic(fmt.Sprintf("panel: column %q: Related needs Relation, Table, Column and ForeignKey", c.name))
 	}
 	c.related = &rel
 
@@ -590,7 +590,7 @@ func (c *Column) typedOn(typ reflect.Type, display bool) {
 		return
 	}
 	if c.rowType != nil && c.rowType != typ {
-		panic(fmt.Sprintf("admin: column %q: callbacks take %s and %s; one column reads one model", c.name, c.rowType, typ))
+		panic(fmt.Sprintf("panel: column %q: callbacks take %s and %s; one column reads one model", c.name, c.rowType, typ))
 	}
 	c.rowType = typ
 	c.displayTyped = c.displayTyped || display

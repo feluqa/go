@@ -9,7 +9,7 @@ import (
 )
 
 // SQLNotifications is the bell's store on Laravel's notifications table, so a Go
-// admin and a Laravel app can share one database: same columns, JSON data and
+// panel and a Laravel app can share one database: same columns, JSON data and
 // DatabaseNotification type string.
 type SQLNotifications struct {
 	// Table defaults to "notifications".

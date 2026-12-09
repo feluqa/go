@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	admin "go.feluqa.numerimondes.com/panel"
-	admintest "go.feluqa.numerimondes.com/testkit"
+	panelpkg "go.feluqa.numerimondes.com/panel"
+	testkit "go.feluqa.numerimondes.com/testkit"
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
 	"go.laravel.com/db"
@@ -17,24 +17,24 @@ import (
 
 // A host hook that fails after the package saved rolls the package's write back.
 func TestAFailingAfterSubmitRollsBackTheFormsSave(t *testing.T) {
-	panel := &admin.Panel{Prefix: "/admin", AllowGuests: true, Pages: []*admin.Page{{
+	panel := &panelpkg.Panel{Prefix: "/panel", AllowGuests: true, Pages: []*panelpkg.Page{{
 		Path: "post", Name: "post",
-		View: func(s *admin.S, _ *admin.PageCtx) (admin.Node, error) {
-			return s.Form("post", s.Text("title")).OnSubmit(func(actx *admin.ActionCtx, in map[string]any) (admin.Outcome, error) {
-				return admin.NewEffects(), db.Table("posts").Insert(actx, db.Values{"title": in["title"]})
+		View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
+			return s.Form("post", s.Text("title")).OnSubmit(func(actx *panelpkg.ActionCtx, in map[string]any) (panelpkg.Outcome, error) {
+				return panelpkg.NewEffects(), db.Table("posts").Insert(actx, db.Values{"title": in["title"]})
 			}), nil
 		},
 	}}}
-	panel.Modify("post", func(p *admin.Page) {
-		p.EditView(func(_ *admin.S, _ *admin.PageCtx, v *admin.View) error {
-			v.Form("post").AfterSubmit(func(*admin.ActionCtx, map[string]any) error { return errors.New("crm is down") })
+	panel.Modify("post", func(p *panelpkg.Page) {
+		p.EditView(func(_ *panelpkg.S, _ *panelpkg.PageCtx, v *panelpkg.View) error {
+			v.Form("post").AfterSubmit(func(*panelpkg.ActionCtx, map[string]any) error { return errors.New("crm is down") })
 
 			return nil
 		})
 	})
 	options := laravel.Options{
 		Drivers:  []db.Driver{sqlite.Driver},
-		Packages: []laravel.Package{admin.New(panel)},
+		Packages: []laravel.Package{panelpkg.New(panel)},
 		Middleware: func(m *laravel.Middleware, _ *config.Config) {
 			m.Web.Append(inertia.Middleware{})
 		},
@@ -47,7 +47,7 @@ func TestAFailingAfterSubmitRollsBackTheFormsSave(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	admintest.New(t, client.Client, "/admin").Page("post").Form("post").Fill(admintest.Bag{"title": "Hi"}).Submit().AssertStatus(500)
+	testkit.New(t, client.Client, "/panel").Page("post").Form("post").Fill(testkit.Bag{"title": "Hi"}).Submit().AssertStatus(500)
 	client.AssertDatabaseCount("posts", 0)
 }
 
@@ -55,26 +55,26 @@ func TestAFailingAfterSubmitRollsBackTheFormsSave(t *testing.T) {
 // package's handler and the host's hook would no longer roll back together.
 func TestASaveThatCannotBeginItsTransactionDoesNotRun(t *testing.T) {
 	ran := false
-	panel := &admin.Panel{Prefix: "/admin", AllowGuests: true, Pages: []*admin.Page{{
+	panel := &panelpkg.Panel{Prefix: "/panel", AllowGuests: true, Pages: []*panelpkg.Page{{
 		Path: "post", Name: "post",
-		View: func(s *admin.S, _ *admin.PageCtx) (admin.Node, error) {
-			return s.Form("post", s.Text("title")).OnSubmit(func(*admin.ActionCtx, map[string]any) (admin.Outcome, error) {
+		View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
+			return s.Form("post", s.Text("title")).OnSubmit(func(*panelpkg.ActionCtx, map[string]any) (panelpkg.Outcome, error) {
 				ran = true
 
-				return admin.NewEffects(), nil
+				return panelpkg.NewEffects(), nil
 			}), nil
 		},
 	}}}
-	panel.Modify("post", func(p *admin.Page) {
-		p.EditView(func(_ *admin.S, _ *admin.PageCtx, v *admin.View) error {
-			v.Form("post").AfterSubmit(func(*admin.ActionCtx, map[string]any) error { return nil })
+	panel.Modify("post", func(p *panelpkg.Page) {
+		p.EditView(func(_ *panelpkg.S, _ *panelpkg.PageCtx, v *panelpkg.View) error {
+			v.Form("post").AfterSubmit(func(*panelpkg.ActionCtx, map[string]any) error { return nil })
 
 			return nil
 		})
 	})
 	client := laraveltest.New(t, laravel.Options{
 		Drivers:  []db.Driver{sqlite.Driver},
-		Packages: []laravel.Package{admin.New(panel)},
+		Packages: []laravel.Package{panelpkg.New(panel)},
 		Middleware: func(m *laravel.Middleware, _ *config.Config) {
 			m.Web.Append(inertia.Middleware{})
 		},
@@ -82,12 +82,12 @@ func TestASaveThatCannotBeginItsTransactionDoesNotRun(t *testing.T) {
 		"SESSION_DRIVER": "memory", "INERTIA_SSR": "false",
 		"DATABASE_URL": "sqlite://" + filepath.Join(t.TempDir(), "app.sqlite"),
 	}))
-	page := admintest.New(t, client.Client, "/admin").Page("post")
+	page := testkit.New(t, client.Client, "/panel").Page("post")
 	if err := db.From(client.Context()).Close(); err != nil {
 		t.Fatal(err)
 	}
 
-	page.Form("post").Fill(admintest.Bag{"title": "Hi"}).Submit().AssertStatus(500)
+	page.Form("post").Fill(testkit.Bag{"title": "Hi"}).Submit().AssertStatus(500)
 	if ran {
 		t.Fatal("the form's save ran outside a transaction")
 	}

@@ -1,16 +1,16 @@
-// Package admin is the Go port of feluqa/admin: admin pages written in a Go DSL
+// Package panel is the Go port of feluqa/panel: panel pages written in a Go DSL
 // serialize to the StructureNode JSON that the shared React client renders.
 //
 // Install it as a Laravel for Go package in bootstrap/app.go, with one or more
-// panels, and the MCP server from package admin/mcp when agents should reach it:
+// panels, and the MCP server from package panel/mcp when agents should reach it:
 //
-//	panel := adminpanel.Panel()
+//	panel := panel.New()
 //	Packages: []laravel.Package{
-//		admin.New(panel),
+//		panelpkg.New(panel),
 //		mcp.New(panel, mcp.Config{Authenticate: tokenUser}),
 //	},
 //
-// Each page is a named GET route ("admin.posts.edit"): ctx.URL("posts.edit", id)
+// Each page is a named GET route ("panelpkg.posts.edit"): ctx.URL("posts.edit", id)
 // builds its path, and route:list shows it. Panel.Middleware and Page.Middleware
 // wrap a page together with its endpoints (forms, tables, actions, uploads).
 //
@@ -18,11 +18,11 @@
 // strings, rules are Laravel rule strings, and every builder is fluent. A
 // misuse of the DSL (an unknown option value, a duplicate name) panics while
 // the page is built, the way regexp.MustCompile does: it is a bug in the page,
-// and admintest.CheckPages, which builds every page of a panel, catches it.
+// and testkit.CheckPages, which builds every page of a panel, catches it.
 //
 // # Panels and pages
 //
-// A [Panel] is one admin area under a URL prefix: its pages, its sign-in
+// A [Panel] is one panel area under a URL prefix: its pages, its sign-in
 // (User, LoginPath, Logout, Gates), its locales and its shell (navigation,
 // brand, appearance). The host owns authentication: the panel only reads the
 // signed-in user through Panel.User.
@@ -66,12 +66,12 @@
 // narrows every query of the table, so a user's rows stay theirs in counts,
 // tabs, exports and actions too.
 //
-// # Extending the admin
+// # Extending the panel
 //
 // A custom field kind is a Go builder ([InitField], [FieldBase]) plus a client
 // component registered with defineFieldClient in a client plugin
 // (Panel.ClientPlugins). A library that brings a whole part of a panel, such
-// as the cms, implements [Package]: admin.New calls its ExtendPanel before the
+// as the cms, implements [Package]: panelpkg.New calls its ExtendPanel before the
 // panel starts; one that also implements [SkillsPackage] ships agent skills.
 // The set of client effects is closed: use a custom client
 // handler or a server redirect instead of a new effect.
@@ -83,13 +83,13 @@
 // tables, fields and actions) to insert, replace, remove or wrap around them,
 // add table columns, filters and actions, change a table's query, and fill
 // and save the host's own fields beside a form ([FormEdit]). A key the page
-// lacks fails the request with the page's keys; admintest.CheckPages catches it.
+// lacks fails the request with the page's keys; testkit.CheckPages catches it.
 //
 // # Testing
 //
-// Package admintest drives a panel the way the React client does: it visits
+// Package testkit drives a panel the way the React client does: it visits
 // pages, fills and submits forms, runs actions and reads tables through the
-// real endpoints. admintest.CheckPages builds every page of a panel, so a DSL
+// real endpoints. testkit.CheckPages builds every page of a panel, so a DSL
 // misuse fails a test instead of a request.
 //
 // # Reading the docs
@@ -97,13 +97,13 @@
 // Every exported name carries its doc comment; read them for the installed
 // version with go doc, for example:
 //
-//	go doc go.feluqa.numerimondes.com/panels/admin Panel
-//	go doc -all go.feluqa.numerimondes.com/panels/admin/admintest
+//	go doc go.feluqa.numerimondes.com/panels/panel Panel
+//	go doc -all go.feluqa.numerimondes.com/panels/panel/testkit
 //
 // The source of that version is in the module cache:
 // go list -m -f '{{.Dir}}' go.feluqa.numerimondes.com/panels.
 //
-// The app's skills:install command writes the agent skills of the admin and of
+// The app's skills:install command writes the agent skills of the panel and of
 // every panel package that ships some into .agents/skills, matched to the
 // installed versions. Rerun it after an upgrade; --check fails in CI when they
 // are out of date. Folders the app wrote itself are never touched.

@@ -327,7 +327,7 @@ func memoryFileHeader(name, mime string, data []byte) (*multipart.FileHeader, er
 	}
 	files := form.File["file"]
 	if len(files) == 0 {
-		return nil, errors.New("admin: in-memory upload lost its file")
+		return nil, errors.New("panel: in-memory upload lost its file")
 	}
 
 	return files[0], nil

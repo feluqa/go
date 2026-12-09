@@ -3,7 +3,7 @@ package panel_test
 import (
 	"testing"
 
-	admin "go.feluqa.numerimondes.com/panel"
+	panelpkg "go.feluqa.numerimondes.com/panel"
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
@@ -22,18 +22,18 @@ func TestAGuestReturnsToThePageTheyOpened(t *testing.T) {
 	panel.LoginPath = "/login"
 	panel.User = func(*web.Request) any { return nil }
 	client := laraveltest.New(t, laravel.Options{
-		Packages: []laravel.Package{admin.New(panel)},
+		Packages: []laravel.Package{panelpkg.New(panel)},
 		Middleware: func(m *laravel.Middleware, _ *config.Config) {
 			m.Web.Append(inertia.Middleware{})
 		},
 		Routes: laravel.Routes{Web: func(route *routing.Router, _ *config.Config) {
-			route.Get("/signed-in", func(*web.Request) *web.Response { return auth.RedirectIntended("/admin") })
+			route.Get("/signed-in", func(*web.Request) *web.Response { return auth.RedirectIntended("/panel") })
 		}},
 	}, laraveltest.Env(map[string]string{"SESSION_DRIVER": "memory", "INERTIA_SSR": "false"})).WithoutRedirects()
 
-	client.Get("/admin/posts/7/edit").AssertRedirect("/login")
-	client.Get("/signed-in").AssertRedirectContains("/admin/posts/7/edit")
+	client.Get("/panel/posts/7/edit").AssertRedirect("/login")
+	client.Get("/signed-in").AssertRedirectContains("/panel/posts/7/edit")
 
-	client.GetJSON("/admin/posts/data/posts").AssertUnauthorized()
-	client.Get("/signed-in").AssertRedirect("/admin")
+	client.GetJSON("/panel/posts/data/posts").AssertUnauthorized()
+	client.Get("/signed-in").AssertRedirect("/panel")
 }

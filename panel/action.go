@@ -61,7 +61,7 @@ type ActionCtx struct {
 }
 
 // ErrNoRecords is returned by Records outside a table's bulk action.
-var ErrNoRecords = errors.New("admin: ActionCtx.Records is only available to a table's bulk actions")
+var ErrNoRecords = errors.New("panel: ActionCtx.Records is only available to a table's bulk actions")
 
 // Records is the selected records as a fresh query of the table's driver: the checked
 // keys, or every matching row when AllMatching. Bulk actions only.
@@ -403,7 +403,7 @@ func (a *ActionBuilder) finalSpec() (map[string]any, error) {
 
 func (a *ActionBuilder) setSpec(spec map[string]any) *ActionBuilder {
 	if a.spec != nil {
-		panic(fmt.Sprintf("admin: action %q already has a spec (%s)", a.name, specMethods[a.spec["type"].(string)]))
+		panic(fmt.Sprintf("panel: action %q already has a spec (%s)", a.name, specMethods[a.spec["type"].(string)]))
 	}
 	a.spec = spec
 

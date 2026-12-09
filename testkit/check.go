@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	admin "go.feluqa.numerimondes.com/panel"
+	panelpkg "go.feluqa.numerimondes.com/panel"
 )
 
 // CheckPages renders every page of panel as the client's user, then loads every
@@ -17,27 +17,27 @@ import (
 // A page with {params} needs them in params, keyed by its Path; one that has
 // none there is reported, so a new record page cannot slip past the check:
 //
-//	panel.CheckPages(adminpanel.Panel(), map[string]admintest.Params{
+//	testkit.CheckPages(panel.New(), map[string]testkit.Params{
 //		"posts/{post}/edit": {"post": postID},
 //	})
 //
 // A Public page that redirects the signed-in user (a sign-in screen behind
 // auth.RedirectIfAuthenticated) passes: visit it as a guest in its own test.
-func (p *Panel) CheckPages(panel *admin.Panel, params map[string]Params) {
+func (p *Panel) CheckPages(panel *panelpkg.Panel, params map[string]Params) {
 	p.t.Helper()
 	for _, page := range panel.Pages {
 		if failure := p.checkPage(page, params); failure != "" {
-			p.t.Errorf("admintest: page [%s]: %s", page.Path, failure)
+			p.t.Errorf("testkit: page [%s]: %s", page.Path, failure)
 		}
 	}
 	for path := range params {
 		if !hasPage(panel, path) {
-			p.t.Errorf("admintest: CheckPages got params for [%s], which is not a page of the panel", path)
+			p.t.Errorf("testkit: CheckPages got params for [%s], which is not a page of the panel", path)
 		}
 	}
 }
 
-func (p *Panel) checkPage(pg *admin.Page, params map[string]Params) string {
+func (p *Panel) checkPage(pg *panelpkg.Page, params map[string]Params) string {
 	path := pg.Path
 	values, given := params[path]
 	if missing := missingParams(path, values); len(missing) > 0 {
@@ -77,7 +77,7 @@ func missingParams(path string, values Params) []string {
 	return out
 }
 
-func hasPage(panel *admin.Panel, path string) bool {
+func hasPage(panel *panelpkg.Panel, path string) bool {
 	for _, page := range panel.Pages {
 		if page.Path == path {
 			return true

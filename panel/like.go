@@ -22,7 +22,7 @@ func containsPattern(term string) string { return "%" + likeEscaper.Replace(term
 // column is a name the package's code chooses, quoted as an identifier; never
 // pass one taken from the request.
 //
-//	q = admin.WhereContains(db.Table("feluqa_entries").Limit(20), "title", term)
+//	q = panel.WhereContains(db.Table("feluqa_entries").Limit(20), "title", term)
 func WhereContains(q *db.Query, column, term string) *db.Query { return whereContains(q, column, term) }
 
 // whereContains matches column against term as a literal substring, case-insensitively:

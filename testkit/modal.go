@@ -3,7 +3,7 @@ package testkit
 import (
 	"sort"
 
-	admin "go.feluqa.numerimondes.com/panel"
+	panelpkg "go.feluqa.numerimondes.com/panel"
 )
 
 // Modal is an opened modal action: the data its query loaded, then a submit
@@ -26,10 +26,10 @@ func (m *Modal) Response() *Response { return m.response }
 func (m *Modal) AssertForbidden() *Modal {
 	m.visit.t.Helper()
 	if m.response == nil {
-		m.visit.t.Fatalf("admintest: modal [%s] has no query to refuse", m.name)
+		m.visit.t.Fatalf("testkit: modal [%s] has no query to refuse", m.name)
 	}
 	if m.response.Status != 403 {
-		m.visit.t.Fatalf("admintest: modal [%s] query responded %d, expected 403", m.name, m.response.Status)
+		m.visit.t.Fatalf("testkit: modal [%s] query responded %d, expected 403", m.name, m.response.Status)
 	}
 
 	return m
@@ -44,8 +44,8 @@ func (m *Modal) AssertFormData(expected Bag) *Modal {
 	}
 	sort.Strings(keys)
 	for _, k := range keys {
-		if got := admin.DataGet(m.data, k); !looseEqual(got, expected[k]) {
-			m.visit.t.Fatalf("admintest: modal [%s] opens with a different [%s]: %s. Data: %s", m.name, k, show(got), show(m.data))
+		if got := panelpkg.DataGet(m.data, k); !looseEqual(got, expected[k]) {
+			m.visit.t.Fatalf("testkit: modal [%s] opens with a different [%s]: %s. Data: %s", m.name, k, show(got), show(m.data))
 		}
 	}
 
@@ -55,7 +55,7 @@ func (m *Modal) AssertFormData(expected Bag) *Modal {
 // Fill sets form values over what the modal opened with.
 func (m *Modal) Fill(data Bag) *Modal {
 	for k, v := range data {
-		admin.DataSet(m.data, k, v)
+		panelpkg.DataSet(m.data, k, v)
 	}
 
 	return m
@@ -71,7 +71,7 @@ func (m *Modal) Submit() *Result {
 		}
 	}
 	if len(submitting) != 1 {
-		m.visit.t.Fatalf("admintest: modal [%s] has %d actions that submit its form (%s); call one with CallAction",
+		m.visit.t.Fatalf("testkit: modal [%s] has %d actions that submit its form (%s); call one with CallAction",
 			m.name, len(submitting), nameList(submitting))
 	}
 
@@ -94,7 +94,7 @@ func (m *Modal) run(e entry) *Result {
 			owner = m.form
 		}
 		if owner == "" {
-			m.visit.t.Fatalf("admintest: submit action [%s] sits in no form", e.name())
+			m.visit.t.Fatalf("testkit: submit action [%s] sits in no form", e.name())
 		}
 
 		return submitForm(m.visit, owner, m.data)

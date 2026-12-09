@@ -19,7 +19,7 @@ func placeholderValue(text any) any {
 	case map[string]string:
 		return v
 	}
-	panic("admin: a placeholder is a string or a LocalePlaceholder")
+	panic("panel: a placeholder is a string or a LocalePlaceholder")
 }
 
 // TextField is a single-line text input.
@@ -236,7 +236,7 @@ func (f *NumberField) Step(step any) *NumberField {
 			return f.Set("step", n)
 		}
 	}
-	panic(fmt.Sprintf("admin: Number.Step only accepts a number, a numeric string or \"any\", got %v", step))
+	panic(fmt.Sprintf("panel: Number.Step only accepts a number, a numeric string or \"any\", got %v", step))
 }
 
 // SliderField is a range slider.

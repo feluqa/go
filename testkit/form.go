@@ -4,7 +4,7 @@ import (
 	"sort"
 	"strings"
 
-	admin "go.feluqa.numerimondes.com/panel"
+	panelpkg "go.feluqa.numerimondes.com/panel"
 )
 
 // Form is one form on the page: fill over its record, then submit or call one of its actions.
@@ -30,9 +30,9 @@ func (f *Form) Fill(data Bag) *Form {
 		root, _, _ := strings.Cut(k, ".")
 		_, inRecord := f.data[root]
 		if known != nil && !known[root] && !inRecord {
-			f.visit.t.Fatalf("admintest: form [%s] has no field [%s]", f.name, root)
+			f.visit.t.Fatalf("testkit: form [%s] has no field [%s]", f.name, root)
 		}
-		admin.DataSet(f.data, k, data[k])
+		panelpkg.DataSet(f.data, k, data[k])
 	}
 
 	return f
@@ -48,7 +48,7 @@ func (f *Form) CallAction(name string) *Result {
 	if f.visit.rendered() {
 		found := named(f.visit.trees(), "form", f.name)
 		if len(found) == 0 {
-			f.visit.t.Fatalf("admintest: form [%s] is not on the page", f.name)
+			f.visit.t.Fatalf("testkit: form [%s] is not on the page", f.name)
 		}
 		scope = found[0].node
 	}

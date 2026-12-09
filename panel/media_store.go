@@ -41,7 +41,7 @@ type mediaVariant struct {
 	Mime   string `json:"mime"`
 }
 
-var errMediaMissing = errors.New("admin: media not found")
+var errMediaMissing = errors.New("panel: media not found")
 
 var mediaColumns = []string{
 	"id", "folder_id", "name", "disk", "path", "mime", "size", "width", "height", "sizes", "alt",

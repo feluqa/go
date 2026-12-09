@@ -445,7 +445,7 @@ func filterClauses(field Field, value any) ([]Clause, error) {
 		return out, nil
 	}
 
-	return nil, fmt.Errorf("admin: no default filter mapping for field kind %q (field %q); add FilterUsing", kind, name)
+	return nil, fmt.Errorf("panel: no default filter mapping for field kind %q (field %q); add FilterUsing", kind, name)
 }
 
 func toBoolean(v any) bool {

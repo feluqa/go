@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	admin "go.feluqa.numerimondes.com/panel"
-	admintest "go.feluqa.numerimondes.com/testkit"
+	panelpkg "go.feluqa.numerimondes.com/panel"
+	testkit "go.feluqa.numerimondes.com/testkit"
 	"go.laravel.com/web"
 )
 
@@ -19,47 +19,47 @@ func TestContentLocalesAreReadPerRequest(t *testing.T) {
 		def     string
 		readErr error
 	)
-	panel := &admin.Panel{
-		Prefix: "/admin", AllowGuests: true, ContentLocales: []string{"en"},
+	panel := &panelpkg.Panel{
+		Prefix: "/panel", AllowGuests: true, ContentLocales: []string{"en"},
 		ContentLocalesFor: func(*web.Request) ([]string, string, error) { return locales, def, readErr },
-		Pages: []*admin.Page{{
+		Pages: []*panelpkg.Page{{
 			Path: "post", Title: "Post",
-			View: func(s *admin.S, _ *admin.PageCtx) (admin.Node, error) {
+			View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
 				return s.Form("post",
 					s.Text("title").Translatable().Required(),
-					s.Action("save").Handle(func(a *admin.ActionCtx) (admin.Outcome, error) {
-						return admin.NewEffects().Notify(strings.Join(a.ContentLocales, ",") + "/" + a.DefaultContentLocale), nil
-					}, admin.NeedForm),
+					s.Action("save").Handle(func(a *panelpkg.ActionCtx) (panelpkg.Outcome, error) {
+						return panelpkg.NewEffects().Notify(strings.Join(a.ContentLocales, ",") + "/" + a.DefaultContentLocale), nil
+					}, panelpkg.NeedForm),
 				), nil
 			},
 		}},
 	}
-	panels := admintest.New(t, install(t, panel).Client, "/admin")
-	save := func(title admintest.Bag) *admintest.Result {
-		return panels.Page("post").Form("post").Fill(admintest.Bag{"title": title}).CallAction("save")
+	panels := testkit.New(t, install(t, panel).Client, "/panel")
+	save := func(title testkit.Bag) *testkit.Result {
+		return panels.Page("post").Form("post").Fill(testkit.Bag{"title": title}).CallAction("save")
 	}
 
 	locales, def = []string{"uk", "en"}, "uk"
-	save(admintest.Bag{"en": "Home"}).AssertHasErrors("title.uk")
-	save(admintest.Bag{"uk": "Головна"}).AssertNotified("uk,en/uk")
+	save(testkit.Bag{"en": "Home"}).AssertHasErrors("title.uk")
+	save(testkit.Bag{"uk": "Головна"}).AssertNotified("uk,en/uk")
 
 	def = "en"
-	save(admintest.Bag{"uk": "Головна"}).AssertHasErrors("title.en")
-	save(admintest.Bag{"en": "Home"}).AssertNotified("uk,en/en")
+	save(testkit.Bag{"uk": "Головна"}).AssertHasErrors("title.en")
+	save(testkit.Bag{"en": "Home"}).AssertNotified("uk,en/en")
 
 	// A default that is not one of the locales falls to the first.
 	def = "de"
-	save(admintest.Bag{"uk": "Головна"}).AssertNotified("uk,en/uk")
+	save(testkit.Bag{"uk": "Головна"}).AssertNotified("uk,en/uk")
 
 	locales, def = nil, ""
-	save(admintest.Bag{"en": "Home", "uk": "Головна"}).AssertNotified("en/en")
+	save(testkit.Bag{"en": "Home", "uk": "Головна"}).AssertNotified("en/en")
 
 	// Without an answer the static config stands as it always did, a
 	// DefaultContentLocale outside ContentLocales included.
 	panel.DefaultContentLocale = "de"
-	save(admintest.Bag{"en": "Home"}).AssertNotified("en/de")
+	save(testkit.Bag{"en": "Home"}).AssertNotified("en/de")
 	panel.ContentLocales = nil
-	save(admintest.Bag{"en": "Home"}).AssertNotified("en/de")
+	save(testkit.Bag{"en": "Home"}).AssertNotified("en/de")
 
 	readErr = errors.New("languages table unreachable")
 	panels.Page("post").AssertStatus(500)

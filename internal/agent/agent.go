@@ -1,5 +1,5 @@
-// Package agent is the seam between package admin, which owns the MCP tools
-// (they read a panel's pages from the inside), and package admin/mcp, which
+// Package agent is the seam between package panel, which owns the MCP tools
+// (they read a panel's pages from the inside), and package panel/mcp, which
 // owns the protocol, its auth and its settings. Nothing here is public API.
 package agent
 
@@ -28,7 +28,7 @@ type Tools interface {
 	Paths() (prefix string, pages []string)
 }
 
-// Of is set by package admin: the tools of a *admin.Panel.
+// Of is set by package panel: the tools of a *panel.Panel.
 var Of func(panel any) Tools
 
 type userKey struct{}

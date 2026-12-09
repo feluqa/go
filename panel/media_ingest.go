@@ -29,10 +29,10 @@ type ingestError struct {
 
 func (e *ingestError) Error() string {
 	if e.cause != nil {
-		return "admin: media " + e.reason + ": " + e.cause.Error()
+		return "panel: media " + e.reason + ": " + e.cause.Error()
 	}
 
-	return "admin: media " + e.reason
+	return "panel: media " + e.reason
 }
 
 func (e *ingestError) Unwrap() error { return e.cause }
@@ -158,7 +158,7 @@ func (p *Panel) createMedia(ctx context.Context, file incoming, folderID *int64,
 	values["created_at"], values["updated_at"] = now, now
 	id, err := mediaQuery().InsertGetID(ctx, values)
 	if err == nil && id <= 0 {
-		err = errors.New("admin: the media insert returned no id")
+		err = errors.New("panel: the media insert returned no id")
 	}
 	if err != nil {
 		discard(ctx, stored)
@@ -203,13 +203,13 @@ func deleteMedia(ctx context.Context, row mediaRow) error {
 	}
 	d, err := disk(row.Disk)
 	if err != nil {
-		slog.WarnContext(ctx, "admin: media files left on an unknown disk", "id", row.ID, "disk", row.Disk, "error", err)
+		slog.WarnContext(ctx, "panel: media files left on an unknown disk", "id", row.ID, "disk", row.Disk, "error", err)
 
 		return nil
 	}
 	for _, file := range row.files() {
 		if err := d.Delete(ctx, file); err != nil {
-			slog.WarnContext(ctx, "admin: media file not deleted", "id", row.ID, "path", file, "error", err)
+			slog.WarnContext(ctx, "panel: media file not deleted", "id", row.ID, "path", file, "error", err)
 		}
 	}
 

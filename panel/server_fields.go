@@ -247,7 +247,7 @@ func relationCreate(c *endpointCtx) (any, error) {
 	}
 	key := c.panel.driver(nil).KeyName()
 	if row == nil || row[key] == nil {
-		return nil, fmt.Errorf("admin: relation field %q: Creatable must return the created row with its %q", field.FieldName(), key)
+		return nil, fmt.Errorf("panel: relation field %q: Creatable must return the created row with its %q", field.FieldName(), key)
 	}
 
 	return c.relationOption(row, key, field.LabelColumn()), nil

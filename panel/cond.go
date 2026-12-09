@@ -104,7 +104,7 @@ func If(field, op string, value ...any) Cond {
 	case "truthy":
 		return CondTruthy(field)
 	}
-	panic(fmt.Sprintf("admin: unknown condition operator %q", op))
+	panic(fmt.Sprintf("panel: unknown condition operator %q", op))
 }
 
 func (c Cond) op() string { s, _ := c.data["op"].(string); return s }

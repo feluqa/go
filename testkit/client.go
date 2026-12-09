@@ -42,7 +42,7 @@ func (c *client) send(method, target string, body any, header http.Header) *Resp
 	if body != nil {
 		raw, err := json.Marshal(body)
 		if err != nil {
-			c.t.Fatalf("admintest: encode body: %v", err)
+			c.t.Fatalf("testkit: encode body: %v", err)
 		}
 		reader = bytes.NewReader(raw)
 	} else {

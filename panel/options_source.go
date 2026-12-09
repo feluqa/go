@@ -34,7 +34,7 @@ type OptionsSearch func(ctx *Ctx, lookup Lookup) ([]Choice, error)
 func fromModel[T any](query func(ctx *Ctx, deps map[string]string) *model.Builder[T], label string) OptionsSearch {
 	meta := metaOf(reflect.TypeFor[T]())
 	if !meta.hasColumn(label) {
-		panic(fmt.Sprintf("admin: From[%s]: %s has no column %q to label options with", meta.typ, meta.name, label))
+		panic(fmt.Sprintf("panel: From[%s]: %s has no column %q to label options with", meta.typ, meta.name, label))
 	}
 
 	return func(ctx *Ctx, lookup Lookup) ([]Choice, error) {

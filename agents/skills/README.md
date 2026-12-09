@@ -11,5 +11,5 @@ laravel skills:install --check  # CI: fails when an installed skill is missing o
 Rerun it after `go get -u`. Installed folders carry a `.installed-by-skills-install` marker; the
 command replaces only those, so the app's own skills stay as they are.
 
-A panel package ships its skills by implementing `admin.SkillsPackage` (`Skills() fs.FS`, one folder
+A panel package ships its skills by implementing `panel.SkillsPackage` (`Skills() fs.FS`, one folder
 per skill with a SKILL.md), usually from an embedded `skills/` folder.

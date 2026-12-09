@@ -154,7 +154,7 @@ func condToRequiredRule(cond Cond) string {
 	case "empty":
 		return "required_without:" + f
 	}
-	panic(fmt.Sprintf("admin: RequiredIf: operator %q is not supported server-side", cond.op()))
+	panic(fmt.Sprintf("panel: RequiredIf: operator %q is not supported server-side", cond.op()))
 }
 
 func ruleValue(value any) string {
@@ -167,7 +167,7 @@ func ruleValue(value any) string {
 		text = phpString(v)
 	}
 	if strings.Contains(text, ",") {
-		panic(fmt.Sprintf("admin: RequiredIf: value %q contains a comma, which a Laravel rule string cannot encode", text))
+		panic(fmt.Sprintf("panel: RequiredIf: value %q contains a comma, which a Laravel rule string cannot encode", text))
 	}
 
 	return text

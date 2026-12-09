@@ -28,7 +28,7 @@ func (a *ActionBuilder) checkRecord[T any](ctx *ActionCtx, record T) error {
 	}
 	check, ok := a.recordCheck.(RecordCheck[T])
 	if !ok {
-		panic("admin: action " + a.name + ": AuthorizeRecord takes a different record type than the action")
+		panic("panel: action " + a.name + ": AuthorizeRecord takes a different record type than the action")
 	}
 
 	return check(ctx, record)

@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"go.feluqa.numerimondes.com/mcp"
-	admin "go.feluqa.numerimondes.com/panel"
+	panelpkg "go.feluqa.numerimondes.com/panel"
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
@@ -15,10 +15,10 @@ import (
 	"go.laravel.com/web"
 )
 
-func panel(paths ...string) *admin.Panel {
-	p := &admin.Panel{Prefix: "/admin", AllowGuests: true}
+func panel(paths ...string) *panelpkg.Panel {
+	p := &panelpkg.Panel{Prefix: "/panel", AllowGuests: true}
 	for _, path := range paths {
-		p.Pages = append(p.Pages, &admin.Page{Path: path})
+		p.Pages = append(p.Pages, &panelpkg.Page{Path: path})
 	}
 
 	return p
@@ -47,25 +47,25 @@ func TestAPageOnTheMCPPathDoesNotStart(t *testing.T) {
 func TestAGuestTokenAnswers401(t *testing.T) {
 	p := panel("posts")
 	client := laraveltest.New(t, laravel.Options{Packages: []laravel.Package{
-		admin.New(p),
+		panelpkg.New(p),
 		mcp.New(p, mcp.Config{Authenticate: func(*web.Request) any { return nil }}),
 	}})
 
-	client.PostJSON("/api/admin/mcp", map[string]any{"jsonrpc": "2.0", "id": 1, "method": "ping"}).AssertUnauthorized()
+	client.PostJSON("/api/panel/mcp", map[string]any{"jsonrpc": "2.0", "id": 1, "method": "ping"}).AssertUnauthorized()
 }
 
 // A panel gate's refusal keeps its status on MCP; any other gate error is a
 // failure (500), not a refusal.
 func TestAGateErrorIsAFailureNotARefusal(t *testing.T) {
 	p := panel("posts")
-	p.Gates = []admin.PanelGate{func(_ *web.Request, user any) error {
+	p.Gates = []panelpkg.PanelGate{func(_ *web.Request, user any) error {
 		switch user {
 		case "banned":
-			return &admin.HTTPError{Status: http.StatusForbidden, Message: "No access."}
+			return &panelpkg.HTTPError{Status: http.StatusForbidden, Message: "No access."}
 		case "hidden":
 			return auth.DenyAsNotFound()
 		case "statusless":
-			return &admin.HTTPError{Message: "No access."}
+			return &panelpkg.HTTPError{Message: "No access."}
 		case "broken":
 			return errors.New("database down")
 		}
@@ -74,7 +74,7 @@ func TestAGateErrorIsAFailureNotARefusal(t *testing.T) {
 	}}
 	var reported []error
 	client := laraveltest.New(t, laravel.Options{Packages: []laravel.Package{
-		admin.New(p),
+		panelpkg.New(p),
 		mcp.New(p, mcp.Config{
 			Authenticate: func(r *web.Request) any { return r.Header.Get("X-User") },
 			Report:       func(err error) { reported = append(reported, err) },
@@ -82,14 +82,14 @@ func TestAGateErrorIsAFailureNotARefusal(t *testing.T) {
 	}})
 	ping := map[string]any{"jsonrpc": "2.0", "id": 1, "method": "ping"}
 
-	client.WithHeader("X-User", "banned").PostJSON("/api/admin/mcp", ping).AssertForbidden()
-	client.WithHeader("X-User", "hidden").PostJSON("/api/admin/mcp", ping).AssertNotFound()
-	client.WithHeader("X-User", "statusless").PostJSON("/api/admin/mcp", ping).AssertForbidden()
-	client.WithHeader("X-User", "broken").PostJSON("/api/admin/mcp", ping).AssertStatus(http.StatusInternalServerError)
+	client.WithHeader("X-User", "banned").PostJSON("/api/panel/mcp", ping).AssertForbidden()
+	client.WithHeader("X-User", "hidden").PostJSON("/api/panel/mcp", ping).AssertNotFound()
+	client.WithHeader("X-User", "statusless").PostJSON("/api/panel/mcp", ping).AssertForbidden()
+	client.WithHeader("X-User", "broken").PostJSON("/api/panel/mcp", ping).AssertStatus(http.StatusInternalServerError)
 	if len(reported) != 1 || !strings.Contains(reported[0].Error(), "database down") {
 		t.Errorf("reported %v", reported)
 	}
-	client.WithHeader("X-User", "ada").PostJSON("/api/admin/mcp", ping).AssertOK()
+	client.WithHeader("X-User", "ada").PostJSON("/api/panel/mcp", ping).AssertOK()
 }
 
 func rpc(method string, params map[string]any) map[string]any {
@@ -109,7 +109,7 @@ func TestHostToolsAndAReadOnlyCaller(t *testing.T) {
 		}}
 	}
 	client := laraveltest.New(t, laravel.Options{Packages: []laravel.Package{
-		admin.New(p),
+		panelpkg.New(p),
 		mcp.New(p, mcp.Config{
 			Authenticate: func(r *web.Request) any { return r.Header.Get("X-User") },
 			ReadOnly:     func(_ *web.Request, user any) bool { return user == "reader" },
@@ -118,7 +118,7 @@ func TestHostToolsAndAReadOnlyCaller(t *testing.T) {
 	}})
 
 	names := func(user string) string {
-		body := client.WithHeader("X-User", user).PostJSON("/api/admin/mcp", rpc("tools/list", nil)).AssertOK().Body
+		body := client.WithHeader("X-User", user).PostJSON("/api/panel/mcp", rpc("tools/list", nil)).AssertOK().Body
 		var out []string
 		for _, name := range []string{"search", "query", "execute", "site_describe", "site_save"} {
 			if strings.Contains(body, `"name":"`+name+`"`) {
@@ -136,7 +136,7 @@ func TestHostToolsAndAReadOnlyCaller(t *testing.T) {
 	}
 
 	call := func(user, name string) string {
-		return client.WithHeader("X-User", user).PostJSON("/api/admin/mcp",
+		return client.WithHeader("X-User", user).PostJSON("/api/panel/mcp",
 			rpc("tools/call", map[string]any{"name": name, "arguments": map[string]any{"x": 1}})).AssertOK().Body
 	}
 	if body := call("ada", "site_save"); !strings.Contains(body, `{\"got\":1}`) {
@@ -159,7 +159,7 @@ func TestHostToolsAndAReadOnlyCaller(t *testing.T) {
 func TestNoPanelToolsServesOnlyTheHostTools(t *testing.T) {
 	p := panel("posts")
 	client := laraveltest.New(t, laravel.Options{Packages: []laravel.Package{
-		admin.New(p),
+		panelpkg.New(p),
 		mcp.New(p, mcp.Config{
 			Authenticate: func(*web.Request) any { return "ada" },
 			NoPanelTools: true,
@@ -169,14 +169,14 @@ func TestNoPanelToolsServesOnlyTheHostTools(t *testing.T) {
 			}}},
 		}),
 	}})
-	list := client.PostJSON("/api/admin/mcp", rpc("tools/list", nil)).AssertOK().Body
+	list := client.PostJSON("/api/panel/mcp", rpc("tools/list", nil)).AssertOK().Body
 	if strings.Contains(list, `"name":"search"`) || strings.Contains(list, `"name":"execute"`) || !strings.Contains(list, `"name":"site_describe"`) {
 		t.Errorf("tools/list = %s", list)
 	}
-	if body := client.PostJSON("/api/admin/mcp", rpc("tools/call", map[string]any{"name": "search", "arguments": map[string]any{}})).AssertOK().Body; !strings.Contains(body, "Unknown tool") {
+	if body := client.PostJSON("/api/panel/mcp", rpc("tools/call", map[string]any{"name": "search", "arguments": map[string]any{}})).AssertOK().Body; !strings.Contains(body, "Unknown tool") {
 		t.Errorf("search answered %s", body)
 	}
-	if body := client.PostJSON("/api/admin/mcp", rpc("initialize", nil)).AssertOK().Body; !strings.Contains(body, "Use site_describe first.") {
+	if body := client.PostJSON("/api/panel/mcp", rpc("initialize", nil)).AssertOK().Body; !strings.Contains(body, "Use site_describe first.") {
 		t.Errorf("initialize = %s", body)
 	}
 }
@@ -186,10 +186,10 @@ func TestNoPanelToolsServesOnlyTheHostTools(t *testing.T) {
 func TestNoPanelToolsDefaultInstructionsNameNoPanelTool(t *testing.T) {
 	p := panel("posts")
 	client := laraveltest.New(t, laravel.Options{Packages: []laravel.Package{
-		admin.New(p),
+		panelpkg.New(p),
 		mcp.New(p, mcp.Config{Authenticate: func(*web.Request) any { return "ada" }, NoPanelTools: true}),
 	}})
-	body := client.PostJSON("/api/admin/mcp", rpc("initialize", nil)).AssertOK().Body
+	body := client.PostJSON("/api/panel/mcp", rpc("initialize", nil)).AssertOK().Body
 	if strings.Contains(body, "search") || strings.Contains(body, "execute") || !strings.Contains(body, "instructions") {
 		t.Errorf("initialize = %s", body)
 	}

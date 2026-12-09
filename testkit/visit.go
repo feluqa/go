@@ -29,7 +29,7 @@ func (v *visit) endpoint(endpoint, name string) string {
 	v.t.Helper()
 	segment, ok := endpointSegments[endpoint]
 	if !ok {
-		v.t.Fatalf("admintest: unknown endpoint [%s]", endpoint)
+		v.t.Fatalf("testkit: unknown endpoint [%s]", endpoint)
 	}
 	base := strings.TrimRight(v.url, "/") + "/" + segment
 	if name == "" {
@@ -42,7 +42,7 @@ func (v *visit) endpoint(endpoint, name string) string {
 func (v *visit) props() Bag {
 	v.t.Helper()
 	if !v.rendered() {
-		v.t.Fatalf("admintest: page [%s] responded %d, so it has no structure to check", v.path, v.response.Status)
+		v.t.Fatalf("testkit: page [%s] responded %d, so it has no structure to check", v.path, v.response.Status)
 	}
 
 	return bag(v.response.bag()["props"])
@@ -102,7 +102,7 @@ func (v *visit) action(name string, tree any) entry {
 	if found := named(tree, "action", name); len(found) > 0 {
 		return found[0]
 	}
-	v.t.Fatalf("admintest: %s", v.missing("Action", name, ofKind(tree, "action")))
+	v.t.Fatalf("testkit: %s", v.missing("Action", name, ofKind(tree, "action")))
 
 	return entry{}
 }
@@ -119,7 +119,7 @@ func (v *visit) field(name string) entry {
 	if len(all) > 0 {
 		return all[0]
 	}
-	v.t.Fatalf("admintest: %s", v.missing("Field", name, fields(v.trees(), "")))
+	v.t.Fatalf("testkit: %s", v.missing("Field", name, fields(v.trees(), "")))
 
 	return entry{}
 }

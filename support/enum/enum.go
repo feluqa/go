@@ -1,5 +1,5 @@
-// Package enum describes Go enums the way an admin reads them, without
-// depending on the admin: a named type whose Cases method lists its values,
+// Package enum describes Go enums the way an panel reads them, without
+// depending on the panel: a named type whose Cases method lists its values,
 // with optional Label, Color and Description methods.
 //
 //	type PostStatus string

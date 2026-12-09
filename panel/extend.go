@@ -11,20 +11,20 @@ import (
 	"go.laravel.com/web"
 )
 
-// Package is a library that brings its own part of an admin panel, such as
+// Package is a library that brings its own part of an panel panel, such as
 // the cms: its pages, field kinds, host rules, nav groups, middleware and
 // Gates. The host lists it on the panel it builds:
 //
-//	panel := &admin.Panel{Prefix: "/admin", User: ..., Packages: []admin.Package{site}}
+//	panel := &panel.Panel{Prefix: "/panel", User: ..., Packages: []panel.Package{site}}
 //
 // and installs the panel as usual, beside the package's own application part:
 //
-//	laravel.Options{Packages: []laravel.Package{site, admin.New(panel)}}
+//	laravel.Options{Packages: []laravel.Package{site, panel.New(panel)}}
 //
-// admin.New calls ExtendPanel once per panel, in the order of Panel.Packages and
+// panel.New calls ExtendPanel once per panel, in the order of Panel.Packages and
 // before the panel's start checks, so a page a package adds is checked like
 // the host's own. An error stops the application's start, and every later
-// admin.New of the same panel returns it again.
+// panel.New of the same panel returns it again.
 type Package interface {
 	ExtendPanel(p *Panel) error
 }
@@ -32,7 +32,7 @@ type Package interface {
 // PanelGate decides whether user, the signed-in user Panel.User returned (or the
 // user an MCP call acts as), may use the panel at all: nil lets the request
 // through. Return an *HTTPError or an auth.Denial to refuse with its status
-// (403 renders the admin's error page on a visit); any other error fails the
+// (403 renders the panel's error page on a visit); any other error fails the
 // request. Gates run on every route of the panel except POST logout, so a
 // refused user can still sign out; guests never reach them (they go to
 // LoginPath, or AllowGuests lets them in).
@@ -58,7 +58,7 @@ func (p *Panel) extend() error {
 
 // dropPackagePluginsOnHostClient leaves out the ClientPlugins packages added
 // when the panel runs on HostClient(): the host's own Vite entry imports the
-// package's field clients and blocks, as it imports the admin's. Plugins the
+// package's field clients and blocks, as it imports the panel's. Plugins the
 // host set itself stay, so the start check still names that mistake.
 func (p *Panel) dropPackagePluginsOnHostClient(hostPlugins int) {
 	if !p.Client.IsHost() || len(p.ClientPlugins) <= hostPlugins {
@@ -66,7 +66,7 @@ func (p *Panel) dropPackagePluginsOnHostClient(hostPlugins int) {
 	}
 	for _, plugin := range p.ClientPlugins[hostPlugins:] {
 		if plugin != nil {
-			slog.Info("admin: a package's client plugin is not loaded on a HostClient panel; import it in the host's entry", "panel", p.id(), "plugin", plugin.Namespace)
+			slog.Info("panel: a package's client plugin is not loaded on a HostClient panel; import it in the host's entry", "panel", p.id(), "plugin", plugin.Namespace)
 		}
 	}
 	p.ClientPlugins = p.ClientPlugins[:hostPlugins:hostPlugins]
@@ -85,10 +85,10 @@ func (p *Panel) runExtendPanels() error {
 	defer func() { p.extending = false }()
 	for i, pkg := range p.Packages {
 		if isNilPackage(pkg) {
-			return fmt.Errorf("admin: Packages[%d] is nil", i)
+			return fmt.Errorf("panel: Packages[%d] is nil", i)
 		}
 		if err := pkg.ExtendPanel(p); err != nil {
-			return fmt.Errorf("admin: package %T: %w", pkg, err)
+			return fmt.Errorf("panel: package %T: %w", pkg, err)
 		}
 	}
 

@@ -15,7 +15,7 @@ import (
 
 const sessionLocale = "feluqa.locale"
 
-// requestCtx is the request's admin context: user, locale, gate, timezone.
+// requestCtx is the request's panel context: user, locale, gate, timezone.
 func (p *Panel) requestCtx(r *web.Request) (*Ctx, error) {
 	return p.buildCtx(r, p.contentLocales)
 }
@@ -63,7 +63,7 @@ func (p *Panel) contentLocales(r *web.Request) ([]string, string, error) {
 	if p.ContentLocalesFor != nil {
 		locales, def, err := p.ContentLocalesFor(r)
 		if err != nil {
-			return nil, "", fmt.Errorf("admin: content locales: %w", err)
+			return nil, "", fmt.Errorf("panel: content locales: %w", err)
 		}
 		if len(locales) > 0 {
 			if !slices.Contains(locales, def) {
@@ -143,14 +143,14 @@ func (p *Panel) clientMessages(locale string) map[string]string {
 	return out
 }
 
-// userProp is the signed-in user as the client sees it: AdminProps when the user
+// userProp is the signed-in user as the client sees it: panelProps when the user
 // type defines it, else its JSON (json:"-" fields, like the password, stay out).
 func userProp(user any) any {
 	if user == nil {
 		return nil
 	}
-	if props, ok := user.(interface{ AdminProps() map[string]any }); ok {
-		return props.AdminProps()
+	if props, ok := user.(interface{ panelProps() map[string]any }); ok {
+		return props.panelProps()
 	}
 	raw, err := json.Marshal(user)
 	if err != nil {
@@ -364,7 +364,7 @@ func (p *Panel) serializeChrome(ctx *Ctx) (map[string]any, error) {
 			return nil, err
 		}
 		if action := serverAction(tree); action != "" {
-			return nil, &HTTPError{Status: http.StatusInternalServerError, Message: "admin: chrome." + name + ": server action \"" + action + "\" cannot resolve outside a page; use URL or Custom"}
+			return nil, &HTTPError{Status: http.StatusInternalServerError, Message: "panel: chrome." + name + ": server action \"" + action + "\" cannot resolve outside a page; use URL or Custom"}
 		}
 		out[name] = tree
 	}
@@ -715,7 +715,7 @@ func (p *Panel) breadcrumbs(res *resolved) []Crumb {
 	return []Crumb{group, title}
 }
 
-// pageProps are the admin/page props: the tree, every included form's record and
+// pageProps are the panel/page props: the tree, every included form's record and
 // the shared feluqa prop.
 func (p *Panel) pageProps(res *resolved) (inertia.Props, error) {
 	ctx := res.ctx.Ctx
@@ -738,7 +738,7 @@ func (p *Panel) pageProps(res *resolved) (inertia.Props, error) {
 	props := inertia.Props{
 		"slug":      res.page.Path,
 		"title":     res.page.title(res.ctx),
-		"layout":    fallbackTo(res.page.Layout, "admin"),
+		"layout":    fallbackTo(res.page.Layout, "panel"),
 		"structure": structure,
 		"data":      data,
 		"params":    res.ctx.Params,
@@ -792,7 +792,7 @@ func (p *Panel) page(r *web.Request, path string) *web.Response {
 				inertia.ViewData(r, "pageLayout", "simple")
 				inertia.ViewData(r, "simplePage", p.AuthPage)
 			}
-			return inertia.Render("admin/page", props)
+			return inertia.Render("panel/page", props)
 		}
 	}
 
@@ -817,7 +817,7 @@ func (p *Panel) pageError(r *web.Request, err error) *web.Response {
 	return errorResponse(err)
 }
 
-// errorPage is admin/error inside the shell, or the center layout for a guest.
+// errorPage is panel/error inside the shell, or the center layout for a guest.
 func (p *Panel) errorPage(r *web.Request, status int) *web.Response {
 	return p.renderErrorPage(r, status, false)
 }
@@ -839,7 +839,7 @@ func (p *Panel) renderErrorPage(r *web.Request, status int, refused bool) *web.R
 	if err != nil {
 		return web.Fail(err)
 	}
-	layout := "admin"
+	layout := "panel"
 	if ctx.User == nil || refused {
 		layout = "center"
 	}
@@ -848,7 +848,7 @@ func (p *Panel) renderErrorPage(r *web.Request, status int, refused bool) *web.R
 		shared["userMenuItems"] = []any{}
 	}
 
-	return inertia.Render("admin/error", inertia.Props{
+	return inertia.Render("panel/error", inertia.Props{
 		"status":  status,
 		"title":   ctx.Trans(keys[0]),
 		"message": ctx.Trans(keys[1]),

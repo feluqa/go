@@ -28,7 +28,7 @@ func (f *FormBuilder) expectInput(t reflect.Type) {
 		return
 	}
 	if f.inputType != nil && f.inputType != t {
-		panic(fmt.Sprintf("admin: form %q reads %s, not %s", f.name, f.inputType, t))
+		panic(fmt.Sprintf("panel: form %q reads %s, not %s", f.name, f.inputType, t))
 	}
 	f.inputType = t
 }
@@ -47,7 +47,7 @@ func (f *FormBuilder) Record[R any](record R) *FormBuilder {
 	}
 	data, err := RecordOf(record)
 	if err != nil {
-		panic(fmt.Sprintf("admin: form %q: Record: %v", f.name, err))
+		panic(fmt.Sprintf("panel: form %q: Record: %v", f.name, err))
 	}
 	f.record = data
 
@@ -84,7 +84,7 @@ func (f *FormBuilder) assertInput() {
 		return
 	}
 	if err := checkInput(f.ownFields(), f.inputType, ""); err != nil {
-		panic(fmt.Sprintf("admin: form %q: %v", f.name, err))
+		panic(fmt.Sprintf("panel: form %q: %v", f.name, err))
 	}
 	f.inputChecked = true
 }

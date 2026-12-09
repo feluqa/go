@@ -20,7 +20,7 @@ import (
 )
 
 const (
-	issuedSession    = "feluqa-admin.issued-uploads"
+	issuedSession    = "feluqa-panel.issued-uploads"
 	issuedRule       = "feluqa_issued_upload"
 	maxIssued        = 20
 	defaultMaxSize   = 5 * 1024 * 1024
@@ -82,7 +82,7 @@ func configOf(field *UploadField) uploadConfig {
 func disk(name string) (d *storage.Disk, err error) {
 	defer func() {
 		if r := recover(); r != nil {
-			err = fmt.Errorf("admin: upload disk %q: %v", name, r)
+			err = fmt.Errorf("panel: upload disk %q: %v", name, r)
 		}
 	}()
 

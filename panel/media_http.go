@@ -445,14 +445,14 @@ func (c *mediaCall) createFolder() (*web.Response, error) {
 		"name": data["name"], "parent_id": optionalID(data["parentId"]), "created_at": now, "updated_at": now,
 	})
 	if err == nil && id <= 0 {
-		err = errors.New("admin: the folder insert returned no id")
+		err = errors.New("panel: the folder insert returned no id")
 	}
 	if err != nil {
 		return nil, err
 	}
 	folder, found, err := findFolder(c.ctx, id)
 	if err != nil || !found {
-		return nil, errors.Join(err, errors.New("admin: the new folder is gone"))
+		return nil, errors.Join(err, errors.New("panel: the new folder is gone"))
 	}
 
 	return web.JSON(folderItem(folder)).WithStatus(http.StatusCreated), nil
@@ -525,7 +525,7 @@ func ownAncestor(ctx context.Context, id int64, parent *int64) (bool, error) {
 	return false, nil
 }
 
-var errFolderNotEmpty = errors.New("admin: folder not empty")
+var errFolderNotEmpty = errors.New("panel: folder not empty")
 
 // deleteFolder refuses a folder with files or subfolders (409); the check and the
 // delete share a transaction, so nothing lands in it between them.

@@ -184,14 +184,14 @@ func (s *S) ExportAction(opts ExportOpts) *ActionBuilder {
 		formats = []string{ExportCSV, ExportXLSX}
 	}
 	if len(formats) == 0 {
-		panic("admin: ExportAction needs at least one format")
+		panic("panel: ExportAction needs at least one format")
 	}
 	maxRows := opts.MaxRows
 	if maxRows == 0 {
 		maxRows = 50000
 	}
 	if maxRows < 1 {
-		panic("admin: ExportAction MaxRows must be at least 1")
+		panic("panel: ExportAction MaxRows must be at least 1")
 	}
 	params := map[string]any{"formats": formats, "maxRows": maxRows}
 	if opts.Filename != "" {
@@ -214,7 +214,7 @@ func keyOf(fn func(*Ctx, []any) error) RecordFunc {
 	return func(ctx *ActionCtx) (*Effects, error) {
 		key := ctx.Key()
 		if key == nil {
-			return nil, errors.New("admin: no row key")
+			return nil, errors.New("panel: no row key")
 		}
 
 		return nil, fn(ctx.Ctx, []any{key})
@@ -264,7 +264,7 @@ func (s *S) confirmForce(a *ActionBuilder) *ActionBuilder {
 // row and bulk actions; call it after the table's own Tabs, RowActions and BulkActions.
 func (s *S) SoftDeletes(table *TableBuilder, driver SoftDeleteDriver) *TableBuilder {
 	if driver == nil {
-		panic(fmt.Sprintf("admin: SoftDeletes on table %q needs a driver", table.name))
+		panic(fmt.Sprintf("panel: SoftDeletes on table %q needs a driver", table.name))
 	}
 	tabs := []*Tab{
 		NewTab("active").Label(s.trans("table.tabs.active")).Query(driver.Active),

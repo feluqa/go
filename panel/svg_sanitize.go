@@ -13,7 +13,7 @@ import (
 
 // ErrInvalidSVG is SanitizeSVG's refusal: not well-formed XML, a DOCTYPE or
 // entity declaration, or no svg root.
-var ErrInvalidSVG = errors.New("admin: not a valid SVG")
+var ErrInvalidSVG = errors.New("panel: not a valid SVG")
 
 // svgElements are the elements SanitizeSVG keeps (enshrined/svg-sanitize's SVG
 // allowlist, which PHP uses); anything else goes with its whole subtree:

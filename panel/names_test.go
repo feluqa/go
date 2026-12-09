@@ -78,8 +78,8 @@ func TestDuplicateFormTableChartAndStatNamesPanic(t *testing.T) {
 
 func TestClientOnlyActionsMayShareAName(t *testing.T) {
 	s := NewS(nil)
-	s.Form("profile", s.SaveCancel("/admin"))
-	s.Form("password", s.SaveCancel("/admin"))
+	s.Form("profile", s.SaveCancel("/panel"))
+	s.Form("password", s.SaveCancel("/panel"))
 	s.checkNames(s.Ctx())
 }
 

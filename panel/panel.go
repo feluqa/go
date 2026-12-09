@@ -9,7 +9,7 @@ import (
 	"go.laravel.com/web"
 )
 
-// Page is one admin page. View runs on every request with a fresh S: closures are
+// Page is one panel page. View runs on every request with a fresh S: closures are
 // found again by name, never serialized.
 type Page struct {
 	// Path is relative to the panel prefix, with {name} params: "posts/{post}/edit".
@@ -28,7 +28,7 @@ type Page struct {
 	TitleFn    func(ctx *PageCtx) string
 	Subtitle   string
 	SubtitleFn func(ctx *PageCtx) string
-	// Layout is "admin" (default) or "center". Centered auth pages use the
+	// Layout is "panel" (default) or "center". Centered auth pages use the
 	// Feluqa simple-page composition in the panel's Go HTML root layout.
 	Layout string
 	Nav    *NavEntry
@@ -157,11 +157,11 @@ type Chrome struct {
 // builder's arguments.
 type Abilities map[string]func(user any, args ...any) bool
 
-// Panel is one admin panel: its prefix, pages, auth, locales and shell.
+// Panel is one panel panel: its prefix, pages, auth, locales and shell.
 type Panel struct {
-	// ID is unique among the host's panels and starts its route names; default "admin".
+	// ID is unique among the host's panels and starts its route names; default "panel".
 	ID string
-	// Prefix is the URL path every page sits under, such as "/admin".
+	// Prefix is the URL path every page sits under, such as "/panel".
 	Prefix string
 	// Middleware runs for every route of the panel: pages, endpoints, logout and
 	// the locale switch. The web group's middleware (session, CSRF, the host's
@@ -169,14 +169,14 @@ type Panel struct {
 	Middleware []web.Middleware
 	// Brand is the panel's name in the header and the browser title.
 	Brand string
-	// Pages are the host's pages; Packages add theirs when admin.New installs the panel.
+	// Pages are the host's pages; Packages add theirs when panel.New installs the panel.
 	Pages []*Page
 	// Dashboard builds the panel's dashboard page. Its node tree uses the same
 	// shadcn-style cards, stats, charts and layout builders as other pages.
 	// When set, the package registers /dashboard and uses it as Home by default.
 	Dashboard func(s *S, ctx *PageCtx) (Node, error)
 	// Client is the browser client the panel's pages load: nil is the one a
-	// Package set, else DefaultClient, the admin's prebuilt bundle, so the host
+	// Package set, else DefaultClient, the panel's prebuilt bundle, so the host
 	// needs no client build. HostClient() keeps the host's own Vite build and
 	// root view. A Package sets it in ExtendPanel only while it is nil.
 	Client *Client
@@ -197,7 +197,7 @@ type Panel struct {
 	AuthPage *AuthPageLayout
 	// PasswordReset enables the built-in forgot/reset password pages.
 	PasswordReset *PasswordReset
-	// Home is the page path the bare prefix opens ("dashboard" → /admin/dashboard)
+	// Home is the page path the bare prefix opens ("dashboard" → /panel/dashboard)
 	// when no page sits at the root; empty opens the first sidebar link.
 	Home string
 	// AllowGuests opens the panel to guests when there is no LoginPath.
@@ -289,9 +289,9 @@ type Panel struct {
 	// the media picker field).
 	Media *Media
 
-	// Packages extend the panel when admin.New installs it, in order: each adds
+	// Packages extend the panel when panel.New installs it, in order: each adds
 	// its pages, field kinds, rules, nav groups and Gates to the panel the host
-	// built (Packages: []admin.Package{site} for the cms).
+	// built (Packages: []panel.Package{site} for the cms).
 	Packages []Package
 	// Gates decide whether a signed-in user may use the panel at all, like a
 	// panel gate in PHP; every gate must pass. See PanelGate.
@@ -416,7 +416,7 @@ func allowed(value string, list []string, what string) error {
 		return nil
 	}
 
-	return fmt.Errorf("admin: unknown %s %q; expected one of: %s", what, value, strings.Join(list, ", "))
+	return fmt.Errorf("panel: unknown %s %q; expected one of: %s", what, value, strings.Join(list, ", "))
 }
 
 // check fails on an appearance the client cannot render.
@@ -438,7 +438,7 @@ func (a Appearance) check() error {
 // check fails at startup on a panel the client cannot render.
 func (p *Panel) check() error {
 	if p.Registration != nil && p.LoginPath == "" {
-		return fmt.Errorf("admin: Panel.Registration needs LoginPath so new users can sign in")
+		return fmt.Errorf("panel: Panel.Registration needs LoginPath so new users can sign in")
 	}
 	if err := allowed(string(p.Navigation), navigations, "navigation"); err != nil {
 		return err
@@ -447,10 +447,10 @@ func (p *Panel) check() error {
 		return err
 	}
 	if p.BrandLogoHeight != "" && !logoHeight.MatchString(p.BrandLogoHeight) {
-		return fmt.Errorf("admin: invalid brand logo height %q; expected a px, rem or em length", p.BrandLogoHeight)
+		return fmt.Errorf("panel: invalid brand logo height %q; expected a px, rem or em length", p.BrandLogoHeight)
 	}
 	if (p.UserLocale == nil) != (p.OnLocaleChange == nil) {
-		return fmt.Errorf("admin: UserLocale and OnLocaleChange go together: pass both or neither")
+		return fmt.Errorf("panel: UserLocale and OnLocaleChange go together: pass both or neither")
 	}
 	if p.AuthPage != nil {
 		if err := allowed(p.AuthPage.Layout, []string{"center", "split"}, "auth page layout"); err != nil {
@@ -485,12 +485,12 @@ func (p *Panel) checkNav() error {
 			continue
 		}
 		if _, ok := eligible[nav.Parent]; !ok {
-			return fmt.Errorf("admin: page %q declares nav parent %q, which is not a nav-eligible page in this panel", path, nav.Parent)
+			return fmt.Errorf("panel: page %q declares nav parent %q, which is not a nav-eligible page in this panel", path, nav.Parent)
 		}
 		seen := map[string]bool{path: true}
 		for at := nav.Parent; at != ""; at = eligible[at].Parent {
 			if seen[at] {
-				return fmt.Errorf("admin: nav parent cycle: %q is its own ancestor via %q", at, path)
+				return fmt.Errorf("panel: nav parent cycle: %q is its own ancestor via %q", at, path)
 			}
 			seen[at] = true
 		}
@@ -520,5 +520,5 @@ func (p *Panel) checkHome() error {
 		}
 	}
 
-	return fmt.Errorf("admin: Panel.Home %q names no page without params", p.Home)
+	return fmt.Errorf("panel: Panel.Home %q names no page without params", p.Home)
 }

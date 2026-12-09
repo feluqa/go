@@ -68,10 +68,10 @@ func addMediaKey(ctx context.Context) error {
 // needs Panel.Media and checks no permission: it is for the host's own code.
 func (p *Panel) AddMedia(ctx context.Context, in MediaFile) (MediaItem, error) {
 	if p.Media == nil {
-		return MediaItem{}, errors.New("admin: AddMedia needs Panel.Media")
+		return MediaItem{}, errors.New("panel: AddMedia needs Panel.Media")
 	}
 	if len(in.Key) > mediaKeyMax {
-		return MediaItem{}, fmt.Errorf("admin: AddMedia Key is longer than %d bytes", mediaKeyMax)
+		return MediaItem{}, fmt.Errorf("panel: AddMedia Key is longer than %d bytes", mediaKeyMax)
 	}
 	if in.Key != "" {
 		if item, found, err := p.FindMedia(ctx, in.Key); err != nil || found {
@@ -111,7 +111,7 @@ func (p *Panel) FindMedia(ctx context.Context, key string) (item MediaItem, foun
 		return MediaItem{}, false, nil
 	}
 	if err != nil {
-		return MediaItem{}, false, fmt.Errorf("admin: find media by key (is MediaKeyMigration listed?): %w", err)
+		return MediaItem{}, false, fmt.Errorf("panel: find media by key (is MediaKeyMigration listed?): %w", err)
 	}
 	row, err := findMedia(ctx, id)
 	if err != nil {
@@ -128,23 +128,23 @@ func (p *Panel) readMediaFile(in MediaFile) (incoming, error) {
 		name = filepath.Base(in.Path)
 	}
 	if name == "" || name == "." || name == string(filepath.Separator) {
-		return incoming{}, errors.New("admin: AddMedia needs a Name or a Path")
+		return incoming{}, errors.New("panel: AddMedia needs a Name or a Path")
 	}
 	body := in.Body
 	if body == nil {
 		if in.Path == "" {
-			return incoming{}, errors.New("admin: AddMedia needs a Body or a Path")
+			return incoming{}, errors.New("panel: AddMedia needs a Body or a Path")
 		}
 		f, err := os.Open(in.Path)
 		if err != nil {
-			return incoming{}, fmt.Errorf("admin: AddMedia: %w", err)
+			return incoming{}, fmt.Errorf("panel: AddMedia: %w", err)
 		}
 		defer f.Close()
 		body = f
 	}
 	data, err := io.ReadAll(io.LimitReader(body, p.Media.maxSize()+1))
 	if err != nil {
-		return incoming{}, fmt.Errorf("admin: AddMedia: %w", err)
+		return incoming{}, fmt.Errorf("panel: AddMedia: %w", err)
 	}
 	claimed := in.Mime
 	if claimed == "" {

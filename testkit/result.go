@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	admin "go.feluqa.numerimondes.com/panel"
+	panelpkg "go.feluqa.numerimondes.com/panel"
 )
 
 // Result is the outcome of a form submit or an action call. A form's Inertia
@@ -34,7 +34,7 @@ func (r *Result) Errors() map[string][]string { return r.errors }
 func (r *Result) AssertHasErrors(fields ...string) *Result {
 	r.t.Helper()
 	if len(r.errors) == 0 {
-		r.t.Fatalf("admintest: %s has no validation errors", r.subject)
+		r.t.Fatalf("testkit: %s has no validation errors", r.subject)
 	}
 	for _, f := range fields {
 		r.fieldHasError(f)
@@ -48,10 +48,10 @@ func (r *Result) AssertHasErrors(fields ...string) *Result {
 func (r *Result) AssertError(field, ruleOrMessage string) *Result {
 	r.t.Helper()
 	r.fieldHasError(field)
-	candidates := append([]string{ruleOrMessage}, admin.RuleMessages(field, ruleOrMessage, r.labels[field])...)
+	candidates := append([]string{ruleOrMessage}, panelpkg.RuleMessages(field, ruleOrMessage, r.labels[field])...)
 	// A translatable field's locale key reads as "Label (en)".
 	if root, locale, ok := strings.Cut(field, "."); ok && r.labels[root] != "" {
-		candidates = append(candidates, admin.RuleMessages(field, ruleOrMessage, r.labels[root]+" ("+locale+")")...)
+		candidates = append(candidates, panelpkg.RuleMessages(field, ruleOrMessage, r.labels[root]+" ("+locale+")")...)
 	}
 	for _, got := range r.errors[field] {
 		for _, want := range candidates {
@@ -60,7 +60,7 @@ func (r *Result) AssertError(field, ruleOrMessage string) *Result {
 			}
 		}
 	}
-	r.t.Fatalf("admintest: %s error on [%s] is not [%s]: %s", r.subject, field, ruleOrMessage, show(r.errors[field]))
+	r.t.Fatalf("testkit: %s error on [%s] is not [%s]: %s", r.subject, field, ruleOrMessage, show(r.errors[field]))
 
 	return r
 }
@@ -70,14 +70,14 @@ func (r *Result) AssertError(field, ruleOrMessage string) *Result {
 func (r *Result) AssertHasNoErrors(fields ...string) *Result {
 	r.t.Helper()
 	if s := r.response.Status; s >= 400 && s != 422 {
-		r.t.Fatalf("admintest: %s failed with %d: %.500s", r.subject, s, r.response.Body)
+		r.t.Fatalf("testkit: %s failed with %d: %.500s", r.subject, s, r.response.Body)
 	}
 	if len(fields) == 0 && len(r.errors) > 0 {
-		r.t.Fatalf("admintest: %s has validation errors: %s", r.subject, show(r.errors))
+		r.t.Fatalf("testkit: %s has validation errors: %s", r.subject, show(r.errors))
 	}
 	for _, f := range fields {
 		if msgs, ok := r.errors[f]; ok {
-			r.t.Fatalf("admintest: %s has errors on [%s]: %s", r.subject, f, show(msgs))
+			r.t.Fatalf("testkit: %s has errors on [%s]: %s", r.subject, f, show(msgs))
 		}
 	}
 
@@ -96,7 +96,7 @@ func (r *Result) AssertEffect(kind string, fields ...Bag) *Result {
 			return r
 		}
 	}
-	r.t.Fatalf("admintest: %s sent no [%s] effect matching %s. Effects: %s", r.subject, kind, show(want), show(r.effects))
+	r.t.Fatalf("testkit: %s sent no [%s] effect matching %s. Effects: %s", r.subject, kind, show(want), show(r.effects))
 
 	return r
 }
@@ -106,7 +106,7 @@ func (r *Result) AssertNoEffects(kind ...string) *Result {
 	r.t.Helper()
 	for _, e := range r.effects {
 		if len(kind) == 0 || e["kind"] == kind[0] {
-			r.t.Fatalf("admintest: %s sent effects: %s", r.subject, show(r.effects))
+			r.t.Fatalf("testkit: %s sent effects: %s", r.subject, show(r.effects))
 		}
 	}
 
@@ -138,7 +138,7 @@ func (r *Result) AssertRedirect(to ...string) *Result {
 		}
 	}
 	if len(targets) == 0 {
-		r.t.Fatalf("admintest: %s redirected nowhere", r.subject)
+		r.t.Fatalf("testkit: %s redirected nowhere", r.subject)
 	}
 	if len(to) == 0 {
 		return r
@@ -148,7 +148,7 @@ func (r *Result) AssertRedirect(to ...string) *Result {
 			return r
 		}
 	}
-	r.t.Fatalf("admintest: %s did not redirect to [%s]: %v", r.subject, to[0], targets)
+	r.t.Fatalf("testkit: %s did not redirect to [%s]: %v", r.subject, to[0], targets)
 
 	return r
 }
@@ -186,7 +186,7 @@ func (r *Result) AssertOK() *Result {
 	s := r.response.Status
 	back := s >= 300 && s < 400 && r.redirect == "" && len(r.errors) == 0
 	if s >= 300 && !back {
-		r.t.Fatalf("admintest: %s responded %d (to %q)", r.subject, s, r.redirect)
+		r.t.Fatalf("testkit: %s responded %d (to %q)", r.subject, s, r.redirect)
 	}
 
 	return r
@@ -196,7 +196,7 @@ func (r *Result) AssertOK() *Result {
 func (r *Result) AssertStatus(status int) *Result {
 	r.t.Helper()
 	if r.response.Status != status {
-		r.t.Fatalf("admintest: %s responded %d, expected %d", r.subject, r.response.Status, status)
+		r.t.Fatalf("testkit: %s responded %d, expected %d", r.subject, r.response.Status, status)
 	}
 
 	return r
@@ -205,7 +205,7 @@ func (r *Result) AssertStatus(status int) *Result {
 func (r *Result) fieldHasError(field string) {
 	r.t.Helper()
 	if _, ok := r.errors[field]; !ok {
-		r.t.Fatalf("admintest: %s has no error on [%s]. Errors: %s", r.subject, field, show(r.errors))
+		r.t.Fatalf("testkit: %s has no error on [%s]. Errors: %s", r.subject, field, show(r.errors))
 	}
 }
 

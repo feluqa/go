@@ -4,8 +4,8 @@ import (
 	"slices"
 	"testing"
 
-	admin "go.feluqa.numerimondes.com/panel"
-	admintest "go.feluqa.numerimondes.com/testkit"
+	panelpkg "go.feluqa.numerimondes.com/panel"
+	testkit "go.feluqa.numerimondes.com/testkit"
 )
 
 // swapRequired turns required into required_if:kind,company.
@@ -16,31 +16,31 @@ func swapRequired(rules []string) []string {
 // A rule swapped with ReplaceRules is the one the form validates with: the
 // company name is required only while "company" is picked.
 func TestReplaceRulesChangesWhatTheFormValidates(t *testing.T) {
-	panel := &admin.Panel{Prefix: "/admin", AllowGuests: true, Pages: []*admin.Page{{
+	panel := &panelpkg.Panel{Prefix: "/panel", AllowGuests: true, Pages: []*panelpkg.Page{{
 		Path: "client", Title: "Client",
-		View: func(s *admin.S, _ *admin.PageCtx) (admin.Node, error) {
-			name := admin.ReplaceRules(s.Text("company_name").Required().Rules("max:5"), swapRequired)
+		View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
+			name := panelpkg.ReplaceRules(s.Text("company_name").Required().Rules("max:5"), swapRequired)
 
 			return s.Form("client",
-				s.Select("kind").Options(admin.Opt("person", "Person"), admin.Opt("company", "Company")),
+				s.Select("kind").Options(panelpkg.Opt("person", "Person"), panelpkg.Opt("company", "Company")),
 				name,
-				s.Action("save").Handle(func(*admin.ActionCtx) (admin.Outcome, error) {
-					return admin.NewEffects().Notify("saved"), nil
-				}, admin.NeedForm),
+				s.Action("save").Handle(func(*panelpkg.ActionCtx) (panelpkg.Outcome, error) {
+					return panelpkg.NewEffects().Notify("saved"), nil
+				}, panelpkg.NeedForm),
 			), nil
 		},
 	}}}
-	page := admintest.New(t, install(t, panel).Client, "/admin").Page("client")
+	page := testkit.New(t, install(t, panel).Client, "/panel").Page("client")
 
-	page.Form("client").Fill(admintest.Bag{"kind": "person", "company_name": ""}).CallAction("save").AssertHasNoErrors().AssertNotified("saved")
-	page.Form("client").Fill(admintest.Bag{"kind": "company", "company_name": ""}).CallAction("save").AssertHasErrors("company_name")
+	page.Form("client").Fill(testkit.Bag{"kind": "person", "company_name": ""}).CallAction("save").AssertHasNoErrors().AssertNotified("saved")
+	page.Form("client").Fill(testkit.Bag{"kind": "company", "company_name": ""}).CallAction("save").AssertHasErrors("company_name")
 	// The other rules stay.
-	page.Form("client").Fill(admintest.Bag{"kind": "person", "company_name": "too long"}).CallAction("save").AssertHasErrors("company_name")
+	page.Form("client").Fill(testkit.Bag{"kind": "person", "company_name": "too long"}).CallAction("save").AssertHasErrors("company_name")
 }
 
 func TestReplaceRulesReachesPerLocaleRules(t *testing.T) {
-	s := admin.NewS(admin.NewCtx(nil))
-	field := admin.ReplaceRules(s.Text("title").Translatable().Required().RulesForLocale("uk", "required"), swapRequired).(*admin.TextField)
+	s := panelpkg.NewS(panelpkg.NewCtx(nil))
+	field := panelpkg.ReplaceRules(s.Text("title").Translatable().Required().RulesForLocale("uk", "required"), swapRequired).(*panelpkg.TextField)
 	if got := field.LocaleRules()["uk"]; !slices.Equal(got, []string{"required_if:kind,company"}) {
 		t.Fatalf("uk rules = %v", got)
 	}

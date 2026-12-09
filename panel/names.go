@@ -23,7 +23,7 @@ func (s *S) checkNames(ctx *Ctx) {
 	for _, key := range keys {
 		if clashing(ctx, s.named[key]) {
 			kind, name, _ := strings.Cut(key, ":")
-			panic(fmt.Sprintf("admin: duplicate %s name %q on one page: endpoints resolve a %s by name, "+
+			panic(fmt.Sprintf("panel: duplicate %s name %q on one page: endpoints resolve a %s by name, "+
 				"so one would run the other's handler; give each a distinct name", kind, name, kind))
 		}
 	}

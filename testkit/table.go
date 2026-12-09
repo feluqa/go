@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	admin "go.feluqa.numerimondes.com/panel"
+	panelpkg "go.feluqa.numerimondes.com/panel"
 )
 
 // Table is one table on the page. Search, Filter, Sort, Tab, Page and PerPage
@@ -37,7 +37,7 @@ func (t *Table) Response() *Response { t.visit.t.Helper(); return t.loaded() }
 func (t *Table) AssertForbidden() *Table {
 	t.visit.t.Helper()
 	if s := t.loaded().Status; s != 403 {
-		t.visit.t.Fatalf("admintest: table [%s] responded %d, expected 403", t.name, s)
+		t.visit.t.Fatalf("testkit: table [%s] responded %d, expected 403", t.name, s)
 	}
 
 	return t
@@ -47,7 +47,7 @@ func (t *Table) AssertForbidden() *Table {
 func (t *Table) Search(text string) *Table {
 	t.visit.t.Helper()
 	if t.checked() && t.node.options()["searchable"] == nil && !t.anyColumn("searchable") {
-		t.visit.t.Fatalf("admintest: table [%s] is not searchable", t.name)
+		t.visit.t.Fatalf("testkit: table [%s] is not searchable", t.name)
 	}
 
 	return t.with("search", text)
@@ -67,7 +67,7 @@ func (t *Table) Filter(name string, value any) *Table {
 	if t.checked() {
 		filters := nodes(t.node.options()["filters"], "", "")
 		if !slices.ContainsFunc(filters, func(e entry) bool { return e.name() == name }) {
-			t.visit.t.Fatalf("admintest: table [%s] has no filter [%s]. Filters: %s", t.name, name, nameList(filters))
+			t.visit.t.Fatalf("testkit: table [%s] has no filter [%s]. Filters: %s", t.name, name, nameList(filters))
 		}
 	}
 
@@ -81,7 +81,7 @@ func (t *Table) Sort(column string, direction ...string) *Table {
 		t.column(column)
 		def, _ := bag(t.node.options()["defaultSort"])["field"].(string)
 		if !t.columnHas(column, "sortable") && def != column {
-			t.visit.t.Fatalf("admintest: column [%s] of table [%s] is not sortable: the server would ignore the sort", column, t.name)
+			t.visit.t.Fatalf("testkit: column [%s] of table [%s] is not sortable: the server would ignore the sort", column, t.name)
 		}
 	}
 	dir := "asc"
@@ -104,7 +104,7 @@ func (t *Table) Tab(name string) *Table {
 			}
 		}
 		if !slices.Contains(tabs, name) {
-			t.visit.t.Fatalf("admintest: table [%s] has no tab [%s]. Tabs: %s", t.name, name, strings.Join(tabs, ", "))
+			t.visit.t.Fatalf("testkit: table [%s] has no tab [%s]. Tabs: %s", t.name, name, strings.Join(tabs, ", "))
 		}
 	}
 
@@ -131,7 +131,7 @@ func (t *Table) AssertColumnHidden(name string) *Table {
 	t.visit.t.Helper()
 	t.visit.props()
 	if slices.Contains(t.columnNames(), name) {
-		t.visit.t.Fatalf("admintest: column [%s] is visible", name)
+		t.visit.t.Fatalf("testkit: column [%s] is visible", name)
 	}
 
 	return t
@@ -143,7 +143,7 @@ func (t *Table) AssertCanSeeRecords(records ...any) *Table {
 	seen := t.shownKeys()
 	for _, r := range records {
 		if k := keyText(t.visit.t, r); !slices.Contains(seen, k) {
-			t.visit.t.Fatalf("admintest: table [%s] does not show record [%s]. Shown keys: %v", t.name, k, seen)
+			t.visit.t.Fatalf("testkit: table [%s] does not show record [%s]. Shown keys: %v", t.name, k, seen)
 		}
 	}
 
@@ -165,7 +165,7 @@ func (t *Table) AssertCanSeeRecordsInOrder(records ...any) *Table {
 		}
 	}
 	if !slices.Equal(order, want) {
-		t.visit.t.Fatalf("admintest: table [%s] shows the records in another order: %v", t.name, t.shownKeys())
+		t.visit.t.Fatalf("testkit: table [%s] shows the records in another order: %v", t.name, t.shownKeys())
 	}
 
 	return t
@@ -177,7 +177,7 @@ func (t *Table) AssertCanNotSeeRecords(records ...any) *Table {
 	seen := t.shownKeys()
 	for _, r := range records {
 		if k := keyText(t.visit.t, r); slices.Contains(seen, k) {
-			t.visit.t.Fatalf("admintest: table [%s] shows record [%s] it should not", t.name, k)
+			t.visit.t.Fatalf("testkit: table [%s] shows record [%s] it should not", t.name, k)
 		}
 	}
 
@@ -188,7 +188,7 @@ func (t *Table) AssertCanNotSeeRecords(records ...any) *Table {
 func (t *Table) AssertCountRecords(count int) *Table {
 	t.visit.t.Helper()
 	if got := len(t.Rows()); got != count {
-		t.visit.t.Fatalf("admintest: table [%s] shows %d rows, expected %d", t.name, got, count)
+		t.visit.t.Fatalf("testkit: table [%s] shows %d rows, expected %d", t.name, got, count)
 	}
 
 	return t
@@ -200,10 +200,10 @@ func (t *Table) AssertTotal(total int) *Table {
 	data := t.data()
 	got, ok := data["total"]
 	if !ok {
-		t.visit.t.Fatalf("admintest: table [%s] uses SimplePagination and reports no total", t.name)
+		t.visit.t.Fatalf("testkit: table [%s] uses SimplePagination and reports no total", t.name)
 	}
 	if !looseEqual(got, total) {
-		t.visit.t.Fatalf("admintest: table [%s] has a total of %s, expected %d", t.name, show(got), total)
+		t.visit.t.Fatalf("testkit: table [%s] has a total of %s, expected %d", t.name, show(got), total)
 	}
 
 	return t
@@ -213,7 +213,7 @@ func (t *Table) AssertTotal(total int) *Table {
 func (t *Table) AssertTabCount(tab string, count int) *Table {
 	t.visit.t.Helper()
 	if got := bag(t.data()["tabCounts"])[tab]; !looseEqual(got, count) {
-		t.visit.t.Fatalf("admintest: tab [%s] has a count of %s, expected %d", tab, show(got), count)
+		t.visit.t.Fatalf("testkit: tab [%s] has a count of %s, expected %d", tab, show(got), count)
 	}
 
 	return t
@@ -229,10 +229,10 @@ func (t *Table) AssertCell(record any, column string, value any) *Table {
 	} else {
 		root, _, _ := strings.Cut(column, ".")
 		t.column(root)
-		got = admin.DataGet(row, column)
+		got = panelpkg.DataGet(row, column)
 	}
 	if !looseEqual(got, value) {
-		t.visit.t.Fatalf("admintest: cell [%s] of record [%s] is %s, expected %s", column, keyText(t.visit.t, record), show(got), show(value))
+		t.visit.t.Fatalf("testkit: cell [%s] of record [%s] is %s, expected %s", column, keyText(t.visit.t, record), show(got), show(value))
 	}
 
 	return t
@@ -299,7 +299,7 @@ func (t *Table) call(name string, form, row Bag, selection []any) *Result {
 }
 
 func (t *Table) with(k string, value any) *Table {
-	admin.DataSet(t.query, k, value)
+	panelpkg.DataSet(t.query, k, value)
 	t.fetched = nil
 
 	return t
@@ -308,7 +308,7 @@ func (t *Table) with(k string, value any) *Table {
 func (t *Table) loaded() *Response {
 	t.visit.t.Helper()
 	if t.fetched == nil {
-		t.visit.t.Fatalf("admintest: table [%s] has no rows for its current query: call Fetch first", t.name)
+		t.visit.t.Fatalf("testkit: table [%s] has no rows for its current query: call Fetch first", t.name)
 	}
 
 	return t.fetched
@@ -318,7 +318,7 @@ func (t *Table) data() Bag {
 	t.visit.t.Helper()
 	res := t.loaded()
 	if res.Status != 200 {
-		t.visit.t.Fatalf("admintest: table [%s] responded %d: %.500s", t.name, res.Status, res.Body)
+		t.visit.t.Fatalf("testkit: table [%s] responded %d: %.500s", t.name, res.Status, res.Body)
 	}
 
 	return bag(res.bag()["data"])
@@ -354,7 +354,7 @@ func (t *Table) row(record any) Bag {
 			return row
 		}
 	}
-	t.visit.t.Fatalf("admintest: record [%s] is not on the current page of table [%s]. Shown keys: %v", want, t.name, t.shownKeys())
+	t.visit.t.Fatalf("testkit: record [%s] is not on the current page of table [%s]. Shown keys: %v", want, t.name, t.shownKeys())
 
 	return nil
 }
@@ -365,7 +365,7 @@ func (t *Table) checked() bool { return t.visit.rendered() }
 func (t *Table) column(name string) {
 	t.visit.t.Helper()
 	if t.checked() && !slices.Contains(t.columnNames(), name) {
-		t.visit.t.Fatalf("admintest: table [%s] has no visible column [%s]. Columns: %v", t.name, name, t.columnNames())
+		t.visit.t.Fatalf("testkit: table [%s] has no visible column [%s]. Columns: %v", t.name, name, t.columnNames())
 	}
 }
 

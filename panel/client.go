@@ -21,15 +21,15 @@ import (
 //   - Panel.Client the host set: its own bundle, or HostClient() for the
 //     host's Vite build (apps/go-demo).
 //   - The one a Package sets in ExtendPanel, when Panel.Client is still nil.
-//   - DefaultClient(), the admin's own prebuilt client.
+//   - DefaultClient(), the panel's own prebuilt client.
 //
 // Field clients and blocks of a package or the host go on top as
 // Panel.ClientPlugins: a small build that imports react, react-dom,
-// @inertiajs/react and @feluqa/inertia-admin from the loaded client (an import
+// @inertiajs/react and @feluqa/inertia-panel from the loaded client (an import
 // map), so it registers into the same registry. See packages/go/README.md.
 type Client struct {
 	// Namespace is where Files are served, /vendor/<Namespace>/; it names the
-	// package that ships them, such as "feluqa-admin" or "feluqa-cms". A
+	// package that ships them, such as "feluqa-panel" or "feluqa-cms". A
 	// public/vendor/<Namespace>/<file> of the host overrides one file.
 	Namespace string
 	// Files is the Vite build output: .vite/manifest.json and the files it
@@ -61,17 +61,17 @@ var defaultClient = sync.OnceValue(func() *Client {
 		panic(err)
 	}
 
-	return &Client{Namespace: "feluqa-admin", Files: files, Entry: "app.tsx"}
+	return &Client{Namespace: "feluqa-panel", Files: files, Entry: "app.tsx"}
 })
 
 // DefaultClient is the prebuilt browser client embedded in this package. It
-// shares react, react-dom, @inertiajs/react and @feluqa/inertia-admin with
+// shares react, react-dom, @inertiajs/react and @feluqa/inertia-panel with
 // Panel.ClientPlugins.
 func DefaultClient() *Client { return defaultClient() }
 
 // HostClient keeps the panel on the host's own client build: its pages render
 // through the root view and the inertia.Middleware of the host's web group,
-// and the host's Vite entry resolves admin/page and admin/error (as
+// and the host's Vite entry resolves panel/page and panel/error (as
 // apps/go-demo does). It takes no ClientPlugins: the host's entry imports them.
 func HostClient() *Client { return &Client{host: true} }
 
@@ -100,18 +100,18 @@ func (p *Panel) client() *Client {
 // check fails at start on a build the panel could not load.
 func (c *Client) check() error {
 	if c == nil {
-		return errors.New("admin: a client is nil")
+		return errors.New("panel: a client is nil")
 	}
 	if c.host {
 		return nil
 	}
 	switch {
 	case c.Namespace == "" || strings.HasPrefix(c.Namespace, ".") || strings.ContainsAny(c.Namespace, "/\\ "):
-		return fmt.Errorf("admin: Client.Namespace %q must be one path segment, such as feluqa-admin", c.Namespace)
+		return fmt.Errorf("panel: Client.Namespace %q must be one path segment, such as feluqa-panel", c.Namespace)
 	case c.Files == nil:
-		return fmt.Errorf("admin: Client %q has no Files", c.Namespace)
+		return fmt.Errorf("panel: Client %q has no Files", c.Namespace)
 	case c.Entry == "":
-		return fmt.Errorf("admin: Client %q has no Entry", c.Namespace)
+		return fmt.Errorf("panel: Client %q has no Entry", c.Namespace)
 	}
 
 	return c.load()
@@ -134,19 +134,19 @@ func (c *Client) load() error {
 
 func (c *Client) read() error {
 	if c.Files == nil {
-		return fmt.Errorf("admin: Client %q has no Files", c.Namespace)
+		return fmt.Errorf("panel: Client %q has no Files", c.Namespace)
 	}
 	raw, err := fs.ReadFile(c.Files, ".vite/manifest.json")
 	if err != nil {
-		return fmt.Errorf("admin: Client %q has no Vite manifest (.vite/manifest.json): build it with manifest: true: %w", c.Namespace, err)
+		return fmt.Errorf("panel: Client %q has no Vite manifest (.vite/manifest.json): build it with manifest: true: %w", c.Namespace, err)
 	}
 	var manifest map[string]manifestEntry
 	if err := json.Unmarshal(raw, &manifest); err != nil {
-		return fmt.Errorf("admin: Client %q: read its Vite manifest: %w", c.Namespace, err)
+		return fmt.Errorf("panel: Client %q: read its Vite manifest: %w", c.Namespace, err)
 	}
 	entry, ok := manifest[c.Entry]
 	if !ok || entry.File == "" {
-		return fmt.Errorf("admin: Client %q: its Vite manifest has no entry %q", c.Namespace, c.Entry)
+		return fmt.Errorf("panel: Client %q: its Vite manifest has no entry %q", c.Namespace, c.Entry)
 	}
 	c.script = entry.File
 	c.walk(manifest, c.Entry, map[string]bool{})
@@ -157,7 +157,7 @@ func (c *Client) read() error {
 			Imports map[string]string `json:"imports"`
 		}
 		if err := json.Unmarshal(shared, &m); err != nil {
-			return fmt.Errorf("admin: Client %q: read its importmap.json: %w", c.Namespace, err)
+			return fmt.Errorf("panel: Client %q: read its importmap.json: %w", c.Namespace, err)
 		}
 		c.importMap = m.Imports
 		h.Write(shared)

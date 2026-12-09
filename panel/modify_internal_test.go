@@ -16,7 +16,7 @@ func TestAMissingKeyErrorNamesThePageAndItsKeys(t *testing.T) {
 	tree := s.Stack(s.Section().Key("main"), s.Section().Key("seo"))
 
 	_, _, err := page.applyEdits(s, &PageCtx{Ctx: &Ctx{}}, tree, nil)
-	want := `admin: page "blog.posts": no section "totals"; sections here: main, seo`
+	want := `panel: page "blog.posts": no section "totals"; sections here: main, seo`
 	if err == nil || err.Error() != want {
 		t.Fatalf("error = %v\nwant    %s", err, want)
 	}

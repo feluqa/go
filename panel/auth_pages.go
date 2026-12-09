@@ -97,7 +97,7 @@ func (p *Panel) loginPage(path string) *Page {
 				s.Password("password").Label("Password").Required(),
 				s.ActionsRow(actions...),
 			).OnSubmit(func(ctx *ActionCtx, input loginInput) (Outcome, error) {
-				key := "admin-login:" + strings.ToLower(strings.TrimSpace(input.Email)) + "|" + ctx.Request.IP()
+				key := "panel-login:" + strings.ToLower(strings.TrimSpace(input.Email)) + "|" + ctx.Request.IP()
 				limit := rate.PerMinute(5)
 				if _, err := rate.Check(ctx.Request, key, limit); err != nil {
 					if tooMany, ok := errors.AsType[*rate.TooManyAttemptsError](err); ok {
@@ -140,7 +140,7 @@ func (p *Panel) registrationPage() *Page {
 				if input.Password != input.PasswordConfirmation {
 					return nil, Invalid(ValidationErrors{"password_confirmation": {"The passwords do not match."}})
 				}
-				key := "admin-registration:" + ctx.Request.IP()
+				key := "panel-registration:" + ctx.Request.IP()
 				limit := rate.PerMinute(3)
 				if _, err := rate.Check(ctx.Request, key, limit); err != nil {
 					if tooMany, ok := errors.AsType[*rate.TooManyAttemptsError](err); ok {

@@ -94,7 +94,7 @@ func (c *fieldCore) TranslatableFlag() bool {
 // in place, so rename a field built for that form only.
 func Rename(f Field, name string) Field {
 	if name == "" {
-		panic("admin: Rename needs a non-empty name")
+		panic("panel: Rename needs a non-empty name")
 	}
 	f.core().name = name
 
@@ -482,7 +482,7 @@ func (d *DatabaseRules[F]) Ignore(id any, idColumn ...string) F {
 			return d.m.self
 		}
 	}
-	panic(fmt.Sprintf("admin: %q: call Unique() before Ignore()", d.m.c.name))
+	panic(fmt.Sprintf("panel: %q: call Unique() before Ignore()", d.m.c.name))
 }
 
 // Dependencies are the parent fields whose values feed a field's server closure.
@@ -544,7 +544,7 @@ func affixNode(owner, key string, content any) any {
 
 func assertDisplayOnly(owner string, node any) {
 	if f, ok := node.(Field); ok {
-		panic(fmt.Sprintf("admin: %s received field %q; only display nodes are allowed", owner, f.FieldName()))
+		panic(fmt.Sprintf("panel: %s received field %q; only display nodes are allowed", owner, f.FieldName()))
 	}
 	for _, child := range children(node) {
 		assertDisplayOnly(owner, child)
@@ -603,11 +603,11 @@ type fluentField[F any] interface {
 // InitField initializes a field kind defined outside the package, so its own
 // methods and the FieldBase ones (Label, Required…) all return it, in any order:
 //
-//	type Picker struct{ admin.FieldBase[*Picker] }
+//	type Picker struct{ panel.FieldBase[*Picker] }
 //
 //	func NewPicker(name string) *Picker {
 //		p := &Picker{}
-//		return admin.InitField(p, &p.FieldBase, "picker", name)
+//		return panel.InitField(p, &p.FieldBase, "picker", name)
 //	}
 //
 //	func (p *Picker) Single() *Picker { return p.Set("single", true) }
@@ -615,7 +615,7 @@ type fluentField[F any] interface {
 // The kind needs its client half (defineFieldClient), as a CustomField does.
 func InitField[F any](self F, base *FieldBase[F], kind, name string) F {
 	if name == "" {
-		panic("admin: a " + kind + " field needs a name")
+		panic("panel: a " + kind + " field needs a name")
 	}
 	base.init(self, kind, name)
 
@@ -625,7 +625,7 @@ func InitField[F any](self F, base *FieldBase[F], kind, name string) F {
 // build initializes a field kind and binds its rule mixins.
 func build[F fluentField[F]](self F, base *FieldBase[F], kind, name string, mixins ...binder[F]) F {
 	if name == "" {
-		panic("admin: a " + kind + " field needs a name")
+		panic("panel: a " + kind + " field needs a name")
 	}
 	base.init(self, kind, name)
 	for _, m := range mixins {
