@@ -16,6 +16,7 @@
 - [x] step8 R4 rich text display/editor e9c8615
 - [x] step8 R4 charts eb82055
 - [x] step8 R4 table row drag reorder 9d07541
+- [x] step8 R4 Inertia form/effect helpers 2bc5c60
 
 - [x] step0 3096dc1
 - [x] step1 branch restructure/v0.3; no dirty snapshot was needed
@@ -97,7 +98,7 @@
 | Render/block registry | frontend/src/runtime/Renderer.tsx | rebuilt | Go wire kinds covered, with fallback cards for advanced kinds. |
 | Structure/table | frontend/src/features/tables/index.tsx | rebuilt | Optional TanStack feature now loads server rows and implements sorting, search, pagination, row actions, and bulk actions against Feluqa's API. |
 | Field renderers | frontend/src/runtime/Renderer.tsx, frontend/src/features/richtext/ | rebuilt | Common fields plus Lexical JSON rich text display/editor and media upload renderers. |
-| Inertia form/effect/data helpers | frontend/src/runtime/index.ts, frontend/src/runtime/Renderer.tsx | rebuilt | Basic Inertia posting; advanced effects incomplete. |
+| Inertia form/effect/data helpers | frontend/src/runtime/{index,effects,Renderer}.tsx, frontend/src/features/tables/index.tsx | rebuilt | Inertia form posts expose validation errors; flashed effects run, JSON action effects dispatch, table refresh and toast events are handled. |
 | Media and upload fields | frontend/src/features/media/{MediaLibrary,UploadField}.tsx | rebuilt | Lazy-loaded UI uses `/api/media` for browsing and upload routes attached to the current page for upload fields; selection updates form data. |
 | UI | frontend/src/ui/ | rebuilt | Existing checked-in UI primitives retained and assembled. |
 | Theme styles | frontend/src/ui/styles/ | rebuilt | Existing styles plus runtime theme rules. |
@@ -135,3 +136,5 @@
 - Chart parity decision: no charting peer dependency is needed for Feluqa's current three chart kinds; the rebuilt SVG renderer keeps charts opt-in as a lazy feature without increasing baseline runtime dependencies.
 
 - R4 drag-reorder batch adds pointer drag-and-drop to reorderable tables and persists the loaded row order with the existing scoped `POST tables/{name}/reorder` contract. Typecheck, renderer coverage, Vite build, and Go build/vet/test passed.
+
+- R4 Inertia helpers batch connects form submission and action requests to the Go routes, maps server field errors, executes flash/JSON effects (notifications, redirects, table refresh, form reset/data, clipboard, modal close), and mounts the shared toast surface. Typecheck, renderer coverage, Vite build, and Go build/vet/test passed.
