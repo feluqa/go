@@ -13,7 +13,7 @@ import (
 	admin "go.feluqa.numerimondes.com/panel"
 )
 
-const contracts = "../../contracts"
+const contracts = "../contracts"
 
 // kitchenSink is a line-for-line port of packages/php/tests/Fixtures/KitchenSinkPage.php.
 func kitchenSink(s *admin.S) any {

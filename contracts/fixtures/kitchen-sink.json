@@ -1,0 +1,1984 @@
+{
+  "kind": "stack",
+  "meta": {},
+  "options": {
+    "children": [
+      {
+        "kind": "displayText",
+        "meta": {},
+        "options": {
+          "content": "Kitchen sink",
+          "variant": "heading"
+        }
+      },
+      {
+        "kind": "displayText",
+        "meta": {},
+        "options": {
+          "content": "Every node kind the PHP DSL can emit.",
+          "variant": "muted"
+        }
+      },
+      {
+        "kind": "displayDivider",
+        "meta": {},
+        "options": {}
+      },
+      {
+        "kind": "section",
+        "meta": {},
+        "options": {
+          "children": [
+            {
+              "kind": "displayValue",
+              "meta": {},
+              "options": {
+                "badge": {
+                  "colors": {
+                    "active": "success"
+                  },
+                  "labels": {
+                    "active": "Active"
+                  }
+                },
+                "kind": "badge",
+                "value": "active"
+              }
+            },
+            {
+              "kind": "displayValue",
+              "meta": {},
+              "options": {
+                "boolean": {
+                  "trueColor": "success"
+                },
+                "kind": "boolean",
+                "value": true
+              }
+            },
+            {
+              "kind": "displayValue",
+              "meta": {},
+              "options": {
+                "iconMap": {
+                  "shipped": {
+                    "color": "success",
+                    "icon": "truck"
+                  }
+                },
+                "kind": "icon",
+                "value": "shipped"
+              }
+            },
+            {
+              "kind": "displayValue",
+              "meta": {},
+              "options": {
+                "kind": "money",
+                "value": "123.45 USD"
+              }
+            },
+            {
+              "kind": "displayValue",
+              "meta": {},
+              "options": {
+                "kind": "date",
+                "value": "2024-03-15"
+              }
+            },
+            {
+              "kind": "displayValue",
+              "meta": {},
+              "options": {
+                "kind": "number",
+                "value": "1,234.50"
+              }
+            },
+            {
+              "kind": "displayValue",
+              "meta": {},
+              "options": {
+                "field": "title",
+                "value": null
+              }
+            },
+            {
+              "kind": "displayImage",
+              "meta": {},
+              "options": {
+                "alt": "Cover",
+                "caption": "Figure 1",
+                "src": "/img/cover.png"
+              }
+            },
+            {
+              "kind": "displayImage",
+              "meta": {},
+              "options": {
+                "shape": "circular",
+                "src": "/img/avatar.png"
+              }
+            },
+            {
+              "kind": "displayImage",
+              "meta": {},
+              "options": {
+                "shape": "square",
+                "src": "/img/thumb.png"
+              }
+            },
+            {
+              "kind": "displayImage",
+              "meta": {},
+              "options": {
+                "asLink": true,
+                "src": "/files/report.pdf"
+              }
+            },
+            {
+              "kind": "displayRichtext",
+              "meta": {},
+              "options": {
+                "state": {
+                  "root": {
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "detail": 0,
+                            "format": 0,
+                            "mode": "normal",
+                            "style": "",
+                            "text": "Hello",
+                            "type": "text",
+                            "version": 1
+                          }
+                        ],
+                        "direction": "ltr",
+                        "format": "",
+                        "indent": 0,
+                        "type": "paragraph",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "type": "root",
+                    "version": 1
+                  }
+                }
+              }
+            },
+            {
+              "kind": "displayKeyValue",
+              "meta": {},
+              "options": {
+                "entries": {
+                  "SKU": "A-1",
+                  "Weight": "2kg"
+                }
+              }
+            }
+          ],
+          "collapsible": true,
+          "columns": 2,
+          "description": "Read-only render blocks for detail/show pages.",
+          "icon": {
+            "name": "monitor",
+            "position": "left"
+          },
+          "title": "Display primitives"
+        }
+      },
+      {
+        "kind": "grid",
+        "meta": {},
+        "options": {
+          "children": [
+            {
+              "kind": "stat",
+              "meta": {
+                "hiddenIf": {
+                  "field": "period",
+                  "op": "eq",
+                  "value": "all"
+                }
+              },
+              "options": {
+                "delta": {
+                  "direction": "up",
+                  "text": "+8%"
+                },
+                "icon": {
+                  "name": "dollar-sign",
+                  "position": "left"
+                },
+                "label": "Revenue",
+                "tooltip": "Monthly revenue",
+                "url": "/admin/orders",
+                "value": 42
+              }
+            },
+            {
+              "kind": "stat",
+              "meta": {},
+              "options": {
+                "label": "Signups",
+                "params": [
+                  {
+                    "kind": "select",
+                    "meta": {},
+                    "name": "range",
+                    "options": {
+                      "default": "7d",
+                      "options": [
+                        {
+                          "label": "7 days",
+                          "value": "7d"
+                        },
+                        {
+                          "label": "30 days",
+                          "value": "30d"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "source": "Signups",
+                "value": 7
+              }
+            },
+            {
+              "kind": "chart:line",
+              "meta": {},
+              "name": "byMonth",
+              "options": {
+                "data": [
+                  {
+                    "count": 3,
+                    "month": "Jan"
+                  }
+                ],
+                "series": [
+                  {
+                    "dataKey": "count",
+                    "label": "Posts"
+                  }
+                ],
+                "type": "line",
+                "xKey": "month"
+              }
+            },
+            {
+              "kind": "chart:donut",
+              "meta": {
+                "hiddenIf": {
+                  "field": "view",
+                  "op": "neq",
+                  "value": "status"
+                }
+              },
+              "name": "byStatus",
+              "options": {
+                "nameKey": "status",
+                "source": "byStatus",
+                "type": "donut"
+              }
+            },
+            {
+              "kind": "chart:bar",
+              "meta": {},
+              "name": "byInterval",
+              "options": {
+                "params": [
+                  {
+                    "kind": "select",
+                    "meta": {},
+                    "name": "interval",
+                    "options": {
+                      "default": "day",
+                      "options": [
+                        {
+                          "label": "Day",
+                          "value": "day"
+                        },
+                        {
+                          "label": "Week",
+                          "value": "week"
+                        },
+                        {
+                          "label": "Month",
+                          "value": "month"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "date",
+                    "meta": {},
+                    "name": "from",
+                    "options": {}
+                  }
+                ],
+                "source": "byInterval",
+                "type": "bar",
+                "xKey": "period"
+              }
+            }
+          ],
+          "cols": {
+            "lg": 4,
+            "md": 2,
+            "sm": 1
+          }
+        }
+      },
+      {
+        "kind": "section",
+        "meta": {},
+        "options": {
+          "actions": [
+            {
+              "kind": "action",
+              "meta": {},
+              "name": "openRecent",
+              "options": {
+                "as": "link",
+                "label": "Open pages",
+                "spec": {
+                  "href": "/admin/pages",
+                  "type": "visit"
+                }
+              }
+            }
+          ],
+          "children": [
+            {
+              "kind": "list",
+              "meta": {},
+              "name": "recent",
+              "options": {
+                "items": [
+                  {
+                    "meta": "2h",
+                    "newTab": true,
+                    "title": "Home",
+                    "url": "/admin/pages/1"
+                  },
+                  {
+                    "color": "success",
+                    "title": "About",
+                    "url": "/admin/pages/2"
+                  }
+                ]
+              }
+            }
+          ],
+          "newTab": true,
+          "title": "Recently updated",
+          "url": "https://example.com/changelog"
+        }
+      },
+      {
+        "kind": "section",
+        "meta": {},
+        "options": {
+          "aside": {
+            "kind": "displayText",
+            "meta": {},
+            "options": {
+              "content": "Fill every field to see full validation coverage.",
+              "variant": "muted"
+            }
+          },
+          "children": [
+            {
+              "kind": "form",
+              "meta": {},
+              "name": "post",
+              "options": {
+                "children": [
+                  {
+                    "kind": "text",
+                    "meta": {},
+                    "name": "title",
+                    "options": {
+                      "colSpan": {
+                        "md": 2,
+                        "sm": 1
+                      },
+                      "constraints": {
+                        "max": 200,
+                        "required": true
+                      },
+                      "label": "Title",
+                      "prefix": {
+                        "kind": "displayText",
+                        "meta": {},
+                        "options": {
+                          "content": "Post",
+                          "variant": "body"
+                        }
+                      },
+                      "required": true,
+                      "suffix": {
+                        "kind": "displayText",
+                        "meta": {},
+                        "options": {
+                          "content": "title",
+                          "variant": "body"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "kind": "otp",
+                    "meta": {},
+                    "name": "auth_code",
+                    "options": {
+                      "label": "Code",
+                      "length": 6
+                    }
+                  },
+                  {
+                    "kind": "textarea",
+                    "meta": {},
+                    "name": "body",
+                    "options": {
+                      "helperText": "Supports Markdown.",
+                      "label": "Body",
+                      "tooltip": "Write the post body here."
+                    }
+                  },
+                  {
+                    "kind": "number",
+                    "meta": {},
+                    "name": "rating",
+                    "options": {
+                      "colStart": 2,
+                      "constraints": {
+                        "integer": true,
+                        "max": 5,
+                        "min": 0
+                      },
+                      "step": 0.01,
+                      "suffix": {
+                        "kind": "displayText",
+                        "meta": {},
+                        "options": {
+                          "content": "stars",
+                          "variant": "body"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "kind": "boolean",
+                    "meta": {},
+                    "name": "published",
+                    "options": {}
+                  },
+                  {
+                    "kind": "radio",
+                    "meta": {},
+                    "name": "priority",
+                    "options": {
+                      "inline": true,
+                      "label": "Priority",
+                      "options": [
+                        {
+                          "description": "No rush",
+                          "label": "Low",
+                          "value": "low"
+                        },
+                        {
+                          "description": "Time sensitive",
+                          "disabled": true,
+                          "label": "High",
+                          "value": "high"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "radio",
+                    "meta": {},
+                    "name": "archived",
+                    "options": {
+                      "label": "Archived",
+                      "options": [
+                        {
+                          "label": "Yes",
+                          "value": "1"
+                        },
+                        {
+                          "label": "No",
+                          "value": "0"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "date",
+                    "meta": {
+                      "hiddenIf": {
+                        "field": "published",
+                        "op": "eq",
+                        "value": false
+                      }
+                    },
+                    "name": "publishedAt",
+                    "options": {}
+                  },
+                  {
+                    "kind": "daterange",
+                    "meta": {},
+                    "name": "promo_window",
+                    "options": {
+                      "dependsOn": [
+                        "title"
+                      ],
+                      "disabledRanges": [
+                        {
+                          "from": null,
+                          "to": "2026-01-31"
+                        },
+                        {
+                          "from": "2026-06-10",
+                          "to": "2026-06-20"
+                        },
+                        {
+                          "from": "2026-12-01",
+                          "to": null
+                        }
+                      ],
+                      "label": "Promo window"
+                    }
+                  },
+                  {
+                    "kind": "time",
+                    "meta": {},
+                    "name": "opensAt",
+                    "options": {
+                      "label": "Opening time",
+                      "minuteStep": 15
+                    }
+                  },
+                  {
+                    "kind": "time",
+                    "meta": {},
+                    "name": "closesAt",
+                    "options": {
+                      "label": "Closing time",
+                      "secondStep": 5,
+                      "seconds": true
+                    }
+                  },
+                  {
+                    "kind": "text",
+                    "meta": {
+                      "hiddenIf": {
+                        "field": "type",
+                        "op": "neq",
+                        "value": "video"
+                      }
+                    },
+                    "name": "video_url",
+                    "options": {
+                      "inputMode": "url"
+                    }
+                  },
+                  {
+                    "kind": "text",
+                    "meta": {
+                      "requiredIf": {
+                        "field": "type",
+                        "op": "eq",
+                        "value": "company"
+                      }
+                    },
+                    "name": "company_name",
+                    "options": {
+                      "label": "Company name"
+                    }
+                  },
+                  {
+                    "kind": "text",
+                    "meta": {
+                      "disabledIf": {
+                        "conds": [
+                          {
+                            "field": "status",
+                            "op": "eq",
+                            "value": "archived"
+                          },
+                          {
+                            "field": "published_at",
+                            "op": "empty"
+                          }
+                        ],
+                        "op": "all"
+                      }
+                    },
+                    "name": "caption",
+                    "options": {}
+                  },
+                  {
+                    "kind": "select",
+                    "meta": {},
+                    "name": "role",
+                    "options": {
+                      "constraints": {
+                        "in": [
+                          "admin",
+                          "editor"
+                        ]
+                      },
+                      "options": [
+                        {
+                          "label": "Admin",
+                          "value": "admin"
+                        }
+                      ],
+                      "prefix": {
+                        "kind": "displayText",
+                        "meta": {},
+                        "options": {
+                          "content": "Role",
+                          "variant": "body"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "kind": "select",
+                    "meta": {},
+                    "name": "permissions",
+                    "options": {
+                      "constraints": {
+                        "in": [
+                          "read",
+                          "write",
+                          "delete"
+                        ]
+                      },
+                      "create": {
+                        "fields": [
+                          {
+                            "kind": "text",
+                            "meta": {},
+                            "name": "name",
+                            "options": {
+                              "constraints": {
+                                "required": true
+                              },
+                              "label": "Permission name",
+                              "required": true
+                            }
+                          }
+                        ]
+                      },
+                      "multiple": true,
+                      "options": [
+                        {
+                          "label": "Read",
+                          "value": "read"
+                        },
+                        {
+                          "label": "Write",
+                          "value": "write"
+                        },
+                        {
+                          "label": "Delete",
+                          "value": "delete"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "select",
+                    "meta": {},
+                    "name": "car_id",
+                    "options": {
+                      "options": [
+                        {
+                          "display": {
+                            "image": "https://cdn.example.com/cars/12.jpg",
+                            "subtitle": "Sedan · AA1234BB · black"
+                          },
+                          "label": "Toyota Camry",
+                          "value": "12"
+                        },
+                        {
+                          "label": "No car",
+                          "value": "13"
+                        }
+                      ],
+                      "searchable": true
+                    }
+                  },
+                  {
+                    "kind": "select",
+                    "meta": {},
+                    "name": "plan",
+                    "options": {
+                      "options": [
+                        {
+                          "display": {
+                            "html": "\u003cb\u003ePro\u003c/b\u003e \u003cs\u003e$99\u003c/s\u003e $49/mo"
+                          },
+                          "label": "Pro — $49/mo",
+                          "value": "pro"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "text",
+                    "meta": {},
+                    "name": "intro",
+                    "options": {
+                      "translatable": true
+                    }
+                  },
+                  {
+                    "kind": "slug",
+                    "meta": {},
+                    "name": "slug",
+                    "options": {
+                      "constraints": {
+                        "regex": "^[a-z0-9-]+$"
+                      },
+                      "fromField": "title"
+                    }
+                  },
+                  {
+                    "kind": "richtext",
+                    "meta": {},
+                    "name": "content",
+                    "options": {
+                      "embeds": [
+                        {
+                          "fields": [
+                            {
+                              "kind": "text",
+                              "meta": {},
+                              "name": "title",
+                              "options": {
+                                "constraints": {
+                                  "required": true
+                                },
+                                "required": true
+                              }
+                            },
+                            {
+                              "kind": "textarea",
+                              "meta": {},
+                              "name": "text",
+                              "options": {}
+                            }
+                          ],
+                          "icon": "info",
+                          "kind": "callout",
+                          "label": "Callout",
+                          "summary": "title"
+                        }
+                      ],
+                      "placeholder": "Start typing…"
+                    }
+                  },
+                  {
+                    "kind": "upload",
+                    "meta": {},
+                    "name": "attachment",
+                    "options": {
+                      "accept": "image/*",
+                      "directory": "docs",
+                      "disk": "public",
+                      "image": {
+                        "convertTo": "webp",
+                        "crop": {
+                          "aspects": [
+                            "16:9",
+                            "free"
+                          ],
+                          "shape": "round"
+                        },
+                        "quality": 80
+                      },
+                      "label": "Attachment",
+                      "maxSize": 5242880,
+                      "visibility": "public"
+                    }
+                  },
+                  {
+                    "kind": "upload",
+                    "meta": {},
+                    "name": "gallery",
+                    "options": {
+                      "accept": "image/*",
+                      "directory": "gallery",
+                      "disk": "public",
+                      "label": "Gallery",
+                      "maxFiles": 5,
+                      "maxSize": 5242880,
+                      "multiple": true,
+                      "reorderable": true
+                    }
+                  },
+                  {
+                    "kind": "relation",
+                    "meta": {},
+                    "name": "category_id",
+                    "options": {
+                      "create": {
+                        "fields": [
+                          {
+                            "kind": "text",
+                            "meta": {},
+                            "name": "name",
+                            "options": {
+                              "constraints": {
+                                "required": true
+                              },
+                              "label": "Name",
+                              "required": true
+                            }
+                          }
+                        ]
+                      },
+                      "labelKey": "name",
+                      "searchable": true
+                    }
+                  },
+                  {
+                    "kind": "repeater",
+                    "meta": {},
+                    "name": "sections",
+                    "options": {
+                      "constraints": {
+                        "max": 10
+                      },
+                      "defaultItems": 2,
+                      "fields": [
+                        {
+                          "kind": "text",
+                          "meta": {},
+                          "name": "heading",
+                          "options": {
+                            "constraints": {
+                              "required": true
+                            },
+                            "required": true
+                          }
+                        },
+                        {
+                          "kind": "textarea",
+                          "meta": {},
+                          "name": "text",
+                          "options": {}
+                        }
+                      ],
+                      "minItems": 1
+                    }
+                  },
+                  {
+                    "kind": "repeater",
+                    "meta": {},
+                    "name": "menu",
+                    "options": {
+                      "collapsible": true,
+                      "fields": [
+                        {
+                          "kind": "text",
+                          "meta": {},
+                          "name": "label",
+                          "options": {
+                            "constraints": {
+                              "required": true
+                            },
+                            "required": true
+                          }
+                        },
+                        {
+                          "kind": "repeater",
+                          "meta": {},
+                          "name": "children",
+                          "options": {
+                            "collapsible": true,
+                            "fields": [
+                              {
+                                "kind": "text",
+                                "meta": {},
+                                "name": "label",
+                                "options": {
+                                  "constraints": {
+                                    "required": true
+                                  },
+                                  "required": true
+                                }
+                              }
+                            ],
+                            "summary": "label"
+                          }
+                        }
+                      ],
+                      "summary": "label"
+                    }
+                  },
+                  {
+                    "kind": "checkboxlist",
+                    "meta": {},
+                    "name": "tags",
+                    "options": {
+                      "options": [
+                        {
+                          "label": "News",
+                          "value": "news"
+                        },
+                        {
+                          "label": "Guide",
+                          "value": "guide"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "togglebuttons",
+                    "meta": {},
+                    "name": "visibility",
+                    "options": {
+                      "constraints": {
+                        "in": [
+                          "public",
+                          "private"
+                        ]
+                      },
+                      "options": [
+                        {
+                          "label": "Public",
+                          "value": "public"
+                        },
+                        {
+                          "label": "Private",
+                          "value": "private"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "togglebuttons",
+                    "meta": {},
+                    "name": "channels",
+                    "options": {
+                      "multiple": true,
+                      "options": [
+                        {
+                          "label": "Email",
+                          "value": "email"
+                        },
+                        {
+                          "label": "SMS",
+                          "value": "sms"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "slider",
+                    "meta": {},
+                    "name": "score",
+                    "options": {
+                      "constraints": {
+                        "max": 10,
+                        "min": 0
+                      },
+                      "max": 10,
+                      "min": 0,
+                      "step": 1
+                    }
+                  },
+                  {
+                    "kind": "liveRegion",
+                    "meta": {},
+                    "name": "titlePreview",
+                    "options": {
+                      "dependsOn": [
+                        "title"
+                      ],
+                      "initial": [
+                        {
+                          "kind": "displayText",
+                          "meta": {},
+                          "options": {
+                            "content": "Hello",
+                            "variant": "muted"
+                          }
+                        }
+                      ],
+                      "initialDeps": {
+                        "title": "Hello"
+                      }
+                    }
+                  },
+                  {
+                    "kind": "row",
+                    "meta": {},
+                    "options": {
+                      "children": [
+                        {
+                          "kind": "action",
+                          "meta": {},
+                          "name": "save",
+                          "options": {
+                            "color": "primary",
+                            "keybinding": "mod+s",
+                            "label": "Save",
+                            "spec": {
+                              "type": "submit"
+                            }
+                          }
+                        },
+                        {
+                          "kind": "action",
+                          "meta": {},
+                          "name": "cancel",
+                          "options": {
+                            "label": "Cancel",
+                            "spec": {
+                              "href": "/admin/posts",
+                              "type": "visit"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "name": "post"
+              }
+            }
+          ],
+          "icon": {
+            "name": "file-text",
+            "position": "right"
+          },
+          "title": "Form"
+        }
+      },
+      {
+        "kind": "tabs",
+        "meta": {},
+        "name": "content",
+        "options": {
+          "tabs": [
+            {
+              "active": true,
+              "badge": "3",
+              "body": {
+                "kind": "displayText",
+                "meta": {},
+                "options": {
+                  "content": "Tab body",
+                  "variant": "subheading"
+                }
+              },
+              "icon": {
+                "name": "star",
+                "position": "left"
+              },
+              "label": "Main",
+              "name": "main"
+            },
+            {
+              "body": {
+                "kind": "displayText",
+                "meta": {},
+                "options": {
+                  "content": "Second tab",
+                  "variant": "muted"
+                }
+              },
+              "label": "More",
+              "name": "more"
+            },
+            {
+              "body": {
+                "kind": "grid",
+                "meta": {},
+                "options": {
+                  "children": [
+                    {
+                      "kind": "displayText",
+                      "meta": {},
+                      "options": {
+                        "content": "Left",
+                        "variant": "body"
+                      }
+                    },
+                    {
+                      "kind": "displayText",
+                      "meta": {},
+                      "options": {
+                        "content": "Right",
+                        "variant": "body"
+                      }
+                    }
+                  ],
+                  "cols": 2
+                }
+              },
+              "label": "Grid",
+              "name": "grid"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "table",
+        "meta": {},
+        "name": "posts",
+        "options": {
+          "bulkActions": [
+            {
+              "kind": "action",
+              "meta": {
+                "hiddenIf": {
+                  "field": "role",
+                  "op": "eq",
+                  "value": "manager"
+                }
+              },
+              "name": "bulk-delete",
+              "options": {
+                "label": "Delete selected",
+                "spec": {
+                  "needs": [
+                    "selection"
+                  ],
+                  "type": "server"
+                }
+              }
+            }
+          ],
+          "columnToggle": false,
+          "columns": [
+            {
+              "columnSearchable": true,
+              "description": "Headline",
+              "kind": "text",
+              "label": "Title",
+              "name": "title",
+              "noWrap": true,
+              "sticky": true
+            },
+            {
+              "kind": "text",
+              "label": "Views",
+              "name": "views"
+            },
+            {
+              "format": "H:i",
+              "kind": "time",
+              "label": "Published time",
+              "name": "published_at"
+            },
+            {
+              "alt": "Avatar",
+              "kind": "image",
+              "name": "cover",
+              "shape": "circular"
+            },
+            {
+              "kind": "color",
+              "label": "Color",
+              "name": "brand_color",
+              "shape": "rounded"
+            },
+            {
+              "export": {
+                "label": "Summary",
+                "on": false
+              },
+              "label": "Excerpt",
+              "lineClamp": 2,
+              "name": "excerpt"
+            },
+            {
+              "currency": "USD",
+              "kind": "money",
+              "name": "amount",
+              "summaries": [
+                {
+                  "label": "Total",
+                  "type": "sum"
+                },
+                {
+                  "type": "count"
+                },
+                {
+                  "label": "Note",
+                  "type": "custom"
+                }
+              ]
+            },
+            {
+              "badge": {
+                "colors": {
+                  "in_progress": "warning"
+                },
+                "labels": {
+                  "in_progress": "In progress"
+                }
+              },
+              "kind": "badge",
+              "name": "status"
+            },
+            {
+              "editable": {
+                "as": "boolean"
+              },
+              "kind": "boolean",
+              "label": "Published",
+              "name": "published"
+            },
+            {
+              "editable": {
+                "as": "text",
+                "constraints": {
+                  "max": 200,
+                  "required": true
+                }
+              },
+              "kind": "text",
+              "label": "Title (editable)",
+              "name": "title_edit"
+            },
+            {
+              "editable": {
+                "as": "select",
+                "constraints": {
+                  "in": [
+                    "draft",
+                    "published"
+                  ],
+                  "required": true
+                },
+                "options": [
+                  {
+                    "label": "Draft",
+                    "value": "draft"
+                  },
+                  {
+                    "label": "Published",
+                    "value": "published"
+                  }
+                ]
+              },
+              "kind": "select",
+              "label": "Status (editable)",
+              "name": "status_edit"
+            },
+            {
+              "editable": {
+                "as": "number",
+                "constraints": {
+                  "min": 0,
+                  "required": true
+                },
+                "input": {
+                  "step": 0.01
+                }
+              },
+              "kind": "number",
+              "label": "Price (editable)",
+              "name": "price",
+              "suffix": {
+                "kind": "displayText",
+                "meta": {},
+                "options": {
+                  "content": "USD",
+                  "variant": "body"
+                }
+              }
+            },
+            {
+              "kind": "number",
+              "label": "Rank",
+              "name": "rank",
+              "prefix": {
+                "kind": "displayText",
+                "meta": {},
+                "options": {
+                  "content": "#",
+                  "variant": "body"
+                }
+              }
+            },
+            {
+              "kind": "link",
+              "label": "View",
+              "link": {
+                "external": true,
+                "icon": "external-link"
+              },
+              "name": "view"
+            },
+            {
+              "columns": [
+                {
+                  "emphasized": true,
+                  "name": "car_name"
+                },
+                {
+                  "muted": true,
+                  "name": "car_plate"
+                }
+              ],
+              "kind": "group",
+              "label": "Авто",
+              "name": "car"
+            }
+          ],
+          "defaultSort": {
+            "dir": "desc",
+            "field": "views"
+          },
+          "deferFilters": true,
+          "emptyState": {
+            "description": "Create your first post to get started.",
+            "heading": "No posts yet",
+            "icon": "file-text"
+          },
+          "filters": [
+            {
+              "kind": "in",
+              "meta": {},
+              "name": "status",
+              "options": {
+                "options": [
+                  {
+                    "label": "Draft",
+                    "value": "draft"
+                  },
+                  {
+                    "label": "Published",
+                    "value": "published"
+                  }
+                ]
+              }
+            }
+          ],
+          "filtersFormColumns": 2,
+          "filtersIn": "inline",
+          "groups": {
+            "collapsed": true,
+            "collapsible": true,
+            "column": "views"
+          },
+          "headerActions": [
+            {
+              "kind": "action",
+              "meta": {},
+              "name": "createPost",
+              "options": {
+                "icon": {
+                  "name": "pencil",
+                  "position": "left"
+                },
+                "label": "New post",
+                "spec": {
+                  "href": "/admin/posts/create",
+                  "type": "visit"
+                }
+              }
+            },
+            {
+              "kind": "action",
+              "meta": {},
+              "name": "export",
+              "options": {
+                "label": "Export",
+                "spec": {
+                  "handler": "feluqa.export",
+                  "params": {
+                    "filename": "posts",
+                    "formats": [
+                      "csv",
+                      "xlsx"
+                    ],
+                    "maxRows": 50000
+                  },
+                  "type": "custom"
+                }
+              }
+            }
+          ],
+          "name": "posts",
+          "pagination": {
+            "options": [
+              10,
+              25,
+              50,
+              100
+            ],
+            "perPage": 25,
+            "simple": true
+          },
+          "poll": 30,
+          "recordUrl": true,
+          "recordUrlNewTab": true,
+          "reorder": {
+            "column": "sort_order"
+          },
+          "rowActions": [
+            {
+              "kind": "action",
+              "meta": {
+                "hiddenIf": {
+                  "field": "published",
+                  "op": "eq",
+                  "value": true
+                }
+              },
+              "name": "edit",
+              "options": {
+                "icon": {
+                  "name": "pencil",
+                  "position": "left"
+                },
+                "label": "Edit",
+                "spec": {
+                  "needs": [
+                    "row"
+                  ],
+                  "type": "server"
+                },
+                "tooltip": "Edit this record"
+              }
+            },
+            {
+              "kind": "action",
+              "meta": {
+                "disabledIf": {
+                  "field": "locked",
+                  "op": "truthy"
+                }
+              },
+              "name": "delete",
+              "options": {
+                "color": "danger",
+                "confirm": {
+                  "description": "No undo.",
+                  "title": "Delete?"
+                },
+                "icon": {
+                  "name": "trash",
+                  "position": "left"
+                },
+                "label": "Delete",
+                "spec": {
+                  "needs": [
+                    "row"
+                  ],
+                  "type": "server"
+                }
+              }
+            }
+          ],
+          "searchPlaceholder": "Search posts…",
+          "searchable": [
+            "title"
+          ],
+          "tabs": [
+            {
+              "count": false,
+              "label": "all",
+              "name": "all"
+            },
+            {
+              "count": true,
+              "description": "Live posts visible to readers",
+              "icon": {
+                "name": "check",
+                "position": "left"
+              },
+              "label": "Published",
+              "name": "published",
+              "tooltip": "Published posts"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "row",
+        "meta": {},
+        "options": {
+          "children": [
+            {
+              "kind": "action",
+              "meta": {},
+              "name": "info",
+              "options": {
+                "label": "About",
+                "outlined": true,
+                "size": "sm",
+                "spec": {
+                  "body": {
+                    "kind": "displayText",
+                    "meta": {},
+                    "options": {
+                      "content": "Modal body",
+                      "variant": "muted"
+                    }
+                  },
+                  "title": "About",
+                  "type": "modal"
+                }
+              }
+            },
+            {
+              "kind": "action",
+              "meta": {},
+              "name": "details",
+              "options": {
+                "label": "Details",
+                "spec": {
+                  "description": "More info",
+                  "size": "4xl",
+                  "slideOver": true,
+                  "title": "Details",
+                  "type": "modal"
+                }
+              }
+            },
+            {
+              "kind": "action",
+              "meta": {},
+              "name": "copy",
+              "options": {
+                "as": "link",
+                "label": "Copy",
+                "spec": {
+                  "handler": "clipboard",
+                  "params": {
+                    "text": "hi"
+                  },
+                  "type": "custom"
+                }
+              }
+            },
+            {
+              "kind": "action",
+              "meta": {},
+              "name": "edit",
+              "options": {
+                "label": "Edit",
+                "spec": {
+                  "body": {
+                    "kind": "form",
+                    "meta": {},
+                    "name": "editPost",
+                    "options": {
+                      "children": [
+                        {
+                          "kind": "text",
+                          "meta": {},
+                          "name": "title",
+                          "options": {
+                            "constraints": {
+                              "max": 200,
+                              "required": true
+                            },
+                            "label": "Title",
+                            "required": true
+                          }
+                        },
+                        {
+                          "kind": "boolean",
+                          "meta": {},
+                          "name": "published",
+                          "options": {
+                            "label": "Published"
+                          }
+                        },
+                        {
+                          "kind": "row",
+                          "meta": {},
+                          "options": {
+                            "children": [
+                              {
+                                "kind": "action",
+                                "meta": {},
+                                "name": "editSave",
+                                "options": {
+                                  "color": "primary",
+                                  "label": "Save",
+                                  "spec": {
+                                    "needs": [
+                                      "row",
+                                      "form"
+                                    ],
+                                    "type": "server"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "action",
+                                "meta": {},
+                                "name": "editCancel",
+                                "options": {
+                                  "label": "Cancel",
+                                  "spec": {
+                                    "needs": [],
+                                    "type": "server"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ],
+                      "name": "editPost"
+                    }
+                  },
+                  "query": true,
+                  "queryNeeds": [
+                    "row"
+                  ],
+                  "title": "Edit post",
+                  "type": "modal"
+                }
+              }
+            },
+            {
+              "kind": "action",
+              "meta": {},
+              "name": "validate",
+              "options": {
+                "label": "Validate",
+                "spec": {
+                  "body": {
+                    "kind": "stack",
+                    "meta": {},
+                    "options": {
+                      "children": [
+                        {
+                          "kind": "action",
+                          "meta": {},
+                          "name": "runValidation",
+                          "options": {
+                            "color": "primary",
+                            "label": "Check",
+                            "spec": {
+                              "needs": [
+                                "form"
+                              ],
+                              "type": "server"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "title": "Validate",
+                  "type": "modal"
+                }
+              }
+            },
+            {
+              "kind": "action",
+              "meta": {},
+              "name": "create",
+              "options": {
+                "label": "Create",
+                "spec": {
+                  "body": {
+                    "kind": "form",
+                    "meta": {},
+                    "name": "createPost",
+                    "options": {
+                      "children": [
+                        {
+                          "kind": "text",
+                          "meta": {},
+                          "name": "title",
+                          "options": {
+                            "constraints": {
+                              "required": true
+                            },
+                            "label": "Title",
+                            "required": true
+                          }
+                        },
+                        {
+                          "kind": "row",
+                          "meta": {},
+                          "options": {
+                            "children": [
+                              {
+                                "kind": "action",
+                                "meta": {},
+                                "name": "createStore",
+                                "options": {
+                                  "color": "primary",
+                                  "label": "Create",
+                                  "spec": {
+                                    "needs": [
+                                      "form"
+                                    ],
+                                    "type": "server"
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "action",
+                                "meta": {},
+                                "name": "createCancel",
+                                "options": {
+                                  "label": "Cancel",
+                                  "spec": {
+                                    "needs": [],
+                                    "type": "server"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ],
+                      "name": "createPost"
+                    }
+                  },
+                  "title": "Create record",
+                  "type": "modal"
+                }
+              }
+            },
+            {
+              "kind": "action",
+              "meta": {},
+              "name": "view",
+              "options": {
+                "label": "View",
+                "spec": {
+                  "body": {
+                    "kind": "stack",
+                    "meta": {},
+                    "options": {
+                      "children": [
+                        {
+                          "kind": "displayValue",
+                          "meta": {},
+                          "options": {
+                            "field": "title",
+                            "value": null
+                          }
+                        },
+                        {
+                          "kind": "row",
+                          "meta": {},
+                          "options": {
+                            "children": [
+                              {
+                                "kind": "action",
+                                "meta": {},
+                                "name": "viewClose",
+                                "options": {
+                                  "label": "Close",
+                                  "spec": {
+                                    "needs": [],
+                                    "type": "server"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "query": true,
+                  "queryNeeds": [
+                    "row"
+                  ],
+                  "title": "View record",
+                  "type": "modal"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "kind": "collapsible",
+        "meta": {},
+        "options": {
+          "children": [
+            {
+              "kind": "text",
+              "meta": {},
+              "name": "meta_title",
+              "options": {
+                "label": "Meta title"
+              }
+            }
+          ],
+          "collapsed": false,
+          "label": "Advanced options"
+        }
+      },
+      {
+        "kind": "aside",
+        "meta": {},
+        "options": {
+          "children": [
+            {
+              "kind": "text",
+              "meta": {},
+              "name": "sidebar_note",
+              "options": {
+                "label": "Note"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "kind": "actionGroup",
+        "meta": {},
+        "options": {
+          "children": [
+            {
+              "kind": "action",
+              "meta": {},
+              "name": "publish",
+              "options": {
+                "label": "Publish",
+                "spec": {
+                  "href": "/admin/posts/publish",
+                  "type": "visit"
+                }
+              }
+            },
+            {
+              "kind": "action",
+              "meta": {},
+              "name": "preview",
+              "options": {
+                "label": "Preview",
+                "spec": {
+                  "href": "/admin/posts/preview",
+                  "newTab": true,
+                  "type": "visit"
+                }
+              }
+            },
+            {
+              "kind": "action",
+              "meta": {},
+              "name": "archive",
+              "options": {
+                "label": "Archive",
+                "spec": {
+                  "needs": [
+                    "row"
+                  ],
+                  "type": "server"
+                }
+              }
+            }
+          ],
+          "label": "Publish actions"
+        }
+      },
+      {
+        "kind": "flex",
+        "meta": {},
+        "options": {
+          "align": "center",
+          "children": [
+            {
+              "kind": "text",
+              "meta": {},
+              "name": "flex_a",
+              "options": {}
+            },
+            {
+              "kind": "text",
+              "meta": {},
+              "name": "flex_b",
+              "options": {}
+            }
+          ],
+          "direction": "row",
+          "gap": 4,
+          "justify": "between",
+          "wrap": true
+        }
+      },
+      {
+        "kind": "row",
+        "meta": {},
+        "options": {
+          "children": [
+            {
+              "kind": "logo",
+              "meta": {},
+              "options": {}
+            },
+            {
+              "kind": "navMenu",
+              "meta": {},
+              "options": {}
+            },
+            {
+              "kind": "spacer",
+              "meta": {},
+              "options": {}
+            },
+            {
+              "kind": "localeSwitcher",
+              "meta": {},
+              "options": {}
+            },
+            {
+              "kind": "notifications",
+              "meta": {},
+              "options": {}
+            },
+            {
+              "kind": "userMenu",
+              "meta": {},
+              "options": {}
+            }
+          ],
+          "class": "items-center",
+          "gap": 2
+        }
+      },
+      {
+        "kind": "flex",
+        "meta": {},
+        "options": {
+          "children": [
+            {
+              "kind": "unsavedIndicator",
+              "meta": {},
+              "options": {}
+            },
+            {
+              "kind": "unsavedIndicator",
+              "meta": {},
+              "options": {
+                "label": "Custom label"
+              }
+            }
+          ],
+          "direction": "row"
+        }
+      }
+    ]
+  }
+}

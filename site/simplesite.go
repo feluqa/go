@@ -1,5 +1,5 @@
 // Package simplesite maps files in a pages directory to HTTP routes.
-package simplesite
+package site
 
 import (
 	"io/fs"
@@ -8,7 +8,6 @@ import (
 	"slices"
 	"strings"
 
-	"go.feluqa.numerimondes.com"
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
 	"go.laravel.com/routing"
@@ -17,6 +16,8 @@ import (
 
 // Site discovers pages from the application's view filesystem and serves
 // them through routes named after this package's Serve handler.
+const viewNamespace = "site"
+
 type Site struct {
 	pages  fs.FS
 	routes map[string]page
@@ -54,7 +55,7 @@ func (s *Site) Register(app *laravel.Registrar) error {
 			if _, exists := routes[uri]; exists {
 				return fs.ErrExist
 			}
-			routes[uri] = page{file: name, view: "simplesite::" + strings.ReplaceAll(view, "/", ".")}
+			routes[uri] = page{file: name, view: "site::" + strings.ReplaceAll(view, "/", ".")}
 			return nil
 		}
 
@@ -72,9 +73,7 @@ func (s *Site) Register(app *laravel.Registrar) error {
 	}
 
 	s.routes = routes
-	if err := feluqa.RegisterViews(app, viewsConfig(s.pages)); err != nil {
-		return err
-	}
+	app.Views(viewNamespace, s.pages)
 	app.Web(func(route *routing.Router, _ *config.Config) {
 		uris := make([]string, 0, len(routes))
 		for uri := range routes {

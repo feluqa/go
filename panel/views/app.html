@@ -1,45 +1,19 @@
+<!doctype html>
+<html lang="{{.Data.lang}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script{{with .Data.nonce}} nonce="{{.}}"{{end}}>
+    (function(){var theme=document.cookie.match(/feluqa_theme=([^;]*)/);var value=theme?theme[1]:'system';var dark=value==='dark'||(value==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',dark)})();
+  </script>
+  {{.Data.assets}}
+  {{.Head}}
+</head>
+<body class="font-sans antialiased">
 {{if eq .Data.pageLayout "simple"}}
-  {{template "feluqa::layouts.simple-page" .}}
+  <main style="display:grid;place-items:center;min-height:100vh;min-height:100dvh">{{.Body}}</main>
 {{else}}
-  {{template "feluqa::layouts.app-layout" .}}
+  <div class="app-root"><main id="app-main">{{.Body}}</main></div>
 {{end}}
-
-{{define "lang"}}{{.Data.lang}}{{end}}
-
-{{define "body-class"}}font-sans antialiased{{end}}
-
-{{define "head"}}
-    {{- /* Apply the saved theme before paint to avoid a flash of the wrong theme. */}}
-    <script{{with .Data.nonce}} nonce="{{.}}"{{end}}>
-        (function () {
-            var theme = document.cookie.match(/feluqa_theme=([^;]*)/);
-            var value = theme ? theme[1] : 'system';
-            var dark = value === 'dark' || (value === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-            document.documentElement.classList.toggle('dark', dark);
-        })();
-    </script>
-    {{.Data.assets}}
-    {{.Head}}
-{{end}}
-
-{{define "content"}}{{if eq .Data.pageLayout "simple"}}{{template "feluqa::layouts.simple-page.content" .}}{{else}}{{.Body}}{{end}}{{end}}
-
-{{define "simple-page-layout"}}{{with .Data.simplePage}}{{if .Layout}}{{.Layout}}{{else}}center{{end}}{{else}}center{{end}}{{end}}
-
-{{define "simple-page-content"}}{{.Body}}{{end}}
-
-{{define "simple-page-aside"}}
-  {{with .Data.simplePage}}
-    {{if or .Image .Title .Description}}
-      <aside class="app-simple-page-aside">
-        {{with .Image}}<img src="{{.}}" alt="{{$.Data.simplePage.ImageAlt}}" />{{end}}
-        {{if or .Title .Description}}
-          <div class="app-simple-page-aside-copy">
-            {{with .Title}}<h2>{{.}}</h2>{{end}}
-            {{with .Description}}<p>{{.}}</p>{{end}}
-          </div>
-        {{end}}
-      </aside>
-    {{end}}
-  {{end}}
-{{end}}
+</body>
+</html>

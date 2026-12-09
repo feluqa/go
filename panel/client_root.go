@@ -20,6 +20,8 @@ import (
 // package's root view, the version of the client and its plugins, and no SSR,
 // in place of the host's inertia.Middleware, which the panel's routes skip.
 // Its own type, so routing.Without(inertia.Middleware{}) leaves it in place.
+const clientViewNamespace = "feluqa-panel-client"
+
 type clientRoot struct {
 	panel   *Panel
 	client  *Client
