@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"go.feluqa.numerimondes.com/data"
 	"go.feluqa.numerimondes.com/schemas"
 	"go.feluqa.numerimondes.com/support/enum"
 )
@@ -30,25 +31,6 @@ type ColumnExport struct {
 	As func(value any, row Row) any
 	// Disabled leaves the column unticked in the export dialog.
 	Disabled bool
-}
-
-// RelatedColumn reads a column of a related record: the driver loads it with
-// one whereIn, sorts with a subquery and searches with exists.
-type RelatedColumn struct {
-	// Relation is the relation name on the table's model (e.g. "author").
-	Relation string
-	// Table is the related table (e.g. "users").
-	Table string
-	// Column is the related column shown (e.g. "name").
-	Column string
-	// ForeignKey is the local key column for belongs-to (e.g. "author_id"), or the
-	// related table's key column for has-one.
-	ForeignKey string
-	// OwnerKey is the related table's key for belongs-to (default "id"), or the
-	// local key for has-one (default "id").
-	OwnerKey string
-	// HasOne flips the direction: the related table holds the foreign key.
-	HasOne bool
 }
 
 // Column is one table column: kind sugar sets the kind and its format metadata;
@@ -93,7 +75,7 @@ type Column struct {
 	onSave        SaveCell
 	export        *ColumnExport
 	summaries     []*Summary
-	related       *RelatedColumn
+	related       *data.RelatedColumn
 	computed      bool
 	// rowType is the record type a typed callback takes, nil for Row.
 	rowType reflect.Type
@@ -563,7 +545,7 @@ func (c *Column) OnSave[T, V any](fn func(ctx *ActionCtx, row T, value V) (*Effe
 }
 
 // Related reads the cell from a related record; read-only, sortable and searchable by the driver.
-func (c *Column) Related(rel RelatedColumn) *Column {
+func (c *Column) Related(rel data.RelatedColumn) *Column {
 	if rel.OwnerKey == "" {
 		rel.OwnerKey = "id"
 	}
@@ -598,7 +580,7 @@ func (c *Column) typedOn(typ reflect.Type, display bool) {
 }
 
 // RelatedSpec is the Related spec, nil for an own column.
-func (c *Column) RelatedSpec() *RelatedColumn { return c.related }
+func (c *Column) RelatedSpec() *data.RelatedColumn { return c.related }
 
 // IsEditable reports an inline-editable column.
 func (c *Column) IsEditable() bool { return c.editAs != "" }

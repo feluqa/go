@@ -8,6 +8,7 @@ import (
 	"strings"
 	"sync"
 
+	"go.feluqa.numerimondes.com/data"
 	"go.laravel.com/db"
 )
 
@@ -126,7 +127,7 @@ func (m *modelMeta) hasColumn(name string) bool { return slices.Contains(m.colum
 
 // relatedColumn is the RelatedColumn a dotted name (author.name) reads, or a
 // reason it can't.
-func (m *modelMeta) relatedColumn(name string) (*RelatedColumn, error) {
+func (m *modelMeta) relatedColumn(name string) (*data.RelatedColumn, error) {
 	relation, column, _ := strings.Cut(name, ".")
 	rel, ok := m.relations[relation]
 	if !ok {
@@ -136,7 +137,7 @@ func (m *modelMeta) relatedColumn(name string) (*RelatedColumn, error) {
 		return nil, fmt.Errorf("relation %q reaches %s, which has no column %q", relation, rel.related.name, column)
 	}
 
-	return &RelatedColumn{
+	return &data.RelatedColumn{
 		Relation: relation, Table: rel.related.table, Column: column,
 		ForeignKey: rel.foreignKey, OwnerKey: rel.ownerKey, HasOne: rel.kind == "has_one",
 	}, nil

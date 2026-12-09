@@ -2,10 +2,12 @@ package panel
 
 import "fmt"
 
+import "go.feluqa.numerimondes.com/data"
+
 // Target is a column a query reads: an own column, or one of a related record.
 type Target struct {
 	Field   string
-	Related *RelatedColumn
+	Related *data.RelatedColumn
 	// Table is the table's own name (TableSource.Table) for related subqueries;
 	// empty lets the driver read it from the query.
 	Table string
