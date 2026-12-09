@@ -3,6 +3,8 @@
 - [x] step6 actions/outcome-effects 90c8077
 - [x] step6 notifications/contracts 7db3a6f
 - [x] step6 notifications/builder 77cd1ba
+- [x] step6 notifications/stores b2dc2e7
+- [x] step6 panel notification assembly 855374c
 
 - [x] step0 3096dc1
 - [x] step1 branch restructure/v0.3; no dirty snapshot was needed
@@ -103,5 +105,5 @@
 - The Lexical rich-text state schema and its registered node kinds moved to `forms`; panel MCP handling now adapts errors and reads the same `forms.RichtextNodeTypes()` registry, with no duplicate node list.
 - The table export contract `ColumnExport` moved to `tables`; column builders now accept `tables.ColumnExport` directly.
 - `Outcome`, `Redirect`, `Effects`, and `NewEffects` moved to `actions`; the panel materializer consumes `actions.Effects.SchemaValue()` and handlers import the owning package directly.
-- Notification payloads (`Data`, `Link`, `Stored`) and the `Store` contract now live in `notifications`; the panel's HTTP adapter, in-memory store, and SQL store consume those contracts without defining duplicates. The notification builders remain in `panel` until their context helpers are separated.
-- `NewNotification` and its fluent builder now live in `notifications`; `panel.NewNotification` was removed without an alias. The `panel.Notifications` option remains panel assembly configuration.
+- Notification payloads (`Data`, `Link`, `Stored`), `Store`, `MemoryNotifications`, and `SQLNotifications` live in `notifications`; panel owns the HTTP adapter and bell polling option. `NewNotification` and its fluent builder live in `notifications`; `panel.NewNotification` was removed without an alias.
+- `notifications.SQLNotifications` resolves the default user key from the user's JSON `id`; apps with other key representations use `KeyOf`. This keeps the store independent of panel serialization helpers.
