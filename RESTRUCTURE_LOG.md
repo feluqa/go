@@ -1,6 +1,7 @@
 ## Progress
 
 - [x] step6 actions/outcome-effects 90c8077
+- [x] step6 notifications/contracts 7db3a6f
 
 - [x] step0 3096dc1
 - [x] step1 branch restructure/v0.3; no dirty snapshot was needed
@@ -101,3 +102,4 @@
 - The Lexical rich-text state schema and its registered node kinds moved to `forms`; panel MCP handling now adapts errors and reads the same `forms.RichtextNodeTypes()` registry, with no duplicate node list.
 - The table export contract `ColumnExport` moved to `tables`; column builders now accept `tables.ColumnExport` directly.
 - `Outcome`, `Redirect`, `Effects`, and `NewEffects` moved to `actions`; the panel materializer consumes `actions.Effects.SchemaValue()` and handlers import the owning package directly.
+- Notification payloads (`Data`, `Link`, `Stored`) and the `Store` contract now live in `notifications`; the panel's HTTP adapter, in-memory store, and SQL store consume those contracts without defining duplicates. The notification builders remain in `panel` until their context helpers are separated.
