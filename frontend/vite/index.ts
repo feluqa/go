@@ -70,7 +70,7 @@ function componentName(file: string, root: string): string {
 function buildRegistry(root: string, options: FeluqaOptions, features: string[]): { source: string; entry: string } {
   const appRoot = resolve(root, options.pages ?? 'resources/js/pages')
   const appFiles = sourceFiles(appRoot)
-  const moduleFiles = (options.modules ?? []).flatMap((name) => sourceFiles(join(packageRoot, 'src/modules', name, 'pages')))
+  const moduleFiles = (options.modules ?? []).flatMap((name) => sourceFiles(join(packageRoot, 'src/modules', name, 'pages')).map((file) => ({ file, name })))
   const feluqaFiles = sourceFiles(join(packageRoot, 'src/pages'))
   const enabled = new Set(features)
   const featureFiles = [
@@ -79,7 +79,7 @@ function buildRegistry(root: string, options: FeluqaOptions, features: string[])
   ]
   const all = [
     ...appFiles.map((file) => ({ file, base: appRoot, priority: 0, ns: '' })),
-    ...moduleFiles.map((file) => ({ file, base: join(packageRoot, 'src/modules'), priority: 1, ns: 'feluqa/' })),
+    ...moduleFiles.map(({ file, name }) => ({ file, base: join(packageRoot, 'src/modules', name, 'pages'), priority: 1, ns: `feluqa/${name}/` })),
     ...feluqaFiles.map((file) => ({ file, base: join(packageRoot, 'src/pages'), priority: 2, ns: 'feluqa/' })),
     ...featureFiles.map((file) => ({ file, base: join(packageRoot, 'src/features'), priority: 3, ns: 'feluqa/features/' })),
   ]
@@ -112,6 +112,7 @@ export default function feluqa(options: FeluqaOptions = {}): PluginOption[] {
     config(config): UserConfig {
       return {
         resolve: { dedupe: ['react', 'react-dom', '@inertiajs/react'], alias: { '@numerimondes/feluqa': packageRoot } },
+        publicDir: false,
         build: { manifest: true, emptyOutDir: true, outDir: options.outDir ?? 'public/build', rollupOptions: { input: 'virtual:feluqa/entry' } },
       }
     },
@@ -122,7 +123,7 @@ export default function feluqa(options: FeluqaOptions = {}): PluginOption[] {
         try { goVersion = execFileSync('go', ['list', '-m', '-f', '{{.Version}}', 'go.feluqa.numerimondes.com'], { cwd: root, encoding: 'utf8' }).trim() }
         catch (error) { throw new Error(`Feluqa version lock could not read go.mod: ${String(error)}`) }
         const npmVersion = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8')).version
-        if (goVersion !== npmVersion && !(goVersion === '' && existsSync(join(root, 'go.mod')))) throw new Error(`Go module v${goVersion} but npm package v${npmVersion}: update both`)
+        if (goVersion.replace(/^v/, '') !== npmVersion && !(goVersion === '' && existsSync(join(root, 'go.mod')))) throw new Error(`Go module ${goVersion || '(devel)'} but npm package v${npmVersion}: update both`)
       }
       const features = options.features ?? installedFeatures(root)
       checkFeatureDependencies(root, features)
