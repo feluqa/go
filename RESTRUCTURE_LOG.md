@@ -23,6 +23,7 @@
 - [x] step6 support/names 290fc21
 - [x] step6 support/format 0735c10
 - [x] step6 schemas/condition 01f7d34 + ccdcc1d
+- [x] step6 schemas/rules 75691cd
 
 ## Decisions
 
