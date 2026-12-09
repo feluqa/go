@@ -6,6 +6,7 @@
 - [x] step3 291c8ec (moves) + b2df177 (package/import updates); monolith moved to `panel/`; frontend/UI, MCP, testkit, skills, enum, bundle and views relocated
 - [x] step4 c9ba15a (site moves) + 70f4dd3 (root shims/views); root wrappers/registries removed; panel view registration is direct; full Go gate passes
 - [x] step5 80298a8; admin naming removed from code, paths, routes, and strings (excluding generated dist until Step 8)
+- [x] step6-support pending commit; metadata and package docs added for support, enum, and netguard
 
 ## Decisions
 
@@ -14,6 +15,7 @@
 - The shared `internal/agent` boundary package is at module-root `internal/agent`: both `panel` and root `mcp` consume it, and Go's internal import boundary disallows `mcp` importing `panel/internal`.
 - Public API mapping: `admin.New`/`Admin` -> `panel.New`/`panel.Host`; test helper package `admintest` -> `testkit`; constructors remain with current owners until Step 6. Default URL prefix is `/panel`.
 - The pre-existing kitchen sink tests referenced absent `contracts/` files. Added a generated fixture from the retained test encoder and a minimal object schema so both retained checks execute; tighten the schema during frontend parity work if the serialized contract becomes available.
+- Step 6 extraction is being staged bottom-up; support packages already separated in the tree receive metadata first. Types coupled to panel request/context remain in `panel` until their lower-layer interfaces are introduced.
 
 ## Blockers
 
