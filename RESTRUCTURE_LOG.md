@@ -14,6 +14,7 @@
 - [x] step8 R4 interactive table batch 2691db7
 - [x] step8 R4 media library and upload fields 9f5858e
 - [x] step8 R4 rich text display/editor e9c8615
+- [x] step8 R4 charts eb82055
 
 - [x] step0 3096dc1
 - [x] step1 branch restructure/v0.3; no dirty snapshot was needed
@@ -99,7 +100,7 @@
 | Media and upload fields | frontend/src/features/media/{MediaLibrary,UploadField}.tsx | rebuilt | Lazy-loaded UI uses `/api/media` for browsing and upload routes attached to the current page for upload fields; selection updates form data. |
 | UI | frontend/src/ui/ | rebuilt | Existing checked-in UI primitives retained and assembled. |
 | Theme styles | frontend/src/ui/styles/ | rebuilt | Existing styles plus runtime theme rules. |
-| Charts | frontend/src/features/charts/ | missing | R4 batch remains. |
+| Charts | frontend/src/features/charts/Chart.tsx | rebuilt | Native SVG bar, line, and area charts consume Go wire data; no optional chart runtime dependency. |
 | Drag reorder | frontend/src/features/tables/ | missing | R4 batch remains. |
 
 - `Cond` and its constructors move to `schemas` as declarative values; `schemas.Cond.SchemaValue()` is consumed by the panel materializer, avoiding a dependency on `panel.Ctx`. Callers import `schemas` directly; no panel alias remains.
@@ -128,3 +129,6 @@
 - The R4 media batch is rebuilt against Feluqa Go endpoints and wire props; it does not reuse tbtop code. `media` is lazy-loaded without an optional peer dependency; standalone bundle includes it. Upload field submissions and media-library uploads preserve the Go request contracts. Typecheck, renderer coverage (55 kinds, two visible fallbacks), standalone build, and Go build/vet/test passed.
 
 - R4 rich-text batch rebuilt a renderer for the Go-emitted Lexical state shape and a basic editable Lexical-compatible rich-text form (paragraphs, headings, lists, links, emphasis). It is a lazy feature without additional dependencies; standalone build includes it. Typecheck, renderer coverage, Vite build, and Go build/vet/test passed.
+
+- R4 charts batch uses native SVG for Go-emitted bar/line/area chart data and lazy feature registration. The Go parity dump now enumerates all three chart types instead of a wildcard, so renderer coverage checks each concrete kind (57 types, one visible fallback). Typecheck, coverage, Vite build, and Go build/vet/test passed.
+- Chart parity decision: no charting peer dependency is needed for Feluqa's current three chart kinds; the rebuilt SVG renderer keeps charts opt-in as a lazy feature without increasing baseline runtime dependencies.
