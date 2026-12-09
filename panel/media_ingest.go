@@ -113,12 +113,12 @@ func (p *Panel) store(ctx context.Context, file incoming) (storedMedia, error) {
 	if err := d.Put(ctx, stored.path, data); err != nil {
 		return storedMedia{}, storeFailed(err)
 	}
-	if w, h, ok := imageSize(data); ok {
+	if w, h, ok := mediapkg.ImageSize(data); ok {
 		width, height := int64(w), int64(h)
 		stored.width, stored.height = &width, &height
 	}
 	stored.sizes = map[string]mediaVariant{}
-	if img := decodeImage(data); img != nil {
+	if img := mediapkg.DecodeImage(data); img != nil {
 		if stored.sizes, err = p.writeVariants(ctx, d, img, stored.path, p.Media.ProfilesWithDefaults()); err != nil {
 			deleteFiles(ctx, d, []string{stored.path})
 

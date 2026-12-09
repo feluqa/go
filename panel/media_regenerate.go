@@ -75,7 +75,7 @@ func (p *Panel) regenerate(ctx context.Context, row mediaRow, profiles []mediapk
 	if err != nil {
 		return 0, nil
 	}
-	img := decodeImage(data)
+	img := mediapkg.DecodeImage(data)
 	if img == nil {
 		return 0, nil
 	}
