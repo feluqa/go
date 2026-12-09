@@ -5,61 +5,10 @@ import (
 	"crypto/rand"
 	"fmt"
 	notificationpkg "go.feluqa.numerimondes.com/notifications"
-	"go.feluqa.numerimondes.com/support"
 	"slices"
 	"sync"
 	"time"
 )
-
-// Notification builds a database notification for the header bell:
-//
-//	panel.NewNotification("Booking confirmed").Success().
-//		Link("View", "/panel/bookings/42").SendTo(ctx, store, user)
-type Notification struct{ data notificationpkg.Data }
-
-// NewNotification starts a notification with its title.
-func NewNotification(title string) *Notification {
-	return &Notification{data: notificationpkg.Data{Title: title}}
-}
-
-// Body is the text under the title.
-func (n *Notification) Body(body string) *Notification { n.data.Body = body; return n }
-
-// Icon is a Lucide icon name; it overrides the status default.
-func (n *Notification) Icon(icon string) *Notification { n.data.Icon = icon; return n }
-
-// Color is success / warning / danger / info, or a registered custom color.
-func (n *Notification) Color(color support.Color) *Notification {
-	n.data.Color = string(color)
-	return n
-}
-
-// Success tints the notification green.
-func (n *Notification) Success() *Notification { return n.Color("success") }
-
-// Warning tints the notification amber.
-func (n *Notification) Warning() *Notification { return n.Color("warning") }
-
-// Danger tints the notification red.
-func (n *Notification) Danger() *Notification { return n.Color("danger") }
-
-// Info tints the notification blue.
-func (n *Notification) Info() *Notification { return n.Color("info") }
-
-// Link adds a link button; newTab opens it in a new tab.
-func (n *Notification) Link(label, url string, newTab ...bool) *Notification {
-	n.data.Actions = append(n.data.Actions, notificationpkg.Link{Label: label, URL: url, NewTab: flag(newTab)})
-
-	return n
-}
-
-// Data is the payload the store keeps.
-func (n *Notification) Data() notificationpkg.Data { return n.data }
-
-// SendTo stores one notification per user, now.
-func (n *Notification) SendTo(ctx context.Context, store notificationpkg.Store, users ...any) error {
-	return store.Send(ctx, users, n.data)
-}
 
 // Notifications turns on the header bell.
 type Notifications struct {
