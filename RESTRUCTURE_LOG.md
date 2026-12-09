@@ -24,6 +24,7 @@
 - [x] step6 support/format 0735c10
 - [x] step6 schemas/condition 01f7d34 + ccdcc1d
 - [x] step6 schemas/rules 75691cd
+- [x] step6 data/contains 0150ff3
 
 ## Decisions
 
