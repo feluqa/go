@@ -31,6 +31,7 @@
 - [x] step6 data/sql-drivers 3647d45
 - [x] step6 forms/options eec6fc3
 - [x] step6 forms/richtext-schema 6828330
+- [x] step6 tables/export-contract 3d99273
 
 ## Decisions
 
