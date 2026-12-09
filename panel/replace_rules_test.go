@@ -1,6 +1,7 @@
 package panel_test
 
 import (
+	formspkg "go.feluqa.numerimondes.com/forms"
 	"slices"
 	"testing"
 
@@ -22,7 +23,7 @@ func TestReplaceRulesChangesWhatTheFormValidates(t *testing.T) {
 			name := panelpkg.ReplaceRules(s.Text("company_name").Required().Rules("max:5"), swapRequired)
 
 			return s.Form("client",
-				s.Select("kind").Options(panelpkg.Opt("person", "Person"), panelpkg.Opt("company", "Company")),
+				s.Select("kind").Options(formspkg.Opt("person", "Person"), formspkg.Opt("company", "Company")),
 				name,
 				s.Action("save").Handle(func(*panelpkg.ActionCtx) (panelpkg.Outcome, error) {
 					return panelpkg.NewEffects().Notify("saved"), nil

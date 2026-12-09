@@ -2,6 +2,7 @@ package panel
 
 import (
 	"fmt"
+	formspkg "go.feluqa.numerimondes.com/forms"
 	"regexp"
 	"time"
 
@@ -242,12 +243,14 @@ func (s *S) Radio(name string) *RadioField {
 }
 
 // Options is the fixed option list.
-func (f *RadioField) Options(choices ...Choice) *RadioField {
+func (f *RadioField) Options(choices ...formspkg.Choice) *RadioField {
 	return f.Set("options", choicesWire(choices))
 }
 
 // Enum is E's cases as the option list.
-func (f *RadioField) Enum[E enum.Enum[E]]() *RadioField { return f.Options(EnumChoices[E]()...) }
+func (f *RadioField) Enum[E enum.Enum[E]]() *RadioField {
+	return f.Options(formspkg.EnumChoices[E]()...)
+}
 
 // Inline lays the options out horizontally.
 func (f *RadioField) Inline(state ...bool) *RadioField { return f.Set("inline", flag(state)) }
@@ -258,7 +261,7 @@ func (f *RadioField) Boolean() *RadioField {
 		return f
 	}
 
-	return f.Options(Opt("1", "Yes"), Opt("0", "No"))
+	return f.Options(formspkg.Opt("1", "Yes"), formspkg.Opt("0", "No"))
 }
 
 // Ternary is the Any/Yes/No filter of a boolean column; "Any" is the empty value.
@@ -268,7 +271,7 @@ func (f *RadioField) Ternary(labels ...string) *RadioField {
 	}
 	names := []string{"Any", "Yes", "No"}
 	copy(names, labels)
-	return f.Options(Opt("", names[0]), Opt("1", names[1]), Opt("0", names[2]))
+	return f.Options(formspkg.Opt("", names[0]), formspkg.Opt("1", names[1]), formspkg.Opt("0", names[2]))
 }
 
 // CheckboxListField is a checkbox per option; it submits the checked values.
@@ -284,13 +287,13 @@ func (s *S) CheckboxList(name string) *CheckboxListField {
 }
 
 // Options is the fixed option list.
-func (f *CheckboxListField) Options(choices ...Choice) *CheckboxListField {
+func (f *CheckboxListField) Options(choices ...formspkg.Choice) *CheckboxListField {
 	return f.Set("options", choicesWire(choices))
 }
 
 // Enum is E's cases as the option list.
 func (f *CheckboxListField) Enum[E enum.Enum[E]]() *CheckboxListField {
-	return f.Options(EnumChoices[E]()...)
+	return f.Options(formspkg.EnumChoices[E]()...)
 }
 
 // ToggleButtonsField is segmented buttons, single or multiple.
@@ -307,13 +310,13 @@ func (s *S) ToggleButtons(name string) *ToggleButtonsField {
 }
 
 // Options is the fixed option list.
-func (f *ToggleButtonsField) Options(choices ...Choice) *ToggleButtonsField {
+func (f *ToggleButtonsField) Options(choices ...formspkg.Choice) *ToggleButtonsField {
 	return f.Set("options", choicesWire(choices))
 }
 
 // Enum is E's cases as the option list.
 func (f *ToggleButtonsField) Enum[E enum.Enum[E]]() *ToggleButtonsField {
-	return f.Options(EnumChoices[E]()...)
+	return f.Options(formspkg.EnumChoices[E]()...)
 }
 
 // InFilterField is a filter-bar only multi-value WHERE IN.
@@ -329,15 +332,17 @@ func (s *S) InFilter(name string) *InFilterField {
 }
 
 // Options is the fixed option list.
-func (f *InFilterField) Options(choices ...Choice) *InFilterField {
+func (f *InFilterField) Options(choices ...formspkg.Choice) *InFilterField {
 	return f.Set("options", choicesWire(choices))
 }
 
 // Enum is E's cases as the option list.
-func (f *InFilterField) Enum[E enum.Enum[E]]() *InFilterField { return f.Options(EnumChoices[E]()...) }
+func (f *InFilterField) Enum[E enum.Enum[E]]() *InFilterField {
+	return f.Options(formspkg.EnumChoices[E]()...)
+}
 
 // CreateOption saves a creatable select's mini-form and returns the new choice.
-type CreateOption func(ctx *Ctx, validated map[string]any) (Choice, error)
+type CreateOption func(ctx *Ctx, validated map[string]any) (formspkg.Choice, error)
 
 // SelectField is a dropdown: static options, an async query, creatable.
 type SelectField struct {
@@ -368,12 +373,14 @@ func (s *S) Select(name string) *SelectField {
 }
 
 // Options is the fixed option list.
-func (f *SelectField) Options(choices ...Choice) *SelectField {
+func (f *SelectField) Options(choices ...formspkg.Choice) *SelectField {
 	return f.Set("options", choicesWire(choices))
 }
 
 // Enum is E's cases as the option list.
-func (f *SelectField) Enum[E enum.Enum[E]]() *SelectField { return f.Options(EnumChoices[E]()...) }
+func (f *SelectField) Enum[E enum.Enum[E]]() *SelectField {
+	return f.Options(formspkg.EnumChoices[E]()...)
+}
 
 // Searchable makes a filterable combobox; with Search the term reaches the closure.
 func (f *SelectField) Searchable(state ...bool) *SelectField { return f.Set("searchable", flag(state)) }

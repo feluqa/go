@@ -2,6 +2,7 @@ package panel_test
 
 import (
 	"encoding/json"
+	formspkg "go.feluqa.numerimondes.com/forms"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -14,10 +15,10 @@ import (
 // the client names a row field by its path, row index left out.
 func TestAFieldEndpointFindsARepeaterRowFieldByItsPath(t *testing.T) {
 	options := func(labels ...string) panelpkg.OptionsSearch {
-		return func(*panelpkg.Ctx, panelpkg.Lookup) ([]panelpkg.Choice, error) {
-			out := []panelpkg.Choice{}
+		return func(*panelpkg.Ctx, panelpkg.Lookup) ([]formspkg.Choice, error) {
+			out := []formspkg.Choice{}
 			for i, l := range labels {
-				out = append(out, panelpkg.Opt(i+1, l))
+				out = append(out, formspkg.Opt(i+1, l))
 			}
 
 			return out, nil

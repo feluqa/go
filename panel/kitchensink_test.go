@@ -2,6 +2,7 @@ package panel_test
 
 import (
 	"encoding/json"
+	formspkg "go.feluqa.numerimondes.com/forms"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -114,8 +115,8 @@ func postForm(s *panelpkg.S) *panelpkg.FormBuilder {
 		s.Number("rating").Suffix("stars").Step(0.01).Rules("integer|min:0|max:5").ColumnStart(panelpkg.Cols(2)),
 		s.Boolean("published"),
 		s.Radio("priority").Label("Priority").Inline().Options(
-			panelpkg.Choice{Value: "low", Label: "Low", Description: "No rush"},
-			panelpkg.Choice{Value: "high", Label: "High", Description: "Time sensitive", Disabled: true},
+			formspkg.Choice{Value: "low", Label: "Low", Description: "No rush"},
+			formspkg.Choice{Value: "high", Label: "High", Description: "Time sensitive", Disabled: true},
 		),
 		s.Radio("archived").Label("Archived").Boolean(),
 		s.Date("publishedAt").HiddenIf(schemas.If("published", "=", false)),
@@ -134,20 +135,20 @@ func postForm(s *panelpkg.S) *panelpkg.FormBuilder {
 		s.Text("company_name").Label("Company name").RequiredIf(schemas.If("type", "=", "company")),
 		s.Text("caption").DisabledIf(schemas.CondAll(schemas.CondEq("status", "archived"), schemas.CondEmpty("published_at"))),
 		s.Select("role").Prefix("Role").Set("options", []map[string]any{{"value": "panel", "label": "Host"}}).Rules("in:panel,editor"),
-		s.Select("permissions").Options(panelpkg.Opt("read", "Read"), panelpkg.Opt("write", "Write"), panelpkg.Opt("delete", "Delete")).
+		s.Select("permissions").Options(formspkg.Opt("read", "Read"), formspkg.Opt("write", "Write"), formspkg.Opt("delete", "Delete")).
 			Multiple().Rules("in:read,write,delete").
 			Creatable([]panelpkg.Field{s.Text("name").Label("Permission name").Required()},
-				func(_ *panelpkg.Ctx, v map[string]any) (panelpkg.Choice, error) {
-					return panelpkg.Opt(v["name"], supportformat.ToString(v["name"])), nil
+				func(_ *panelpkg.Ctx, v map[string]any) (formspkg.Choice, error) {
+					return formspkg.Opt(v["name"], supportformat.ToString(v["name"])), nil
 				}),
 		s.Select("car_id").Searchable().Options(
-			panelpkg.Choice{Value: 12, Label: "Toyota Camry", Display: &panelpkg.ChoiceDisplay{
+			formspkg.Choice{Value: 12, Label: "Toyota Camry", Display: &formspkg.ChoiceDisplay{
 				Image: "https://cdn.example.com/cars/12.jpg", Subtitle: "Sedan · AA1234BB · black",
 			}},
-			panelpkg.Opt(13, "No car"),
+			formspkg.Opt(13, "No car"),
 		),
 		s.Select("plan").Options(
-			panelpkg.Choice{Value: "pro", Label: "Pro — $49/mo", Display: &panelpkg.ChoiceDisplay{HTML: "<b>Pro</b> <s>$99</s> $49/mo"}},
+			formspkg.Choice{Value: "pro", Label: "Pro — $49/mo", Display: &formspkg.ChoiceDisplay{HTML: "<b>Pro</b> <s>$99</s> $49/mo"}},
 		),
 		s.Text("intro").Translatable(),
 		s.Slug("slug").Set("fromField", "title").Rules("regex:/^[a-z0-9-]+$/"),
@@ -172,10 +173,10 @@ func postForm(s *panelpkg.S) *panelpkg.FormBuilder {
 			s.Text("label").Required(),
 			s.Repeater("children").Collapsible().Summary("label").Set("fields", []any{s.Text("label").Required()}),
 		}),
-		s.CheckboxList("tags").Options(panelpkg.Opt("news", "News"), panelpkg.Opt("guide", "Guide")).Rules("array"),
-		s.ToggleButtons("visibility").Options(panelpkg.Opt("public", "Public"), panelpkg.Opt("private", "Private")).
+		s.CheckboxList("tags").Options(formspkg.Opt("news", "News"), formspkg.Opt("guide", "Guide")).Rules("array"),
+		s.ToggleButtons("visibility").Options(formspkg.Opt("public", "Public"), formspkg.Opt("private", "Private")).
 			Rules("in:public,private"),
-		s.ToggleButtons("channels").Options(panelpkg.Opt("email", "Email"), panelpkg.Opt("sms", "SMS")).
+		s.ToggleButtons("channels").Options(formspkg.Opt("email", "Email"), formspkg.Opt("sms", "SMS")).
 			Multiple().Rules("array"),
 		s.Slider("score").Min(0).Max(10).Step(1).Rules("min:0|max:10"),
 		s.LiveRegion("titlePreview").DependsOn("title").
@@ -195,7 +196,7 @@ func postForm(s *panelpkg.S) *panelpkg.FormBuilder {
 }
 
 func postsTable(s *panelpkg.S) *panelpkg.TableBuilder {
-	statusOptions := []panelpkg.Choice{panelpkg.Opt("draft", "Draft"), panelpkg.Opt("published", "Published")}
+	statusOptions := []formspkg.Choice{formspkg.Opt("draft", "Draft"), formspkg.Opt("published", "Published")}
 
 	return s.Table("posts").Columns(
 		panelpkg.Col("title").Label("Title").Kind("text").Sticky().IndividuallySearchable().NoWrap().Description("Headline"),

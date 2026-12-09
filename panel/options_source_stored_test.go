@@ -2,6 +2,7 @@ package panel
 
 import (
 	"context"
+	formspkg "go.feluqa.numerimondes.com/forms"
 	"slices"
 	"testing"
 )
@@ -10,11 +11,11 @@ import (
 // source that knows only the live product ids 1 and 2.
 func sourceForm(t *testing.T, locale string, record map[string]any, input map[string]any) ValidationErrors {
 	t.Helper()
-	live := func(_ *Ctx, l Lookup) ([]Choice, error) {
-		out := []Choice{}
+	live := func(_ *Ctx, l Lookup) ([]formspkg.Choice, error) {
+		out := []formspkg.Choice{}
 		for _, k := range l.Keys {
 			if k == "1" || k == "2" {
-				out = append(out, Opt(k, "Product "+k))
+				out = append(out, formspkg.Opt(k, "Product "+k))
 			}
 		}
 

@@ -1,9 +1,8 @@
-package panel
+package forms
 
 import (
 	"encoding/json"
 
-	"go.feluqa.numerimondes.com/support"
 	"go.feluqa.numerimondes.com/support/enum"
 	supportformat "go.feluqa.numerimondes.com/support/format"
 )
@@ -26,27 +25,26 @@ type ChoiceDisplay struct {
 // Opt is the short form of a Choice.
 func Opt(value any, label string) Choice { return Choice{Value: value, Label: label} }
 
-func (c Choice) wire() map[string]any {
-	out := map[string]any{"value": phpString(c.Value), "label": c.Label}
-	setIf(out, "description", c.Description)
+func ToWire(c Choice) map[string]any {
+	out := map[string]any{"value": supportformat.ToString(c.Value), "label": c.Label}
+	if c.Description != "" {
+		out["description"] = c.Description
+	}
 	if c.Disabled {
 		out["disabled"] = true
 	}
 	if c.Display != nil {
 		display := map[string]any{}
-		setIf(display, "image", c.Display.Image)
-		setIf(display, "subtitle", c.Display.Subtitle)
-		setIf(display, "html", c.Display.HTML)
+		if c.Display.Image != "" {
+			display["image"] = c.Display.Image
+		}
+		if c.Display.Subtitle != "" {
+			display["subtitle"] = c.Display.Subtitle
+		}
+		if c.Display.HTML != "" {
+			display["html"] = c.Display.HTML
+		}
 		out["display"] = display
-	}
-
-	return out
-}
-
-func choicesWire(choices []Choice) []any {
-	out := make([]any, 0, len(choices))
-	for _, choice := range choices {
-		out = append(out, choice.wire())
 	}
 
 	return out
@@ -60,21 +58,6 @@ func EnumChoices[E enum.Enum[E]]() []Choice {
 	}
 
 	return out
-}
-
-// EnumBadges are E's cases as badges keyed by the stored value.
-func EnumBadges[E enum.Enum[E]]() Badges {
-	out := Badges{}
-	for _, c := range enum.Cases[E]() {
-		out[enum.Value(c)] = Badge{Label: enum.Label(c), Color: support.Color(enum.Color(c))}
-	}
-
-	return out
-}
-
-// phpString is PHP's (string) cast: true is "1", false is "", nil is "".
-func phpString(value any) string {
-	return supportformat.ToString(value)
 }
 
 // RecordOf is a struct (a model) as a form record: its JSON fields by their JSON names.

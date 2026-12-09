@@ -3,6 +3,7 @@ package panel
 import (
 	"fmt"
 	querydata "go.feluqa.numerimondes.com/data"
+	formspkg "go.feluqa.numerimondes.com/forms"
 	"net/http"
 	"strings"
 )
@@ -74,7 +75,7 @@ func respondOptions(ctx *Ctx, field *SelectField, body map[string]any) (any, err
 	return map[string]any{"options": out}, nil
 }
 
-func searchOptions(ctx *Ctx, field *SelectField, lookup Lookup) ([]Choice, error) {
+func searchOptions(ctx *Ctx, field *SelectField, lookup Lookup) ([]formspkg.Choice, error) {
 	if field.SearchClosure() == nil {
 		return nil, nil
 	}
@@ -103,14 +104,14 @@ func lookupKeys(ctx *Ctx, field *SelectField, lookup Lookup, keys []string) (map
 	return out, nil
 }
 
-func optionWire(choice Choice, value string) map[string]any {
+func optionWire(choice formspkg.Choice, value string) map[string]any {
 	label := choice.Label
 	if label == "" {
 		label = value
 	}
 	out := map[string]any{"value": value, "label": label}
 	if choice.Display != nil {
-		out["display"] = choice.wire()["display"]
+		out["display"] = formspkg.ToWire(choice)["display"]
 	}
 
 	return out

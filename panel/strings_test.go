@@ -1,6 +1,7 @@
 package panel_test
 
 import (
+	formspkg "go.feluqa.numerimondes.com/forms"
 	"strings"
 	"testing"
 
@@ -42,7 +43,7 @@ func stringsPanel() *panelpkg.Panel {
 				form := s.Form("post",
 					s.Section(
 						s.Text("title").Label("post.title").HelperText("post.help").Required(),
-						s.Select("status").Label("post.status").Options(panelpkg.Opt("draft", "post.draft"), panelpkg.Opt("live", "Live")),
+						s.Select("status").Label("post.status").Options(formspkg.Opt("draft", "post.draft"), formspkg.Opt("live", "Live")),
 						s.Text("note").Label("A plain label").Placeholder("post.placeholder"),
 					).Title("post.main"),
 					s.Tabs(s.Tab("post.tab").Children(s.ActionsRow(

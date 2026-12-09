@@ -3,6 +3,7 @@ package panel
 import (
 	"encoding/json"
 	"errors"
+	formspkg "go.feluqa.numerimondes.com/forms"
 	"strings"
 	"testing"
 	"time"
@@ -251,30 +252,30 @@ func TestAnEnumBoundsTheValueWithAnInRule(t *testing.T) {
 
 func TestTheOptionsRuleAppliesPerElementAndCanBeDropped(t *testing.T) {
 	s := NewS(nil)
-	multi := s.Select("tags").Multiple().Options(Opt("a", "A"), Opt("b", "B"))
+	multi := s.Select("tags").Multiple().Options(formspkg.Opt("a", "A"), formspkg.Opt("b", "B"))
 	if errs := validateFields(t, map[string]any{"tags": []any{"a", "x"}}, multi); len(errs["tags.1"]) == 0 {
 		t.Fatalf("errs = %v, want tags.1", errs)
 	}
-	list := s.CheckboxList("tags").Options(Opt("a", "A"))
+	list := s.CheckboxList("tags").Options(formspkg.Opt("a", "A"))
 	if errs := validateFields(t, map[string]any{"tags": []any{"a", "x"}}, list); len(errs["tags.1"]) == 0 {
 		t.Fatalf("errs = %v, want tags.1", errs)
 	}
 	if errs := validateFields(t, map[string]any{"tags": "a"}, list); len(errs["tags"]) == 0 {
 		t.Fatalf("a bare string must not pass a checkbox list: %v", errs)
 	}
-	own := s.Select("status").Options(Opt("a", "A"), Opt("b", "B")).Rules("in:b")
+	own := s.Select("status").Options(formspkg.Opt("a", "A"), formspkg.Opt("b", "B")).Rules("in:b")
 	if errs := validateFields(t, map[string]any{"status": "a"}, own); len(errs["status"]) == 0 {
 		t.Fatalf("a declared in: rule must win: %v", errs)
 	}
-	quoted := s.Select("q").Options(Opt(`a,"b"`, "x"))
+	quoted := s.Select("q").Options(formspkg.Opt(`a,"b"`, "x"))
 	if errs := validateFields(t, map[string]any{"q": `a,"b"`}, quoted); len(errs) > 0 {
 		t.Fatalf("a comma or quote must survive the rule: %v", errs)
 	}
-	open := s.Select("status").Options(Opt("a", "A")).AllowAnyValue()
+	open := s.Select("status").Options(formspkg.Opt("a", "A")).AllowAnyValue()
 	if errs := validateFields(t, map[string]any{"status": "x"}, open); len(errs) > 0 {
 		t.Fatalf("AllowAnyValue kept the rule: %v", errs)
 	}
-	creatable := s.Select("status").Options(Opt("a", "A")).Creatable(nil, func(*Ctx, map[string]any) (Choice, error) { return Choice{}, nil })
+	creatable := s.Select("status").Options(formspkg.Opt("a", "A")).Creatable(nil, func(*Ctx, map[string]any) (formspkg.Choice, error) { return formspkg.Choice{}, nil })
 	if errs := validateFields(t, map[string]any{"status": "new"}, creatable); len(errs) > 0 {
 		t.Fatalf("a creatable select must take a new value: %v", errs)
 	}

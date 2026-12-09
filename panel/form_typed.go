@@ -4,6 +4,7 @@ import (
 	"encoding"
 	"encoding/json"
 	"fmt"
+	formspkg "go.feluqa.numerimondes.com/forms"
 	"reflect"
 	"slices"
 	"time"
@@ -45,7 +46,7 @@ func (f *FormBuilder) Record[R any](record R) *FormBuilder {
 
 		return f
 	}
-	data, err := RecordOf(record)
+	data, err := formspkg.RecordOf(record)
 	if err != nil {
 		panic(fmt.Sprintf("panel: form %q: Record: %v", f.name, err))
 	}

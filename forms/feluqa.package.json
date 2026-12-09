@@ -1,0 +1,9 @@
+{
+  "id": "forms",
+  "name": "Forms",
+  "description": "Field options, validation, form schemas and data decoding.",
+  "icon": "lucide:text-cursor-input",
+  "status": "beta",
+  "layer": 2,
+  "since": "0.3.0"
+}

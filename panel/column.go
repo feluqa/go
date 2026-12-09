@@ -2,6 +2,7 @@ package panel
 
 import (
 	"fmt"
+	formspkg "go.feluqa.numerimondes.com/forms"
 	"reflect"
 	"strconv"
 	"strings"
@@ -387,7 +388,7 @@ func (c *Column) Badge(badges Badges) *Column {
 // inline select column (SelectColumn) it is the option list instead.
 func (c *Column) Enum[E enum.Enum[E]]() *Column {
 	if c.editAs == "select" {
-		return c.Options(EnumChoices[E]()...)
+		return c.Options(formspkg.EnumChoices[E]()...)
 	}
 
 	return c.Badge(EnumBadges[E]())
@@ -509,7 +510,7 @@ func (c *Column) Suffix(content any) *Column {
 }
 
 // Options are the static options of an inline select.
-func (c *Column) Options(choices ...Choice) *Column {
+func (c *Column) Options(choices ...formspkg.Choice) *Column {
 	c.editOptions = []any{}
 	for _, choice := range choices {
 		c.editOptions = append(c.editOptions, map[string]any{"value": phpString(choice.Value), "label": choice.Label})

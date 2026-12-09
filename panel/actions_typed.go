@@ -1,6 +1,7 @@
 package panel
 
 import (
+	formspkg "go.feluqa.numerimondes.com/forms"
 	"reflect"
 
 	querydata "go.feluqa.numerimondes.com/data"
@@ -175,10 +176,10 @@ func (s *S) EditActionFor[T, F any](opts EditFor[T, F]) *ActionBuilder {
 			return nil, err
 		}
 		if opts.Fill == nil {
-			return RecordOf(record)
+			return formspkg.RecordOf(record)
 		}
 
-		return RecordOf(opts.Fill(record))
+		return formspkg.RecordOf(opts.Fill(record))
 	}
 	save := func(ctx *ActionCtx) (*Effects, error) {
 		record, err := rowRecord[T](s, ctx, edit)
@@ -214,10 +215,10 @@ func (s *S) ViewActionFor[T any](opts ViewFor[T]) *ActionBuilder {
 			return nil, err
 		}
 		if opts.Fill == nil {
-			return RecordOf(record)
+			return formspkg.RecordOf(record)
 		}
 
-		return RecordOf(opts.Fill(record))
+		return formspkg.RecordOf(opts.Fill(record))
 	}
 	view = s.ViewAction(ViewOpts{Load: load, Body: opts.Body, Name: opts.Name, Title: opts.Title})
 

@@ -2,6 +2,7 @@ package panel
 
 import (
 	"fmt"
+	formspkg "go.feluqa.numerimondes.com/forms"
 	"reflect"
 	"strings"
 
@@ -28,7 +29,7 @@ type Lookup struct {
 }
 
 // OptionsSearch answers a Lookup with choices.
-type OptionsSearch func(ctx *Ctx, lookup Lookup) ([]Choice, error)
+type OptionsSearch func(ctx *Ctx, lookup Lookup) ([]formspkg.Choice, error)
 
 // fromModel is the lookup over T's query: key and label read, the search a
 // literal substring of the label, ordered by label and capped.
@@ -38,7 +39,7 @@ func fromModel[T any](query func(ctx *Ctx, deps map[string]string) *model.Builde
 		panic(fmt.Sprintf("panel: From[%s]: %s has no column %q to label options with", meta.typ, meta.name, label))
 	}
 
-	return func(ctx *Ctx, lookup Lookup) ([]Choice, error) {
+	return func(ctx *Ctx, lookup Lookup) ([]formspkg.Choice, error) {
 		q := query(ctx, lookup.Deps).Select(meta.key, label)
 		if lookup.Keys != nil {
 			keys := make([]any, len(lookup.Keys))
@@ -56,9 +57,9 @@ func fromModel[T any](query func(ctx *Ctx, deps map[string]string) *model.Builde
 		if err != nil {
 			return nil, err
 		}
-		out := make([]Choice, 0, len(rows))
+		out := make([]formspkg.Choice, 0, len(rows))
 		for _, row := range rows {
-			out = append(out, Choice{Value: phpString(row[meta.key]), Label: phpString(pickTranslation(ctx, row[label]))})
+			out = append(out, formspkg.Choice{Value: phpString(row[meta.key]), Label: phpString(pickTranslation(ctx, row[label]))})
 		}
 
 		return out, nil

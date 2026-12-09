@@ -2,6 +2,7 @@ package panel
 
 import (
 	"encoding/json"
+	formspkg "go.feluqa.numerimondes.com/forms"
 	"reflect"
 	"testing"
 )
@@ -77,8 +78,8 @@ func TestASelectRequiredOnlyUnderAConditionAcceptsNull(t *testing.T) {
 	ctx := NewCtx(nil)
 	s := NewS(ctx)
 	rules := CollectRules(ctx, []any{
-		s.Select("subtype").Options(Opt("case", "Case"), Opt("publication", "Publication")),
-		s.Select("kind").Options(Opt("article", "Article"), Opt("news", "News")).Rules("required_if:subtype,publication"),
+		s.Select("subtype").Options(formspkg.Opt("case", "Case"), formspkg.Opt("publication", "Publication")),
+		s.Select("kind").Options(formspkg.Opt("article", "Article"), formspkg.Opt("news", "News")).Rules("required_if:subtype,publication"),
 	})
 	for name, tc := range map[string]struct {
 		data map[string]any
