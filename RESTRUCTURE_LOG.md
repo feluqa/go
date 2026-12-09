@@ -41,3 +41,28 @@
 
 | tbtop source area | Feluqa file | status | notes |
 |---|---|---|---|
+- [x] step8b f793a89
+- [x] step8c-f 7646f34
+- [x] step8e e81ba8e
+
+## Decisions
+
+- Renderer rebuild currently covers the Go wire kinds with simple native React controls and visible fallback cards for chart, rich-text display, media library, and table kinds. No tbtop code was copied, so no MIT attribution header is required; tbtop remains a parity reference.
+- Optional frontend features currently cover dates and tables; all other advanced renderer capabilities remain visible fallbacks pending parity work.
+
+## Blockers
+
+- Steps 6–7, 9–14 remain incomplete. The current monolith still contains most concepts; auth has not been redesigned; architecture enforcement, module skeletons, release tooling, and docs remain.
+
+## tbtop parity map
+
+| tbtop source area | Feluqa file | status | notes |
+|---|---|---|---|
+| App shell/auth user | frontend/src/runtime/Renderer.tsx | rebuilt | Shell primitives and common panel shell rebuilt; account/nav pieces are basic. |
+| Render/block registry | frontend/src/runtime/Renderer.tsx | rebuilt | 55 Go wire kinds checked; unsupported nodes have visible fallback. |
+| Structure/table | frontend/src/runtime/Renderer.tsx | rebuilt | Structure/layouts rendered; table uses visible fallback. |
+| Field renderers | frontend/src/runtime/Renderer.tsx | rebuilt | Common input fields render; advanced controls fall back to text or visible unsupported UI. |
+| Inertia form/effect/data helpers | frontend/src/runtime/index.ts, frontend/src/runtime/Renderer.tsx | rebuilt | Inertia app and basic form posting; advanced effects incomplete. |
+| Media | frontend/src/runtime/Renderer.tsx | missing | Upload uses native file input; media library has fallback. |
+| UI | frontend/src/ui/ | rebuilt | Existing checked-in UI primitives retained and assembled. |
+| Theme styles | frontend/src/ui/styles/ | rebuilt | Existing styles plus runtime theme rules. |
