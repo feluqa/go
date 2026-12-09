@@ -1,67 +1,78 @@
 {
-  "_jsx-runtime-CceOqGu0.js": {
-    "file": "assets/jsx-runtime-CceOqGu0.js",
+  "_jsx-runtime-qbU_dJEt.js": {
+    "file": "assets/jsx-runtime-qbU_dJEt.js",
     "name": "jsx-runtime",
     "imports": [
       "virtual:feluqa/entry"
     ]
   },
   "src/features/media/index.tsx": {
-    "file": "assets/media-2rph957Q.js",
+    "file": "assets/media-DL7RdhYL.js",
     "name": "media",
     "src": "src/features/media/index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "virtual:feluqa/entry",
-      "_jsx-runtime-CceOqGu0.js"
+      "_jsx-runtime-qbU_dJEt.js"
+    ]
+  },
+  "src/features/richtext/index.tsx": {
+    "file": "assets/richtext-CTeFTROR.js",
+    "name": "richtext",
+    "src": "src/features/richtext/index.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "virtual:feluqa/entry",
+      "_jsx-runtime-qbU_dJEt.js"
     ]
   },
   "src/features/tables/index.tsx": {
-    "file": "assets/tables-HOi1Jl6w.js",
+    "file": "assets/tables-kAbGk-dy.js",
     "name": "tables",
     "src": "src/features/tables/index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "virtual:feluqa/entry",
-      "_jsx-runtime-CceOqGu0.js"
+      "_jsx-runtime-qbU_dJEt.js"
     ]
   },
   "src/pages/errors/UnsupportedPage.tsx": {
-    "file": "assets/UnsupportedPage-BiKSyYYw.js",
+    "file": "assets/UnsupportedPage-9ApMhMtX.js",
     "name": "UnsupportedPage",
     "src": "src/pages/errors/UnsupportedPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "virtual:feluqa/entry",
-      "_jsx-runtime-CceOqGu0.js"
+      "_jsx-runtime-qbU_dJEt.js"
     ]
   },
   "src/pages/panel/ErrorPage.tsx": {
-    "file": "assets/ErrorPage-MEcYiKBv.js",
+    "file": "assets/ErrorPage-DP9RggD2.js",
     "name": "ErrorPage",
     "src": "src/pages/panel/ErrorPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "virtual:feluqa/entry",
-      "_jsx-runtime-CceOqGu0.js"
+      "_jsx-runtime-qbU_dJEt.js"
     ]
   },
   "src/pages/panel/Page.tsx": {
-    "file": "assets/Page-rvKNclZp.js",
+    "file": "assets/Page-zb5_PLRu.js",
     "name": "Page",
     "src": "src/pages/panel/Page.tsx",
     "isDynamicEntry": true,
     "imports": [
       "virtual:feluqa/entry",
-      "_jsx-runtime-CceOqGu0.js"
+      "_jsx-runtime-qbU_dJEt.js"
     ],
     "dynamicImports": [
       "src/features/tables/index.tsx",
-      "src/features/media/index.tsx"
+      "src/features/media/index.tsx",
+      "src/features/richtext/index.tsx"
     ]
   },
   "virtual:feluqa/entry": {
-    "file": "assets/entry-BXVoNh34.js",
+    "file": "assets/entry-CmA_YVq4.js",
     "name": "entry",
     "src": "virtual:feluqa/entry",
     "isEntry": true,
@@ -71,7 +82,7 @@
       "src/pages/panel/Page.tsx"
     ],
     "css": [
-      "assets/entry-CKcTQwBG.css"
+      "assets/entry-B2uUbUiT.css"
     ]
   }
 }

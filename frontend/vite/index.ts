@@ -48,7 +48,7 @@ function featureDependencies(feature: string): string[] {
 }
 
 function installedFeatures(root: string, selected?: string[]): string[] {
-  const candidates = selected ?? ['dates', 'tables', 'media']
+  const candidates = selected ?? ['dates', 'tables', 'media', 'richtext', 'charts']
   const require = createRequire(join(root, 'package.json'))
   return candidates.filter((feature) => featureDependencies(feature).every((dep) => {
     try { require.resolve(dep); return true } catch { return false }

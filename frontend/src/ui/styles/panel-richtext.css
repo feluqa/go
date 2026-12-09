@@ -1,0 +1,8 @@
+.fu-richtext-editor { border: 1px solid var(--border); border-radius: .5rem; overflow: hidden; }
+.fu-richtext-toolbar { display: flex; gap: .25rem; padding: .4rem; border-bottom: 1px solid var(--border); background: var(--muted); }
+.fu-richtext-toolbar button { border: 1px solid transparent; border-radius: .25rem; padding: .3rem .5rem; background: transparent; color: inherit; }
+.fu-richtext-toolbar button:hover { border-color: var(--border); }
+.fu-richtext-editable { min-height: 9rem; padding: .75rem; outline: none; }
+.fu-richtext-editable:empty::before { content: attr(data-placeholder); color: var(--muted-foreground); }
+.fu-richtext-display > :first-child { margin-top: 0; }
+.fu-richtext-display > :last-child { margin-bottom: 0; }

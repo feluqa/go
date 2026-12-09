@@ -33,6 +33,15 @@ const LazyUploadField = lazy(async () => {
   const feature = await resolveFeluqaFeature('media') as { UploadField?: React.ComponentType<any> } | null
   return { default: feature?.UploadField ?? MediaUnavailable }
 })
+function RichTextUnavailable() { return <div className="fu-unsupported" role="note"><strong>Rich text feature is not enabled</strong></div> }
+const LazyRichText = lazy(async () => {
+  const feature = await resolveFeluqaFeature('richtext') as { RichTextEditor?: React.ComponentType<any>; DisplayRichText?: React.ComponentType<any> } | null
+  return { default: feature?.RichTextEditor ?? RichTextUnavailable }
+})
+const LazyDisplayRichText = lazy(async () => {
+  const feature = await resolveFeluqaFeature('richtext') as { DisplayRichText?: React.ComponentType<any> } | null
+  return { default: feature?.DisplayRichText ?? RichTextUnavailable }
+})
 
 function labelOf(node: WireNode): string { return String(node.options?.label ?? node.name ?? '') }
 function childrenOf(node: WireNode): WireNode[] { return Array.isArray(node.options?.children) ? node.options!.children : [] }
@@ -46,6 +55,7 @@ function Field({ node }: { node: WireNode }) {
   const error = page.errors[name]
   if (node.kind === 'upload') return <div className="fu-field"><label className="fu-field-label" htmlFor={name}>{labelOf(node)}{options.required ? ' *' : ''}</label><Suspense fallback={<p role="status">Loading upload…</p>}><LazyUploadField node={node} name={name} options={options} apiBase={page.apiBase} value={value} onChange={(next: any) => form?.setData(name, next)} /></Suspense>{error && <p role="alert" className="fu-field-error">{error}</p>}</div>
   if (node.kind === 'media') return <div className="fu-field"><label className="fu-field-label" htmlFor={name}>{labelOf(node)}{options.required ? ' *' : ''}</label><Suspense fallback={<p role="status">Loading media…</p>}><LazyMediaLibrary node={node} apiBase={page.apiBase} value={value} onChange={(next: any) => form?.setData(name, next)} /></Suspense>{error && <p role="alert" className="fu-field-error">{error}</p>}</div>
+  if (node.kind === 'richtext') return <div className="fu-field"><label className="fu-field-label" htmlFor={name}>{labelOf(node)}{options.required ? ' *' : ''}</label><Suspense fallback={<p role="status">Loading editor…</p>}><LazyRichText name={name} value={value} options={options} onChange={(next: any) => form?.setData(name, next)} /></Suspense>{error && <p role="alert" className="fu-field-error">{error}</p>}</div>
   const common = { id: name, name, value: Array.isArray(value) ? value.join(', ') : value, disabled: options.disabled === true, required: options.required === true, placeholder: options.placeholder, onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => form?.setData(name, event.target.value), 'aria-invalid': error ? true : undefined, 'aria-describedby': error ? `${name}-error` : undefined }
   let input: React.ReactNode
   switch (node.kind) {
@@ -86,7 +96,7 @@ function NodeRenderer({ node }: { node: WireNode }) {
     case 'displayImage': return <img src={String(options.src ?? '')} alt={String(options.alt ?? '')} />
     case 'displayKeyValue': return <dl>{(options.entries ?? []).map((entry: any, i: number) => <React.Fragment key={i}><dt>{entry.label}</dt><dd>{entry.value}</dd></React.Fragment>)}</dl>
     case 'displayValue': return <span>{String(options.value ?? '')}</span>
-    case 'displayRichtext': return <div className="fu-unsupported" role="note"><strong>Unsupported component: {node.kind}</strong><p>This component has a visible fallback in this build.</p></div>
+    case 'displayRichtext': return <Suspense fallback={<p role="status">Loading rich text…</p>}><LazyDisplayRichText state={options.state} /></Suspense>
     case 'mediaLibrary': return <Suspense fallback={<p role="status">Loading media…</p>}><LazyMediaLibrary node={node} apiBase={page.apiBase} /></Suspense>
     case 'table': return <Suspense fallback={<p role="status">Loading table…</p>}><LazyTable node={node} apiBase={page.apiBase} /></Suspense>
     case 'chart:bar': case 'chart:line': case 'chart:area': return <div className="fu-unsupported" role="note"><strong>Chart renderer: {node.kind}</strong></div>
