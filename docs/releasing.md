@@ -6,9 +6,9 @@ by Go, Rust, and other implementations that emit Feluqa's Inertia contract. `go.
 exact Laravel for Go version and `feluqa.json` declares its supported series.
 
 1. Edit `feluqa.json`: set the Feluqa version and supported `laravelGo.series`.
-2. Run `make sync` so `frontend/package.json` and every catalog owner `package.json` use the same version.
+2. Run `make sync` so the published `frontend/package.json` and npm lockfile inherit the release version. Catalog owner manifests do not repeat it.
 3. For each `x.y.0`, write `releases/vX.Y.0/release.json` and `notes.md`.
-4. Run `make check`; it runs Go and frontend checks, builds `panel/dist`, checks that the
+4. Run `make check`; it performs strict npm advisory validation, Go and frontend checks, builds `panel/dist`, checks that the
    generated bundle is current, and creates the release manifests under `dist/`.
 5. Commit and tag the Go release as `vX.Y.Z`, then publish the Go module.
 6. From `frontend/`, verify `npm pack --dry-run`, then publish the scoped package:
@@ -38,3 +38,7 @@ Use `make sync` to set the npm version from `feluqa.json`; do not bump the npm v
 with `npm version patch`, since that would create version drift with the Go release. The shared
 frontend package is published as `@feluqa/frontend`; backend language implementations use the
 same package version when adopting its contract.
+
+Read `WARNINGS.md` before release. An unavailable registry audit is a failed strict check, not a
+clean result. A clean advisory audit covers known published advisories, not malicious source code;
+review dependency lifecycle scripts and provenance separately.

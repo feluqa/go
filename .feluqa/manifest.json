@@ -3,8 +3,8 @@
   "feluqa": {
     "module": "go.feluqa.numerimondes.com",
     "version": "0.3.0",
-    "commit": "eb7c97998ee4b3ef22faee90203458307b45f3dc",
-    "committedAt": "2026-12-09T22:33:35Z",
+    "commit": "3b61364fc7b91a87c505a158023a1fd5105a32b6",
+    "committedAt": "2026-12-10T01:07:32Z",
     "dirty": true
   },
   "laravelGo": {
@@ -1123,7 +1123,7 @@
       "typescript": "~6.0.3",
       "vite": "^8.1.6"
     },
-    "bundleSha256": "498e8c4eca9d4e8bf58fdd1e2658b005aa5104878305e4bd0391e298a275b27a"
+    "bundleSha256": "34a6f19b94f4620a6cc561eb9ab946669d625b956f798878a067b6b0ff0ddb07"
   },
   "timeline": {
     "file": "feluqa.manifest.timeline.json",

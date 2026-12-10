@@ -1,8 +1,6 @@
 {
   "name": "@feluqa/permissions",
-  "version": "0.3.0",
   "description": "Permission services for Feluqa applications.",
-  "license": "EPL-2.0",
   "private": true,
   "feluqa": {
     "id": "permissions",

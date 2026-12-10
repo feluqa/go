@@ -1,8 +1,6 @@
 {
   "name": "@feluqa/support",
-  "version": "0.3.0",
   "description": "Low-level shared types and security policies.",
-  "license": "EPL-2.0",
   "private": true,
   "feluqa": {
     "id": "support",

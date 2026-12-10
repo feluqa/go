@@ -1,8 +1,6 @@
 {
   "name": "@feluqa/modules-common",
-  "version": "0.3.0",
   "description": "Shared value types for optional Feluqa modules.",
-  "license": "EPL-2.0",
   "private": true,
   "feluqa": {
     "id": "modules/common",

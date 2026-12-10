@@ -1,8 +1,6 @@
 {
   "name": "@feluqa/actions",
-  "version": "0.3.0",
   "description": "Server action outcomes, handlers and client effects.",
-  "license": "EPL-2.0",
   "private": true,
   "feluqa": {
     "id": "actions",

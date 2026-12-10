@@ -1,8 +1,6 @@
 {
   "name": "@feluqa/tables",
-  "version": "0.3.0",
   "description": "Table columns, query behavior and export contracts.",
-  "license": "EPL-2.0",
   "private": true,
   "feluqa": {
     "id": "tables",

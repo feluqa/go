@@ -1,8 +1,6 @@
 {
   "name": "@feluqa/config",
-  "version": "0.3.0",
   "description": "Application configuration loading and validation.",
-  "license": "EPL-2.0",
   "private": true,
   "feluqa": {
     "id": "config",

@@ -1,8 +1,6 @@
 {
   "name": "@feluqa/i18n",
-  "version": "0.3.0",
   "description": "Localized messages and language catalogs.",
-  "license": "EPL-2.0",
   "private": true,
   "feluqa": {
     "id": "i18n",

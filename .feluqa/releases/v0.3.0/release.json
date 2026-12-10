@@ -1,5 +1,6 @@
 {
   "version": "0.3.0",
+  "schemaVersion": 1,
   "date": "2026-12-09",
   "title": "Feluqa Go 0.3",
   "summary": "A breaking restructuring of Feluqa Go around focused packages and a shared frontend for Feluqa language implementations.",

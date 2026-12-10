@@ -1,8 +1,6 @@
 {
   "name": "@feluqa/site",
-  "version": "0.3.0",
   "description": "HTML templates and static pages served by a Feluqa application.",
-  "license": "EPL-2.0",
   "private": true,
   "feluqa": {
     "id": "site",

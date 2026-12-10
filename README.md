@@ -67,3 +67,9 @@ are optional plugin skeletons under `modules/`.
 
 Feluqa is licensed under the Eclipse Public License 2.0. See [LICENSE](LICENSE). Bundled icon
 assets may carry their own upstream terms.
+
+## Dependency security
+
+Review [WARNINGS.md](WARNINGS.md) and run `make security` before publishing. The release check needs
+current npm registry advisory data; an unavailable audit is reported as unverified and fails the
+strict check. A clean advisory audit does not prove that third-party code is benign.

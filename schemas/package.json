@@ -1,8 +1,6 @@
 {
   "name": "@feluqa/schemas",
-  "version": "0.3.0",
   "description": "Declarative conditions and shared page schema values.",
-  "license": "EPL-2.0",
   "private": true,
   "feluqa": {
     "id": "schemas",

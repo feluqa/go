@@ -1,8 +1,6 @@
 {
   "name": "@feluqa/agent-skills",
-  "version": "0.3.0",
   "description": "Embedded skill files and safe application installation.",
-  "license": "EPL-2.0",
   "private": true,
   "feluqa": {
     "id": "agent-skills",

@@ -1,8 +1,6 @@
 {
   "name": "@feluqa/panel",
-  "version": "0.3.0",
   "description": "Panel assembly, routing, HTTP handlers and Inertia integration.",
-  "license": "EPL-2.0",
   "private": true,
   "feluqa": {
     "id": "panel",

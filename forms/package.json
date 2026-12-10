@@ -1,8 +1,6 @@
 {
   "name": "@feluqa/forms",
-  "version": "0.3.0",
   "description": "Field options, validation, form schemas and data decoding.",
-  "license": "EPL-2.0",
   "private": true,
   "feluqa": {
     "id": "forms",

@@ -82,8 +82,11 @@ embedded `panel/dist` bundle. See [frontend build](frontend-build.md) and [views
 ## Versioning and discovery
 
 `feluqa.json` is the handwritten Feluqa version and Laravel for Go series source. `make sync`
-copies the Feluqa version to `frontend/package.json` and each catalog owner `package.json`. Each
-owner manifest holds standard npm fields plus `feluqa` catalog metadata consumed by the generated
-website manifest and `PackageCatalog`; nested Go subpackages inherit it. There is no separate package
-metadata file. Release notes live under `releases/`; see
+copies the version only to the published `frontend/package.json` and its npm lockfile. Catalog owner
+manifests keep unique npm description/name data and `feluqa` catalog metadata consumed by the
+generated website manifest and `PackageCatalog`; the release version and repository license are
+inherited during generation. Nested Go subpackages inherit owner metadata. There is no separate
+package metadata file. `releases/` is source history, root `dist/` is generated website output,
+`panel/dist/` is the generated Go runtime bundle, and `frontend/dist/` is ignored npm prepack output.
+Release notes live under `releases/`; see
 [releasing](releasing.md).

@@ -1,8 +1,6 @@
 {
   "name": "@feluqa/testkit",
-  "version": "0.3.0",
   "description": "Helpers for testing pages, forms, actions and tables.",
-  "license": "EPL-2.0",
   "private": true,
   "feluqa": {
     "id": "testkit",

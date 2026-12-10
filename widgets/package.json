@@ -1,8 +1,6 @@
 {
   "name": "@feluqa/widgets",
-  "version": "0.3.0",
   "description": "Dashboard widget value contracts and serialized models.",
-  "license": "EPL-2.0",
   "private": true,
   "feluqa": {
     "id": "widgets",

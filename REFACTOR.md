@@ -133,37 +133,42 @@ authoritative for manifest generation and the website package catalog.
 Feluqa must make adding a third-party extension explicit, typed, and reviewable rather than relying
 on an unreferenced `init()` or runtime Go plugins.
 
-Use the owning npm `package.json` as the single metadata surface. Third-party packages declare
-Feluqa integration under a nested `feluqa` key, not as unrelated top-level feature arrays. For
-example, an app can declare:
+Use `go.mod`/`go.sum` as the sole source of Go module paths and versions. Never put a Go import path
+or a second Go dependency list in `package.json`. A consuming app uses `go get` to add the actual
+module requirement, then can opt into its Feluqa capability by ID in the nested `feluqa` metadata:
 
 ```json
 {
   "feluqa": {
     "crm": [
-      { "goImport": "github.com/vendor/erp-billing", "enabled": true }
+      "billing"
     ]
   }
 }
 ```
 
-Add the Go dependency itself to `go.mod` with `go get`; this metadata tells the generator what to
-register. The exact schema should be finalized in `feluqa/sdk`; a Go import subpath is optional and
-should be omitted when the package's default import is sufficient. A future `feluqa/sdk` defines
-small, stable contracts for package identity and lifecycle contributions (commands, migrations,
-seeders, routes, handlers, models, panels, events, and services as appropriate). A deterministic
-`go generate` tool reads enabled declarations, validates their metadata, and writes an explicit Go
-registry/import file. The generated imports make extensions part of the compile graph and give
-compile-time type checking. The host then registers their providers through Feluqa's package
-lifecycle, so package-owned commands and migrations are discovered alongside first-party ones.
+The third-party Go module declares its Feluqa identity and capabilities in its root `package.json`,
+for example `{ "feluqa": { "id": "billing", "provides": ["crm"] } }`. The generator reads the
+app's direct Go modules and versions from `go list -m`/`go.mod`, locates each module directory from
+Go tooling, and reads its Feluqa ID there. It derives the import path only from the module's
+`go.mod`; never put a Go import path, Go version, or duplicate dependency declaration in npm
+metadata. The extension follows one Go convention: its module-root package exports
+`New() sdk.Extension`. This keeps dependency identity in Go tooling and feature selection under
+the nested `feluqa` namespace.
 
-Expected app workflow: `go get <module>`, add its entry under the relevant `feluqa` namespace,
-run `go generate ./...`, then build. The convention should default to the module's standard
-`New() sdk.Extension` entry point; allow an optional import subpath or constructor only when a
-module needs it. Do not invent unrelated top-level discovery keys, and do not claim `go get` alone
-activates code. Generated registries must be reproducible, checked for stale output, and free of
-duplicate registrations. Keep this SDK/generator as a planned capability until its implementation
-and tests exist.
+A future `feluqa/sdk` defines small, stable contracts for package identity and lifecycle
+contributions (commands, migrations, seeders, routes, handlers, models, panels, events, and
+services as appropriate). A deterministic `go generate` tool validates metadata and emits an
+explicit Go registry/import file. Those imports put extensions in the compile graph and provide
+compile-time type checking. The host registers their providers through Feluqa's package lifecycle,
+so package-owned commands and migrations are discovered alongside first-party ones.
+
+Expected app workflow: `go get <module>` (Go dependency and version), add the package's Feluqa ID
+under `feluqa.<namespace>` (feature selection only), run `go generate ./...`, then build. The
+convention is the module-root package and `New() sdk.Extension`; do not add an npm field to encode
+the Go import path. Do not claim `go get` alone activates code. Generated registries must be
+reproducible, checked for stale output, and free of duplicate registrations. Keep this SDK/generator
+as planned until its implementation and tests exist.
 
 ### Updated frontend parity
 
@@ -283,7 +288,7 @@ and steering above.
 
 ```
 feluqa/
-├── AGENTS.md  RULES.md  README.md  LICENSE  THIRD_PARTY_NOTICES.md
+├── AGENTS.md  RULES.md  README.md  WARNINGS.md  LICENSE  THIRD_PARTY_NOTICES.md
 ├── Makefile                   # web, package, manifest, test, check, sync
 ├── feluqa.json                # INPUT: version + Laravel for Go series
 ├── build-manifest.sh          # generates dist/feluqa.manifest*.json
@@ -389,6 +394,44 @@ L6  root feluqa (entry)                     imports: anything
 **Goal**: an app runs `npm run build` (or `npm run dev`) at ITS root. One Vite run compiles the app's pages AND Feluqa's UI/pages. No separate Feluqa build, no importmap, one React instance.
 
 `frontend/` is ONE npm package (name from A4) shipping **TypeScript/TSX source** plus a compiled Vite plugin (`dist/vite`, built by `prepack`, gitignored).
+
+### npm supply-chain policy
+
+Treat dependencies as code that runs for developers and may ship to applications. `npm-report.sh`
+is an inventory and risk-signal report, not a security audit. A clean or empty heuristic result is
+not a pass when advisory, registry, signature, or maintainer data is missing. Unknown must be
+reported as unknown.
+
+The `feluqa:build` validation pipeline must run the npm advisory audit against the lockfile and,
+when supported by the installed npm CLI and registry, verify package signatures/attestations. It
+must inspect the complete resolved dependency tree, declared peers in the consuming app, dependency
+license expressions, deprecations, unresolved metadata, install lifecycle scripts, and maintainer
+concentration signals. `npm audit` covers published advisories, not malicious code, and does not
+audit peer dependencies by itself; signature/provenance checks verify origin/integrity signals,
+not that source code is benign. Review source and install scripts for suspicious packages.
+
+Confirmed malicious/compromised packages, critical/high advisories, or deprecated dependencies
+without an accepted replacement block a release build. Moderate findings need a recorded fix or a
+time-bounded, reviewed exception. A single maintainer is a warning/risk signal, not proof of
+malice; unknown maintainer coverage is also a warning and never counts as zero. If registry data is
+unreachable, local development may show a warning, but strict release validation must fail as
+unverified. Store current actionable findings in `WARNINGS.md`; regenerate them from the report
+before release rather than treating an old snapshot as current.
+
+`frontend/commands/frontend_checks.go` owns npm-specific checks and produces structured results.
+`testkit/commands` provides the installation/build validation contract and the `feluqa:build`
+orchestrator. Package providers contribute their checks through the host lifecycle; do not put npm
+scanning in `main` or make `testkit` duplicate dependency logic.
+
+The current `frontend/npm-report.short.json` is an inventory snapshot, not proof of safety: it
+reports 58 resolved dependencies, 14 absent non-optional peers, no heuristic risks or deprecated
+packages, and eight license identifiers. Its maintainer count is zero with no maintainer records,
+so maintainer concentration is **unknown**, not zero; the empty `atRisk` list does not clear the
+dependencies. Validate missing peers against the consuming host package, and review the uncommon
+license identifiers against the project's distribution policy. The report includes the UI SDK
+beta line; prerelease status is a review signal, not a vulnerability finding. Keep dependencies
+that are used by source or the Vite plugin; do not remove or upgrade packages solely from an
+incomplete heuristic report.
 
 **Dependency boundaries (A12)**: one package does not mean every app installs every feature dependency.
 - *Regular dependencies* (always installed, used by shell/auth/core UI): `@ui-sdk/react`, its `@ui-sdk/core` peer, `class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react`, `sonner`, `tw-animate-css`, and `input-otp`.
@@ -607,8 +650,8 @@ Go still requires an explicit import before code can enter the final binary. The
 adds the module, while a deterministic Feluqa generator reads an app's `package.json` metadata
 under `feluqa.<namespace>` (for example `feluqa.crm`), resolves the declared Go import, and emits
 the static imports and typed registrations. The default convention is `New() sdk.Extension`; an
-optional import subpath or constructor is available only for packages that need it. A generated
-registry is reviewable and reproducible, and a stale-generation check verifies it. Do not use
+the conventional module-root constructor is the only discovery entry point. A generated registry
+is reviewable and reproducible, and a stale-generation check verifies it. Do not use
 unreferenced initialization, Go `.so` plugins, or arbitrary top-level manifest keys for discovery.
 
 `feluqa/sdk` is the proposed stable contract package for extension metadata and lifecycle
@@ -639,7 +682,7 @@ Rules:
 
 ```
 releases/v0.3.0/
-├── release.json   {"version","date","title","summary","highlights":[],"breaking":[],"images":["assets/hero.png"],"laravelGo":{"series":"v0.3"}}
+├── release.json   {"date","title","summary","highlights":[],"breaking":[],"images":["assets/hero.png"],"laravelGo":{"series":"v0.3"}}
 ├── notes.md
 └── assets/
 ```
@@ -648,14 +691,21 @@ Outputs (in `dist/`, deterministic: commit date only, no wall-clock time):
 - `feluqa.manifest.json`: schema version; Feluqa version/commit/dirty; Laravel for Go version (go.mod) + series; npm name/version; Go toolchain; **packages** (id, name, description, icon, status, layer, import path, dir, internal deps); **external Go dependencies**; optional dependency graph; frontend deps (regular + optional peers) and bundle hash; pointer to the timeline.
 - `feluqa.manifest.timeline.json`: all releases newest first, with notes, images (copied to `dist/timeline-assets/<version>/`), content digest per release. **Append-only**: with `PREVIOUS_TIMELINE=<published file>` the script fails if a published release disappeared or changed.
 
+These directories have separate roles: `releases/vX.Y.0/` is hand-authored release history;
+repository-root `dist/` is generated website catalog/timeline output; `panel/dist/` is the generated
+runtime bundle embedded by Go; and `frontend/dist/` is transient npm prepack output and is
+gitignored. Regenerate each output from its source; do not hand-edit generated artifacts. The
+release directory name is the version source for a release entry; `release.json` must not repeat
+that version. `feluqa.json` is the single hand-edited current version; `make sync` derives the
+published frontend package version from it. Owner package manifests do not repeat the global
+version or repository license.
+
 Per-package `package.json` (npm fields stay at the top level; Feluqa catalog metadata is nested):
 
 ```json
 {
   "name": "@feluqa/forms",
-  "version": "0.3.0",
   "description": "Field types, validation and decoding.",
-  "license": "EPL-2.0",
   "private": true,
   "feluqa": {
     "id": "forms", "name": "Forms", "icon": "lucide:text-cursor-input",
@@ -665,6 +715,13 @@ Per-package `package.json` (npm fields stay at the top level; Feluqa catalog met
 ```
 
 `status` is `stable | beta | experimental`. Give every package a sensible lucide icon. Modules also declare `"dependsOn": []`.
+
+Only `frontend/package.json` is published to npm. Owner `package.json` files are local catalog and
+frontend-discovery manifests, not separately published npm libraries. The Feluqa release version
+comes from `feluqa.json`; do not repeat the same version in every private package manifest. Use the
+repository license by inheritance and add a package-level license field only for package-owned
+code with a different license. The manifests' unique package name/description and nested Feluqa
+identity, layer, icon, status, dependency edges, and optional frontend sources are not duplicates.
 
 ### `build-manifest.sh` (repo root, `chmod +x`)
 
@@ -823,9 +880,9 @@ If the script misbehaves on this repo (jq/Go quirks), fix the script and log it;
 
 The website (`https://go.feluqa.numerimondes.com/`) consumes `feluqa.manifest.json` (package cards with `packages[].icon`, versions block, dependency view) and `feluqa.manifest.timeline.json` (timeline page). Image URLs resolve relative to the timeline file.
 
-`Makefile` targets: `web` (build `panel/dist`), `package` (build the Vite plugin), `manifest` (`./build-manifest.sh`), `test` (`go build/vet/test` + `npm --prefix frontend run typecheck`), `sync` (`npm --prefix frontend pkg set version=$(jq -r .version feluqa.json)`), `check` (`sync`, `test`, `web`, `git diff --exit-code panel/dist`, `manifest`).
+`Makefile` targets: `web` (build `panel/dist`), `package` (build the Vite plugin), `manifest` (`./build-manifest.sh`), `test` (`go build/vet/test` + frontend type/renderer checks), `sync` (copy the `feluqa.json` version into `frontend/package.json` and its lockfile only), `security` (`npm-report.sh --strict`), and `check` (`sync`, `security`, `test`, `web`, `git diff --exit-code panel/dist`, `manifest`). Strict security validation fails closed if registry advisory data cannot be verified or any advisory is reported. `WARNINGS.md` records the latest review findings and accepted exceptions; it is not a substitute for running the check.
 
-`docs/releasing.md`: edit `feluqa.json` -> `make sync` -> write `releases/vX.Y.0/` -> `make check` -> tag `vX.Y.Z` -> publish the matching npm package. `@feluqa/frontend@0.3.0` is already published.
+`docs/releasing.md`: edit `feluqa.json` -> `make sync` -> write `releases/vX.Y.0/` (the directory supplies the release version; do not repeat it in `release.json`) -> review `WARNINGS.md` -> `make check` -> tag `vX.Y.Z` -> publish the matching npm package. `@feluqa/frontend@0.3.0` is already published.
 
 ---
 

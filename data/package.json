@@ -1,8 +1,6 @@
 {
   "name": "@feluqa/data",
-  "version": "0.3.0",
   "description": "Database query operations and record persistence drivers.",
-  "license": "EPL-2.0",
   "private": true,
   "feluqa": {
     "id": "data",

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Generate dist/feluqa.manifest.json and dist/feluqa.manifest.timeline.json.
+# Generate .feluqa/manifest.json and .feluqa/timeline.json.
 # Environment: OUT_DIR, WITH_GRAPH=1, PREVIOUS_TIMELINE=/path/to/published-timeline.json
 set -euo pipefail
 shopt -s nullglob
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
-OUT="${OUT_DIR:-dist}"
+OUT="${OUT_DIR:-.feluqa}"
 WITH_GRAPH="${WITH_GRAPH:-0}"
 PREVIOUS_TIMELINE="${PREVIOUS_TIMELINE:-}"
 
@@ -24,6 +24,7 @@ mkdir -p "$OUT/timeline-assets"
 
 MODULE="$(go list -m)"
 FELUQA_VERSION="$(jq -er .version feluqa.json)"
+PACKAGE_LICENSE="$(jq -er .license frontend/package.json)"
 LG_MODULE="$(jq -er .laravelGo.module feluqa.json)"
 LG_SERIES="$(jq -er .laravelGo.series feluqa.json)"
 LG_VERSION="$(go list -m -f '{{.Version}}' "$LG_MODULE" 2>/dev/null)" || fail "Laravel for Go module '$LG_MODULE' is not in go.mod"
@@ -34,8 +35,8 @@ case "$LG_VERSION" in
   "$LG_SERIES".*) ;;
   *) fail "go.mod resolves Laravel for Go $LG_VERSION but feluqa.json declares series $LG_SERIES" ;;
 esac
-if [[ "$FELUQA_VERSION" =~ ^[0-9]+\.[0-9]+\.0$ && ! -d "releases/v$FELUQA_VERSION" ]]; then
-  fail "releases/v$FELUQA_VERSION/ is required for a minor/major release"
+if [[ "$FELUQA_VERSION" =~ ^[0-9]+\.[0-9]+\.0$ && ! -d ".feluqa/releases/v$FELUQA_VERSION" ]]; then
+  fail ".feluqa/releases/v$FELUQA_VERSION/ is required for a minor/major release"
 fi
 [[ "$NPM_NAME" == '@feluqa/frontend' ]] || fail "frontend package must be @feluqa/frontend (got $NPM_NAME)"
 [[ "$NPM_VERSION" == "$FELUQA_VERSION" ]] || fail "frontend/package.json is $NPM_VERSION but feluqa.json is $FELUQA_VERSION (run make sync)"
@@ -54,9 +55,8 @@ while IFS= read -r -d '' metadata; do
   package_dir="$(dirname "$metadata")"
   dir="$(printf '%s' "$package_dir" | sed 's|^\./||')"
   [[ "$package_dir" == . ]] && dir=.
-  package_version="$(jq -er .version "$metadata")"
-  [[ "$package_version" == "$FELUQA_VERSION" ]] || fail "$metadata is v$package_version but feluqa.json is v$FELUQA_VERSION (run make sync)"
-  jq --arg dir "$dir" '. + {dir: $dir}' "$metadata" >> "$TMP/meta.ndjson"
+  jq --arg dir "$dir" --arg version "$FELUQA_VERSION" --arg license "$PACKAGE_LICENSE" \
+    '. + {dir: $dir, version: $version, license: $license}' "$metadata" >> "$TMP/meta.ndjson"
 done < <(find . -name package.json -not -path '*/node_modules/*' -not -path './vendor/*' -not -path './frontend/dist/*' -print0)
 jq -s '[.[] | select(.feluqa.id != null)]' "$TMP/meta.ndjson" > "$TMP/meta.json"
 
@@ -100,19 +100,21 @@ BUNDLE_HASH=""
 if [[ -d panel/dist ]]; then BUNDLE_HASH="$(find panel/dist -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)"; fi
 jq --arg hash "$BUNDLE_HASH" '{dependencies: (.dependencies // {}), peerDependencies: (.peerDependencies // {}), peerDependenciesMeta: (.peerDependenciesMeta // {}), devDependencies: (.devDependencies // {}), bundleSha256: $hash}' frontend/package.json > "$TMP/frontend.json"
 
-for dir in releases/v*/; do
-  version="${dir#releases/}"; version="${version%/}"
+for dir in .feluqa/releases/v*/; do
+  version="${dir#.feluqa/releases/}"; version="${version%/}"
   [[ -f "$dir/release.json" && -f "$dir/notes.md" ]] || fail "release $version needs release.json and notes.md"
+  RELEASE_VERSION="$(jq -er .version "$dir/release.json")"
+  [[ "$RELEASE_VERSION" == "${version#v}" ]] || fail "$dir/release.json version $RELEASE_VERSION does not match directory $version"
   if [[ -d "$dir/assets" ]]; then mkdir -p "$OUT/timeline-assets/$version"; cp -R "$dir/assets/." "$OUT/timeline-assets/$version/"; fi
   digest="$(find "$dir" -type f -print0 | sort -z | xargs -0 cat | sha256sum | cut -d' ' -f1)"
-  jq --rawfile notes "$dir/notes.md" --arg id "$version" --arg digest "$digest" '. + {id: $id, notes: $notes, digest: $digest, images: ((.images // []) | map({src: ., url: ("timeline-assets/" + $id + "/" + sub("^assets/"; ""))}))}' "$dir/release.json"
+  jq --rawfile notes "$dir/notes.md" --arg id "$version" --arg digest "$digest" '. + {id: $id, version: ($id | sub("^v"; "")), notes: $notes, digest: $digest, images: ((.images // []) | map({src: ., url: ("timeline-assets/" + $id + "/" + sub("^assets/"; ""))}))}' "$dir/release.json"
 done | jq -s 'sort_by(.date) | reverse' > "$TMP/timeline.json"
 
 if [[ -n "$PREVIOUS_TIMELINE" && -f "$PREVIOUS_TIMELINE" ]]; then
   jq -e --slurpfile publishedTimeline "$PREVIOUS_TIMELINE" '. as $current | $publishedTimeline[0].releases | all(.[]; . as $published | any($current[]; .id == $published.id and .digest == $published.digest))' "$TMP/timeline.json" >/dev/null || fail 'published releases were modified or removed'
 fi
 
-jq -n --slurpfile releases "$TMP/timeline.json" --arg at "$COMMITTED_AT" '{schemaVersion: 1, committedAt: $at, releases: $releases[0]}' > "$OUT/feluqa.manifest.timeline.json"
+jq -n --slurpfile releases "$TMP/timeline.json" --arg at "$COMMITTED_AT" '{version: 1, committedAt: $at, releases: $releases[0]}' > "$OUT/timeline.json"
 jq -n --slurpfile packages "$TMP/packages.json" --slurpfile deps "$TMP/deps.json" --slurpfile graph "$TMP/graph.json" --slurpfile frontend "$TMP/frontend.json" --slurpfile timeline "$TMP/timeline.json" \
   --arg module "$MODULE" --arg version "$FELUQA_VERSION" --arg commit "$COMMIT" --arg at "$COMMITTED_AT" --arg dirty "$DIRTY" \
   --arg lgModule "$LG_MODULE" --arg lgVersion "$LG_VERSION" --arg lgSeries "$LG_SERIES" --arg npmName "$NPM_NAME" --arg npmVersion "$NPM_VERSION" --arg goVersion "$(go env GOVERSION)" '
@@ -120,6 +122,6 @@ jq -n --slurpfile packages "$TMP/packages.json" --slurpfile deps "$TMP/deps.json
    laravelGo: {module: $lgModule, version: $lgVersion, series: $lgSeries, resolvedFrom: "go.mod"},
    npm: {name: $npmName, version: $npmVersion}, toolchain: {go: $goVersion}, packages: $packages[0],
    dependencies: $deps[0], dependencyGraph: $graph[0], frontend: $frontend[0],
-   timeline: {file: "feluqa.manifest.timeline.json", count: ($timeline[0] | length), latest: ($timeline[0][0].version // null)}}' > "$OUT/feluqa.manifest.json"
+   timeline: {file: "timeline.json", count: ($timeline[0] | length), latest: ($timeline[0][0].version // null)}}' > "$OUT/manifest.json"
 
-printf 'wrote %s/feluqa.manifest.json and %s/feluqa.manifest.timeline.json\n' "$OUT" "$OUT"
+printf 'wrote %s/manifest.json and %s/timeline.json\n' "$OUT" "$OUT"
