@@ -264,3 +264,8 @@
 - `make check` could not pass its security prerequisite in this shell because it requires Node 26.15.0 and the available executable is Node 20.19.2. Its initial package-version sync ran; it produced no tracked changes. The previous successful full gate remains recorded above, but this continuation cannot independently revalidate npm security, Vite build, generator freshness, or manifest generation.
 - Auth zero-configuration acceptance remains open as recorded under `## Blockers`; no completion claim is made.
 - Resolved the local toolchain mismatch without changing the repository: ran `make check` with Node 26.15.0 and npm 12.2.3 supplied through temporary npm execution paths. The strict npm audit/signature checks, Go build/vet/test, frontend typecheck, renderer coverage, Vite build, unchanged `panel/dist`, SDK generator freshness, and manifest generation all passed. The Vite dates chunk warning (972.81 kB) remains informational. This successful run supersedes the preceding environment-only gate failure; auth zero-configuration acceptance remains the sole functional blocker.
+
+## Panel ownership follow-up (2026-12-10)
+
+- Moved generic conversion of raw table values to export cells from `panel` to `tables.ExportValue`. `panel` supplies DSL metadata, localized boolean labels, and the request timezone. Added tables package tests for booleans, badges, choices, lists, and timestamps.
+- The media HTTP/runtime handlers and MCP page/tool adapter still use panel routing, request context, and DSL state. Their ownership needs an explicit lower-layer service contract; no files were relocated to disguise those dependencies.

@@ -6,8 +6,12 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"slices"
 	"strings"
+	"time"
 	"unicode/utf8"
+
+	"go.feluqa.numerimondes.com/support/format"
 )
 
 // ColumnExport configures how a table column appears in an exported file.
@@ -15,6 +19,78 @@ type ColumnExport struct {
 	Label    string
 	As       func(value any, row map[string]any) any
 	Disabled bool
+}
+
+// ExportValueOptions describes the display metadata needed to turn one raw
+// table value into its file representation.
+type ExportValueOptions struct {
+	Kind        string
+	BadgeLabels map[string]any
+	Choices     []ExportChoice
+	Location    *time.Location
+	Yes, No     string
+}
+
+// ExportChoice is a label/value pair for a select-like column.
+type ExportChoice struct{ Value, Label any }
+
+// ExportValue converts a raw table value to the value written to an export.
+// Numbers remain numeric; display values use the supplied labels.
+func ExportValue(value any, options ExportValueOptions) any {
+	if value == nil {
+		return ""
+	}
+	if b, ok := value.(bool); options.Kind == "boolean" || ok {
+		truthy := b
+		if !ok {
+			truthy = slices.Contains([]string{"1", "true", "on", "yes"}, strings.ToLower(format.ToString(value))) || value == 1.0 || value == int64(1)
+		}
+		if truthy {
+			return options.Yes
+		}
+		return options.No
+	}
+	if s, ok := value.(string); ok || IsNumber(value) {
+		key := format.ToString(value)
+		if options.Kind == "badge" {
+			if label, ok := options.BadgeLabels[key].(string); ok {
+				return label
+			}
+		}
+		for _, choice := range options.Choices {
+			if format.ToString(choice.Value) == key {
+				if label, ok := choice.Label.(string); ok {
+					return label
+				}
+			}
+		}
+		if ok {
+			return s
+		}
+		return value
+	}
+	if list, ok := value.([]any); ok {
+		parts := make([]string, len(list))
+		for i, entry := range list {
+			if b, ok := entry.(bool); ok {
+				if b {
+					parts[i] = "1"
+				} else {
+					parts[i] = "0"
+				}
+			} else {
+				parts[i] = format.ToString(entry)
+			}
+		}
+		return strings.Join(parts, ", ")
+	}
+	if stamp, ok := value.(time.Time); ok {
+		if options.Location != nil {
+			stamp = stamp.In(options.Location)
+		}
+		return stamp.Format(time.RFC3339)
+	}
+	return format.ToString(value)
 }
 
 // Page is one page of table data as serialized for the frontend.

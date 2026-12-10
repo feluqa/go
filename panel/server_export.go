@@ -13,7 +13,6 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-	"time"
 
 	"go.laravel.com/date"
 	"go.laravel.com/web"
@@ -223,59 +222,14 @@ func exportCells(ctx *Ctx, table *TableBuilder, columns []*Column, rows []tables
 // exportCell is the text the table shows: booleans and badge or select labels
 // resolve here, since a file has no renderer; numbers stay numbers.
 func exportCell(ctx *Ctx, col *Column, value any) any {
-	if value == nil {
-		return ""
+	labels := map[string]any{}
+	if raw, ok := bag(col.KindMeta()["badge"])["labels"].(map[string]any); ok {
+		labels = raw
 	}
-	if b, ok := value.(bool); col.KindName() == "boolean" || ok {
-		truthy := b
-		if !ok {
-			truthy = slices.Contains([]string{"1", "true", "on", "yes"}, strings.ToLower(supportformat.ToString(value))) || value == 1.0 || value == int64(1)
-		}
-		if truthy {
-			return ctx.Trans("export.yes")
-		}
-
-		return ctx.Trans("export.no")
+	choices := make([]tables.ExportChoice, 0, len(col.editOptions))
+	for _, raw := range col.editOptions {
+		option := bag(raw)
+		choices = append(choices, tables.ExportChoice{Value: option["value"], Label: option["label"]})
 	}
-	if s, ok := value.(string); ok || tables.IsNumber(value) {
-		key := supportformat.ToString(value)
-		if col.KindName() == "badge" {
-			if labels, ok := bag(col.KindMeta()["badge"])["labels"].(map[string]any); ok {
-				if label, ok := labels[key].(string); ok {
-					return label
-				}
-			}
-		}
-		for _, raw := range col.editOptions {
-			option := bag(raw)
-			if supportformat.ToString(option["value"]) == key {
-				if label, ok := option["label"].(string); ok {
-					return label
-				}
-			}
-		}
-		if ok {
-			return s
-		}
-
-		return value
-	}
-	if list, ok := value.([]any); ok {
-		parts := make([]string, len(list))
-		for i, v := range list {
-			switch x := v.(type) {
-			case bool:
-				parts[i] = map[bool]string{true: "1", false: "0"}[x]
-			default:
-				parts[i] = supportformat.ToString(x)
-			}
-		}
-
-		return strings.Join(parts, ", ")
-	}
-	if t, ok := value.(time.Time); ok {
-		return t.In(ctx.location()).Format(time.RFC3339)
-	}
-
-	return supportformat.ToString(value)
+	return tables.ExportValue(value, tables.ExportValueOptions{Kind: col.KindName(), BadgeLabels: labels, Choices: choices, Location: ctx.location(), Yes: ctx.Trans("export.yes"), No: ctx.Trans("export.no")})
 }
