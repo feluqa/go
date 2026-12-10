@@ -50,6 +50,15 @@ func ToWire(c Choice) map[string]any {
 	return out
 }
 
+// ChoicesWire serializes a list of choices for a form field.
+func ChoicesWire(choices []Choice) []any {
+	out := make([]any, 0, len(choices))
+	for _, choice := range choices {
+		out = append(out, ToWire(choice))
+	}
+	return out
+}
+
 // LookupOption serializes a choice for an async option lookup. An empty label
 // falls back to the string value.
 func LookupOption(c Choice, value string) map[string]any {

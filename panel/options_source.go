@@ -31,14 +31,6 @@ func EnumBadges[E enum.Enum[E]]() schemas.Badges {
 	return out
 }
 
-func choicesWire(choices []formspkg.Choice) []any {
-	out := make([]any, 0, len(choices))
-	for _, choice := range choices {
-		out = append(out, formspkg.ToWire(choice))
-	}
-	return out
-}
-
 // OptionsSearch answers an option lookup with choices.
 type OptionsSearch func(ctx *Ctx, lookup formspkg.OptionLookup) ([]formspkg.Choice, error)
 

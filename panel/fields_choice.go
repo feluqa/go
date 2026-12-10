@@ -245,7 +245,7 @@ func (s *S) Radio(name string) *RadioField {
 
 // Options is the fixed option list.
 func (f *RadioField) Options(choices ...formspkg.Choice) *RadioField {
-	return f.Set("options", choicesWire(choices))
+	return f.Set("options", formspkg.ChoicesWire(choices))
 }
 
 // Enum is E's cases as the option list.
@@ -289,7 +289,7 @@ func (s *S) CheckboxList(name string) *CheckboxListField {
 
 // Options is the fixed option list.
 func (f *CheckboxListField) Options(choices ...formspkg.Choice) *CheckboxListField {
-	return f.Set("options", choicesWire(choices))
+	return f.Set("options", formspkg.ChoicesWire(choices))
 }
 
 // Enum is E's cases as the option list.
@@ -312,7 +312,7 @@ func (s *S) ToggleButtons(name string) *ToggleButtonsField {
 
 // Options is the fixed option list.
 func (f *ToggleButtonsField) Options(choices ...formspkg.Choice) *ToggleButtonsField {
-	return f.Set("options", choicesWire(choices))
+	return f.Set("options", formspkg.ChoicesWire(choices))
 }
 
 // Enum is E's cases as the option list.
@@ -334,7 +334,7 @@ func (s *S) InFilter(name string) *InFilterField {
 
 // Options is the fixed option list.
 func (f *InFilterField) Options(choices ...formspkg.Choice) *InFilterField {
-	return f.Set("options", choicesWire(choices))
+	return f.Set("options", formspkg.ChoicesWire(choices))
 }
 
 // Enum is E's cases as the option list.
@@ -375,7 +375,7 @@ func (s *S) Select(name string) *SelectField {
 
 // Options is the fixed option list.
 func (f *SelectField) Options(choices ...formspkg.Choice) *SelectField {
-	return f.Set("options", choicesWire(choices))
+	return f.Set("options", formspkg.ChoicesWire(choices))
 }
 
 // Enum is E's cases as the option list.
