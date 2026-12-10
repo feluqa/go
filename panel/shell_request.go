@@ -3,18 +3,19 @@ package panel
 import (
 	"context"
 	"fmt"
+	"go.feluqa.numerimondes.com/panel/internal/delivery"
+	pagebuilder "go.feluqa.numerimondes.com/panel/page"
 	"go.feluqa.numerimondes.com/support"
+	"go.laravel.com/web"
 	"slices"
 	"strings"
-
-	"go.laravel.com/web"
 )
 
 type shellKey struct{}
 
 // shellOverride is one request's change to the panel's shell.
 type shellOverride struct {
-	appearance *Appearance
+	appearance *pagebuilder.Appearance
 	navigation string
 }
 
@@ -28,14 +29,14 @@ func shellOf(ctx context.Context) shellOverride {
 // from Panel.Middleware: a visitor's saved style preset, density or theme. The
 // panel is shared by every request, so this is the way to vary it per visitor.
 // A value the client cannot render panics, as on the Panel itself.
-func WithAppearance(r *web.Request, panel *Panel, change func(a *Appearance)) *web.Request {
+func WithAppearance(r *web.Request, panel *Panel, change func(a *pagebuilder.Appearance)) *web.Request {
 	o := shellOf(r.Context())
 	a := panel.Appearance
 	if o.appearance != nil {
 		a = *o.appearance
 	}
 	change(&a)
-	if err := a.check(); err != nil {
+	if err := a.Check(); err != nil {
 		panic(err)
 	}
 	o.appearance = &a
@@ -65,7 +66,7 @@ func StylePresets() []support.StylePreset {
 	return []support.StylePreset{support.StyleVega, support.StyleNova, support.StyleMaia, support.StyleLyra, support.StyleMira, support.StyleLuma, support.StyleSera, support.StyleRhea}
 }
 
-func (p *Panel) appearanceFor(r *web.Request) Appearance {
+func (p *Panel) appearanceFor(r *web.Request) pagebuilder.Appearance {
 	if o := shellOf(r.Context()); o.appearance != nil {
 		return *o.appearance
 	}
@@ -78,5 +79,5 @@ func (p *Panel) navigationFor(r *web.Request) string {
 		return o.navigation
 	}
 
-	return fallbackTo(string(p.Navigation), "sidebar")
+	return delivery.FallbackTo(string(p.Navigation), "sidebar")
 }

@@ -1,6 +1,8 @@
 package panel
 
-import "go.feluqa.numerimondes.com/agents/skills"
+import (
+	"go.feluqa.numerimondes.com/agents/skills"
+)
 
 func (a *Host) packageSkills() ([]skills.Source, error) {
 	packages := make([]any, 0)

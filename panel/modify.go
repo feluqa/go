@@ -2,22 +2,15 @@ package panel
 
 import (
 	"fmt"
+	pagebuilder "go.feluqa.numerimondes.com/panel/page"
 	"slices"
 	"strings"
 )
 
-/* Page edits: a host (or another package) changes a package's page without the
-package offering a slot for it. Panel.Modify finds the page by name once, at
-start; Page.EditView changes the page's tree on every request, right after View,
-so the render, form submits, actions, table data and MCP all see the edit. */
-
-// ViewEdit changes a page's tree for one request; see Page.EditView.
-type ViewEdit func(s *PageBuilder, ctx *PageCtx, v *View) error
-
 // pageMod is one Panel.Modify call; host marks a call made outside ExtendPanel.
 type pageMod struct {
 	name string
-	fn   func(page *Page)
+	fn   func(page *pagebuilder.Page)
 	host bool
 }
 
@@ -39,24 +32,11 @@ type pageMod struct {
 // packages' ExtendPanel, the packages' calls first and then the host's, each
 // group in call order, so the host's edits see the packages' ones. A name no
 // page has stops the application's start.
-func (p *Panel) Modify(name string, fn func(page *Page)) {
+func (p *Panel) Modify(name string, fn func(page *pagebuilder.Page)) {
 	if p.extended && !p.extending {
 		panic(fmt.Sprintf("panel: Panel.Modify(%q) after panel.New: modify the panel before installing it", name))
 	}
 	p.mods = append(p.mods, pageMod{name: name, fn: fn, host: !p.extending})
-}
-
-// EditView adds an edit that runs on every request after View and the page's
-// earlier edits. The edit finds nodes by key (View.Section, View.Field,
-// View.Action…) and inserts, replaces or removes around them; an error it
-// returns fails the request like an error from View. A node an edit names and
-// the page lacks fails the request too, naming the keys the page has: mark a
-// node that is only sometimes there with Optional.
-func (page *Page) EditView(edit ViewEdit) {
-	if edit == nil {
-		panic(fmt.Sprintf("panel: page %q: EditView got a nil edit", page.Path))
-	}
-	page.edits = append(page.edits, edit)
 }
 
 // applyMods runs the Modify calls: the packages' first, then the host's.
@@ -83,9 +63,9 @@ func (p *Panel) applyMods() error {
 	return nil
 }
 
-func (p *Panel) pageNamed(name string) *Page {
+func (p *Panel) pageNamed(name string) *pagebuilder.Page {
 	for _, page := range p.Pages {
-		if page != nil && page.routeName() == name {
+		if page != nil && page.ResolvedRouteName() == name {
 			return page
 		}
 	}
@@ -97,30 +77,10 @@ func (p *Panel) pageNames() []string {
 	names := []string{}
 	for _, page := range p.Pages {
 		if page != nil {
-			names = append(names, page.routeName())
+			names = append(names, page.ResolvedRouteName())
 		}
 	}
 	slices.Sort(names)
 
 	return names
-}
-
-// applyEdits runs the page's edits on one request's tree and header actions.
-func (page *Page) applyEdits(s *PageBuilder, ctx *PageCtx, tree any, header []any) (any, []any, error) {
-	v := &View{page: page, ctx: ctx.Ctx, root: tree, header: header}
-	fields := formFieldNames(ctx.Ctx, tree)
-	for _, edit := range page.edits {
-		if err := edit(s, ctx, v); err != nil {
-			return nil, nil, err
-		}
-		if v.err != nil {
-			return nil, nil, fmt.Errorf("panel: page %q: %w", page.routeName(), v.err)
-		}
-	}
-
-	if err := markAddedFields(ctx.Ctx, fields, v.root); err != nil {
-		return nil, nil, fmt.Errorf("panel: page %q: %w", page.routeName(), err)
-	}
-
-	return v.root, v.header, nil
 }

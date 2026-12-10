@@ -1,5 +1,6 @@
 package testkit
 
+import pagebuilder "go.feluqa.numerimondes.com/panel/page"
 import (
 	"fmt"
 	"html"
@@ -37,7 +38,7 @@ func (p *Panel) CheckPages(panel *panelpkg.Panel, params map[string]Params) {
 	}
 }
 
-func (p *Panel) checkPage(pg *panelpkg.Page, params map[string]Params) string {
+func (p *Panel) checkPage(pg *pagebuilder.Page, params map[string]Params) string {
 	path := pg.Path
 	values, given := params[path]
 	if missing := missingParams(path, values); len(missing) > 0 {

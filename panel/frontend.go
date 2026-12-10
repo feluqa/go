@@ -2,12 +2,11 @@ package panel
 
 import (
 	"embed"
+	panelfrontend "go.feluqa.numerimondes.com/panel/frontend"
+	laravel "go.laravel.com"
 	"io/fs"
 	"os"
 	"path/filepath"
-
-	panelfrontend "go.feluqa.numerimondes.com/panel/frontend"
-	laravel "go.laravel.com"
 )
 
 //go:embed all:dist

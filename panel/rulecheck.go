@@ -13,17 +13,3 @@ func (p *Panel) hostRules() map[string]formspkg.HostRule {
 
 	return out
 }
-
-func checkRules(ctx *Ctx, rules map[string][]string) error {
-	if ctx == nil || ctx.hostRules == nil {
-		return nil
-	}
-	return formspkg.CheckRules(ctx, rules, ctx.hostRules())
-}
-
-func checkColumnRules(ctx *Ctx, name string, rules []string) error {
-	if ctx == nil || ctx.hostRules == nil {
-		return nil
-	}
-	return formspkg.CheckColumnRules(ctx, name, rules, ctx.hostRules())
-}

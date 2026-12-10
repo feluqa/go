@@ -13,7 +13,7 @@ import (
 // function, method, type, constant and variable of the module's packages
 // carries a doc comment (struct fields are left to judgment).
 func TestExportedNamesAreDocumented(t *testing.T) {
-	for _, dir := range []string{".", "../testkit", "../mcp", "../support/enum", "../agents/skills"} {
+	for _, dir := range []string{".", "page", "request", "dsl/actions", "dsl/forms", "dsl/tables", "dsl/widgets", "dsl/node", "dsl/wire", "dsl/layout", "dsl/display", "../testkit", "../mcp", "../support/enum", "../agents/skills"} {
 		for _, name := range undocumented(t, dir) {
 			t.Errorf("%s: %s has no doc comment", dir, name)
 		}

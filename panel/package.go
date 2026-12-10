@@ -1,18 +1,16 @@
 package panel
 
+import widgetview "go.feluqa.numerimondes.com/panel/dsl/widgets"
 import (
 	"context"
 	"errors"
 	"fmt"
-	"go.feluqa.numerimondes.com/panel/internal/httpkit"
-	"io/fs"
-	"net/url"
-	"sort"
-	"strings"
-	"time"
-
 	"go.feluqa.numerimondes.com/agents/skills"
+	"go.feluqa.numerimondes.com/panel/dsl/wire"
 	panelfrontend "go.feluqa.numerimondes.com/panel/frontend"
+	"go.feluqa.numerimondes.com/panel/internal/httpkit"
+	pagebuilder "go.feluqa.numerimondes.com/panel/page"
+	"go.feluqa.numerimondes.com/panel/request"
 	"go.feluqa.numerimondes.com/schemas"
 	supportformat "go.feluqa.numerimondes.com/support/format"
 	laravel "go.laravel.com"
@@ -20,6 +18,11 @@ import (
 	"go.laravel.com/inertia"
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
+	"io/fs"
+	"net/url"
+	"sort"
+	"strings"
+	"time"
 )
 
 // Host is the feluqa panel package: one or more panels installed in a Laravel
@@ -52,13 +55,13 @@ func New(panels ...*Panel) *Host {
 			return a
 		}
 		if err := p.registerPlugins(); err != nil {
-			a.err = fmt.Errorf("panel %q: %w", p.id(), err)
+			a.err = fmt.Errorf("panel %q: %w", p.server().Id(), err)
 			return a
 		}
 	}
 	for _, p := range panels {
 		if err := p.extend(); err != nil {
-			a.err = fmt.Errorf("panel %q: %w", p.id(), err)
+			a.err = fmt.Errorf("panel %q: %w", p.server().Id(), err)
 
 			break
 		}
@@ -79,9 +82,9 @@ func (p *Panel) installDashboardPage() {
 	if view == nil {
 		view = p.defaultDashboard
 	}
-	p.Pages = append(p.Pages, &Page{
+	p.Pages = append(p.Pages, &pagebuilder.Page{
 		Path: "dashboard", Title: "Dashboard", Subtitle: "An overview of this panel.",
-		Nav:  &NavEntry{Label: "Dashboard", Icon: "layout-dashboard", Order: -100},
+		Nav:  &pagebuilder.NavEntry{Label: "Dashboard", Icon: "layout-dashboard", Order: -100},
 		View: view,
 	})
 	if p.Home == "" {
@@ -89,7 +92,7 @@ func (p *Panel) installDashboardPage() {
 	}
 }
 
-func (p *Panel) defaultDashboard(s *PageBuilder, _ *PageCtx) (Node, error) {
+func (p *Panel) defaultDashboard(s *pagebuilder.PageBuilder, _ *pagebuilder.PageCtx) (wire.Node, error) {
 	var pages, navigation int
 	groups := map[string]int{}
 	for _, page := range p.Pages {
@@ -98,7 +101,7 @@ func (p *Panel) defaultDashboard(s *PageBuilder, _ *PageCtx) (Node, error) {
 		}
 		pages++
 		group := "Other pages"
-		if page.Nav != nil && !page.hasParams() {
+		if page.Nav != nil && !page.HasParams() {
 			navigation++
 			group = "Pages"
 			if page.Nav.Group != "" {
@@ -115,7 +118,7 @@ func (p *Panel) defaultDashboard(s *PageBuilder, _ *PageCtx) (Node, error) {
 		locales = 1
 	}
 	authStatus, authDescription := "Open", "Guest access is enabled"
-	if p.loginPath() != "" {
+	if p.server().LoginPath() != "" {
 		authStatus, authDescription = "Protected", "Sign-in is required"
 	}
 	stats := s.Grid(schemas.Breakpoints{SM: 2, LG: 4},
@@ -141,8 +144,8 @@ func (p *Panel) defaultDashboard(s *PageBuilder, _ *PageCtx) (Node, error) {
 		"dataKey": "pages", "label": "Pages",
 	}).Height(280)
 
-	pageList := s.List("registered-pages").Items(func(*Ctx) ([]*ListItem, error) {
-		items := make([]*ListItem, 0, pages)
+	pageList := s.List("registered-pages").Items(func(*request.Ctx) ([]*widgetview.ListItem, error) {
+		items := make([]*widgetview.ListItem, 0, pages)
 		for _, page := range p.Pages {
 			if page == nil || page.Public || strings.Trim(page.Path, "/") == "dashboard" {
 				continue
@@ -152,7 +155,7 @@ func (p *Panel) defaultDashboard(s *PageBuilder, _ *PageCtx) (Node, error) {
 				label = page.Path
 			}
 			item := s.ListItem(label).Meta("Page")
-			if page.Nav != nil && !page.hasParams() {
+			if page.Nav != nil && !page.HasParams() {
 				item.URL(p.pageURL(page.Path))
 			}
 			items = append(items, item)
@@ -191,7 +194,7 @@ func Timezone(ctx context.Context) *time.Location {
 // Panel is the installed panel with id, nil when there is none.
 func (a *Host) Panel(id string) *Panel {
 	for _, p := range a.panels {
-		if p.id() == id {
+		if p.server().Id() == id {
 			return p
 		}
 	}
@@ -221,7 +224,7 @@ func (a *Host) Register(app *laravel.Registrar) error {
 	names := make([]string, len(a.panels))
 	for i, p := range a.panels {
 		builds[i] = p.frontend()
-		names[i] = p.id()
+		names[i] = p.server().Id()
 	}
 	frontends, err := panelfrontend.Register(names, builds, app.Assets)
 	if err != nil {
@@ -255,16 +258,16 @@ func checkPanels(panels []*Panel) error {
 			return errors.New("panel: New got a nil panel")
 		}
 		if err := p.check(); err != nil {
-			return fmt.Errorf("panel %q: %w", p.id(), err)
+			return fmt.Errorf("panel %q: %w", p.server().Id(), err)
 		}
-		if ids[p.id()] {
-			return fmt.Errorf("panel: two panels have the ID %q; give each its own Panel.ID", p.id())
+		if ids[p.server().Id()] {
+			return fmt.Errorf("panel: two panels have the ID %q; give each its own Panel.ID", p.server().Id())
 		}
-		ids[p.id()] = true
-		if other, taken := prefixes[p.prefix()]; taken {
-			return fmt.Errorf("panel: panels %q and %q are both under the prefix %q", other, p.id(), p.prefix())
+		ids[p.server().Id()] = true
+		if other, taken := prefixes[p.server().Prefix()]; taken {
+			return fmt.Errorf("panel: panels %q and %q are both under the prefix %q", other, p.server().Id(), p.server().Prefix())
 		}
-		prefixes[p.prefix()] = p.id()
+		prefixes[p.server().Prefix()] = p.server().Id()
 	}
 
 	return nil
@@ -286,9 +289,9 @@ func (p *Panel) checkPages() error {
 				return fmt.Errorf("panel: pages %q and %q match the same URLs; make one path more specific", other.Path, page.Path)
 			}
 		}
-		name := page.routeName()
+		name := page.ResolvedRouteName()
 		if other, taken := names[name]; taken {
-			return fmt.Errorf("panel: pages %q and %q both take the route name %q; set Page.Name on one", other, page.Path, p.id()+"."+name)
+			return fmt.Errorf("panel: pages %q and %q both take the route name %q; set Page.Name on one", other, page.Path, p.server().Id()+"."+name)
 		}
 		names[name] = page.Path
 	}
@@ -338,59 +341,34 @@ func pathsOverlap(a, b string) bool {
 	return aWider == bWider
 }
 
-// routeName is the page's name within its panel: Page.Name, else its path's
-// literal segments joined by dots, ".show" when it ends in a {param}, and
-// "home" for the panel's root page.
-func (page *Page) routeName() string {
-	if page.Name != "" {
-		return page.Name
-	}
-	parts := []string{}
-	last := ""
-	for _, segment := range httpkit.SplitPath(page.Path) {
-		last = segment
-		if !httpkit.IsPathParameter(segment) {
-			parts = append(parts, segment)
-		}
-	}
-	switch {
-	case len(parts) == 0 && last == "":
-		return "home"
-	case httpkit.IsPathParameter(last):
-		parts = append(parts, "show")
-	}
-
-	return strings.Join(parts, ".")
-}
-
 // routes registers the panel: a named GET route per page and one catch-all for
 // the endpoints, logout and the locale switch, all behind Panel.Middleware.
 func (p *Panel) routes(route *routing.Router) {
 	route = route.Without(inertia.Middleware{}).Middleware(panelfrontend.NewRoot(p.frontendAssets, func(r *web.Request) string {
-		return p.currentLocale(r, p.user(r))
+		return p.server().CurrentLocale(r, p.server().User(r))
 	}))
 	route.Middleware(p.Middleware...).Group(func(route *routing.Router) {
 		for _, page := range p.Pages {
 			name := page.RouteName
 			if name == "" {
-				name = p.id() + "." + page.routeName()
+				name = p.server().Id() + "." + page.ResolvedRouteName()
 			}
-			route.Get(p.pageURL(page.Path), p.dispatch).Name(name)
+			route.Get(p.pageURL(page.Path), p.server().Dispatch).Name(name)
 		}
 		if p.authConfig != nil {
 			for _, flow := range p.authConfig.Flows() {
-				registered := route.Any(p.pageURL(flow.Path()), p.dispatch)
+				registered := route.Any(p.pageURL(flow.Path()), p.server().Dispatch)
 				if flow.ID() == "reset-password" {
 					registered.Name("password.reset")
 				}
 				if flow.ID() == "verify-email" {
-					route.Get(p.pageURL("/verify-email/{id}/{hash}"), p.dispatch).Name("verification.verify")
+					route.Get(p.pageURL("/verify-email/{id}/{hash}"), p.server().Dispatch).Name("verification.verify")
 				}
 			}
 		}
-		route.Any(p.prefix()+"/{feluqaPath...}", p.dispatch)
-		if p.prefix() != "" && !p.hasHome() {
-			route.Any(p.prefix(), p.dispatch)
+		route.Any(p.server().Prefix()+"/{feluqaPath...}", p.server().Dispatch)
+		if p.server().Prefix() != "" && !p.hasHome() {
+			route.Any(p.server().Prefix(), p.server().Dispatch)
 		}
 	})
 }
@@ -411,12 +389,12 @@ func (p *Panel) hasHome() bool {
 // gives the absolute URL of the same route.
 func (p *Panel) URL(page string, params ...any) (string, error) {
 	for _, candidate := range p.Pages {
-		if candidate.routeName() == page {
+		if candidate.ResolvedRouteName() == page {
 			return fillPageURL(p.pageURL(candidate.Path), params)
 		}
 	}
 
-	return "", fmt.Errorf("panel: panel %q has no page named %q", p.id(), page)
+	return "", fmt.Errorf("panel: panel %q has no page named %q", p.server().Id(), page)
 }
 
 func fillPageURL(pattern string, params []any) (string, error) {

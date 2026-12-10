@@ -3,11 +3,12 @@ package panel
 import (
 	"errors"
 	"fmt"
-	"net/http"
-	"reflect"
-
+	"go.feluqa.numerimondes.com/panel/internal/delivery"
+	"go.feluqa.numerimondes.com/panel/request"
 	"go.laravel.com/auth"
 	"go.laravel.com/web"
+	"net/http"
+	"reflect"
 )
 
 // Package is a library that brings its own part of an panel panel, such as
@@ -30,7 +31,7 @@ type Package interface {
 
 // PanelGate decides whether user, the signed-in user Panel.User returned (or the
 // user an MCP call acts as), may use the panel at all: nil lets the request
-// through. Return an *HTTPError or an auth.Denial to refuse with its status
+// through. Return an *request.HTTPError or an auth.Denial to refuse with its status
 // (403 renders the panel's error page on a visit); any other error fails the
 // request. Gates run on every route of the panel except POST logout, so a
 // refused user can still sign out; guests never reach them (they go to
@@ -95,7 +96,7 @@ func (p *Panel) gate(r *web.Request, path string) *web.Response {
 	if len(p.Gates) == 0 || (path == "logout" && r.Method == http.MethodPost) {
 		return nil
 	}
-	user := p.user(r)
+	user := p.server().User(r)
 	if user == nil {
 		return nil
 	}
@@ -126,7 +127,7 @@ func (p *Panel) Admits(r *web.Request, user any) error {
 // nav, which the user may not see), JSON otherwise.
 func (p *Panel) gateDenied(r *web.Request, err error) *web.Response {
 	status := 0
-	var httpErr *HTTPError
+	var httpErr *request.HTTPError
 	var denial *auth.Denial
 	switch {
 	case errors.As(err, &httpErr):
@@ -139,8 +140,8 @@ func (p *Panel) gateDenied(r *web.Request, err error) *web.Response {
 	}
 	visit := (r.Method == http.MethodGet || r.Method == http.MethodHead) && !r.ExpectsJSON()
 	if visit && (status == http.StatusForbidden || status == http.StatusNotFound) {
-		return p.renderErrorPage(r, status, true)
+		return p.server().RenderErrorPage(r, status, true)
 	}
 
-	return errorResponse(err)
+	return delivery.ErrorResponse(err)
 }

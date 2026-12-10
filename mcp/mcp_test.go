@@ -1,5 +1,7 @@
 package mcp_test
 
+import "go.feluqa.numerimondes.com/panel/request"
+import pagebuilder "go.feluqa.numerimondes.com/panel/page"
 import (
 	"errors"
 	"net/http"
@@ -18,7 +20,7 @@ import (
 func panel(paths ...string) *panelpkg.Panel {
 	p := &panelpkg.Panel{Prefix: "/panel", AllowGuests: true}
 	for _, path := range paths {
-		p.Pages = append(p.Pages, &panelpkg.Page{Path: path})
+		p.Pages = append(p.Pages, &pagebuilder.Page{Path: path})
 	}
 
 	return p
@@ -61,11 +63,11 @@ func TestAGateErrorIsAFailureNotARefusal(t *testing.T) {
 	p.Gates = []panelpkg.PanelGate{func(_ *web.Request, user any) error {
 		switch user {
 		case "banned":
-			return &panelpkg.HTTPError{Status: http.StatusForbidden, Message: "No access."}
+			return &request.HTTPError{Status: http.StatusForbidden, Message: "No access."}
 		case "hidden":
 			return auth.DenyAsNotFound()
 		case "statusless":
-			return &panelpkg.HTTPError{Message: "No access."}
+			return &request.HTTPError{Message: "No access."}
 		case "broken":
 			return errors.New("database down")
 		}

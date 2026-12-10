@@ -54,7 +54,7 @@ func TestRepositoryHasNoRetiredSurfaceTerms(t *testing.T) {
 			if strings.Contains(content, strings.ToLower(term)) {
 				// Laravel for Go owns this signed-URL API name; changing it would
 				// require wrapping a third-party contract.
-				if rel == filepath.Join("panel", "server_uploads.go") && term == join("tem", "porary") {
+				if rel == filepath.Join("panel", "internal", "delivery", "server_uploads.go") && term == join("tem", "porary") {
 					continue
 				}
 				if rel == filepath.Join("frontend", "src", "ui", "primitives", "sheet.tsx") && term == join("o", "ld", " ") {

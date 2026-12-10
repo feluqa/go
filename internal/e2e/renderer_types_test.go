@@ -16,9 +16,7 @@ import (
 func TestFrontendRendererTypes(t *testing.T) {
 	root := filepath.Join("..", "..")
 	kinds := map[string]bool{"chart:area": true, "chart:bar": true, "chart:line": true}
-	collectRendererKinds(t, filepath.Join(root, "panel"), false, kinds)
-	collectRendererKinds(t, filepath.Join(root, "panel", "dsl", "layout"), true, kinds)
-	collectRendererKinds(t, filepath.Join(root, "panel", "dsl", "display"), true, kinds)
+	collectRendererKinds(t, filepath.Join(root, "panel"), true, kinds)
 	list := make([]string, 0, len(kinds))
 	for kind := range kinds {
 		list = append(list, kind)
@@ -51,7 +49,13 @@ func collectRendererKinds(t *testing.T, dir string, inDSL bool, kinds map[string
 		t.Fatal(err)
 	}
 	for _, entry := range entries {
-		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".go") || strings.HasSuffix(entry.Name(), "_test.go") {
+		if entry.IsDir() {
+			if entry.Name() != "dist" && entry.Name() != "resources" && entry.Name() != "frontend" {
+				collectRendererKinds(t, filepath.Join(dir, entry.Name()), inDSL, kinds)
+			}
+			continue
+		}
+		if !strings.HasSuffix(entry.Name(), ".go") || strings.HasSuffix(entry.Name(), "_test.go") {
 			continue
 		}
 		file, err := parser.ParseFile(token.NewFileSet(), filepath.Join(dir, entry.Name()), nil, 0)
@@ -72,7 +76,7 @@ func collectRendererKinds(t *testing.T, dir string, inDSL bool, kinds map[string
 			}
 			index := -1
 			switch name {
-			case "newNode":
+			case "newNode", "NewNode", "NewNamedNode":
 				index = 0
 			case "build":
 				index = 2
@@ -80,7 +84,7 @@ func collectRendererKinds(t *testing.T, dir string, inDSL bool, kinds map[string
 				index = 0
 			case "NewContainer":
 				index = 1
-			case "Render", "render":
+			case "Render", "render", "RenderNode":
 				// A DSL renderer takes the node kind after the context.
 				if inDSL {
 					index = 1

@@ -9,7 +9,7 @@ import (
 	"slices"
 )
 
-// TabSpec is one tab of PageBuilder.Tabs: a Body, or Children optionally in columns.
+// TabSpec is one tab of PageBuilder.TabItems: a Body, or Children optionally in columns.
 type TabSpec[N any] struct {
 	name, label string
 	body        any

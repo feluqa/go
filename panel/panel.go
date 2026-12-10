@@ -1,5 +1,6 @@
 package panel
 
+import formsview "go.feluqa.numerimondes.com/panel/dsl/forms"
 import (
 	"fmt"
 	authpkg "go.feluqa.numerimondes.com/auth"
@@ -8,158 +9,15 @@ import (
 	mediapkg "go.feluqa.numerimondes.com/media"
 	uploadspkg "go.feluqa.numerimondes.com/media/uploads"
 	notificationpkg "go.feluqa.numerimondes.com/notifications"
+	"go.feluqa.numerimondes.com/panel/dsl/wire"
 	panelfrontend "go.feluqa.numerimondes.com/panel/frontend"
-	"go.feluqa.numerimondes.com/panel/internal/httpkit"
+	"go.feluqa.numerimondes.com/panel/internal/delivery"
+	pagebuilder "go.feluqa.numerimondes.com/panel/page"
 	"go.feluqa.numerimondes.com/support"
+	"go.laravel.com/web"
 	"regexp"
 	"strings"
-
-	"go.laravel.com/web"
 )
-
-// Page is one panel page. View runs on every request with a fresh PageBuilder: closures are
-// found again by name, never serialized.
-type Page struct {
-	// Path is relative to the panel prefix, with {name} params: "posts/{post}/edit".
-	Path string
-	// Name is the page's route name within the panel, "{panel}.{name}"; by default
-	// the path's literal segments joined by dots ("posts.edit"), ".show" after a
-	// trailing {param} ("posts.show") and "home" for the root page.
-	Name string
-	// RouteName overrides the fully qualified route name. Most panel pages use
-	// "{panel}.{page}"; integrations can request a conventional global name.
-	RouteName string
-	// Middleware runs inside Panel.Middleware for the page and every endpoint of
-	// its cluster (forms, tables, actions, uploads…).
-	Middleware []web.Middleware
-	Title      string
-	TitleFn    func(ctx *PageCtx) string
-	Subtitle   string
-	SubtitleFn func(ctx *PageCtx) string
-	// Layout is "panel" (default) or "center". Centered auth pages use the
-	// Feluqa simple-page composition in the panel's Go HTML root layout.
-	Layout string
-	Nav    *NavEntry
-	// Authorize returning false answers 403.
-	Authorize func(ctx *PageCtx) bool
-	// Breadcrumbs overrides the crumbs built from Nav (group, then the page title).
-	Breadcrumbs func(ctx *PageCtx) []Crumb
-	// Public pages are reachable without a user when authentication is configured.
-	Public bool
-	// HideFromMCP keeps the page off the panel's MCP server; public pages always are.
-	HideFromMCP   bool
-	View          func(s *PageBuilder, ctx *PageCtx) (Node, error)
-	HeaderActions func(s *PageBuilder, ctx *PageCtx) []Node
-
-	// edits run after View on every request, in the order EditView added them.
-	edits []ViewEdit
-}
-
-// PageCtx is what a page's closures read: the request context, the route params
-// and the HTTP request.
-type PageCtx struct {
-	*Ctx
-	Params  map[string]string
-	Request *web.Request
-}
-
-// NavEntry is a page's sidebar entry.
-type NavEntry struct {
-	Label   string
-	LabelFn func(ctx *Ctx) string
-	// Group is the key of a sidebar group; declare its label and icon in Panel.NavigationGroups.
-	Group string
-	// Section is a section key within the group.
-	Section string
-	// Parent is the path of the page this one nests under.
-	Parent string
-	Icon   string
-	Order  int
-	Badge  string
-	// BadgeFn resolves the badge per request (a count query); it wins over Badge.
-	BadgeFn    func(ctx *Ctx) (string, error)
-	BadgeColor support.Color
-}
-
-// Crumb is one breadcrumb; the current page has no URL.
-type Crumb struct {
-	Label string `json:"label"`
-	URL   string `json:"url,omitempty"`
-}
-
-// NavGroup is the meta of a sidebar group that pages name in NavEntry.Group.
-type NavGroup struct {
-	Key         string
-	Label       string
-	LabelFn     func(ctx *Ctx) string
-	Description string
-	Icon        string
-	Collapsible bool
-	Collapsed   bool
-	// Sections are the group's named sections in order: key, label pairs.
-	Sections [][2]string
-}
-
-// NavLink is a sidebar or profile-menu link with no page.
-type NavLink struct {
-	Label   string
-	LabelFn func(ctx *Ctx) string
-	URL     string
-	// Authorize hides the link when it returns false.
-	Authorize func(ctx *PageCtx) bool
-	Icon      string
-	NewTab    bool
-	Group     string
-	Section   string
-	Sort      int
-}
-
-// Appearance is what CSS alone can't say about the shell.
-type Appearance struct {
-	DisableDarkMode bool
-	// DefaultThemeMode is the theme before the visitor picks one; ThemeSystem by default.
-	DefaultThemeMode support.ThemeMode
-	// MaxContentWidth centers the page content: SizeSm … Size7xl, SizeFull, SizeProse.
-	MaxContentWidth support.Size
-	Density         support.Density
-	// StylePreset is the shadcn style; StyleVega by default.
-	StylePreset support.StylePreset
-}
-
-// PaletteCommand is a ⌘K palette entry: a URL, or a client handler.
-type PaletteCommand struct {
-	Label    string
-	URL      string
-	Handler  string
-	Icon     string
-	Group    string
-	NewTab   bool
-	Keywords []string
-}
-
-// Palette configures the ⌘K command palette.
-type Palette struct {
-	Disabled    bool
-	Placeholder string
-	Hotkey      string
-	ExcludeNav  bool
-	Commands    []PaletteCommand
-}
-
-// EnvironmentBadge is the header's environment indicator.
-type EnvironmentBadge struct {
-	Label string        `json:"label"`
-	Color support.Color `json:"color"`
-}
-
-// Chrome is the shell in the DSL; nil areas keep the stock shell.
-type Chrome struct {
-	Header       func(s *PageBuilder) Node
-	Sidebar      func(s *PageBuilder) Node
-	Footer       func(s *PageBuilder) Node
-	HeaderItems  func(s *PageBuilder, defaults []Node) []Node
-	SidebarItems func(s *PageBuilder, defaults []Node) []Node
-}
 
 // Abilities are named authorize() checks: the user (nil for a guest) and the
 // builder's arguments.
@@ -178,11 +36,11 @@ type Panel struct {
 	// Brand is the panel's name in the header and the browser title.
 	Brand string
 	// Pages are the host's pages; Packages add theirs when panel.New installs the panel.
-	Pages []*Page
+	Pages []*pagebuilder.Page
 	// Dashboard builds the panel's dashboard page. Its node tree uses the same
 	// shadcn-style cards, stats, charts and layout builders as other pages.
 	// When set, the package registers /dashboard and uses it as Home by default.
-	Dashboard      func(s *PageBuilder, ctx *PageCtx) (Node, error)
+	Dashboard      func(s *pagebuilder.PageBuilder, ctx *pagebuilder.PageCtx) (wire.Node, error)
 	frontendBuild  *panelfrontend.Build
 	frontendAssets *panelfrontend.Assets
 	authConfig     *authpkg.Config
@@ -190,7 +48,7 @@ type Panel struct {
 	User func(r *web.Request) any
 	// AuthPage customizes the shared simple-page layout for login, registration
 	// and password recovery. Set Layout to "center" or "split"; Image is optional.
-	AuthPage *AuthPageLayout
+	AuthPage *pagebuilder.AuthPageLayout
 	// Home is the page path the bare prefix opens ("dashboard" → /panel/dashboard)
 	// when no page sits at the root; empty opens the first sidebar link.
 	Home string
@@ -250,26 +108,26 @@ type Panel struct {
 	// Fields are custom field kinds by name, for s.Field("rating", "score"); the
 	// client half is defineFieldClient. A Go page may call the constructor
 	// directly instead: Fields only serves pages that name kinds as strings.
-	Fields map[string]func(name string) Field
+	Fields map[string]func(name string) formsview.Field
 	// DisableUnsavedGuard turns off the "leave with unsaved changes?" prompt of forms.
 	DisableUnsavedGuard bool
 
 	// Navigation is the shell layout; NavSidebar by default.
 	Navigation support.Navigation
 	// NavigationGroups order and label the sidebar groups pages name in NavEntry.Group.
-	NavigationGroups []NavGroup
+	NavigationGroups []pagebuilder.NavGroup
 	// NavigationItems are extra sidebar links that are not pages (docs, the site).
-	NavigationItems []NavLink
+	NavigationItems []pagebuilder.NavLink
 	// UserMenuItems are extra links in the user menu.
-	UserMenuItems []NavLink
-	Chrome        *Chrome
-	Appearance    Appearance
+	UserMenuItems []pagebuilder.NavLink
+	Chrome        *pagebuilder.Chrome
+	Appearance    pagebuilder.Appearance
 	// CommandPalette configures the ⌘K palette.
-	CommandPalette     Palette
+	CommandPalette     pagebuilder.Palette
 	DisableBreadcrumbs bool
 	// Environment names the app environment; EnvironmentIndicator decides the badge.
 	Environment          string
-	EnvironmentIndicator func(r *web.Request, environment string) *EnvironmentBadge
+	EnvironmentIndicator func(r *web.Request, environment string) *pagebuilder.EnvironmentBadge
 	// BrandLogo and DarkModeBrandLogo are image URLs shown instead of Brand.
 	BrandLogo         string
 	DarkModeBrandLogo string
@@ -301,7 +159,7 @@ type Panel struct {
 // Auth installs replaceable authentication flows on this panel.
 func (p *Panel) Auth(config *authpkg.Config) *Panel { p.authConfig = config; return p }
 
-func hasPage(pages []*Page, path string) bool {
+func hasPage(pages []*pagebuilder.Page, path string) bool {
 	for _, page := range pages {
 		if page != nil && strings.Trim(page.Path, "/") == strings.Trim(path, "/") {
 			return true
@@ -310,82 +168,11 @@ func hasPage(pages []*Page, path string) bool {
 	return false
 }
 
-// AuthPageLayout configures the visual slots around built-in authentication
-// pages. Application styles may further customize the app-simple-page classes.
-type AuthPageLayout struct {
-	Layout      string
-	Image       string
-	ImageAlt    string
-	Title       string
-	Description string
-}
-
-func findPage(pages []*Page, path string) (*Page, map[string]string) {
-	for _, page := range pages {
-		if params, ok := httpkit.MatchPath(page.Path, path); ok {
-			return page, params
-		}
-	}
-
-	return nil, nil
-}
-
-func (p *Page) title(ctx *PageCtx) string {
-	if p.TitleFn != nil {
-		return p.TitleFn(ctx)
-	}
-
-	return ctx.Text(p.Title)
-}
-
-func (p *Page) subtitle(ctx *PageCtx) string {
-	if p.SubtitleFn != nil {
-		return p.SubtitleFn(ctx)
-	}
-
-	return ctx.Text(p.Subtitle)
-}
-
-func (p *Page) hasParams() bool { return strings.Contains(p.Path, "{") }
-
-func labelText(ctx *Ctx, label string, fn func(*Ctx) string) string {
-	if fn != nil {
-		return fn(ctx)
-	}
-
-	return ctx.Text(label)
-}
-
 var (
-	navigations  = []string{"sidebar", "topbar", "topbar-sidebar", "rail-sidebar"}
-	maxWidths    = []string{"sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "6xl", "7xl", "full", "prose"}
-	stylePresets = []string{"vega", "nova", "maia", "lyra", "mira", "luma", "sera", "rhea"}
-	logoHeight   = regexp.MustCompile(`^\d+(\.\d+)?(px|rem|em)$`)
+	navigations = []string{"sidebar", "topbar", "topbar-sidebar", "rail-sidebar"}
+
+	logoHeight = regexp.MustCompile(`^\d+(\.\d+)?(px|rem|em)$`)
 )
-
-func allowed(value string, list []string, what string) error {
-	if value == "" || formspkg.Contains(list, value) {
-		return nil
-	}
-
-	return fmt.Errorf("panel: unknown %s %q; expected one of: %s", what, value, strings.Join(list, ", "))
-}
-
-// check fails on an appearance the client cannot render.
-func (a Appearance) check() error {
-	for _, err := range []error{
-		allowed(string(a.DefaultThemeMode), []string{"light", "dark", "system"}, "theme mode"),
-		allowed(string(a.MaxContentWidth), maxWidths, "max content width"),
-		allowed(string(a.Density), []string{"default", "compact"}, "density"),
-		allowed(string(a.StylePreset), stylePresets, "style preset"),
-	} {
-		if err != nil {
-			return err
-		}
-	}
-
-	return nil
-}
 
 // check fails at startup on a panel the client cannot render.
 func (p *Panel) check() error {
@@ -400,15 +187,15 @@ func (p *Panel) check() error {
 				return fmt.Errorf("panel: authentication flows share path %q", path)
 			}
 			paths[path] = true
-			if page, _ := findPage(p.Pages, path); page != nil {
+			if page, _ := delivery.FindPage(p.Pages, path); page != nil {
 				return fmt.Errorf("panel: authentication flow %q conflicts with page %q", flow.ID(), path)
 			}
 		}
 	}
-	if err := allowed(string(p.Navigation), navigations, "navigation"); err != nil {
+	if err := pagebuilder.Allowed(string(p.Navigation), navigations, "navigation"); err != nil {
 		return err
 	}
-	if err := p.Appearance.check(); err != nil {
+	if err := p.Appearance.Check(); err != nil {
 		return err
 	}
 	if p.BrandLogoHeight != "" && !logoHeight.MatchString(p.BrandLogoHeight) {
@@ -418,7 +205,7 @@ func (p *Panel) check() error {
 		return fmt.Errorf("panel: UserLocale and OnLocaleChange go together: pass both or neither")
 	}
 	if p.AuthPage != nil {
-		if err := allowed(p.AuthPage.Layout, []string{"center", "split"}, "auth page layout"); err != nil {
+		if err := pagebuilder.Allowed(p.AuthPage.Layout, []string{"center", "split"}, "auth page layout"); err != nil {
 			return err
 		}
 	}
@@ -439,9 +226,9 @@ func (p *Panel) check() error {
 }
 
 func (p *Panel) checkNav() error {
-	eligible := map[string]*NavEntry{}
+	eligible := map[string]*pagebuilder.NavEntry{}
 	for _, page := range p.Pages {
-		if page.Nav != nil && !page.hasParams() {
+		if page.Nav != nil && !page.HasParams() {
 			eligible[page.Path] = page.Nav
 		}
 	}
@@ -467,10 +254,10 @@ func (p *Panel) checkNav() error {
 // pageURL is the URL of a page path under the panel prefix; the home page ("") is the prefix itself.
 func (p *Panel) pageURL(pagePath string) string {
 	if pagePath = strings.Trim(pagePath, "/"); pagePath == "" {
-		return fallbackTo(p.prefix(), "/")
+		return delivery.FallbackTo(p.server().Prefix(), "/")
 	}
 
-	return p.prefix() + "/" + pagePath
+	return p.server().Prefix() + "/" + pagePath
 }
 
 // checkHome fails on a Home that names no page the bare prefix could open.
@@ -480,7 +267,7 @@ func (p *Panel) checkHome() error {
 		return nil
 	}
 	for _, page := range p.Pages {
-		if strings.Trim(page.Path, "/") == home && !page.hasParams() {
+		if strings.Trim(page.Path, "/") == home && !page.HasParams() {
 			return nil
 		}
 	}
