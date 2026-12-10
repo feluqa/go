@@ -1,2 +1,2 @@
-// Package forms defines fields, options, validation, and form data decoding.
+// Package forms defines field rules, options, validation, and form data decoding.
 package forms

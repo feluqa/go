@@ -16,7 +16,6 @@ import (
 	"strings"
 	"time"
 
-	"go.feluqa.numerimondes.com/data"
 	"go.laravel.com/db"
 	"go.laravel.com/web"
 )
@@ -131,14 +130,14 @@ func (c *mediaCall) folderHandler(method, idText string) func() (*web.Response, 
 // fail answers a refused ingest with its message (422), a store failure of an
 // upload with 500, a missing row with 404, anything else as a server error.
 func (c *mediaCall) fail(err error) *web.Response {
-	var refusal *ingestError
+	var refusal *mediapkg.IngestError
 	var mediaRefusal *uploadspkg.Refusal
 	var importFailure *mediapkg.ImportError
 	switch {
-	case errors.As(err, &refusal) && refusal.reason == reasonStoreFailed:
+	case errors.As(err, &refusal) && refusal.Reason() == mediapkg.ReasonStoreFailed:
 		return web.Fail(err)
 	case errors.As(err, &refusal):
-		message := c.ctx.Trans("media.errors." + refusal.reason)
+		message := c.ctx.Trans("media.errors." + refusal.Reason())
 
 		return web.JSON(map[string]any{"message": message, "errors": map[string]any{"file": []string{message}}}).
 			WithStatus(http.StatusUnprocessableEntity)
@@ -166,51 +165,16 @@ func (c *mediaCall) index() (*web.Response, error) {
 	perPage := queryInt(q.Get("perPage"), mediaIndexDefault)
 	perPage = max(1, min(mediaIndexMax, perPage))
 	page := max(1, queryInt(q.Get("page"), 1))
-	column, desc := "created_at", strings.ToLower(q.Get("dir")) != "asc"
-	if sort := q.Get("sort"); sort == "name" || sort == "size" || sort == "created_at" {
-		column = sort
-	}
-	folder := q.Get("folder")
-	files := inFolder(librarypkg.MediaQuery(), "folder_id", folder)
-	if search := q.Get("search"); search != "" {
-		files = data.Contains(files, "name", search)
-	}
-	total, err := files.Count(c.ctx)
+	listing, err := librarypkg.List(c.ctx, q.Get("folder"), q.Get("search"), q.Get("sort"), strings.ToLower(q.Get("dir")) != "asc", page, perPage)
 	if err != nil {
 		return nil, err
 	}
-	direction := db.Asc
-	if desc {
-		direction = db.Desc
-	}
-	rows, err := files.Select(librarypkg.MediaColumnNames()...).OrderByDirection(column, direction).OrderByDirection("id", direction).
-		Offset((page - 1) * perPage).Limit(perPage).Get[librarypkg.Row](c.ctx)
-	if err != nil {
-		return nil, err
-	}
-	children, err := inFolder(librarypkg.FoldersQuery(), "parent_id", folder).Select("id", "name", "parent_id").OrderBy("name").Get[librarypkg.Folder](c.ctx)
-	if err != nil {
-		return nil, err
-	}
-	data := make([]any, len(rows))
-	for i, row := range rows {
-		data[i] = mediaItem(c.ctx, row)
+	data := make([]any, len(listing.Rows))
+	for i, row := range listing.Rows {
+		data[i] = mediapkg.ItemData(c.ctx, row)
 	}
 
-	return web.JSON(map[string]any{"data": data, "folders": librarypkg.FolderItems(children), "total": total, "page": page, "perPage": perPage}), nil
-}
-
-// inFolder narrows to the root ("" folder) or one folder; a non-numeric folder matches nothing.
-func inFolder(q *db.Query, column, folder string) *db.Query {
-	if folder == "" {
-		return q.WhereNull(column)
-	}
-	id, err := strconv.ParseInt(folder, 10, 64)
-	if err != nil {
-		id = 0
-	}
-
-	return q.WhereEq(column, id)
+	return web.JSON(map[string]any{"data": data, "folders": librarypkg.FolderItems(listing.Folders), "total": listing.Total, "page": page, "perPage": perPage}), nil
 }
 
 func queryInt(raw string, fallback int) int {
@@ -228,7 +192,7 @@ func (c *mediaCall) show(id int64) (*web.Response, error) {
 		return nil, err
 	}
 
-	return web.JSON(mediaItem(c.ctx, row)), nil
+	return web.JSON(mediapkg.ItemData(c.ctx, row)), nil
 }
 
 // validate runs Laravel-style rules over the JSON body (or the given data).
@@ -320,7 +284,7 @@ func (c *mediaCall) destroy(id int64) (*web.Response, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := deleteMedia(c.ctx, row); err != nil {
+	if err := c.p.mediaIngestor().Delete(c.ctx, row); err != nil {
 		return nil, err
 	}
 
@@ -360,7 +324,7 @@ func (c *mediaCall) uploaded() (uploadspkg.Incoming, map[string]any, error) {
 		return uploadspkg.Incoming{}, nil, required
 	}
 	if form.File.Size > c.p.Media.MaxBytes() {
-		return uploadspkg.Incoming{}, nil, refused(reasonTooLarge)
+		return uploadspkg.Incoming{}, nil, uploadspkg.NewRefusal(uploadspkg.ReasonTooLarge, nil)
 	}
 	file, err := form.File.Open()
 	if err != nil {
@@ -388,12 +352,12 @@ func (c *mediaCall) upload() (*web.Response, error) {
 	if err != nil {
 		return nil, err
 	}
-	row, err := c.p.createMedia(c.ctx, file, optionalID(data["folderId"]), "", "", "")
+	row, err := c.p.mediaIngestor().Create(c.ctx, file, optionalID(data["folderId"]), "", "", "")
 	if err != nil {
 		return nil, err
 	}
 
-	return web.JSON(mediaItem(c.ctx, row)).WithStatus(http.StatusCreated), nil
+	return web.JSON(mediapkg.ItemData(c.ctx, row)).WithStatus(http.StatusCreated), nil
 }
 
 func (c *mediaCall) replace(id int64) (*web.Response, error) {
@@ -405,11 +369,11 @@ func (c *mediaCall) replace(id int64) (*web.Response, error) {
 	if err != nil {
 		return nil, err
 	}
-	if row, err = c.p.replaceMedia(c.ctx, row, file); err != nil {
+	if row, err = c.p.mediaIngestor().Replace(c.ctx, row, file); err != nil {
 		return nil, err
 	}
 
-	return web.JSON(mediaItem(c.ctx, row)), nil
+	return web.JSON(mediapkg.ItemData(c.ctx, row)), nil
 }
 
 func (c *mediaCall) importURL() (*web.Response, error) {
@@ -426,17 +390,17 @@ func (c *mediaCall) importURL() (*web.Response, error) {
 		return nil, err
 	}
 	name, _ := data["name"].(string)
-	row, err := c.p.createMedia(c.ctx, file, optionalID(data["folderId"]), name, "", "")
-	var refusal *ingestError
-	if errors.As(err, &refusal) && refusal.reason == reasonStoreFailed {
+	row, err := c.p.mediaIngestor().Create(c.ctx, file, optionalID(data["folderId"]), name, "", "")
+	var refusal *mediapkg.IngestError
+	if errors.As(err, &refusal) && refusal.Reason() == mediapkg.ReasonStoreFailed {
 		// PHP's import reports a failed store as a failed download.
-		return nil, &ingestError{reason: reasonDownloadFailed, cause: err}
+		return nil, mediapkg.NewImportError(mediapkg.ReasonDownload, err)
 	}
 	if err != nil {
 		return nil, err
 	}
 
-	return web.JSON(mediaItem(c.ctx, row)).WithStatus(http.StatusCreated), nil
+	return web.JSON(mediapkg.ItemData(c.ctx, row)).WithStatus(http.StatusCreated), nil
 }
 
 func (c *mediaCall) folders() (*web.Response, error) {

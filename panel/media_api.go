@@ -5,7 +5,6 @@ import (
 	"errors"
 	mediapkg "go.feluqa.numerimondes.com/media"
 	librarypkg "go.feluqa.numerimondes.com/media/library"
-	uploadspkg "go.feluqa.numerimondes.com/media/uploads"
 )
 
 // ImportMedia downloads a file into the media library the way the library's
@@ -19,21 +18,6 @@ func (p *Panel) ImportMedia(ctx context.Context, in mediapkg.MediaImport) (libra
 	if p.Media == nil {
 		return librarypkg.Item{}, errors.New("panel: ImportMedia needs Panel.Media")
 	}
-	file, err := p.download(ctx, in.URL)
-	if err == nil {
-		var row librarypkg.Row
-		if row, err = p.createMedia(ctx, file, in.FolderID, in.Name, in.Alt, ""); err == nil {
-			return librarypkg.Item{ID: row.ID, URL: mediaURL(ctx, row)}, nil
-		}
-	}
-	var refusal *ingestError
-	if !errors.As(err, &refusal) {
-		return librarypkg.Item{}, err
-	}
-	reason := refusal.reason
-	if reason == reasonStoreFailed {
-		reason = reasonDownloadFailed
-	}
 
-	return librarypkg.Item{}, uploadspkg.NewRefusal(reason, err)
+	return p.mediaIngestor().Import(ctx, in)
 }

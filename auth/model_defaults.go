@@ -16,6 +16,14 @@ import (
 // model. The model must expose writable Name, Email and Password string fields;
 // Phone is populated when the model defines it and phone collection is enabled.
 // Laravel's configured user provider and mail transport are used for delivery.
+//
+// Registration persists the user and starts the session before the
+// verification email is queued. If queuing that email fails, Register returns
+// the delivery error (so the request fails) while the account remains created
+// and signed in; the user can request a new verification link later. Password
+// reset mail follows Laravel's broker instead: a failed delivery removes the
+// token and is reported internally, while the forgot-password response stays
+// uniform.
 func NewForModel[U lauth.MustVerifyEmail]() *Config {
 	return New().UseAdapters(Adapters{
 		Register: registerWith[U](modelUserStore[U]{}, func(r *web.Request, user *U) error {

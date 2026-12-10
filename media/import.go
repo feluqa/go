@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"go.feluqa.numerimondes.com/media/uploads"
+	librarypkg "go.feluqa.numerimondes.com/media/library"
 	filemime "go.feluqa.numerimondes.com/support/mime"
 	"go.feluqa.numerimondes.com/support/netguard"
 )
@@ -101,6 +102,30 @@ func Download(ctx context.Context, config *Config, raw string) (Downloaded, erro
 		return Downloaded{}, uploads.NewRefusal(uploads.ReasonTooLarge, nil)
 	}
 	return Downloaded{Data: data, Name: filenameFromURL(target), Claimed: header}, nil
+}
+
+// Import downloads a file into the media library the way the library's URL
+// import does (Config.AllowedHosts, public addresses only, no redirects,
+// MaxSize and Accept, variants). A refused file is an *uploads.Refusal; a
+// store that failed is reported as download_failed, as the URL import does.
+func (m Ingestor) Import(ctx context.Context, in MediaImport) (librarypkg.Item, error) {
+	file, err := Download(ctx, m.Config, in.URL)
+	if err == nil {
+		var row librarypkg.Row
+		if row, err = m.Create(ctx, uploadspkg.Incoming{Data: file.Data, Name: file.Name, Claimed: file.Claimed}, in.FolderID, in.Name, in.Alt, ""); err == nil {
+			return Item(ctx, row, false), nil
+		}
+	}
+	var refusal *IngestError
+	if !errors.As(err, &refusal) {
+		return librarypkg.Item{}, err
+	}
+	reason := refusal.Reason()
+	if reason == reasonStoreFailed {
+		reason = reasonDownloadFailed
+	}
+
+	return librarypkg.Item{}, uploadspkg.NewRefusal(reason, err)
 }
 
 func publicFetch(ctx context.Context, target string) (*http.Response, error) {

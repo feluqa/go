@@ -15,6 +15,30 @@ authConfig := auth.New().UseAdapters(auth.Adapters{
 panel := panel.New("app").Auth(authConfig)
 ```
 
+## Zero-configuration user model
+
+When the application's user is a conventional Laravel model, `auth.NewForModel[User]()`
+supplies the adapters above without an application-specific store:
+
+```go
+panel := panel.New("app").Auth(auth.NewForModel[User]())
+```
+
+`User` must be a struct with writable `Name`, `Email`, and `Password` string fields and
+must implement `auth.MustVerifyEmail`. A `Phone` string field is populated only when phone
+collection is enabled. Registration creates the row through the `model` package, hashes the
+password with Laravel's configured hasher, signs the user into the session, and queues the
+built-in verification email. The application still registers Laravel's named routes:
+`password.reset` with a `{token}` parameter and `verification.verify` with `{id}` and
+`{hash}` parameters.
+
+Registration persists the account and starts the session before the verification email is
+queued. If mail delivery fails, registration returns that error while the account remains
+created and signed in; the user can request another link later. Password reset follows
+Laravel's broker instead: a failed reset-mail delivery removes the token and is reported
+internally, while the forgot-password response remains uniform for known and unknown
+accounts.
+
 `RegisterWith` uses Laravel's configured hasher and login session, while the application provides
 the model-specific `auth.UserStore[User]`. Reset-link delivery is supplied as a callback to
 Laravel's broker. Laravel validates reset-token expiry, hashing, and single use; the app callback

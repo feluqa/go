@@ -3,10 +3,9 @@ package panel
 import (
 	"fmt"
 	"mime/multipart"
-	"regexp"
-	"strconv"
 	"strings"
 
+	mediapkg "go.feluqa.numerimondes.com/media"
 	"go.feluqa.numerimondes.com/schemas"
 )
 
@@ -90,7 +89,11 @@ func (f *UploadField) Crop(aspect ...string) *UploadField {
 // CropAspects offers a choice of aspects in the crop dialog, the first preselected.
 func (f *UploadField) CropAspects(aspects ...string) *UploadField {
 	crop := copyMap(f.cropOptions())
-	crop["aspects"] = normalizeCropAspects(aspects)
+	values, err := mediapkg.NormalizeCropAspects(aspects)
+	if err != nil {
+		panic("panel: Upload.CropAspects: " + err.Error())
+	}
+	crop["aspects"] = values
 
 	return f.setImage("crop", crop)
 }
@@ -124,39 +127,6 @@ func (f *UploadField) setImage(key string, value any) *UploadField {
 	image[key] = value
 
 	return f.Set("image", image)
-}
-
-var cropAspect = regexp.MustCompile(`^(?:free|\d+(?:\.\d+)?:\d+(?:\.\d+)?)$`)
-
-func normalizeCropAspects(aspects []string) []string {
-	if len(aspects) == 0 {
-		panic("panel: Upload.CropAspects needs at least one aspect")
-	}
-	out := []string{}
-	seen := map[string]bool{}
-	for _, aspect := range aspects {
-		value := strings.TrimSpace(aspect)
-		if !cropAspect.MatchString(value) || zeroSide(value) {
-			panic(fmt.Sprintf("panel: invalid crop aspect %q: use \"W:H\" (e.g. \"16:9\") or \"free\"", aspect))
-		}
-		if !seen[value] {
-			seen[value] = true
-			out = append(out, value)
-		}
-	}
-
-	return out
-}
-
-func zeroSide(value string) bool {
-	if value == "free" {
-		return false
-	}
-	w, h, _ := strings.Cut(value, ":")
-	wf, _ := strconv.ParseFloat(w, 64)
-	hf, _ := strconv.ParseFloat(h, 64)
-
-	return wf <= 0 || hf <= 0
 }
 
 // MediaField is a media-library picker; the value is an id or a list of ids.

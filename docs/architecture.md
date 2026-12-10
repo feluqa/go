@@ -47,18 +47,19 @@ directory names, test placement, and forbidden identifiers. File counts inform r
 success criterion. Keep `panel` focused on panel assembly, its fluent DSL, and request-aware HTTP
 adapters. Shared form normalization belongs to `forms`; MCP field-description contracts belong to
 `mcp`; media folder persistence and image-variant regeneration belong to `media` and
-`media/library`. The remaining panel adapters use panel-owned request/builders and should move only
-when a package boundary can own their contracts without cycles or duplicated behavior.
+`media/library`. Panel keeps request dispatch and response delivery; media ingest, item
+serialization, and library listing behavior sit in their media owner packages.
 
 ## Package ownership
 
 - `schemas` owns layout, condition, rule, entry and shared serialization contracts.
 - `data` owns query drivers, query plans and record path operations.
-- `forms` owns field data shapes, schema, validation, decoding, and generic datetime input normalization.
+- `forms` owns field data shapes, schema, validation, field-rule construction, decoding, and generic datetime input normalization.
 - `tables` owns table wire data, export formats and model metadata.
 - `actions` owns outcomes, effects and action input requirements.
 - `notifications`, `widgets`, and `media` own their data contracts and feature logic. `media/library`
-  owns folder lifecycle policy; `media` owns image-variant regeneration orchestration.
+  owns listing and folder lifecycle policy; `media` owns ingest, item serialization, and image-variant
+  regeneration orchestration.
 - `auth` owns flows, steps, verification and reset helpers; `panel` supplies HTTP integration.
 - `sdk` owns the extension contract and generated static registry; `frontend/commands` owns npm
   advisory, signature, peer, license and lifecycle-script checks.

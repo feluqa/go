@@ -64,7 +64,7 @@ func generateMode(dir, output string, check bool) error {
 	if err != nil {
 		return err
 	}
-	pkgName, err := command(root, "go", "list", "-mod=readonly", "-f={{.Name}}", ".")
+	pkgName, err := command(root, "go", "list", "-buildvcs=false", "-mod=readonly", "-f={{.Name}}", ".")
 	if err != nil {
 		return fmt.Errorf("read host package name: %w", err)
 	}
@@ -198,7 +198,7 @@ func resolveExtensions(root string, selected map[string]map[string]bool) ([]exte
 			direct[requirement.Path] = true
 		}
 	}
-	listOutput, err := command(root, "go", "list", "-mod=readonly", "-m", "-json", "all")
+	listOutput, err := command(root, "go", "list", "-buildvcs=false", "-mod=readonly", "-m", "-json", "all")
 	if err != nil {
 		return nil, fmt.Errorf("resolve direct Go modules: %w", err)
 	}

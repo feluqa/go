@@ -2,11 +2,7 @@ package panel
 
 import (
 	formspkg "go.feluqa.numerimondes.com/forms"
-	supportformat "go.feluqa.numerimondes.com/support/format"
 	"maps"
-	"slices"
-	"strconv"
-	"strings"
 )
 
 // CollectRules is the validation rules a form's fields declare: repeater rows as
@@ -154,81 +150,11 @@ func translatableRules(ctx *Ctx, field Field, key string) map[string][]string {
 }
 
 func uploadRules(field *UploadField, key string, entries []string) map[string][]string {
-	if !field.IsMultiple() {
-		if len(entries) == 0 {
-			return map[string][]string{key: {"nullable", "string"}}
-		}
-		if formspkg.Contains(entries, "string") {
-			return map[string][]string{key: entries}
-		}
-
-		return map[string][]string{key: append(append([]string{}, entries...), "string")}
-	}
-	hasMax := false
-	for _, entry := range entries {
-		if formspkg.RuleName(entry) == "max" {
-			hasMax = true
-		}
-	}
-	all := append([]string{}, entries...)
-	if maxFiles, ok := field.opts["maxFiles"].(int); ok && !hasMax {
-		all = append(all, "max:"+strconv.Itoa(maxFiles))
-	}
-	rules := formspkg.SplitRules(key, all, []string{"string"})
-	if _, ok := rules[key+".*"]; !ok {
-		rules[key+".*"] = []string{"string"}
-	}
-
-	return rules
+	maxFiles, _ := field.opts["maxFiles"].(int)
+	return formspkg.UploadRules(key, entries, field.IsMultiple(), maxFiles)
 }
 
-// choiceKinds are the kinds whose fixed options bound the value.
-var choiceKinds = []string{"select", "radio", "checkboxlist", "togglebuttons", "in"}
-
-// withOptionsRule adds `in` over a choice field's fixed options, server-side only
-// (the wire keeps the rules as declared): nullable too when nothing requires a value.
-// AllowAnyValue, Creatable, an async source and a declared in: rule opt out.
-// Values are quoted like Laravel's Rule::in, so a comma or quote survives.
 func withOptionsRule(core *fieldCore, rules []string) []string {
 	options, fixed := core.opts["options"].([]any)
-	if !fixed || core.anyValue || core.opts["async"] == true || !slices.Contains(choiceKinds, core.kind) {
-		return rules
-	}
-	if slices.ContainsFunc(rules, func(rule string) bool { return formspkg.RuleName(rule) == "in" }) {
-		return rules
-	}
-	values := make([]any, 0, len(options))
-	for _, option := range options {
-		if m, ok := option.(map[string]any); ok {
-			values = append(values, m["value"])
-		}
-	}
-	out := slices.Clone(rules)
-	if !slices.ContainsFunc(out, demandsValue) {
-		out = append(out, "nullable")
-	}
-
-	return append(out, "in:"+quotedValues(values))
-}
-
-// quotedValues is Rule::in's parameter list: each value in double quotes, a
-// quote doubled, duplicates dropped.
-func quotedValues(values []any) string {
-	parts := make([]string, 0, len(values))
-	for _, value := range values {
-		part := `"` + strings.ReplaceAll(supportformat.ToString(value), `"`, `""`) + `"`
-		if !slices.Contains(parts, part) {
-			parts = append(parts, part)
-		}
-	}
-
-	return strings.Join(parts, ",")
-}
-
-func demandsValue(rule string) bool {
-	name := formspkg.RuleName(rule)
-
-	// A conditional required_* leaves the field empty when its condition is
-	// off (a hidden subtype's select sends null), so it does not count.
-	return name == "nullable" || name == "filled" || name == "present" || name == "accepted" || name == "required"
+	return formspkg.WithOptionsRule(core.kind, options, rules, fixed, core.anyValue, core.opts["async"] == true)
 }

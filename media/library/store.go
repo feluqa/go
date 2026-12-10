@@ -4,8 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"strconv"
 	"time"
 
+	"go.feluqa.numerimondes.com/data"
 	"go.feluqa.numerimondes.com/media/images"
 	"go.laravel.com/db"
 )
@@ -53,6 +55,62 @@ func MediaColumnNames() []string { return append([]string(nil), columns...) }
 func MediaQuery() *db.Query   { return db.Table(TableName) }
 func MediaRows() *db.Query    { return MediaQuery().Select(columns...) }
 func FoldersQuery() *db.Query { return db.Table(FoldersTableName) }
+
+// Listing is one bounded media library page with its root/current folders.
+type Listing struct {
+	Rows    []Row
+	Folders []Folder
+	Total   int
+}
+
+// List returns media in a folder, applying its search, stable sort and page window.
+func List(ctx context.Context, folder, search, sort string, desc bool, page, perPage int) (Listing, error) {
+	if page < 1 {
+		page = 1
+	}
+	if perPage < 1 {
+		perPage = 24
+	}
+	if perPage > 200 {
+		perPage = 200
+	}
+	if sort != "name" && sort != "size" && sort != "created_at" {
+		sort = "created_at"
+	}
+	files := inFolder(MediaQuery(), "folder_id", folder)
+	if search != "" {
+		files = data.Contains(files, "name", search)
+	}
+	total, err := files.Count(ctx)
+	if err != nil {
+		return Listing{}, err
+	}
+	direction := db.Asc
+	if desc {
+		direction = db.Desc
+	}
+	rows, err := files.Select(columns...).OrderByDirection(sort, direction).OrderByDirection("id", direction).
+		Offset((page - 1) * perPage).Limit(perPage).Get[Row](ctx)
+	if err != nil {
+		return Listing{}, err
+	}
+	folders, err := inFolder(FoldersQuery(), "parent_id", folder).Select("id", "name", "parent_id").OrderBy("name").Get[Folder](ctx)
+	if err != nil {
+		return Listing{}, err
+	}
+	return Listing{Rows: rows, Folders: folders, Total: total}, nil
+}
+
+func inFolder(q *db.Query, column, folder string) *db.Query {
+	if folder == "" {
+		return q.WhereNull(column)
+	}
+	id, err := strconv.ParseInt(folder, 10, 64)
+	if err != nil {
+		id = 0
+	}
+	return q.WhereEq(column, id)
+}
 
 func FindMedia(ctx context.Context, id int64) (Row, error) {
 	rows, err := MediaRows().WhereEq("id", id).Limit(1).Get[Row](ctx)
