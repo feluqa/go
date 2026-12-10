@@ -3,8 +3,8 @@
   "feluqa": {
     "module": "go.feluqa.numerimondes.com",
     "version": "0.3.0",
-    "commit": "d5a72c541999613bf78213ddc2b1fabe3aae578f",
-    "committedAt": "2026-12-10T03:32:31Z",
+    "commit": "892417719e4133732f3fa097104005dd182fcf97",
+    "committedAt": "2026-12-10T04:27:40Z",
     "dirty": true
   },
   "laravelGo": {
