@@ -12,6 +12,11 @@ import (
 	authpkg "go.feluqa.numerimondes.com/auth"
 	"go.feluqa.numerimondes.com/forms"
 	panelpkg "go.feluqa.numerimondes.com/panel"
+	laravel "go.laravel.com"
+	lauth "go.laravel.com/auth"
+	"go.laravel.com/config"
+	"go.laravel.com/inertia"
+	"go.laravel.com/laraveltest"
 	"go.laravel.com/rate"
 	"go.laravel.com/urls"
 	"go.laravel.com/web"
@@ -202,6 +207,57 @@ func TestLoginRateLimitCoversIPAndTarget(t *testing.T) {
 				t.Fatalf("sixth request status = %d, want 429; body: %s", response.Status, response.Body)
 			}
 		})
+	}
+}
+
+type loginRouteUser struct {
+	ID       string
+	Password string
+}
+
+func (u loginRouteUser) AuthIdentifier() string    { return u.ID }
+func (u loginRouteUser) AuthPassword() string      { return u.Password }
+func (u loginRouteUser) AuthRememberToken() string { return "" }
+
+type loginRouteUsers struct{}
+
+func (loginRouteUsers) Find(context.Context, string) (*loginRouteUser, error) {
+	return nil, nil
+}
+func (loginRouteUsers) FindForLogin(context.Context, string) (*loginRouteUser, error) {
+	return nil, nil
+}
+func (loginRouteUsers) UpdatePassword(context.Context, *loginRouteUser, string) error {
+	return nil
+}
+func (loginRouteUsers) UpdateRememberToken(context.Context, *loginRouteUser, string) error {
+	return nil
+}
+
+func TestInvalidLoginDoesNotRevealAccountOrPassword(t *testing.T) {
+	client := laraveltest.New(t, laravel.Options{
+		Packages: []laravel.Package{panelpkg.New((&panelpkg.Panel{Prefix: "/panel", AllowGuests: true}).Auth(authpkg.New()))},
+		Users:    []laravel.UserProvider{laravel.Users[loginRouteUser](loginRouteUsers{})},
+		Middleware: func(m *laravel.Middleware, _ *config.Config) {
+			m.Web.Append(inertia.Middleware{}, lauth.Session[loginRouteUser]{})
+		},
+	}, laraveltest.Env(map[string]string{"SESSION_DRIVER": "memory", "INERTIA_SSR": "false"})).WithoutRedirects()
+	email := "private-login@example.test"
+	password := "submitted-secret-password"
+	response := client.WithIP("192.0.2.90").From("/panel/login").WithHeader("X-Inertia", "true").PostJSON("/panel/login", map[string]string{
+		"email": email, "password": password,
+	})
+	if response.Status < 300 || response.Status >= 400 {
+		t.Fatalf("invalid login status = %d, want redirect; body: %s", response.Status, response.Body)
+	}
+	if strings.Contains(response.Body, email) || strings.Contains(response.Body, password) {
+		t.Fatalf("invalid login response echoed submitted credentials: %s", response.Body)
+	}
+
+	page := inertiaGet(client, "/panel/login")
+	page.AssertOK().AssertSee(`"credentials"`).AssertSee("These credentials do not match our records.")
+	if strings.Contains(page.Body, email) || strings.Contains(page.Body, password) {
+		t.Fatalf("login page echoed submitted credentials: %s", page.Body)
 	}
 }
 

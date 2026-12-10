@@ -3,8 +3,8 @@
   "feluqa": {
     "module": "go.feluqa.numerimondes.com",
     "version": "0.3.0",
-    "commit": "9e6bd076bc072ae23a28de3e5cc7eb1013db4556",
-    "committedAt": "2026-12-10T02:13:58Z",
+    "commit": "d5a72c541999613bf78213ddc2b1fabe3aae578f",
+    "committedAt": "2026-12-10T03:32:31Z",
     "dirty": true
   },
   "laravelGo": {
@@ -188,7 +188,7 @@
       "importPath": "go.feluqa.numerimondes.com/media",
       "dir": "media",
       "goName": "media",
-      "doc": "Package media defines media-library configuration and remote URL import.",
+      "doc": "Package media defines media-library configuration, remote URL import, and image-variant regeneration.",
       "dependsOn": []
     },
     {
@@ -375,7 +375,7 @@
       "importPath": "go.feluqa.numerimondes.com/tables",
       "dir": "tables",
       "goName": "tables",
-      "doc": "Package tables defines table schemas and data export contracts.",
+      "doc": "Package tables defines table schemas, query-window contracts, and projection of driver rows into the allowlisted data returned to table clients.",
       "dependsOn": []
     },
     {

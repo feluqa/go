@@ -34,7 +34,8 @@ func TestADatetimeReadsAsOneInstantInTheTableAndTheForm(t *testing.T) {
 		}
 	}
 	// Saved back: the instant the browser submits is the same wall clock again.
-	if got := toAppTime(ctx, "2026-12-03T08:12:00Z"); got != "2026-12-03 10:12:00" {
+	saved := normalizeDatetimeInput(ctx, map[string]any{"at": "2026-12-03T08:12:00Z"}, children)
+	if got := saved["at"]; got != "2026-12-03 10:12:00" {
 		t.Errorf("saved = %v", got)
 	}
 }

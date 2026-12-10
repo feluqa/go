@@ -71,7 +71,7 @@ func respondOptions(ctx *Ctx, field *SelectField, body map[string]any) (any, err
 	}
 	out := []any{}
 	for _, choice := range choices {
-		out = append(out, optionWire(choice, supportformat.ToString(choice.Value)))
+		out = append(out, formspkg.LookupOption(choice, supportformat.ToString(choice.Value)))
 	}
 
 	return map[string]any{"options": out}, nil
@@ -99,24 +99,11 @@ func lookupKeys(ctx *Ctx, field *SelectField, lookup formspkg.OptionLookup, keys
 	for _, choice := range choices {
 		value := supportformat.ToString(choice.Value)
 		if _, asked := out[value]; asked {
-			out[value] = optionWire(choice, value)
+			out[value] = formspkg.LookupOption(choice, value)
 		}
 	}
 
 	return out, nil
-}
-
-func optionWire(choice formspkg.Choice, value string) map[string]any {
-	label := choice.Label
-	if label == "" {
-		label = value
-	}
-	out := map[string]any{"value": value, "label": label}
-	if choice.Display != nil {
-		out["display"] = formspkg.ToWire(choice)["display"]
-	}
-
-	return out
 }
 
 // miniForm validates a creatable mini-form's body against its fields.
@@ -147,7 +134,7 @@ func selectCreate(c *endpointCtx) (any, error) {
 		return nil, err
 	}
 
-	return optionWire(choice, supportformat.ToString(choice.Value)), nil
+	return formspkg.LookupOption(choice, supportformat.ToString(choice.Value)), nil
 }
 
 func relationSearch(c *endpointCtx) (any, error) {

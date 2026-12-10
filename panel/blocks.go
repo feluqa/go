@@ -291,9 +291,9 @@ func (d *DisplayValueBlock) Multiline() *DisplayValueBlock {
 }
 
 // Boolean renders a boolean icon.
-func (d *DisplayValueBlock) Boolean(style ...BooleanStyle) *DisplayValueBlock {
+func (d *DisplayValueBlock) Boolean(style ...schemas.BooleanStyle) *DisplayValueBlock {
 	d.kind = "boolean"
-	if meta := booleanMeta(style); len(meta) > 0 {
+	if meta := schemas.BooleanValues(style); len(meta) > 0 {
 		d.kindMeta["boolean"] = meta
 	}
 
@@ -301,17 +301,17 @@ func (d *DisplayValueBlock) Boolean(style ...BooleanStyle) *DisplayValueBlock {
 }
 
 // Badge renders a colored badge per value.
-func (d *DisplayValueBlock) Badge(badges Badges) *DisplayValueBlock {
+func (d *DisplayValueBlock) Badge(badges schemas.Badges) *DisplayValueBlock {
 	d.kind = "badge"
-	d.kindMeta["badge"] = badgeMeta(badges)
+	d.kindMeta["badge"] = schemas.BadgeValues(badges)
 
 	return d
 }
 
 // Icon renders an icon per value; an unmatched value falls back to text.
-func (d *DisplayValueBlock) Icon(icons IconMap) *DisplayValueBlock {
+func (d *DisplayValueBlock) Icon(icons schemas.IconMap) *DisplayValueBlock {
 	d.kind = "icon"
-	d.kindMeta["iconMap"] = icons.wire()
+	d.kindMeta["iconMap"] = icons.Wire()
 
 	return d
 }
@@ -341,71 +341,6 @@ func (d *DisplayValueBlock) Wire(ctx *Ctx) (any, error) {
 	}
 
 	return newNode("displayValue", options, "", nil).Wire(ctx)
-}
-
-// BooleanStyle overrides the icons and colors of a boolean value.
-type BooleanStyle struct {
-	TrueIcon, FalseIcon, TrueColor, FalseColor string
-}
-
-func booleanMeta(styles []BooleanStyle) map[string]any {
-	meta := map[string]any{}
-	if len(styles) == 0 {
-		return meta
-	}
-	style := styles[0]
-	setIf(meta, "trueIcon", style.TrueIcon)
-	setIf(meta, "falseIcon", style.FalseIcon)
-	setIf(meta, "trueColor", style.TrueColor)
-	setIf(meta, "falseColor", style.FalseColor)
-
-	return meta
-}
-
-// Badge is how one value renders as a badge.
-type Badge struct {
-	Label string
-	Color support.Color
-}
-
-// Badges maps a stored value to its badge.
-type Badges map[string]Badge
-
-func badgeMeta(badges Badges) map[string]any {
-	colors := map[string]any{}
-	labels := map[string]any{}
-	for value, badge := range badges {
-		if badge.Color != "" {
-			colors[value] = string(badge.Color)
-		}
-		if badge.Label != "" {
-			labels[value] = badge.Label
-		}
-	}
-	if len(labels) == 0 {
-		return map[string]any{"colors": colors}
-	}
-
-	return map[string]any{"colors": colors, "labels": labels}
-}
-
-// IconSpec is an icon with an optional color.
-type IconSpec struct {
-	Icon, Color string
-}
-
-// IconMap maps a stored value to its icon.
-type IconMap map[string]IconSpec
-
-func (m IconMap) wire() map[string]any {
-	out := map[string]any{}
-	for value, spec := range m {
-		entry := map[string]any{"icon": spec.Icon}
-		setIf(entry, "color", spec.Color)
-		out[value] = entry
-	}
-
-	return out
 }
 
 func copyableWire(message []string) map[string]any {

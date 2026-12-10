@@ -35,7 +35,7 @@ func (c *endpointCtx) step(table *TableBuilder, params map[string]any) tableStep
 
 // queryParams is the query string parsed PHP-style and trimmed.
 func (c *endpointCtx) queryParams(values url.Values) map[string]any {
-	return c.panel.trim(phpQuery(values))
+	return c.panel.trim(formspkg.ParseQuery(values))
 }
 
 // tableData is GET tables/{name}: one page of projected rows, plus tab counts.

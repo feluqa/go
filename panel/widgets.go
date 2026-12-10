@@ -319,7 +319,7 @@ func (c *ChartBuilder) Wire(ctx *Ctx) (any, error) {
 		return nil, fmt.Errorf("chart %q requires static data or a query", c.name)
 	}
 	if hasData {
-		if err := assertScalarRows(c.name, data); err != nil {
+		if err := widgetspkg.ValidateChartRows(c.name, data); err != nil {
 			return nil, err
 		}
 	}
@@ -329,24 +329,6 @@ func (c *ChartBuilder) Wire(ctx *Ctx) (any, error) {
 	options["type"] = c.chartType
 
 	return newNode("chart:"+c.chartType, options, c.name, c.bag.resolved(ctx)).Wire(ctx)
-}
-
-func assertScalarRows(chart string, data any) error {
-	rows, ok := data.([]map[string]any)
-	if !ok {
-		return fmt.Errorf("chart %q data must be a list of rows", chart)
-	}
-	for _, row := range rows {
-		for key, value := range row {
-			switch value.(type) {
-			case nil, string, int, int64, float64, float32, int32, uint:
-			default:
-				return fmt.Errorf("chart %q data column %q must be a string, number or nil, got %T", chart, key, value)
-			}
-		}
-	}
-
-	return nil
 }
 
 var listColors = []string{"success", "warning", "danger", "muted"}

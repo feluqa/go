@@ -19,6 +19,10 @@ type UserStore[U lauth.Authenticatable] interface {
 // RegisterWith builds the default registration adapter on Laravel's hasher
 // and session login primitives.
 func RegisterWith[U lauth.Authenticatable](store UserStore[U]) func(*web.Request, forms.Data) error {
+	return registerWith(store, nil)
+}
+
+func registerWith[U lauth.Authenticatable](store UserStore[U], after func(*web.Request, *U) error) func(*web.Request, forms.Data) error {
 	return func(r *web.Request, data forms.Data) error {
 		if store == nil {
 			return errors.New("auth: user store is required")
@@ -39,7 +43,13 @@ func RegisterWith[U lauth.Authenticatable](store UserStore[U]) func(*web.Request
 		if err != nil {
 			return err
 		}
-		return lauth.Login[U](r, user, false)
+		if err := lauth.Login[U](r, user, false); err != nil {
+			return err
+		}
+		if after != nil {
+			return after(r, user)
+		}
+		return nil
 	}
 }
 

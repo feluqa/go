@@ -28,9 +28,9 @@ func kitchenSink(s *panelpkg.S) any {
 		s.DisplayText("Every node kind the PHP DSL can emit.").Variant("muted"),
 		s.DisplayDivider(),
 		s.Section(
-			s.DisplayValue("active").Badge(panelpkg.Badges{"active": {Label: "Active", Color: "success"}}),
-			s.DisplayValue(true).Boolean(panelpkg.BooleanStyle{TrueColor: "success"}),
-			s.DisplayValue("shipped").Icon(panelpkg.IconMap{"shipped": {Icon: "truck", Color: "success"}}),
+			s.DisplayValue("active").Badge(schemas.Badges{"active": {Label: "Active", Color: "success"}}),
+			s.DisplayValue(true).Boolean(schemas.BooleanStyle{TrueColor: "success"}),
+			s.DisplayValue("shipped").Icon(schemas.IconMap{"shipped": {Icon: "truck", Color: "success"}}),
 			s.DisplayValue(12345).Money("USD"),
 			s.DisplayValue("2024-03-15 10:30:00").Date("Y-m-d"),
 			s.DisplayValue(1234.5).Number(2),
@@ -211,7 +211,7 @@ func postsTable(s *panelpkg.S) *panelpkg.TableBuilder {
 			panelpkg.SummarySum("Total"), panelpkg.SummaryCount(),
 			panelpkg.SummaryCustom(func(*panelpkg.Ctx, any) (any, error) { return "n/a", nil }, "Note"),
 		),
-		panelpkg.Col("status").Badge(panelpkg.Badges{"in_progress": {Label: "In progress", Color: "warning"}}),
+		panelpkg.Col("status").Badge(schemas.Badges{"in_progress": {Label: "In progress", Color: "warning"}}),
 		panelpkg.Col("published").Label("Published").Toggle().
 			OnSave(func(*panelpkg.ActionCtx, tablepkg.Row, any) (*actionspkg.Effects, error) {
 				return actionspkg.NewEffects().RefreshTable("posts"), nil

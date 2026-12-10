@@ -84,7 +84,7 @@ func (p *Panel) store(ctx context.Context, file uploadspkg.Incoming) (storedMedi
 	if err != nil {
 		return storedMedia{}, storeFailed(err)
 	}
-	stored := storedMedia{disk: diskName, path: path.Join(mediapkg.DirectoryName, hashName()+"."+extensionFor(file.Name, mime)), mime: mime, size: int64(len(data))}
+	stored := storedMedia{disk: diskName, path: path.Join(mediapkg.DirectoryName, hashName()+"."+uploadspkg.ExtensionFor(file.Name, mime)), mime: mime, size: int64(len(data))}
 	if err := d.Put(ctx, stored.path, data); err != nil {
 		return storedMedia{}, storeFailed(err)
 	}

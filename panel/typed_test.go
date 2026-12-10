@@ -107,7 +107,7 @@ func TestTypedRowCallbacksGetTheRecord(t *testing.T) {
 	if !table.typedRows() {
 		t.Fatal("a table with typed display callbacks must load records")
 	}
-	rows := projectRows(NewCtx(nil), table, []tables.Row{{"id": int64(3), "title": "x", recordKey: article{ID: 3, Title: "hello"}}}, "id")
+	rows := projectTableRows(NewCtx(nil), table, []tables.Row{{"id": int64(3), "title": "x", recordKey: article{ID: 3, Title: "hello"}}}, "id")
 	got := rows[0]
 	if got["title"] != "HELLO" || got["_recordUrl"] != "/articles/3" || got["_tooltips"].(map[string]any)["title"] != "#3" {
 		t.Fatalf("row = %v", got)

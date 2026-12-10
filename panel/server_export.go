@@ -201,7 +201,7 @@ func exportHeaders(columns []*Column) []any {
 
 // exportCells is one list per row: Export.As when set, else the projected screen value.
 func exportCells(ctx *Ctx, table *TableBuilder, columns []*Column, rows []tables.Row, keyName string) [][]any {
-	projected := projectRows(ctx, table, rows, keyName)
+	projected := projectTableRows(ctx, table, rows, keyName)
 	out := make([][]any, len(rows))
 	for i, row := range rows {
 		cells := make([]any, len(columns))

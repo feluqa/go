@@ -3,6 +3,7 @@ package panel
 import (
 	"bytes"
 	"crypto/rand"
+	"errors"
 	"fmt"
 	"io"
 	stdmime "mime"
@@ -16,8 +17,8 @@ import (
 
 	formspkg "go.feluqa.numerimondes.com/forms"
 	mcppkg "go.feluqa.numerimondes.com/mcp"
+	uploadspkg "go.feluqa.numerimondes.com/media/uploads"
 	filemime "go.feluqa.numerimondes.com/support/mime"
-	svg "go.feluqa.numerimondes.com/support/svg"
 	"go.laravel.com/storage"
 	"go.laravel.com/urls"
 	"go.laravel.com/web"
@@ -175,19 +176,23 @@ func (c *endpointCtx) storeUpload(file io.Reader, name, claimed string, size int
 	if int64(len(data)) > cfg.maxSize {
 		return StoredFile{}, unprocessable(ctx.Trans("media.errors.file_too_large"))
 	}
-	mime := filemime.Sniff(data, claimed)
-	if !filemime.Allows(mime, cfg.accept) {
-		return StoredFile{}, unprocessable(fmt.Sprintf("File type %s is not allowed.", mime))
-	}
-	if mime != "image/svg+xml" && svg.IsSVGName(name) {
-		return StoredFile{}, unprocessable(ctx.Trans("media.errors.svg_invalid"))
-	}
-	if mime == "image/svg+xml" {
-		if data, err = c.panel.Uploads.SanitizeSVGBytes(data); err != nil || !bytes.Contains(data, []byte("<svg")) {
-			return StoredFile{}, unprocessable(ctx.Trans("media.errors.svg_invalid"))
+	cleaned, mime, err := uploadspkg.ValidateUpload(uploadspkg.Incoming{Data: data, Name: name, Claimed: claimed}, uploadspkg.Limits{MaxSize: cfg.maxSize, Accept: cfg.accept}, c.panel.Uploads)
+	if err != nil {
+		var refusal *uploadspkg.Refusal
+		if errors.As(err, &refusal) {
+			switch refusal.Reason {
+			case uploadspkg.ReasonTooLarge:
+				return StoredFile{}, unprocessable(ctx.Trans("media.errors.file_too_large"))
+			case uploadspkg.ReasonSVGInvalid:
+				return StoredFile{}, unprocessable(ctx.Trans("media.errors.svg_invalid"))
+			case uploadspkg.ReasonMIMEForbidden:
+				return StoredFile{}, unprocessable(fmt.Sprintf("File type %s is not allowed.", filemime.Sniff(data, claimed)))
+			}
 		}
+		return StoredFile{}, err
 	}
-	ext := extensionFor(name, mime)
+	data = cleaned
+	ext := uploadspkg.ExtensionFor(name, mime)
 	if convert := c.panel.Uploads.Images; convert != nil && cfg.convertTo != "" && strings.HasPrefix(mime, "image/") {
 		out, outMime, outExt, err := convert(data, cfg.convertTo, cfg.quality)
 		if err != nil {
@@ -446,25 +451,4 @@ func normalizeUpload(value any, multiple bool, envelope func(string) any) any {
 	}
 
 	return out
-}
-
-var extensions = map[string]string{
-	"image/png": "png", "image/jpeg": "jpg", "image/gif": "gif", "image/webp": "webp", "image/avif": "avif",
-	"image/svg+xml": "svg", "application/pdf": "pdf", "application/zip": "zip", "application/gzip": "gz",
-	"video/webm": "webm", "video/mp4": "mp4", "audio/mpeg": "mp3", "audio/ogg": "ogg", "audio/wav": "wav",
-}
-
-// passthrough are custom field values retained for types the sniffer cannot name; none a browser runs.
-var passthrough = strings.Fields("txt csv tsv json md rtf doc docx xls xlsx ppt pptx odt ods odp epub heic mov m4a")
-
-func extensionFor(name, mime string) string {
-	if ext, ok := extensions[mime]; ok {
-		return ext
-	}
-	claimed := strings.ToLower(strings.TrimPrefix(path.Ext(name), "."))
-	if slices.Contains(passthrough, claimed) {
-		return claimed
-	}
-
-	return "bin"
 }

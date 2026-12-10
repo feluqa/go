@@ -3,6 +3,7 @@ package panel
 import (
 	"fmt"
 	formspkg "go.feluqa.numerimondes.com/forms"
+	"go.feluqa.numerimondes.com/schemas"
 	"go.feluqa.numerimondes.com/support"
 	"go.feluqa.numerimondes.com/support/enum"
 	supportformat "go.feluqa.numerimondes.com/support/format"
@@ -22,10 +23,10 @@ stored record already holds passes, so a saved choice the query has since
 dropped does not block the save. */
 
 // EnumBadges are enum cases as badges keyed by the stored value.
-func EnumBadges[E enum.Enum[E]]() Badges {
-	out := Badges{}
+func EnumBadges[E enum.Enum[E]]() schemas.Badges {
+	out := schemas.Badges{}
 	for _, c := range enum.Cases[E]() {
-		out[enum.Value(c)] = Badge{Label: enum.Label(c), Color: support.Color(enum.Color(c))}
+		out[enum.Value(c)] = schemas.Badge{Label: enum.Label(c), Color: support.Color(enum.Color(c))}
 	}
 	return out
 }

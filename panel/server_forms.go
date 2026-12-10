@@ -4,11 +4,9 @@ import (
 	actionspkg "go.feluqa.numerimondes.com/actions"
 	querydata "go.feluqa.numerimondes.com/data"
 	formspkg "go.feluqa.numerimondes.com/forms"
-	supportformat "go.feluqa.numerimondes.com/support/format"
 	"net/http"
 	"regexp"
 	"strings"
-	"time"
 
 	"go.laravel.com/web"
 )
@@ -412,56 +410,15 @@ func (c *endpointCtx) enclosingQueryAction(actionName string) *ActionBuilder {
 	return action
 }
 
-var instant = regexp.MustCompile(`(?i)^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?\s*(Z|[+-]\d{2}:?\d{2})$`)
-
 // normalizeDatetimeInput turns every submitted datetime instant (UTC from the
 // client) into its wall clock in the app timezone before validation.
 func normalizeDatetimeInput(ctx *Ctx, input map[string]any, children []any) map[string]any {
+	paths := []string{}
 	for key, field := range FieldsByKey(children, "") {
 		if _, ok := field.(*DatetimeField); ok && !field.core().IsTranslatable() {
-			mapAt(input, strings.Split(key, "."), func(v any) any { return toAppTime(ctx, v) })
+			paths = append(paths, key)
 		}
 	}
 
-	return input
-}
-
-func mapAt(data any, segments []string, fn func(any) any) {
-	head, rest := segments[0], segments[1:]
-	visit := func(get func() any, set func(any)) {
-		if len(rest) == 0 {
-			set(fn(get()))
-		} else {
-			mapAt(get(), rest, fn)
-		}
-	}
-	switch v := data.(type) {
-	case map[string]any:
-		for key := range v {
-			if head == "*" || key == head {
-				visit(func() any { return v[key] }, func(x any) { v[key] = x })
-			}
-		}
-	case []any:
-		for i := range v {
-			if head == "*" || supportformat.ToString(i) == head {
-				visit(func() any { return v[i] }, func(x any) { v[i] = x })
-			}
-		}
-	}
-}
-
-func toAppTime(ctx *Ctx, value any) any {
-	s, ok := value.(string)
-	if !ok || !instant.MatchString(s) {
-		return value
-	}
-	normalized := strings.Replace(s, " ", "T", 1)
-	for _, layout := range []string{time.RFC3339Nano, "2006-01-02T15:04Z07:00", "2006-01-02T15:04:05Z0700", "2006-01-02T15:04Z0700"} {
-		if t, err := time.Parse(layout, normalized); err == nil {
-			return t.In(ctx.location()).Format("2006-01-02 15:04:05")
-		}
-	}
-
-	return value
+	return formspkg.NormalizeDatetimeInput(input, paths, ctx.location())
 }

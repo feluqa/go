@@ -21,7 +21,7 @@ a dotted column reaches; Scope narrows every query the table runs. Callbacks
 typed on T (FormatUsing, TooltipUsing, DescriptionUsing, RecordURL, OnSave,
 RowAction, BulkAction) receive the record itself. */
 
-// recordKey holds a row's typed record server-side; projectRows never ships it.
+// recordKey holds a row's typed record server-side; row projection never ships it.
 const recordKey = "\x00record"
 
 // modelSource is what TableFor binds: the model, its scope, and how to load

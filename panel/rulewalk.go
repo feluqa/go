@@ -9,12 +9,6 @@ import (
 	"strings"
 )
 
-// fieldLevelRules apply to the whole list on `field`; the rest go to each `field.*` element.
-var (
-	fieldLevelRules    = []string{"nullable", "array", "min", "max", "size", "between", "present", "filled"}
-	fieldLevelPrefixes = []string{"required", "missing", "prohibited"}
-)
-
 // CollectRules is the validation rules a form's fields declare: repeater rows as
 // parent.*.child, translatable fields as field.locale.
 func CollectRules(ctx *Ctx, nodes []any) map[string][]string {
@@ -124,7 +118,7 @@ func fieldRules(ctx *Ctx, field Field, key string) map[string][]string {
 		// A checkbox list / toggle buttons splits only when its options imply `in`:
 		// its declared rules otherwise keep applying to the whole value.
 		if _, isSelect := field.(*SelectField); isSelect || len(entries) > len(core.RuleList()) {
-			return splitRules(key, entries, nil)
+			return formspkg.SplitRules(key, entries, nil)
 		}
 	}
 	if len(entries) == 0 {
@@ -172,7 +166,7 @@ func uploadRules(field *UploadField, key string, entries []string) map[string][]
 	}
 	hasMax := false
 	for _, entry := range entries {
-		if ruleName(entry) == "max" {
+		if formspkg.RuleName(entry) == "max" {
 			hasMax = true
 		}
 	}
@@ -180,50 +174,12 @@ func uploadRules(field *UploadField, key string, entries []string) map[string][]
 	if maxFiles, ok := field.opts["maxFiles"].(int); ok && !hasMax {
 		all = append(all, "max:"+strconv.Itoa(maxFiles))
 	}
-	rules := splitRules(key, all, []string{"string"})
+	rules := formspkg.SplitRules(key, all, []string{"string"})
 	if _, ok := rules[key+".*"]; !ok {
 		rules[key+".*"] = []string{"string"}
 	}
 
 	return rules
-}
-
-func splitRules(key string, entries, element []string) map[string][]string {
-	fieldList := []string{"array"}
-	elementList := append([]string{}, element...)
-	for _, entry := range entries {
-		switch {
-		case !isFieldLevel(ruleName(entry)):
-			elementList = append(elementList, entry)
-		case entry != "array":
-			fieldList = append(fieldList, entry)
-		}
-	}
-	out := map[string][]string{key: fieldList}
-	if len(elementList) > 0 {
-		out[key+".*"] = elementList
-	}
-
-	return out
-}
-
-func ruleName(entry string) string {
-	name, _, _ := strings.Cut(entry, ":")
-
-	return name
-}
-
-func isFieldLevel(name string) bool {
-	if formspkg.Contains(fieldLevelRules, name) {
-		return true
-	}
-	for _, prefix := range fieldLevelPrefixes {
-		if strings.HasPrefix(name, prefix) {
-			return true
-		}
-	}
-
-	return false
 }
 
 // choiceKinds are the kinds whose fixed options bound the value.
@@ -238,7 +194,7 @@ func withOptionsRule(core *fieldCore, rules []string) []string {
 	if !fixed || core.anyValue || core.opts["async"] == true || !slices.Contains(choiceKinds, core.kind) {
 		return rules
 	}
-	if slices.ContainsFunc(rules, func(rule string) bool { return ruleName(rule) == "in" }) {
+	if slices.ContainsFunc(rules, func(rule string) bool { return formspkg.RuleName(rule) == "in" }) {
 		return rules
 	}
 	values := make([]any, 0, len(options))
@@ -270,7 +226,7 @@ func quotedValues(values []any) string {
 }
 
 func demandsValue(rule string) bool {
-	name := ruleName(rule)
+	name := formspkg.RuleName(rule)
 
 	// A conditional required_* leaves the field empty when its condition is
 	// off (a hidden subtype's select sends null), so it does not count.

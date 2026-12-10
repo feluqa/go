@@ -2,7 +2,6 @@ package panel
 
 import (
 	"bytes"
-	"context"
 	"encoding/json"
 	"errors"
 	formspkg "go.feluqa.numerimondes.com/forms"
@@ -457,28 +456,15 @@ func (c *mediaCall) createFolder() (*web.Response, error) {
 	if err != nil {
 		return nil, err
 	}
-	now := time.Now().UTC()
-	id, err := librarypkg.FoldersQuery().InsertGetID(c.ctx, db.Values{
-		"name": data["name"], "parent_id": optionalID(data["parentId"]), "created_at": now, "updated_at": now,
-	})
-	if err == nil && id <= 0 {
-		err = errors.New("panel: the folder insert returned no id")
-	}
+	folder, err := librarypkg.CreateFolder(c.ctx, data["name"].(string), optionalID(data["parentId"]))
 	if err != nil {
 		return nil, err
-	}
-	folder, found, err := librarypkg.FindFolder(c.ctx, id)
-	if err != nil || !found {
-		return nil, errors.Join(err, errors.New("panel: the new folder is gone"))
 	}
 
 	return web.JSON(librarypkg.FolderItem(folder)).WithStatus(http.StatusCreated), nil
 }
 
 func (c *mediaCall) updateFolder(id int64) (*web.Response, error) {
-	if _, found, err := librarypkg.FindFolder(c.ctx, id); err != nil || !found {
-		return c.missingFolder(err)
-	}
 	data, err := c.validate(c.p.readInput(c.r), map[string][]string{
 		"name":     {"sometimes", "string", "max:255"},
 		"parentId": append([]string{"sometimes"}, folderIDRule...),
@@ -486,28 +472,22 @@ func (c *mediaCall) updateFolder(id int64) (*web.Response, error) {
 	if err != nil {
 		return nil, err
 	}
-	values := db.Values{}
+	update := librarypkg.FolderUpdate{}
 	if name, ok := data["name"]; ok {
-		values["name"] = name
+		text, _ := name.(string)
+		update.Name = &text
 	}
 	if parent, ok := data["parentId"]; ok {
-		parentID := optionalID(parent)
-		cycle, err := ownAncestor(c.ctx, id, parentID)
-		if err != nil {
-			return nil, err
-		}
-		if cycle {
-			return nil, invalid(formspkg.ValidationErrors{"parentId": {c.ctx.Trans("media.errors.folder_cycle")}})
-		}
-		values["parent_id"] = parentID
+		update.ParentID = optionalID(parent)
+		update.ParentSet = true
 	}
-	if len(values) > 0 {
-		values["updated_at"] = time.Now().UTC()
-		if _, err := librarypkg.FoldersQuery().WhereEq("id", id).Update(c.ctx, values); err != nil {
-			return nil, err
-		}
+	folder, err := librarypkg.UpdateFolder(c.ctx, id, update)
+	if errors.Is(err, librarypkg.ErrFolderNotFound) {
+		return c.missingFolder(nil)
 	}
-	folder, _, err := librarypkg.FindFolder(c.ctx, id)
+	if errors.Is(err, librarypkg.ErrFolderCycle) {
+		return nil, invalid(formspkg.ValidationErrors{"parentId": {c.ctx.Trans("media.errors.folder_cycle")}})
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -523,50 +503,13 @@ func (c *mediaCall) missingFolder(err error) (*web.Response, error) {
 	return jsonStatus(http.StatusNotFound, "Folder not found."), nil
 }
 
-// ownAncestor is whether parent is the folder itself or one of its descendants:
-// moving there would cut the subtree off the root in a cycle.
-func ownAncestor(ctx context.Context, id int64, parent *int64) (bool, error) {
-	seen := map[int64]bool{}
-	for parent != nil && !seen[*parent] {
-		if *parent == id {
-			return true, nil
-		}
-		seen[*parent] = true
-		folder, found, err := librarypkg.FindFolder(ctx, *parent)
-		if err != nil || !found {
-			return false, err
-		}
-		parent = folder.ParentID
-	}
-
-	return false, nil
-}
-
-var errFolderNotEmpty = errors.New("panel: folder not empty")
-
-// deleteFolder refuses a folder with files or subfolders (409); the check and the
-// delete share a transaction, so nothing lands in it between them.
+// deleteFolder maps package policy errors onto the media HTTP API.
 func (c *mediaCall) deleteFolder(id int64) (*web.Response, error) {
-	if _, found, err := librarypkg.FindFolder(c.ctx, id); err != nil || !found {
-		return c.missingFolder(err)
+	err := librarypkg.DeleteFolder(c.ctx, id)
+	if errors.Is(err, librarypkg.ErrFolderNotFound) {
+		return c.missingFolder(nil)
 	}
-	err := db.Transaction(c.ctx, func(ctx context.Context) error {
-		files, err := librarypkg.MediaQuery().WhereEq("folder_id", id).Exists(ctx)
-		if err != nil {
-			return err
-		}
-		children, err := librarypkg.FoldersQuery().WhereEq("parent_id", id).Exists(ctx)
-		if err != nil {
-			return err
-		}
-		if files || children {
-			return errFolderNotEmpty
-		}
-		_, err = librarypkg.FoldersQuery().WhereEq("id", id).Delete(ctx)
-
-		return err
-	})
-	if errors.Is(err, errFolderNotEmpty) {
+	if errors.Is(err, librarypkg.ErrFolderNotEmpty) {
 		return jsonStatus(http.StatusConflict, c.ctx.Trans("media.errors.folder_not_empty")), nil
 	}
 	if err != nil {

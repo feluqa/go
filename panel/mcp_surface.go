@@ -309,7 +309,7 @@ func (c *endpointCtx) describeFields(fields map[string]Field, rules map[string][
 				reason = "upload fields need the MCP server's FetchRemote to be filled over MCP"
 			}
 			excluded = append(excluded, map[string]any{"name": name, "kind": kind, "reason": reason})
-			if mandatory && isRequiredKey(name, rules) {
+			if mandatory && mcppkg.HasRequiredRule(name, rules) {
 				required = append(required, [2]string{name, kind})
 			}
 
@@ -332,75 +332,49 @@ func (c *endpointCtx) describeFields(fields map[string]Field, rules map[string][
 	return described, excluded, required, nil
 }
 
-func isRequiredKey(name string, rules map[string][]string) bool {
-	for key, list := range rules {
-		if (key == name || strings.HasPrefix(key, name+".")) && slices.Contains(list, "required") && !slices.Contains(list, "sometimes") {
-			return true
-		}
-	}
-
-	return false
-}
-
 func (c *endpointCtx) describeField(field Field, name string, options map[string]any, rules map[string][]string, nested bool) map[string]any {
-	out := map[string]any{"name": name, "kind": field.FieldKind()}
-	if label := field.core().LabelText(); label != "" {
-		out["label"] = c.ctx().Text(label)
-	}
-	if help, ok := options["helperText"].(string); ok && help != "" {
-		out["help"] = help
-	}
-	if list := rules[name]; len(list) > 0 {
-		out["rules"] = list
-	}
+	var nestedRules map[string][]string
 	if nested {
-		sub := map[string]any{}
+		nestedRules = map[string][]string{}
 		for key, list := range rules {
 			if strings.HasPrefix(key, name+".") {
-				sub[key] = list
+				nestedRules[key] = list
 			}
 		}
-		if len(sub) > 0 {
-			out["nestedRules"] = sub
-		}
 	}
-	if mask, ok := options["mask"].(string); ok {
-		out["mask"] = mask
+	mask, hasMask := options["mask"].(string)
+	dependsOn, _ := options["dependsOn"].([]any)
+	_, acceptIsText := options["accept"].(string)
+	help, _ := options["helperText"].(string)
+	label := field.core().LabelText()
+	if label != "" {
+		label = c.ctx().Text(label)
 	}
-	if deps, ok := options["dependsOn"].([]any); ok && len(deps) > 0 {
-		out["dependsOn"] = deps
-	}
-	if choices := optionsOf(field, options); choices != nil {
-		out["options"] = choices
-	}
-	if mcppkg.IsFileKind(field.FieldKind()) {
-		out["value"] = "{url}"
-		if accept, ok := options["accept"].(string); ok {
-			list := []string{}
-			for _, part := range strings.Split(accept, ",") {
-				if part = strings.TrimSpace(part); part != "" {
-					list = append(list, part)
-				}
-			}
-			out["accept"] = list
-		} else if options["accept"] != nil {
-			out["accept"] = options["accept"]
-		}
-		if options["multiple"] == true {
-			out["multiple"] = true
-		}
-	}
-	if field.core().IsTranslatable() {
-		out["translatable"] = true
-	}
+	var richtextNodes []string
+	var embeds []any
 	if rich, ok := field.(*RichtextField); ok {
-		out["nodes"] = forms.RichtextNodeTypes()
-		if embeds := c.describeEmbeds(rich); len(embeds) > 0 {
-			out["embeds"] = embeds
-		}
+		richtextNodes = forms.RichtextNodeTypes()
+		embeds = c.describeEmbeds(rich)
 	}
-
-	return out
+	return mcppkg.DescribeField(mcppkg.FieldDescription{
+		Name:          name,
+		Kind:          field.FieldKind(),
+		Label:         label,
+		Help:          help,
+		Rules:         rules[name],
+		NestedRules:   nestedRules,
+		Mask:          mask,
+		HasMask:       hasMask,
+		DependsOn:     dependsOn,
+		Options:       optionsOf(field, options),
+		File:          mcppkg.IsFileKind(field.FieldKind()),
+		Accept:        options["accept"],
+		AcceptIsText:  acceptIsText,
+		Multiple:      options["multiple"] == true,
+		Translatable:  field.core().IsTranslatable(),
+		RichtextNodes: richtextNodes,
+		Embeds:        embeds,
+	})
 }
 
 func (c *endpointCtx) describeEmbeds(field *RichtextField) []any {

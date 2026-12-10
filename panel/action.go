@@ -8,7 +8,6 @@ import (
 	"go.feluqa.numerimondes.com/support"
 	supportformat "go.feluqa.numerimondes.com/support/format"
 	tablepkg "go.feluqa.numerimondes.com/tables"
-	"slices"
 
 	"go.laravel.com/web"
 )
@@ -309,7 +308,7 @@ func (a *ActionBuilder) Needs() []actionspkg.Need {
 
 // SkipsFormValidation reports WithoutValidation on an action that consumes its form.
 func (a *ActionBuilder) SkipsFormValidation() bool {
-	return a.skipValidate && a.spec != nil && consumesForm(a.spec)
+	return a.skipValidate && a.spec != nil && actionspkg.ConsumesForm(a.spec)
 }
 
 // ModalBody is the modal's body, nil for none.
@@ -381,7 +380,7 @@ func (a *ActionBuilder) finalSpec() (map[string]any, error) {
 	if a.newTab && spec["type"] == "visit" {
 		spec["newTab"] = true
 	}
-	if a.skipValidate && consumesForm(spec) {
+	if a.skipValidate && actionspkg.ConsumesForm(spec) {
 		spec["validate"] = false
 	}
 
@@ -395,12 +394,6 @@ func (a *ActionBuilder) setSpec(spec map[string]any) *ActionBuilder {
 	a.spec = spec
 
 	return a
-}
-
-func consumesForm(spec map[string]any) bool {
-	needs, _ := spec["needs"].([]actionspkg.Need)
-
-	return spec["type"] == "server" && slices.Contains(needs, actionspkg.NeedForm)
 }
 
 // CloseButton is a server round-trip that only closes the modal.

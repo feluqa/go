@@ -4,7 +4,6 @@ import (
 	"fmt"
 	supportformat "go.feluqa.numerimondes.com/support/format"
 	"slices"
-	"sort"
 	"strings"
 
 	mcppkg "go.feluqa.numerimondes.com/mcp"
@@ -121,7 +120,8 @@ func (c *endpointCtx) checkTableArgs(table *TableBuilder, args map[string]any) (
 		}
 		out["sort"] = field
 	}
-	if err := checkPerPage(table, args["perPage"]); err != nil {
+	size, options := table.PerPage()
+	if err := mcppkg.CheckPerPage(args["perPage"], size, options); err != nil {
 		return nil, err
 	}
 	filterNames := []string{}
@@ -152,25 +152,6 @@ func (c *endpointCtx) checkTableArgs(table *TableBuilder, args map[string]any) (
 	}
 
 	return out, nil
-}
-
-func checkPerPage(table *TableBuilder, perPage any) error {
-	if !isSent(perPage) {
-		return nil
-	}
-	size, options := table.PerPage()
-	allowed := append([]int{size}, options...)
-	sort.Ints(allowed)
-	allowed = slices.Compact(allowed)
-	if n, ok := perPage.(float64); ok && slices.Contains(allowed, int(n)) && n == float64(int(n)) {
-		return nil
-	}
-	list := make([]string, len(allowed))
-	for i, a := range allowed {
-		list[i] = fmt.Sprint(a)
-	}
-
-	return agentErr("perPage %s is not one of %s.", supportformat.ToString(perPage), strings.Join(list, ", "))
 }
 
 var rowArgs = []string{"pageNumber", "perPage", "columnSearch", "filters", "tab", "sort", "dir"}

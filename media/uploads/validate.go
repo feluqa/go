@@ -15,6 +15,16 @@ type Policy interface {
 	AcceptTypes() []string
 }
 
+// Limits is a simple upload policy for callers that already resolved their
+// field configuration.
+type Limits struct {
+	MaxSize int64
+	Accept  []string
+}
+
+func (p Limits) MaxBytes() int64       { return p.MaxSize }
+func (p Limits) AcceptTypes() []string { return p.Accept }
+
 // SVGSanitizer is implemented by the host upload configuration.
 type SVGSanitizer interface {
 	SanitizeSVGBytes([]byte) ([]byte, error)

@@ -8,7 +8,6 @@ import (
 	formspkg "go.feluqa.numerimondes.com/forms"
 	"io"
 	"net/http"
-	"net/url"
 	"reflect"
 	"strings"
 
@@ -334,63 +333,6 @@ func (p *Panel) trim(body map[string]any) map[string]any {
 	trimmed, _ := formspkg.TrimStrings(body, p.TrimExcept).(map[string]any)
 
 	return trimmed
-}
-
-// phpQuery parses a query string PHP-style: filters[status][]=a → {filters: {status: [a]}}.
-func phpQuery(values url.Values) map[string]any {
-	out := map[string]any{}
-	for raw, list := range values {
-		path := strings.Split(raw, "[")
-		for i := range path {
-			path[i] = strings.TrimSuffix(path[i], "]")
-		}
-		if !safeKeys(path) {
-			continue
-		}
-		for _, value := range list {
-			assignPath(out, path, value)
-		}
-	}
-
-	return out
-}
-
-func safeKeys(path []string) bool {
-	for _, key := range path {
-		if key == "__proto__" || key == "constructor" || key == "prototype" {
-			return false
-		}
-	}
-
-	return true
-}
-
-func assignPath(target map[string]any, path []string, value string) {
-	key, rest := path[0], path[1:]
-	if len(rest) == 0 {
-		target[key] = value
-
-		return
-	}
-	if rest[0] == "" {
-		list, _ := target[key].([]any)
-		if len(rest) == 1 {
-			target[key] = append(list, value)
-
-			return
-		}
-		child := map[string]any{}
-		target[key] = append(list, child)
-		assignPath(child, rest[1:], value)
-
-		return
-	}
-	child, ok := target[key].(map[string]any)
-	if !ok {
-		child = map[string]any{}
-		target[key] = child
-	}
-	assignPath(child, rest, value)
 }
 
 func bag(value any) map[string]any {

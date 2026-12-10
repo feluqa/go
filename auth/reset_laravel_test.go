@@ -57,7 +57,7 @@ func (s *resetTestUsers) UpdateRememberToken(_ context.Context, user *resetTestU
 	return nil
 }
 
-func resetLaravelClient(t *testing.T, users *resetTestUsers, send func(context.Context, *resetTestUser, string) error, resetErr *error) *laraveltest.Client {
+func resetLaravelApp(t *testing.T, users *resetTestUsers, send func(context.Context, *resetTestUser, string) error, resetErr *error) *laraveltest.Client {
 	t.Helper()
 	return laraveltest.New(t, laravel.Options{
 		Users: []laravel.UserProvider{laravel.Users[resetTestUser](users)},
@@ -81,7 +81,7 @@ func TestLaravelResetTokenIsNotStoredAndCanOnlyBeUsedOnce(t *testing.T) {
 	users := &resetTestUsers{user: resetTestUser{ID: "42", Email: "person@example.test", Password: "old-hash"}}
 	var link string
 	var resetErr error
-	client := resetLaravelClient(t, users, func(_ context.Context, _ *resetTestUser, generated string) error {
+	client := resetLaravelApp(t, users, func(_ context.Context, _ *resetTestUser, generated string) error {
 		link = generated
 		return nil
 	}, &resetErr)
@@ -131,7 +131,7 @@ func TestLaravelResetTokenExpiresAfterOneHour(t *testing.T) {
 	users := &resetTestUsers{user: resetTestUser{ID: "42", Email: "person@example.test", Password: "old-hash"}}
 	var link string
 	var resetErr error
-	client := resetLaravelClient(t, users, func(_ context.Context, _ *resetTestUser, generated string) error {
+	client := resetLaravelApp(t, users, func(_ context.Context, _ *resetTestUser, generated string) error {
 		link = generated
 		return nil
 	}, &resetErr)

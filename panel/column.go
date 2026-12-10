@@ -357,8 +357,8 @@ func (c *Column) Money(currency string) *Column {
 }
 
 // Boolean is a boolean icon with optional icon and color overrides.
-func (c *Column) Boolean(style ...BooleanStyle) *Column {
-	meta := booleanMeta(style)
+func (c *Column) Boolean(style ...schemas.BooleanStyle) *Column {
+	meta := schemas.BooleanValues(style)
 	if len(meta) == 0 {
 		return c.kindWith("boolean", nil)
 	}
@@ -367,8 +367,8 @@ func (c *Column) Boolean(style ...BooleanStyle) *Column {
 }
 
 // Badge is a colored badge from a value → {Label, Color} map (EnumBadges for an enum).
-func (c *Column) Badge(badges Badges) *Column {
-	return c.kindWith("badge", map[string]any{"badge": badgeMeta(badges)})
+func (c *Column) Badge(badges schemas.Badges) *Column {
+	return c.kindWith("badge", map[string]any{"badge": schemas.BadgeValues(badges)})
 }
 
 // Enum is a badge of E's cases: each value with its label and color. On an
@@ -382,8 +382,8 @@ func (c *Column) Enum[E enum.Enum[E]]() *Column {
 }
 
 // IconMap is an icon per value.
-func (c *Column) IconMap(icons IconMap) *Column {
-	return c.kindWith("icon", map[string]any{"iconMap": icons.wire()})
+func (c *Column) IconMap(icons schemas.IconMap) *Column {
+	return c.kindWith("icon", map[string]any{"iconMap": icons.Wire()})
 }
 
 // Image is a thumbnail image.

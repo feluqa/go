@@ -43,25 +43,27 @@ Strict release mode is enabled with `FELUQA_STRICT_RELEASE=1`. Missing advisory 
 unknown and blocks that mode.
 
 `internal/e2e/architecture_test.go` checks import direction, package documentation and metadata,
-directory names, package file counts, test placement, and forbidden identifiers. The default
-source limit is 30 files per Go package. `panel` has a deliberate fixed ceiling of 61: its fluent
-public APIs are methods on panel-owned receivers (`S`, `Ctx`, `Page`, fields, tables and endpoint
-context), so moving those adapters without relocating/changing public types creates import cycles.
-Independent contracts and Vite middleware already live in their owner packages. Any new file in
-`panel` needs a boundary review; the test fails above 61.
+directory names, test placement, and forbidden identifiers. File counts inform review but are not a
+success criterion. Keep `panel` focused on panel assembly, its fluent DSL, and request-aware HTTP
+adapters. Shared form normalization belongs to `forms`; MCP field-description contracts belong to
+`mcp`; media folder persistence and image-variant regeneration belong to `media` and
+`media/library`. The remaining panel adapters use panel-owned request/builders and should move only
+when a package boundary can own their contracts without cycles or duplicated behavior.
 
 ## Package ownership
 
 - `schemas` owns layout, condition, rule, entry and shared serialization contracts.
 - `data` owns query drivers, query plans and record path operations.
-- `forms` owns field data shapes, schema, validation and decoding.
+- `forms` owns field data shapes, schema, validation, decoding, and generic datetime input normalization.
 - `tables` owns table wire data, export formats and model metadata.
 - `actions` owns outcomes, effects and action input requirements.
-- `notifications`, `widgets`, and `media` own their data contracts and feature logic.
+- `notifications`, `widgets`, and `media` own their data contracts and feature logic. `media/library`
+  owns folder lifecycle policy; `media` owns image-variant regeneration orchestration.
 - `auth` owns flows, steps, verification and reset helpers; `panel` supplies HTTP integration.
 - `sdk` owns the extension contract and generated static registry; `frontend/commands` owns npm
   advisory, signature, peer, license and lifecycle-script checks.
-- `panel` assembles package APIs, panels, routes, request context and Inertia integration.
+- `panel` assembles package APIs, panels, routes, request context and Inertia integration. Its MCP
+  adapter maps panel DSL fields to `mcp.FieldDescription`; MCP owns field-description serialization.
 - Each catalog owner package may own its frontend beside its Go source in `<package>/frontend/`: pages,
   components, blocks, templates, feature renderers, hooks, and styles belong to the concept that
   uses them. Its root `package.json` declares npm metadata and one nested `feluqa` object for the

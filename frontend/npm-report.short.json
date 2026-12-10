@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T03:21:51.240Z",
+  "generatedAt": "2026-12-10T04:13:20.885Z",
   "package": {
     "name": "@feluqa/frontend",
     "version": "0.3.0",
@@ -986,7 +986,7 @@
   },
   "securityAudit": {
     "status": "clear",
-    "checkedAt": "2026-12-10T03:21:46.611Z",
+    "checkedAt": "2026-12-10T04:13:15.732Z",
     "source": "npm registry audit API via npm audit",
     "summary": {
       "info": 0,

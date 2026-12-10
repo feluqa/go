@@ -80,7 +80,7 @@ func runTable(st tableStep) (*tables.Page, error) {
 	if err != nil {
 		return nil, err
 	}
-	data := projectRows(st.ctx, st.table, rows, st.driver.KeyName())
+	data := projectTableRows(st.ctx, st.table, rows, st.driver.KeyName())
 	result := &tables.Page{Data: data, Page: page, PerPage: perPage}
 	if result.Summaries, err = st.footerSummaries(filtered); err != nil {
 		return nil, err
@@ -329,45 +329,39 @@ func emptyValue(v any) bool {
 	return ok && len(list) == 0
 }
 
-// projectRows is the rows as the client receives them: an allowlist of the key and
-// the visible columns, formatted server-side; editable cells stay raw.
-func projectRows(ctx *Ctx, table *TableBuilder, rows []tables.Row, keyName string) []tables.Row {
+// projectTableRows adapts panel columns to the table package's wire projection.
+func projectTableRows(ctx *Ctx, table *TableBuilder, rows []tables.Row, keyName string) []tables.Row {
 	columns := table.VisibleColumns(ctx)
 	values := table.VisibleLeafColumns(ctx)
-	meta := []*Column{}
+	metadata := make([]tables.ProjectionColumn, 0, len(columns))
 	for _, c := range columns {
-		meta = append(meta, c)
-		meta = append(meta, c.GroupColumns()...)
-	}
-	groups := table.GroupsColumn()
-	out := make([]tables.Row, len(rows))
-	for i, row := range rows {
-		projected := tables.Row{}
-		if key := row[keyName]; key != nil {
-			projected[keyName] = key
-			projected["_key"] = key
+		metadata = append(metadata, projectionColumn(c))
+		for _, child := range c.GroupColumns() {
+			metadata = append(metadata, projectionColumn(child))
 		}
-		for _, col := range values {
-			var value any
-			if link := col.LinkClosure(); link != nil {
-				value = link(row)
-			} else {
-				value = cellValue(ctx, col, querydata.Get(row, col.Name()), row)
+	}
+	projectedColumns := make([]tables.ProjectionColumn, 0, len(values))
+	for _, col := range values {
+		column := projectionColumn(col)
+		if link := col.LinkClosure(); link != nil {
+			column.Link = func(row tables.Row) any { return link(row) }
+		} else {
+			column.Resolve = func(row tables.Row) any {
+				return cellValue(ctx, col, querydata.Get(row, col.Name()), row)
 			}
-			projected[col.Name()] = value
 		}
-		if groups != "" && projected[groups] == nil {
-			projected[groups] = querydata.Get(row, groups)
-		}
-		if url := table.RecordURLResolver(); url != nil {
-			projected["_recordUrl"] = url(row)
-		}
-		attachResolved(projected, "_tooltips", meta, row, (*Column).TooltipClosure)
-		attachResolved(projected, "_descriptions", meta, row, (*Column).DescriptionClosure)
-		out[i] = projected
+		projectedColumns = append(projectedColumns, column)
 	}
+	return tables.ProjectRows(rows, tables.RowProjection{
+		Key: keyName, Group: table.GroupsColumn(), Columns: projectedColumns,
+		Metadata: metadata, RecordURL: table.RecordURLResolver(),
+	})
+}
 
-	return out
+func projectionColumn(col *Column) tables.ProjectionColumn {
+	return tables.ProjectionColumn{
+		Name: col.Name(), Tooltip: col.TooltipClosure(), Description: col.DescriptionClosure(),
+	}
 }
 
 func cellValue(ctx *Ctx, col *Column, raw any, row tables.Row) any {
@@ -383,27 +377,6 @@ func cellValue(ctx *Ctx, col *Column, raw any, row tables.Row) any {
 	}
 
 	return ctx.applyKindFormat(col.KindName(), col.KindMeta(), value)
-}
-
-func attachResolved(target tables.Row, key string, columns []*Column, row tables.Row, pick func(*Column) tables.RowFunc) {
-	values := map[string]any{}
-	for _, col := range columns {
-		fn := pick(col)
-		if fn == nil {
-			continue
-		}
-		switch v := fn(row).(type) {
-		case string:
-			if v != "" {
-				values[col.Name()] = v
-			}
-		case float64, int, int64, bool:
-			values[col.Name()] = supportformat.ToString(v)
-		}
-	}
-	if len(values) > 0 {
-		target[key] = values
-	}
 }
 
 // pickTranslation is the default content locale's value, else the first non-empty one.

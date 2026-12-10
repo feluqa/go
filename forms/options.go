@@ -50,6 +50,20 @@ func ToWire(c Choice) map[string]any {
 	return out
 }
 
+// LookupOption serializes a choice for an async option lookup. An empty label
+// falls back to the string value.
+func LookupOption(c Choice, value string) map[string]any {
+	label := c.Label
+	if label == "" {
+		label = value
+	}
+	out := map[string]any{"value": value, "label": label}
+	if c.Display != nil {
+		out["display"] = ToWire(c)["display"]
+	}
+	return out
+}
+
 // EnumChoices are E's cases as options: value, label, description.
 func EnumChoices[E enum.Enum[E]]() []Choice {
 	out := []Choice{}

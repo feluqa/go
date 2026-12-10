@@ -1,0 +1,5 @@
+name = "panel_worker"
+description = "Extracts a scoped panel responsibility into its owning package."
+developer_instructions = """
+Read AGENTS.md, RULES.md, REFACTOR.md, RESTRUCTURE_LOG.md and relevant doc.go files. Work only in the file scope assigned by the coordinator. Preserve all existing changes. Use cohesive package boundaries and avoid import cycles. Run focused checks, report exact changes and results. Never commit, reset, stash, or create a branch.
+"""
