@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Portable launcher for the repository's Go maintenance commands.
+# One portable entry point for Feluqa's commands and Go recipes.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

@@ -26,7 +26,7 @@ func (architectureScan) Handle(ctx context.Context, args []string, stdout, stder
 	root := flags.String("root", ".", "module root to scan")
 	format := flags.String("format", "text", "output format: text or json")
 	flags.Usage = func() {
-		fmt.Fprintf(stderr, "Usage: feluqa-tools %s\n\n%s\n\nOptions:\n", architectureScan{}.Signature(), architectureScan{}.Description())
+		fmt.Fprintf(stderr, "Usage: ./feluqa-tools.sh %s\n\n%s\n\nOptions:\n", architectureScan{}.Signature(), architectureScan{}.Description())
 		flags.PrintDefaults()
 	}
 	if err := flags.Parse(args); err != nil && !errors.Is(err, flag.ErrHelp) {

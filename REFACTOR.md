@@ -291,7 +291,7 @@ feluqa/
 ├── AGENTS.md  RULES.md  README.md  WARNINGS.md  LICENSE  THIRD_PARTY_NOTICES.md
 ├── Makefile                   # web, package, manifest, test, check, sync
 ├── feluqa.json                # INPUT: version + Laravel for Go series
-├── build-manifest.sh          # generates .feluqa/manifest.json and timeline.json
+├── feluqa-tools.sh             # unified command and recipe entry point
 ├── go.mod / go.sum  (+ vendor/ if it was committed)   # ONE module: go.feluqa.numerimondes.com
 ├── feluqa.go                  # ONLY feluqa.Run(...). Nothing else at root.
 ├── package.json               # npm metadata + nested feluqa catalog metadata
@@ -678,7 +678,7 @@ available to the host without direct registration in application `main`.
 ```
 
 Rules:
-- Feluqa and Laravel for Go versions are independent. `laravelGo.series` is the `MAJOR.MINOR` this release is built and tested against. The actual version is read from `go.mod`; mismatch makes `build-manifest.sh` fail.
+- Feluqa and Laravel for Go versions are independent. `laravelGo.series` is the `MAJOR.MINOR` this release is built and tested against. The actual version is read from `go.mod`; mismatch makes `feluqa-tools.sh manifest:build` fail.
 - The npm package version MUST equal the Feluqa version (`make sync` writes it, the script verifies it).
 - MAJOR = breaking public API; MINOR = new feature/package or new Laravel for Go series; PATCH = fixes. Before 1.0, MINOR may break; no deprecation shims.
 - Every `x.y.0` needs `.feluqa/releases/vX.Y.0/` with hand-written notes.
@@ -727,168 +727,35 @@ repository license by inheritance and add a package-level license field only for
 code with a different license. The manifests' unique package name/description and nested Feluqa
 identity, layer, icon, status, dependency edges, and optional frontend sources are not duplicates.
 
-### `build-manifest.sh` (repo root, `chmod +x`)
+### `feluqa-tools.sh` (repository command entry point)
 
-```bash
-#!/usr/bin/env bash
-# Generates .feluqa/manifest.json and .feluqa/timeline.json directly; no nested dist/.
-# Usage: ./build-manifest.sh   (env: OUT_DIR, WITH_GRAPH=1, PREVIOUS_TIMELINE=path)
-set -euo pipefail
-shopt -s nullglob
+All repository maintenance commands use one portable launcher. Command signatures and help are
+registered in Go under `internal/commands`; the launcher only resolves the repository root and
+starts the dispatcher. The manifest generator and architecture scanner are Go packages, and
+`recipe:verify` composes the standard Go gate (build, vet, full tests) as an ordered recipe.
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "$ROOT"
-OUT="${OUT_DIR:-.feluqa}"
-WITH_GRAPH="${WITH_GRAPH:-0}"
-PREVIOUS_TIMELINE="${PREVIOUS_TIMELINE:-}"
-
-fail() { echo "error: $*" >&2; exit 1; }
-for bin in go jq git sha256sum; do command -v "$bin" >/dev/null || fail "missing tool: $bin"; done
-[[ -f feluqa.json ]] || fail "feluqa.json not found"
-[[ -f frontend/package.json ]] || fail "frontend/package.json not found"
-
-# A committed vendor/ directory breaks `go list -m all` and `go mod graph`; list from the module cache instead.
-export GOFLAGS="${GOFLAGS:--mod=mod}"
-
-TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
-mkdir -p "$OUT/timeline-assets"
-
-MODULE="$(go list -m)"
-FELUQA_VERSION="$(jq -r .version feluqa.json)"
-LG_MODULE="$(jq -r .laravelGo.module feluqa.json)"
-LG_SERIES="$(jq -r .laravelGo.series feluqa.json)"
-LG_VERSION="$(go list -m -f '{{.Version}}' "$LG_MODULE" 2>/dev/null)" \
-  || fail "Laravel for Go module '$LG_MODULE' not found in go.mod"
-NPM_NAME="$(jq -r .name frontend/package.json)"
-NPM_VERSION="$(jq -r .version frontend/package.json)"
-
-# Guard 1: go.mod must satisfy the declared series (v0.3 matches v0.3.*, not v0.30.*).
-case "$LG_VERSION" in
-  "$LG_SERIES".*) ;;
-  *) fail "go.mod resolves Laravel for Go $LG_VERSION but feluqa.json declares series $LG_SERIES" ;;
-esac
-
-# Guard 2: every x.y.0 release needs hand-written notes.
-if [[ "$FELUQA_VERSION" =~ ^[0-9]+\.[0-9]+\.0$ && ! -d ".feluqa/releases/v$FELUQA_VERSION" ]]; then
-  fail ".feluqa/releases/v$FELUQA_VERSION/ is required for a minor/major release"
-fi
-
-# Guard 3: npm and Feluqa versions move together.
-[[ "$NPM_VERSION" == "$FELUQA_VERSION" ]] \
-  || fail "frontend/package.json is $NPM_VERSION but feluqa.json is $FELUQA_VERSION (run: make sync)"
-
-COMMIT="$(git rev-parse HEAD)"
-COMMITTED_AT="$(git log -1 --format=%cI)"
-DIRTY=0; [[ -n "$(git status --porcelain)" ]] && DIRTY=1
-
-# ---- package metadata ------------------------------------------------------
-while IFS= read -r -d '' f; do
-  dir="$(dirname "$f")"; dir="${dir#./}"
-  jq --arg dir "$dir" '. + {dir: $dir}' "$f"
-done < <(find . -name package.json -not -path '*/node_modules/*' -not -path './vendor/*' -print0) \
-  | jq -s '.' > "$TMP/meta.json"
-
-go list -json ./... | jq -s --arg mod "$MODULE" --arg root "$ROOT" --slurpfile metafile "$TMP/meta.json" '
-  ($metafile[0] | map({key: .dir, value: .}) | from_entries) as $byDir
-  | map(select(.ImportPath | contains("/internal/") | not))
-  | map(
-      (if .Dir == $root then "." else (.Dir | ltrimstr($root + "/")) end) as $dir
-      | ($byDir[$dir] // {}) as $m
-      | ($m.feluqa // {}) as $f
-      | {
-          id: $f.id, name: $f.name, description: ($m.description // ""), icon: $f.icon,
-          status: $f.status, layer: $f.layer, since: $f.since,
-          importPath: .ImportPath, dir: $dir, goName: .Name, doc: (.Doc // ""),
-          dependsOn: ($f.dependsOn // [])
-        }
-    )
-  | sort_by(.importPath)' > "$TMP/packages.json"
-
-MISSING="$(jq -r '.[] | select(.id == null or .name == null or .description == null or .icon == null or .status == null or .layer == null or .since == null) | .importPath' "$TMP/packages.json")"
-[[ -z "$MISSING" ]] || { echo "$MISSING" >&2; fail "packages above lack package.json"; }
-
-# ---- Go dependencies -------------------------------------------------------
-go list -m -json all | jq -s '[.[] | select(.Main != true)
-  | {path: .Path, version: .Version, indirect: (.Indirect // false)}]' > "$TMP/deps.json"
-
-if [[ "$WITH_GRAPH" == "1" ]]; then
-  go mod graph | jq -R -s 'split("\n") | map(select(length > 0) | split(" ") | {from: .[0], to: .[1]})' > "$TMP/graph.json"
-else
-  echo null > "$TMP/graph.json"
-fi
-
-# ---- frontend --------------------------------------------------------------
-BUNDLE_HASH=""
-if [[ -d panel/dist ]]; then
-  BUNDLE_HASH="$(find panel/dist -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)"
-fi
-jq --arg h "$BUNDLE_HASH" '{
-  dependencies: (.dependencies // {}),
-  peerDependencies: (.peerDependencies // {}),
-  peerDependenciesMeta: (.peerDependenciesMeta // {}),
-  devDependencies: (.devDependencies // {}),
-  bundleSha256: $h}' frontend/package.json > "$TMP/frontend.json"
-
-# ---- timeline --------------------------------------------------------------
-for dir in .feluqa/releases/v*/; do
-  v="$(basename "$dir")"
-  [[ -f "$dir/release.json" && -f "$dir/notes.md" ]] || fail "release $v needs release.json and notes.md"
-  [[ "$(jq -r .version "$dir/release.json")" == "${v#v}" ]] || fail "$dir/release.json version must match $v"
-  [[ "$(jq -r .schemaVersion "$dir/release.json")" == "1" ]] || fail "$dir/release.json schemaVersion is unsupported"
-  if [[ -d "$dir/assets" ]]; then
-    mkdir -p "$OUT/timeline-assets/$v"; cp -R "$dir/assets/." "$OUT/timeline-assets/$v/"
-  fi
-  digest="$(find "$dir" -type f -print0 | sort -z | xargs -0 cat | sha256sum | cut -d' ' -f1)"
-  jq --rawfile notes "$dir/notes.md" --arg id "$v" --arg digest "$digest" '
-    . + {id: $id, notes: $notes, digest: $digest,
-         images: ((.images // []) | map({src: ., url: ("timeline-assets/" + $id + "/" + sub("^assets/"; ""))}))}' \
-    "$dir/release.json"
-done | jq -s 'sort_by(.date) | reverse' > "$TMP/timeline.json"
-
-# Guard 4: the timeline is append-only.
-if [[ -n "$PREVIOUS_TIMELINE" && -f "$PREVIOUS_TIMELINE" ]]; then
-  jq -e --slurpfile prev "$PREVIOUS_TIMELINE" '
-    . as $cur | $prev[0].releases
-    | all(.[]; . as $p | any($cur[]; .id == $p.id and .digest == $p.digest))' \
-    "$TMP/timeline.json" >/dev/null || fail "published releases were modified or removed"
-fi
-
-jq -n --slurpfile releases "$TMP/timeline.json" --arg at "$COMMITTED_AT" \
-  '{version: 1, committedAt: $at, releases: $releases[0]}' > "$OUT/timeline.json"
-
-# ---- manifest --------------------------------------------------------------
-jq -n \
-  --slurpfile packages "$TMP/packages.json" --slurpfile deps "$TMP/deps.json" \
-  --slurpfile graph "$TMP/graph.json" --slurpfile frontend "$TMP/frontend.json" \
-  --slurpfile tl "$TMP/timeline.json" \
-  --arg module "$MODULE" --arg fv "$FELUQA_VERSION" --arg commit "$COMMIT" \
-  --arg at "$COMMITTED_AT" --arg dirty "$DIRTY" \
-  --arg lgm "$LG_MODULE" --arg lgv "$LG_VERSION" --arg lgs "$LG_SERIES" \
-  --arg npmName "$NPM_NAME" --arg npmVersion "$NPM_VERSION" \
-  --arg goV "$(go env GOVERSION)" '
-  {
-    schemaVersion: 1,
-    feluqa: {module: $module, version: $fv, commit: $commit, committedAt: $at, dirty: ($dirty == "1")},
-    laravelGo: {module: $lgm, version: $lgv, series: $lgs, resolvedFrom: "go.mod"},
-    npm: {name: $npmName, version: $npmVersion},
-    toolchain: {go: $goV},
-    packages: $packages[0],
-    dependencies: $deps[0],
-    dependencyGraph: $graph[0],
-    frontend: $frontend[0],
-    timeline: {file: "timeline.json", count: ($tl[0] | length), latest: ($tl[0][0].version // null)}
-  }' > "$OUT/manifest.json"
-
-echo "wrote $OUT/manifest.json and $OUT/timeline.json"
+```sh
+./feluqa-tools.sh                         # dynamically listed commands and recipes
+./feluqa-tools.sh manifest:build          # write manifests under .feluqa/
+./feluqa-tools.sh manifest:build --help
+./feluqa-tools.sh recipe:verify           # go build ./... -> go vet ./... -> go test ./...
+./feluqa-tools.sh recipe:release-check    # full Go, frontend, security, and release checks
+./feluqa-tools.sh recipe:publish --dry-run
+./feluqa-tools.sh recipe:publish          # publish @feluqa/frontend after all checks
 ```
 
-If the script misbehaves on this repo (jq/Go quirks), fix the script and log it; its guards must stay.
+The release recipes require Node.js and npm versions pinned by `.nvmrc` and `frontend/package.json`.
+They build the frontend bundle in a temporary directory, leaving `panel/dist/` untouched, then
+generate the timeline from `.feluqa/releases/`. The repository has no website deployment command.
+The launcher honors `OUT_DIR`, `WITH_GRAPH=1`, and `PUBLISHED_TIMELINE` for manifest generation.
+It derives its root from its own location, so callers may invoke it from any working directory.
+Use `NO_COLOR` to disable terminal colors.
 
 The website (`https://go.feluqa.numerimondes.com/`) consumes `manifest.json` (package cards with `packages[].icon`, versions block, dependency view) and `timeline.json` (timeline page). Image URLs resolve relative to the timeline file.
 
-`Makefile` targets: `web` (build `panel/dist`), `package` (build the Vite plugin), `manifest` (`./build-manifest.sh`), `test` (`go build/vet/test` + frontend type/renderer checks), `sync` (copy the `feluqa.json` version into `frontend/package.json` and its lockfile only), `security` (`node frontend/npm-report.mjs --strict`), and `check` (`sync`, `security`, `test`, `web`, `git diff --exit-code panel/dist`, `manifest`). Strict security validation fails closed if registry advisory data cannot be verified or any advisory is reported. `WARNINGS.md` contains general contributor warnings and supply-chain rules; generated report data belongs in `frontend/npm-report.short.json`, not in that guidance document.
+`Makefile` targets: `web` (build `panel/dist`), `package` (build the Vite plugin), `manifest` (`./feluqa-tools.sh manifest:build`), `test` (`go build/vet/test` + frontend type/renderer checks), `sync` (copy the `feluqa.json` version into `frontend/package.json` and its lockfile only), `security` (`node frontend/npm-report.mjs --strict`), and `check` (`sync`, `security`, `test`, `web`, `git diff --exit-code panel/dist`, `manifest`). Strict security validation fails closed if registry advisory data cannot be verified or any advisory is reported. `WARNINGS.md` contains general contributor warnings and supply-chain rules; generated report data belongs in `frontend/npm-report.short.json`, not in that guidance document.
 
-`docs/releasing.md`: edit `feluqa.json` -> `make sync` -> write `.feluqa/releases/vX.Y.0/` with matching `release.json.version` and `schemaVersion: 1` -> review `WARNINGS.md` -> `make check` -> tag `vX.Y.Z` -> publish the matching npm package. `@feluqa/frontend@0.3.0` is already published.
+`docs/releasing.md`: edit `feluqa.json` -> write `.feluqa/releases/vX.Y.0/` with matching `release.json.version` and `schemaVersion: 1` -> run `recipe:release-check` -> tag `vX.Y.Z` -> run `recipe:publish`. The release recipe checks Go, frontend, SDK, npm security, and the generated timeline; website deployment remains a separate hosting step. `@feluqa/frontend@0.3.0` is already published.
 
 ---
 
@@ -1027,7 +894,7 @@ Include an example extension and tests for generation, stale output, missing imp
 registration, and host command/provider discovery. `go get` alone must not be described as runtime
 discovery. Keep module skeletons empty. Gate + architecture test.
 
-**Step 12: Versioning and releases.** `feluqa.json` (A1-A3), `.feluqa/releases/v0.3.0/` (`release.json`, `notes.md` describing this restructuring as **breaking**: every Go import path, package `admin` -> `panel`, single module, the npm package, the Vite-based build, removed `Client`/`ClientPlugins`/`ExposeViews`/`frontend:build`, the new auth package and `.Auth()` option), `build-manifest.sh` (`chmod +x`), `Makefile`, `docs/releasing.md`. `make sync`, then `./build-manifest.sh`. Gate: script exits 0, every package listed, none missing metadata. The first npm publication of `@feluqa/frontend@0.3.0` has already been completed and verified; do not publish a second time in this step.
+**Step 12: Versioning and releases.** `feluqa.json` (A1-A3), `.feluqa/releases/v0.3.0/` (`release.json`, `notes.md` describing this restructuring as **breaking**: every Go import path, package `admin` -> `panel`, single module, the npm package, the Vite-based build, removed `Client`/`ClientPlugins`/`ExposeViews`/`frontend:build`, the new auth package and `.Auth()` option), `feluqa-tools.sh` (`chmod +x`), `Makefile`, `docs/releasing.md`. `make sync`, then `./feluqa-tools.sh manifest:build`. Gate: script exits 0, every package listed, none missing metadata. The first npm publication of `@feluqa/frontend@0.3.0` has already been completed and verified; do not publish a second time in this step.
 
 **Step 13: Docs and rules.** `AGENTS.md`, `RULES.md` (section 10), `docs/architecture.md` (tree, layers, rationale from section 1), replace `README.md` (section 11), fold `docs/README.en.md` and `docs/views.md` into `docs/` pages, point `agents/skills/feluqa-panel/SKILL.md` to `RULES.md`. Add `docs/custom-auth.md`, `docs/frontend-build.md` (include the feature/optional-dependency table and the three Go frontend modes), and `docs/package-development.md` (package-owned capabilities, npm `feluqa` metadata, `feluqa/sdk`, static Go discovery, and the `go get` + `go generate` workflow).
 
@@ -1042,7 +909,7 @@ Check each item; fix what fails in the shared worktree; stop when all pass or af
 1. No `admin` anywhere outside the exclusion list (including `panel/dist`).
 2. No file named or package named `utils|helpers|misc|common` except `modules/common`; no file over ~400 lines without a logged reason.
 3. No leftover of retired runtime mechanisms such as `panels/`, `frontend/_old/`, import maps, generated shared chunks, `ExposeViews`, `ClientPlugins`, `HostClient`, `DefaultClient`, or `auth_pages`.
-4. Every public/catalogued Go package root has `doc.go` + `package.json`; nested implementation packages inherit owner metadata. `./build-manifest.sh` lists catalog roots.
+4. Every public/catalogued Go package root has `doc.go` + `package.json`; nested implementation packages inherit owner metadata. `./feluqa-tools.sh manifest:build` lists catalog roots.
 5. Every public name in Discovery fact 8 is either kept (possibly in its new package) or mapped in `## Decisions`.
 6. Every security requirement in section 6 has a test that fails if the behavior is removed.
 7. Every emitted renderer type is covered and the renderer coverage test is green.

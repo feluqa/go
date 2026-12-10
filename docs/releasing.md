@@ -13,29 +13,30 @@ exact Laravel for Go version and `feluqa.json` declares its supported series.
 3. For each `x.y.0`, write `.feluqa/releases/vX.Y.0/release.json` and `notes.md`. Set
    `release.json.version` to `X.Y.0` and `release.json.schemaVersion` to `1`; the version must match
    the directory name.
-4. Run `make check`; it performs strict npm advisory validation, Go and frontend checks, builds `panel/dist`, checks that the
-   generated bundle is current, and creates `.feluqa/manifest.json` and `.feluqa/timeline.json`
-   directly inside `.feluqa/` (there is no nested `dist/`). The timeline's top-level `version`
-   identifies its format.
+4. Run `./feluqa-tools.sh recipe:release-check`. It validates the pinned Node/npm versions, syncs
+   the frontend package version, runs the strict npm advisory audit, Go build/vet/tests, frontend
+   typecheck/smoke/renderer checks, builds the frontend bundle in a scratch directory, verifies
+   SDK output, and creates `.feluqa/manifest.json` and `.feluqa/timeline.json` from the newest
+   release notes. It leaves `panel/dist/` untouched. The timeline's top-level `version` identifies
+   its format.
 5. Commit and tag the Go release as `vX.Y.Z`, then publish the Go module.
-6. From `frontend/`, verify `npm pack --dry-run`, then publish the scoped package:
+6. Run `./feluqa-tools.sh recipe:publish --dry-run` to repeat the checks and inspect the npm
+   tarball. Log in with `npm login` if needed, then run `./feluqa-tools.sh recipe:publish` to
+   publish the scoped package.
 
-   ```sh
-   npm login
-   npm whoami
-   npm publish --access public
-   ```
-
-The first publication of `@feluqa/frontend` must request public access explicitly. Publishing
-may require browser authentication or two-factor authentication on the account. If npm requests
-an OTP, provide the current authenticator code:
+The recipe checks `npm whoami` and publishes with public access. Publishing may require browser
+authentication or two-factor authentication. If npm requests an OTP, provide the current
+authenticator code when prompted:
 
 ```sh
 npm publish --access public --otp="<current six-digit code>"
 ```
 
-Do not put an OTP in a shell history or project file.
-Each published name/version pair is permanent; increment the version before another publish.
+Do not put an OTP in a shell history or project file. The recipe passes through npm's interactive
+authentication prompt.
+Each published name/version pair is permanent; increment the version before another publish. The
+recipe generates the latest release timeline under `.feluqa/`, but does not push commits or deploy
+the website; commit the generated artifacts and use the website's deployment workflow separately.
 
 For an app that was using `file:../feluqa/frontend`, change its dependency to
 `@feluqa/frontend@X.Y.Z` and run `npm install`. Remove the local Go workspace/replace when the

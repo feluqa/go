@@ -8,7 +8,7 @@ and fan-out, source size, exported declarations and members, direct Go module
 requirements with no scanned importers, and exported API candidates with no
 cross-package references in this module.
 
-`./build-manifest.sh` (or `./feluqa-tools.sh manifest:build`) also runs the scanner and writes
+`./feluqa-tools.sh manifest:build` also runs the scanner and writes
 `.feluqa/architecture.json` alongside the package and release manifests. The command list shown
 by `./feluqa-tools.sh` comes directly from the command registry.
 

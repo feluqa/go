@@ -29,7 +29,7 @@ func (manifestBuild) Handle(ctx context.Context, args []string, stdout, stderr i
 	published := flags.String("published-timeline", os.Getenv("PUBLISHED_TIMELINE"), "published timeline used to reject release edits")
 	graph := flags.Bool("with-graph", os.Getenv("WITH_GRAPH") == "1", "include the Go module graph")
 	flags.Usage = func() {
-		fmt.Fprintf(stderr, "Usage: feluqa-tools %s\n\n%s\n\nOptions:\n", manifestBuild{}.Signature(), manifestBuild{}.Description())
+		fmt.Fprintf(stderr, "Usage: ./feluqa-tools.sh %s\n\n%s\n\nOptions:\n", manifestBuild{}.Signature(), manifestBuild{}.Description())
 		flags.PrintDefaults()
 	}
 	if err := flags.Parse(args); err != nil && !errors.Is(err, flag.ErrHelp) {
@@ -41,9 +41,14 @@ func (manifestBuild) Handle(ctx context.Context, args []string, stdout, stderr i
 	if err != nil {
 		return err
 	}
-	if err := manifest.Build(ctx, manifest.Options{Root: absolute, OutputDir: *out, WithGraph: *graph, PublishedTimeline: *published, Output: stdout}); err != nil {
+	if err := manifest.Build(ctx, manifest.Options{Root: absolute, OutputDir: *out, WithGraph: *graph, PublishedTimeline: *published, Output: io.Discard}); err != nil {
 		return err
 	}
+	outputDir := filepath.Clean(*out)
+	if !filepath.IsAbs(outputDir) {
+		outputDir = filepath.Join(absolute, outputDir)
+	}
+	fmt.Fprintf(stdout, "%s Manifest ready: %s\n", paint(os.Stdout, "\x1b[32m", "[OK]"), outputDir)
 	return nil
 }
 

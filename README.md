@@ -76,3 +76,20 @@ preferred version manager, then run `npm install --global npm@12.2.3`.
 Review [WARNINGS.md](WARNINGS.md) and run `make security` before publishing. The release check needs
 current npm registry advisory data; an unavailable audit is reported as unverified and fails the
 strict check. A clean advisory audit does not prove that third-party code is benign.
+
+## Contributor recipes
+
+Use the single repository command for checks and release work:
+
+```sh
+./feluqa-tools.sh
+./feluqa-tools.sh recipe:verify
+./feluqa-tools.sh recipe:release-check
+./feluqa-tools.sh recipe:publish --dry-run
+```
+
+`recipe:release-check` validates the Go and frontend code, checks the npm security report and
+toolchain, builds the frontend into a scratch directory, and regenerates the release timeline.
+`recipe:publish` repeats those checks, inspects the npm tarball, then publishes
+`@feluqa/frontend`. Use `recipe:publish --dry-run` to stop before publication. Generated timeline
+files are written to `.feluqa/`; this repository has no website deployment command.

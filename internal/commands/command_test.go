@@ -12,8 +12,11 @@ func TestUsageListsRegisteredCommandSignatures(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, command := range Registered() {
-		if !strings.Contains(output.String(), command.Signature()) {
-			t.Errorf("usage omits %q", command.Signature())
+		if !strings.Contains(output.String(), commandName(command)) {
+			t.Errorf("usage omits command %q", commandName(command))
+		}
+		if !strings.Contains(output.String(), command.Description()) {
+			t.Errorf("usage omits description for %q", commandName(command))
 		}
 	}
 }

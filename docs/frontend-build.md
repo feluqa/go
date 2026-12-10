@@ -88,14 +88,15 @@ languages. Simple content sites are a separate concern: the Go `site` package re
 
 ## Publish `@feluqa/frontend`
 
-From the repository root, set the release version in `feluqa.json`, run `make sync`, finish the
-Go release checks, and tag/publish the Go module first. Then from `frontend/`:
+From the repository root, set the release version in `feluqa.json`, add the release notes, and run
+the release recipe:
 
 ```sh
 npm login
-npm whoami
-npm pack --dry-run
-npm publish --access public
+./feluqa-tools.sh recipe:release-check
+git tag vX.Y.Z
+./feluqa-tools.sh recipe:publish --dry-run
+./feluqa-tools.sh recipe:publish
 ```
 
 The npm account must own or be a member of the `@feluqa` scope. npm requires public access
@@ -103,4 +104,5 @@ to be explicit on the first publication of a scoped package; direct publishing a
 account two-factor authentication or an eligible granular token. The package `prepack` builds the
 Vite plugin and includes canonical package-owned frontend files. Inspect the dry-run package contents
 before publishing. Published name/version pairs cannot be reused, so use a new version for each
-release.
+release. The recipe generates `.feluqa/timeline.json`; commit that file and deploy the website
+through its hosting workflow after the Go release is tagged.

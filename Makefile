@@ -7,7 +7,7 @@ package:
 	npm --prefix frontend run build:plugin
 
 manifest:
-	./build-manifest.sh
+	./feluqa-tools.sh manifest:build
 
 test:
 	go build ./...
@@ -25,4 +25,4 @@ security:
 check: sync security test web
 	git diff --exit-code panel/dist
 	go run ./sdk/cmd/feluqa-gen -dir . -output zz_feluqa_extensions_gen.go -check
-	./build-manifest.sh
+	./feluqa-tools.sh manifest:build
