@@ -95,7 +95,7 @@ func ownerTable[T any](s *S, ctx *Ctx, action *ActionBuilder, bulk bool) (*Table
 		if !ok || t.model == nil || t.model.meta.Type != typ {
 			continue
 		}
-		if holdsAction(ctx, asList(t.opts[key]), action) {
+		if holdsAction(ctx, asList(t.Option(key)), action) {
 			return t, nil
 		}
 	}

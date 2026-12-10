@@ -1,6 +1,7 @@
 package panel
 
 import (
+	"go.feluqa.numerimondes.com/support"
 	"errors"
 	"fmt"
 	actionspkg "go.feluqa.numerimondes.com/actions"
@@ -74,7 +75,7 @@ type CreateOpts struct {
 
 // CreateAction is create-in-modal: the form plus Create and Cancel.
 func (s *S) CreateAction(opts CreateOpts) *ActionBuilder {
-	name := orDefault([]string{opts.Name}, "create")
+	name := support.FirstOr([]string{opts.Name}, "create")
 	record := opts.DefaultRecord
 	if record == nil {
 		record = map[string]any{}
@@ -88,7 +89,7 @@ func (s *S) CreateAction(opts CreateOpts) *ActionBuilder {
 	cancel := s.CloseButton(name+"Cancel", s.trans("action.cancel"))
 
 	return s.Action(name).Label(s.trans("action.create")).
-		Modal(orDefault([]string{opts.Title}, s.trans("create.title")), s.formWithActions(opts.Form, store, cancel))
+		Modal(support.FirstOr([]string{opts.Title}, s.trans("create.title")), s.formWithActions(opts.Form, store, cancel))
 }
 
 // EditOpts configures EditAction.
@@ -101,16 +102,16 @@ type EditOpts struct {
 
 // EditAction is edit-in-modal, preloaded per row by Load.
 func (s *S) EditAction(opts EditOpts) *ActionBuilder {
-	name := orDefault([]string{opts.Name}, "edit")
+	name := support.FirstOr([]string{opts.Name}, "edit")
 	tail := func() *actionspkg.Effects {
 		return actionspkg.NewEffects().Notify(s.trans("entity.update.success")).CloseModal().RefreshTable()
 	}
-	save := s.Action(orDefault([]string{opts.SaveName}, name+"Save")).Label(s.trans("action.save")).Color("primary").
+	save := s.Action(support.FirstOr([]string{opts.SaveName}, name+"Save")).Label(s.trans("action.save")).Color("primary").
 		Handle(withTail(opts.Save, tail), actionspkg.NeedRow, actionspkg.NeedForm)
 	cancel := s.CloseButton(name+"Cancel", s.trans("action.cancel"))
 
 	return s.Action(name).Label(s.trans("action.edit")).
-		Modal(orDefault([]string{opts.Title}, s.trans("edit.title")), s.formWithActions(opts.Form, save, cancel)).
+		Modal(support.FirstOr([]string{opts.Title}, s.trans("edit.title")), s.formWithActions(opts.Form, save, cancel)).
 		Query(opts.Load, actionspkg.NeedRow)
 }
 
@@ -123,10 +124,10 @@ type ViewOpts struct {
 
 // ViewAction is a read-only detail modal; DisplayValue(nil).Field(...) nodes read the loaded data.
 func (s *S) ViewAction(opts ViewOpts) *ActionBuilder {
-	name := orDefault([]string{opts.Name}, "view")
+	name := support.FirstOr([]string{opts.Name}, "view")
 	body := s.Stack(opts.Body, s.ActionsRow(s.CloseButton(name+"Close", "Close")))
 
-	return s.Action(name).Label("View").Modal(orDefault([]string{opts.Title}, "View record"), body).Query(opts.Load, actionspkg.NeedRow)
+	return s.Action(name).Label("View").Modal(support.FirstOr([]string{opts.Title}, "View record"), body).Query(opts.Load, actionspkg.NeedRow)
 }
 
 // DeleteAction is a confirmed, danger-styled delete of the clicked row.
@@ -135,7 +136,7 @@ func (s *S) DeleteAction(using RecordFunc, name ...string) *ActionBuilder {
 		return actionspkg.NewEffects().Notify(s.trans("delete.notify.success")).RefreshTable()
 	}
 
-	return s.RecordAction(orDefault(name, "delete"), using, tail).
+	return s.RecordAction(support.FirstOr(name, "delete"), using, tail).
 		Label(s.trans("action.delete")).Color("danger").
 		Confirm(s.trans("delete.confirm.title"), s.trans("delete.confirm.body"))
 }
@@ -146,7 +147,7 @@ func (s *S) BulkDeleteAction(using RecordFunc, name ...string) *ActionBuilder {
 		return actionspkg.NewEffects().Notify(s.trans("delete.notify.bulk_success")).RefreshTable()
 	}
 
-	return s.BulkRecordAction(orDefault(name, "delete"), using, tail).
+	return s.BulkRecordAction(support.FirstOr(name, "delete"), using, tail).
 		Label(s.trans("action.delete_selected")).Color("danger").
 		Confirm(s.trans("delete.confirm.bulk_title"), s.trans("delete.confirm.body"))
 }
@@ -157,12 +158,12 @@ func (s *S) ReplicateAction(using RecordFunc, name ...string) *ActionBuilder {
 		return actionspkg.NewEffects().Notify(s.trans("replicate.notify.success")).RefreshTable()
 	}
 
-	return s.RecordAction(orDefault(name, "replicate"), using, tail).Label(s.trans("action.replicate"))
+	return s.RecordAction(support.FirstOr(name, "replicate"), using, tail).Label(s.trans("action.replicate"))
 }
 
 // SaveAction is a form footer Save (mod+s) that submits the enclosing form.
 func (s *S) SaveAction(label ...string) *ActionBuilder {
-	return s.Action("save").Label(orDefault(label, "Save")).Color("primary").Keybinding("mod+s").Submit()
+	return s.Action("save").Label(support.FirstOr(label, "Save")).Color("primary").Keybinding("mod+s").Submit()
 }
 
 // SaveCancel is a Save/…/Cancel footer row.
@@ -193,7 +194,7 @@ func (s *S) ExportAction(opts actionspkg.ExportOpts) *ActionBuilder {
 		params["filename"] = opts.Filename
 	}
 
-	return s.Action(orDefault([]string{opts.Name}, "export")).Label(s.trans("action.export")).Custom(actionspkg.ExportHandler, params)
+	return s.Action(support.FirstOr([]string{opts.Name}, "export")).Label(s.trans("action.export")).Custom(actionspkg.ExportHandler, params)
 }
 
 func keyOf(fn func(*Ctx, []any) error) RecordFunc {
@@ -256,7 +257,7 @@ func (s *S) confirmForce(a *ActionBuilder) *ActionBuilder {
 // row and bulk actions; call it after the table's own Tabs, RowActions and BulkActions.
 func (s *S) SoftDeletes(table *TableBuilder, driver actionspkg.SoftDeleteDriver) *TableBuilder {
 	if driver == nil {
-		panic(fmt.Sprintf("panel: SoftDeletes on table %q needs a driver", table.name))
+		panic(fmt.Sprintf("panel: SoftDeletes on table %q needs a driver", table.Name()))
 	}
 	tabs := []*Tab{
 		NewTab("active").Label(s.trans("table.tabs.active")).Query(func(ctx *Ctx, query any) (any, error) { return driver.Active(ctx, query) }),
@@ -264,8 +265,8 @@ func (s *S) SoftDeletes(table *TableBuilder, driver actionspkg.SoftDeleteDriver)
 		NewTab("withTrashed").Label(s.trans("table.tabs.all")).Query(func(ctx *Ctx, query any) (any, error) { return driver.WithTrashed(ctx, query) }),
 	}
 	table.Tabs(append(tabs, table.tabs...)...)
-	rowActions := append(nodeList(table.opts["rowActions"]), s.RestoreAction(driver), s.ForceDeleteAction(driver))
-	bulkActions := append(nodeList(table.opts["bulkActions"]), s.BulkRestoreAction(driver), s.BulkForceDeleteAction(driver))
+	rowActions := append(nodeList(table.Option("rowActions")), s.RestoreAction(driver), s.ForceDeleteAction(driver))
+	bulkActions := append(nodeList(table.Option("bulkActions")), s.BulkRestoreAction(driver), s.BulkForceDeleteAction(driver))
 
 	return table.RowActions(rowActions...).BulkActions(bulkActions...)
 }

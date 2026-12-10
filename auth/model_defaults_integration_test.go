@@ -113,10 +113,7 @@ func modelAuthRoutes(cfg *Config) func(*routing.Router, *config.Config) {
 	return func(route *routing.Router, _ *config.Config) {
 		route.Get("/reset-password/{token}", func(*web.Request) *web.Response { return web.NoContent() }).Name("password.reset")
 		route.Get("/verify-email/{id}/{hash}", func(r *web.Request) *web.Response {
-			if err := cfg.adapters.VerifyEmail(r); err != nil {
-				return web.Fail(err)
-			}
-			return web.NoContent()
+			return modelFlowResponse(r, cfg, "verify-email", nil, forms.Data{})
 		}).Name("verification.verify")
 		route.Post("/test/register", func(r *web.Request) *web.Response {
 			var in modelAuthForm
@@ -347,4 +344,70 @@ func TestNewForModelKeepsCreatedAccountAndSessionWhenVerificationMailFails(t *te
 	// Deliberate current behavior: the account is persisted and the session is
 	// authenticated even though Register returns the mail delivery error.
 	client.Get("/test/whoami").AssertSee("member")
+}
+
+// TestNewForModelZeroConfigurationHostedJourney proves the zero-configuration
+// acceptance: a minimal Laravel client with a conventional user model, a
+// session, and named routes — and NO explicit auth adapters — completes the
+// whole hosted-panel journey through the flow layer: register, sign out, log
+// in, request a reset link, reset the password, log in with the new password,
+// and verify the email from the queued signed link.
+func TestNewForModelZeroConfigurationHostedJourney(t *testing.T) {
+	client, fake, _ := newModelAuthClient(t, false)
+	const password = "correct horse battery staple"
+
+	// Register with zero adapters: the account is created hashed and signed in.
+	registerModelUser(t, client, "Ada@Example.Test", password)
+	user := findModelUser(t, client, "ada@example.test")
+	if user.ID == 0 {
+		t.Fatal("registration did not create a user row")
+	}
+	client.Get("/test/whoami").AssertSee("member")
+
+	// The registration email and the reset email are both queued through
+	// Laravel's configured mail transport, with no application mail adapter.
+	if queued := fake.Queued[lauth.VerificationEmail](); len(queued) != 1 {
+		t.Fatalf("queued %d verification emails, want one", len(queued))
+	}
+
+	// Sign out and log back in through the login flow.
+	client.Get("/test/logout").AssertNoContent()
+	client.Post("/test/login", url.Values{"email": {"ada@example.test"}, "password": {password}}).AssertNoContent()
+	client.Get("/test/whoami").AssertSee("member")
+
+	// Forgot-password queues the reset link for the known account.
+	client.Post("/test/forgot-password", url.Values{"email": {"ada@example.test"}}).AssertOK()
+	resetQueued := fake.Queued[lauth.ResetPasswordEmail]()
+	if len(resetQueued) != 1 {
+		t.Fatalf("queued %d reset emails, want one", len(resetQueued))
+	}
+	link, err := url.Parse(resetQueued[0].Mailable.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	token := link.Path[strings.LastIndex(link.Path, "/")+1:]
+	if token == "" {
+		t.Fatalf("reset link has no token: %q", link)
+	}
+
+	// Reset the password through the reset-password flow with the emailed token.
+	const newPassword = "new correct horse battery"
+	reset := "/test/reset-password?email=" + url.QueryEscape("ada@example.test") + "&token=" + url.QueryEscape(token)
+	client.Post(reset, url.Values{"password": {newPassword}, "password_confirmation": {newPassword}}).AssertOK().AssertSee("Your password has been reset.")
+
+	// The old password no longer signs in; the new one does.
+	client.Get("/test/logout").AssertNoContent()
+	client.Post("/test/login", url.Values{"email": {"ada@example.test"}, "password": {password}}).AssertStatus(422)
+	client.Post("/test/login", url.Values{"email": {"ada@example.test"}, "password": {newPassword}}).AssertNoContent()
+	client.Get("/test/whoami").AssertSee("member")
+
+	// Verify the email from the queued signed link through the verify-email flow.
+	verification, err := url.Parse(fake.Queued[lauth.VerificationEmail]()[0].Mailable.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	client.Get(verification.RequestURI()).AssertNoContent()
+	if verified := findModelUser(t, client, "ada@example.test"); verified.EmailVerifiedAt == nil {
+		t.Fatal("the signed verification link did not mark the email verified")
+	}
 }

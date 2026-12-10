@@ -28,9 +28,9 @@ func placeholderValue(text any) any {
 type TextField struct {
 	FieldBase[*TextField]
 	Affixes[*TextField]
-	DatabaseRules[*TextField]
-	Keyboard[*TextField]
-	StringRules[*TextField]
+	forms.DatabaseRules[*TextField]
+	forms.Keyboard[*TextField]
+	forms.StringRules[*TextField]
 }
 
 // Text is a single-line text input.
@@ -51,7 +51,7 @@ func (f *TextField) Placeholder(text any) *TextField {
 // TextareaField is a multi-line text input.
 type TextareaField struct {
 	FieldBase[*TextareaField]
-	StringRules[*TextareaField]
+	forms.StringRules[*TextareaField]
 }
 
 // Textarea is a multi-line text input.
@@ -69,7 +69,7 @@ func (f *TextareaField) Placeholder(text any) *TextareaField {
 // PasswordField is a masked password input.
 type PasswordField struct {
 	FieldBase[*PasswordField]
-	StringRules[*PasswordField]
+	forms.StringRules[*PasswordField]
 	secret, clearable bool
 	previewFn         func(value string) string
 	stored            any
@@ -79,12 +79,12 @@ type PasswordField struct {
 func (s *S) Password(name string) *PasswordField {
 	f := &PasswordField{}
 	build(f, &f.FieldBase, "password", name, &f.StringRules)
-	f.ruleHook = f.secretRules
+	f.RuleHook = f.secretRules
 	f.beforeWire = func(*Ctx) error {
 		if f.secret {
-			f.opts["secret"] = f.secretState()
+			f.Opts["secret"] = f.secretState()
 		} else {
-			delete(f.opts, "secret")
+			delete(f.Opts, "secret")
 		}
 
 		return nil
@@ -124,7 +124,7 @@ func (f *PasswordField) IsSecret() bool { return f.secret }
 
 // IsClearable reports a secret field with a Clear button; a required secret never is.
 func (f *PasswordField) IsClearable() bool {
-	return f.secret && f.clearable && !slices.Contains(f.rules, "required")
+	return f.secret && f.clearable && !slices.Contains(f.Rules, "required")
 }
 
 // HasStoredValue reports whether the seeded record holds a value for this field.
@@ -171,7 +171,7 @@ func (f *PasswordField) secretState() map[string]any {
 // SlugField is a URL slug generated from another field while typing.
 type SlugField struct {
 	FieldBase[*SlugField]
-	StringRules[*SlugField]
+	forms.StringRules[*SlugField]
 }
 
 // Slug is a URL slug generated from another field while typing.
@@ -199,7 +199,7 @@ func (s *S) Otp(name string) *OtpField {
 // Length is the slot count; also a digits:N rule, replaced on a second call.
 func (f *OtpField) Length(digits int) *OtpField {
 	f.Set("length", digits)
-	f.rules = slices.DeleteFunc(f.rules, func(rule string) bool { return strings.HasPrefix(rule, "digits:") })
+	f.Rules = slices.DeleteFunc(f.Rules, func(rule string) bool { return strings.HasPrefix(rule, "digits:") })
 
 	return f.Rules("digits:" + strconv.Itoa(digits))
 }
@@ -211,8 +211,8 @@ func (f *OtpField) Pattern(regex string) *OtpField { return f.Set("pattern", reg
 type NumberField struct {
 	FieldBase[*NumberField]
 	Affixes[*NumberField]
-	Keyboard[*NumberField]
-	NumericRules[*NumberField]
+	forms.Keyboard[*NumberField]
+	forms.NumericRules[*NumberField]
 }
 
 // Number is a numeric input.
@@ -244,7 +244,7 @@ func (f *NumberField) Step(step any) *NumberField {
 // SliderField is a range slider.
 type SliderField struct {
 	FieldBase[*SliderField]
-	NumericRules[*SliderField]
+	forms.NumericRules[*SliderField]
 }
 
 // Slider is a range slider.

@@ -75,7 +75,7 @@ func (f *TimeField) MinuteStep(minutes int) *TimeField {
 	if minutes < 1 || minutes > 60 {
 		panic("panel: Time.MinuteStep must be between 1 and 60 minutes")
 	}
-	if f.opts["seconds"] == true {
+	if f.Opts["seconds"] == true {
 		panic("panel: Time.MinuteStep cannot be combined with Time.Seconds")
 	}
 
@@ -84,7 +84,7 @@ func (f *TimeField) MinuteStep(minutes int) *TimeField {
 
 // Seconds shows a seconds picker; not with MinuteStep.
 func (f *TimeField) Seconds() *TimeField {
-	if _, ok := f.opts["minuteStep"]; ok {
+	if _, ok := f.Opts["minuteStep"]; ok {
 		panic("panel: Time.Seconds cannot be combined with Time.MinuteStep")
 	}
 
@@ -93,7 +93,7 @@ func (f *TimeField) Seconds() *TimeField {
 
 // SecondStep is the second granularity, 1-59; call Seconds first.
 func (f *TimeField) SecondStep(seconds int) *TimeField {
-	if f.opts["seconds"] != true {
+	if f.Opts["seconds"] != true {
 		panic("panel: call Time.Seconds before Time.SecondStep")
 	}
 	if seconds < 1 || seconds > 59 {
@@ -114,7 +114,7 @@ type RangesFunc func(ctx *Ctx, deps map[string]string) ([]DayRange, error)
 // DaterangeField is a date range; the value is {from, to}.
 type DaterangeField struct {
 	FieldBase[*DaterangeField]
-	Dependencies[*DaterangeField]
+	formspkg.Dependencies[*DaterangeField]
 	rangesFn    RangesFunc
 	initialDeps map[string]string
 }
@@ -131,7 +131,7 @@ func (s *S) Daterange(name string) *DaterangeField {
 		if err != nil {
 			return err
 		}
-		f.opts["disabledRanges"] = ranges
+		f.Opts["disabledRanges"] = ranges
 
 		return nil
 	}
@@ -156,7 +156,7 @@ func (f *DaterangeField) seedRecord(record map[string]any) {
 // RangesWith runs the closure on a dependency bag (declared keys only).
 func (f *DaterangeField) RangesWith(ctx *Ctx, bag map[string]any) ([]map[string]any, error) {
 	if f.rangesFn == nil {
-		return nil, fmt.Errorf("daterange %q has no DisabledRanges closure", f.name)
+		return nil, fmt.Errorf("daterange %q has no DisabledRanges closure", f.Name)
 	}
 	ranges, err := f.rangesFn(ctx, DependencyValues(dependsOnFields(&f.fieldCore), bag))
 	if err != nil {
@@ -165,7 +165,7 @@ func (f *DaterangeField) RangesWith(ctx *Ctx, bag map[string]any) ([]map[string]
 	out := make([]map[string]any, len(ranges))
 	for i, r := range ranges {
 		if r.From == "" && r.To == "" {
-			return nil, fmt.Errorf("daterange %q: a disabled range needs at least one end", f.name)
+			return nil, fmt.Errorf("daterange %q: a disabled range needs at least one end", f.Name)
 		}
 		out[i] = map[string]any{"from": nullable(r.From), "to": nullable(r.To)}
 	}
@@ -258,7 +258,7 @@ func (f *RadioField) Inline(state ...bool) *RadioField { return f.Set("inline", 
 
 // Boolean is the Yes/No shorthand ("1"/"0"); a no-op once Options is set.
 func (f *RadioField) Boolean() *RadioField {
-	if _, ok := f.opts["options"]; ok {
+	if _, ok := f.Opts["options"]; ok {
 		return f
 	}
 
@@ -267,7 +267,7 @@ func (f *RadioField) Boolean() *RadioField {
 
 // Ternary is the Any/Yes/No filter of a boolean column; "Any" is the empty value.
 func (f *RadioField) Ternary(labels ...string) *RadioField {
-	if _, ok := f.opts["options"]; ok {
+	if _, ok := f.Opts["options"]; ok {
 		return f
 	}
 	names := []string{"Any", "Yes", "No"}
@@ -300,7 +300,7 @@ func (f *CheckboxListField) Enum[E enum.Enum[E]]() *CheckboxListField {
 // ToggleButtonsField is segmented buttons, single or multiple.
 type ToggleButtonsField struct {
 	FieldBase[*ToggleButtonsField]
-	MultipleValues[*ToggleButtonsField]
+	formspkg.MultipleValues[*ToggleButtonsField]
 }
 
 // ToggleButtons is segmented buttons, single or multiple.
@@ -349,9 +349,9 @@ type CreateOption func(ctx *Ctx, validated map[string]any) (formspkg.Choice, err
 type SelectField struct {
 	FieldBase[*SelectField]
 	Affixes[*SelectField]
-	DatabaseRules[*SelectField]
-	Dependencies[*SelectField]
-	MultipleValues[*SelectField]
+	formspkg.DatabaseRules[*SelectField]
+	formspkg.Dependencies[*SelectField]
+	formspkg.MultipleValues[*SelectField]
 	searchFn     OptionsSearch
 	limit        int
 	createFn     CreateOption
@@ -364,7 +364,7 @@ func (s *S) Select(name string) *SelectField {
 	build(f, &f.FieldBase, "select", name, &f.Affixes, &f.DatabaseRules, &f.Dependencies, &f.MultipleValues)
 	f.beforeWire = func(ctx *Ctx) error {
 		if f.createFn != nil {
-			f.opts["create"] = map[string]any{"fields": includedList(ctx, f.createFields)}
+			f.Opts["create"] = map[string]any{"fields": includedList(ctx, f.createFields)}
 		}
 
 		return nil
@@ -390,7 +390,7 @@ func (f *SelectField) Searchable(state ...bool) *SelectField { return f.Set("sea
 func (f *SelectField) Creatable(fields []Field, using CreateOption) *SelectField {
 	f.createFn = using
 	f.createFields = fields
-	f.anyValue = true
+	f.AnyValue = true
 
 	return f
 }
@@ -409,7 +409,7 @@ func (f *SelectField) CreateFields() []Field { return f.createFields }
 
 // StaticOptions is the wire option list, nil for an async select.
 func (f *SelectField) StaticOptions() []any {
-	options, _ := f.opts["options"].([]any)
+	options, _ := f.Opts["options"].([]any)
 
 	return options
 }

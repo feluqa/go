@@ -26,3 +26,11 @@ func AsList(value any) []any {
 	}
 	return values
 }
+
+// FirstOr returns the first non-empty string of values, or fallback.
+func FirstOr(values []string, fallback string) string {
+	if len(values) > 0 && values[0] != "" {
+		return values[0]
+	}
+	return fallback
+}

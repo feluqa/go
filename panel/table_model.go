@@ -21,9 +21,6 @@ a dotted column reaches; Scope narrows every query the table runs. Callbacks
 typed on T (FormatUsing, TooltipUsing, DescriptionUsing, RecordURL, OnSave,
 RowAction, BulkAction) receive the record itself. */
 
-// recordKey holds a row's typed record server-side; row projection never ships it.
-const recordKey = "\x00record"
-
 // modelSource is what TableFor binds: the model, its scope, and how to load
 // typed records by key.
 type modelSource struct {
@@ -119,23 +116,23 @@ func (t *TableBuilder) assertModel(typ reflect.Type, method string) {
 // and checks every column exists; it panics on an unknown one.
 func (t *TableBuilder) bindModelColumns(columns []*Column) {
 	for _, col := range columns {
-		t.bindModelColumns(col.group)
-		if col.kind == "group" {
+		t.bindModelColumns(col.GroupColumns())
+		if col.KindName() == "group" {
 			continue
 		}
 		t.checkRowType(col)
-		if t.model == nil || col.computed || col.related != nil {
+		if t.model == nil || col.IsComputed() || col.RelatedSpec() != nil {
 			continue
 		}
-		if err := t.model.meta.Knows(col.name); err != nil {
-			panic(fmt.Sprintf("panel: table %q column %q: %v", t.name, col.name, err))
+		if err := t.model.meta.Knows(col.Name()); err != nil {
+			panic(fmt.Sprintf("panel: table %q column %q: %v", t.Name(), col.Name(), err))
 		}
-		head, _, _ := strings.Cut(col.name, ".")
+		head, _, _ := strings.Cut(col.Name(), ".")
 		if t.model.meta.HasColumn(head) {
 			continue
 		}
-		rel, _ := t.model.meta.RelatedColumn(col.name)
-		col.related = rel
+		rel, _ := t.model.meta.RelatedColumn(col.Name())
+		col.Related(*rel)
 		if !slices.Contains(t.model.relations, rel.Relation) {
 			t.model.relations = append(t.model.relations, rel.Relation)
 		}
@@ -144,11 +141,12 @@ func (t *TableBuilder) bindModelColumns(columns []*Column) {
 
 // checkRowType: a callback typed on a record needs a TableFor of that record.
 func (t *TableBuilder) checkRowType(col *Column) {
-	if col.rowType == nil {
+	typ := col.RowType()
+	if typ == nil {
 		return
 	}
-	if t.model == nil || t.model.meta.Type != col.rowType {
-		panic(fmt.Sprintf("panel: table %q column %q: a callback takes %s, so the table must be S.TableFor[%[3]s]", t.name, col.name, col.rowType))
+	if t.model == nil || t.model.meta.Type != typ {
+		panic(fmt.Sprintf("panel: table %q column %q: a callback takes %s, so the table must be S.TableFor[%[3]s]", t.Name(), col.Name(), typ))
 	}
 }
 
@@ -163,17 +161,17 @@ func (t *TableBuilder) assertModelNames() {
 			return
 		}
 		if err := t.model.meta.Knows(name); err != nil {
-			panic(fmt.Sprintf("panel: table %q %s %q: %v", t.name, what, name, err))
+			panic(fmt.Sprintf("panel: table %q %s %q: %v", t.Name(), what, name, err))
 		}
 	}
-	for _, name := range t.search {
+	for _, name := range t.SearchFields() {
 		check("Searchable", name)
 	}
 	field, _ := t.DefaultSortSpec()
 	check("DefaultSort", field)
 	check("Groups", t.GroupsColumn())
 	check("Reorderable", t.ReorderColumn())
-	for _, name := range t.selects {
+	for _, name := range t.ExtraSelects() {
 		check("Selects", name)
 	}
 	for _, filter := range t.filters {
@@ -181,20 +179,20 @@ func (t *TableBuilder) assertModelNames() {
 			check("filter", filter.FieldName())
 		}
 	}
-	for _, col := range t.columns {
-		assertComputed(t.name, col)
+	for _, col := range t.AllColumns() {
+		assertComputed(t.Name(), col)
 	}
 }
 
 func assertComputed(table string, col *Column) {
-	if !col.computed {
+	if !col.IsComputed() {
 		return
 	}
 	fail := func(what string) {
-		panic(fmt.Sprintf("panel: table %q column %q: a computed column is not in the query, so it can't be %s", table, col.name, what))
+		panic(fmt.Sprintf("panel: table %q column %q: a computed column is not in the query, so it can't be %s", table, col.Name(), what))
 	}
 	switch {
-	case col.IsSortable() && col.sortUsing == nil && col.sortBy == "":
+	case col.IsSortable() && col.SortClosure() == nil && col.SortByField() == "":
 		fail("sortable without SortUsing or SortBy")
 	case col.IsSearchable(), col.IsIndividuallySearchable():
 		fail("searchable")
@@ -214,7 +212,7 @@ func (t *TableBuilder) typedRows() bool {
 	var walk func([]*Column) bool
 	walk = func(columns []*Column) bool {
 		for _, col := range columns {
-			if col.displayTyped || walk(col.group) {
+			if col.HasTypedDisplay() || walk(col.GroupColumns()) {
 				return true
 			}
 		}
@@ -222,7 +220,7 @@ func (t *TableBuilder) typedRows() bool {
 		return false
 	}
 
-	return walk(t.columns)
+	return walk(t.AllColumns())
 }
 
 // modelDriver is SQLDriver plus the typed records of the rows it reads, when
@@ -252,26 +250,12 @@ func (d modelDriver) Rows(ctx context.Context, query any, window querydata.Windo
 	for _, row := range rows {
 		// A row deleted between the two reads is dropped, never zero-filled.
 		if record, ok := records[supportformat.ToString(row[d.KeyName()])]; ok {
-			row[recordKey] = record
+			tables.AttachRecord(row, record)
 			kept = append(kept, row)
 		}
 	}
 
 	return kept, nil
-}
-
-// rowAs is the row as a callback typed on T takes it: the map itself for Row,
-// else the typed record the driver attached.
-func rowAs[T any](row tables.Row) T {
-	if same, ok := any(row).(T); ok {
-		return same
-	}
-	record, ok := row[recordKey].(T)
-	if !ok {
-		panic(fmt.Sprintf("panel: no %s record on this row; typed callbacks need S.TableFor[%[1]s]", reflect.TypeFor[T]()))
-	}
-
-	return record
 }
 
 // typedOn is T's type when a callback is typed on a record, nil for Row.

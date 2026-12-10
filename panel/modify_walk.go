@@ -235,8 +235,8 @@ func (n *RawNode) closeGate() { n.gate.set(false) }
 
 func (c *fieldCore) editLists(fn func([]any) []any) {
 	for _, key := range childListKeys {
-		if _, ok := c.opts[key]; ok {
-			c.opts[key] = fn(asList(c.opts[key]))
+		if _, ok := c.Opts[key]; ok {
+			c.Opts[key] = fn(asList(c.Opts[key]))
 		}
 	}
 }

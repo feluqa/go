@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	mediapkg "go.feluqa.numerimondes.com/media"
+	formspkg "go.feluqa.numerimondes.com/forms"
 	"go.feluqa.numerimondes.com/schemas"
 )
 
@@ -21,7 +22,7 @@ type SaveUpload func(ctx *Ctx, file *multipart.FileHeader, config map[string]any
 // UploadField is a file upload to a storage disk.
 type UploadField struct {
 	FieldBase[*UploadField]
-	MultipleValues[*UploadField]
+	formspkg.MultipleValues[*UploadField]
 	saveFn SaveUpload
 }
 
@@ -115,14 +116,14 @@ func (f *UploadField) CropCircle(state ...bool) *UploadField {
 }
 
 func (f *UploadField) cropOptions() map[string]any {
-	image, _ := f.opts["image"].(map[string]any)
+	image, _ := f.Opts["image"].(map[string]any)
 	crop, _ := image["crop"].(map[string]any)
 
 	return crop
 }
 
 func (f *UploadField) setImage(key string, value any) *UploadField {
-	image, _ := f.opts["image"].(map[string]any)
+	image, _ := f.Opts["image"].(map[string]any)
 	image = copyMap(image)
 	image[key] = value
 
@@ -132,7 +133,7 @@ func (f *UploadField) setImage(key string, value any) *UploadField {
 // MediaField is a media-library picker; the value is an id or a list of ids.
 type MediaField struct {
 	FieldBase[*MediaField]
-	MultipleValues[*MediaField]
+	formspkg.MultipleValues[*MediaField]
 }
 
 // Media is a media-library picker; the value is an id or a list of ids.
@@ -181,7 +182,7 @@ func (f *RepeaterField) DefaultItems(count int) *RepeaterField { return f.Set("d
 
 // DefaultItemCount is DefaultItems, 0 when unset.
 func (f *RepeaterField) DefaultItemCount() int {
-	count, _ := f.opts["defaultItems"].(int)
+	count, _ := f.Opts["defaultItems"].(int)
 
 	return count
 }
@@ -207,8 +208,8 @@ type RelationCreate func(ctx *Ctx, validated map[string]any, deps map[string]str
 type RelationField struct {
 	FieldBase[*RelationField]
 	Affixes[*RelationField]
-	DatabaseRules[*RelationField]
-	Dependencies[*RelationField]
+	formspkg.DatabaseRules[*RelationField]
+	formspkg.Dependencies[*RelationField]
 	queryFn      RelationQuery
 	limit        int
 	createFn     RelationCreate
@@ -221,7 +222,7 @@ func (s *S) Relation(name string) *RelationField {
 	build(f, &f.FieldBase, "relation", name, &f.Affixes, &f.DatabaseRules, &f.Dependencies)
 	f.beforeWire = func(ctx *Ctx) error {
 		if f.createFn != nil {
-			f.opts["create"] = map[string]any{"fields": includedList(ctx, f.createFields)}
+			f.Opts["create"] = map[string]any{"fields": includedList(ctx, f.createFields)}
 		}
 
 		return nil
@@ -276,7 +277,7 @@ func (f *RelationField) CreateFields() []Field { return f.createFields }
 
 // LabelColumn is LabelKey, "name" when unset.
 func (f *RelationField) LabelColumn() string {
-	if key, ok := f.opts["labelKey"].(string); ok && key != "" {
+	if key, ok := f.Opts["labelKey"].(string); ok && key != "" {
 		return key
 	}
 
@@ -334,10 +335,10 @@ func (e *Embed) Fields(nodes ...Node) *Embed {
 	for _, found := range collectAll(fields, isField) {
 		field := found.(Field)
 		if rt, ok := field.(*RichtextField); ok && len(rt.embeds) > 0 {
-			panic(fmt.Sprintf("panel: richtext %q declares embeds inside an embed; embeds do not nest", rt.name))
+			panic(fmt.Sprintf("panel: richtext %q declares embeds inside an embed; embeds do not nest", rt.Name))
 		}
 		off := false
-		field.core().translatable = &off
+		field.core().Translatable = &off
 	}
 	e.fields = fields
 
@@ -394,7 +395,7 @@ func (f *RichtextField) Embeds(embeds ...*Embed) *RichtextField {
 	seen := map[string]bool{}
 	for _, embed := range embeds {
 		if seen[embed.kind] {
-			panic(fmt.Sprintf("panel: richtext %q: embed kind %q is declared twice", f.name, embed.kind))
+			panic(fmt.Sprintf("panel: richtext %q: embed kind %q is declared twice", f.Name, embed.kind))
 		}
 		seen[embed.kind] = true
 	}
@@ -406,7 +407,7 @@ func (f *RichtextField) Embeds(embeds ...*Embed) *RichtextField {
 // MaxEmbeds is the server-side cap on embeds per document (at least 1).
 func (f *RichtextField) MaxEmbeds(max int) *RichtextField {
 	if max < 1 {
-		panic(fmt.Sprintf("panel: richtext %q: MaxEmbeds must be at least 1, got %d", f.name, max))
+		panic(fmt.Sprintf("panel: richtext %q: MaxEmbeds must be at least 1, got %d", f.Name, max))
 	}
 	f.maxEmbeds = max
 

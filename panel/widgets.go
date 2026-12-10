@@ -162,16 +162,8 @@ func (st *StatBuilder) Resolve(ctx *Ctx, params map[string]any) (map[string]any,
 		return nil, err
 	}
 	value, fresh := widgetspkg.SplitStatResult(value)
-	out := map[string]any{"value": value}
-	for _, key := range []string{"description", "sparkline"} {
-		if v, ok := fresh[key]; ok {
-			out[key] = v
-		} else if v, ok := st.opts[key]; ok {
-			out[key] = v
-		}
-	}
 
-	return out, nil
+	return (widgetspkg.StatWire{Value: value, Fresh: fresh, Options: st.opts}).Data(), nil
 }
 
 func (st *StatBuilder) resolveValue(ctx *Ctx, params map[string]any) (any, error) {
@@ -194,42 +186,19 @@ func (st *StatBuilder) DefaultParams() map[string]any {
 
 // Wire implements Node.
 func (st *StatBuilder) Wire(ctx *Ctx) (any, error) {
-	_, hasURL := st.opts["url"]
-	if hasURL && len(st.params) > 0 {
-		return nil, fmt.Errorf("stat %q cannot combine URL with Params: its controls would sit inside the link", st.label)
+	wire := widgetspkg.StatWire{Label: st.label, Options: st.opts, Tail: st.tail, Poll: st.poll, HasParams: len(st.params) > 0}
+	if err := wire.Validate(); err != nil {
+		return nil, err
 	}
 	value, err := st.resolveValue(ctx, st.DefaultParams())
 	if err != nil {
 		return nil, fmt.Errorf("stat %q: %w", st.label, err)
 	}
 	value, fresh := widgetspkg.SplitStatResult(value)
-	options := map[string]any{"label": st.label, "value": value}
-	for _, key := range []string{"description", "descriptionColor", "trend", "delta", "color", "sparkline", "sparklineColor", "url"} {
-		if v, ok := fresh[key]; ok {
-			options[key] = v
-		} else if v, ok := st.opts[key]; ok {
-			options[key] = v
-		}
-	}
-	if _, ok := options["sparkline"]; ok {
-		if v, ok := st.opts["sparklinePosition"]; ok {
-			options["sparklinePosition"] = v
-		}
-	}
-	if hasURL && st.opts["newTab"] == true {
-		options["newTab"] = true
-	}
-	if st.poll > 0 {
-		options["poll"] = st.poll
-	}
+	wire.Value, wire.Fresh = value, fresh
+	options := wire.WireOptions()
 	if len(st.params) > 0 {
 		options["params"] = st.params
-	}
-	if st.HasSource() {
-		options["source"] = st.label
-	}
-	for key, v := range st.tail {
-		options[key] = v
 	}
 
 	return newNode("stat", options, "", st.bag.resolved(ctx)).Wire(ctx)
@@ -313,20 +282,13 @@ func (c *ChartBuilder) QueryClosure() ChartQuery { return c.queryFn }
 
 // Wire implements Node.
 func (c *ChartBuilder) Wire(ctx *Ctx) (any, error) {
-	options := copyMap(c.opts)
-	data, hasData := options["data"]
-	if !hasData && c.queryFn == nil {
-		return nil, fmt.Errorf("chart %q requires static data or a query", c.name)
-	}
-	if hasData {
-		if err := widgetspkg.ValidateChartRows(c.name, data); err != nil {
-			return nil, err
-		}
+	options, err := (widgetspkg.ChartWire{Name: c.name, ChartType: c.chartType, Options: c.opts, HasQuery: c.queryFn != nil}).WireOptions()
+	if err != nil {
+		return nil, err
 	}
 	if len(c.params) > 0 {
 		options["params"] = c.params
 	}
-	options["type"] = c.chartType
 
 	return newNode("chart:"+c.chartType, options, c.name, c.bag.resolved(ctx)).Wire(ctx)
 }

@@ -94,8 +94,8 @@ type panelInput struct{ Field }
 func (f panelInput) InputName() string            { return f.FieldName() }
 func (f panelInput) InputKind() string            { return f.FieldKind() }
 func (f panelInput) InputTranslatable() bool      { return f.core().IsTranslatable() }
-func (f panelInput) InputValueType() reflect.Type { return f.core().valueType }
-func (f panelInput) InputMultiple() bool          { return f.core().opts["multiple"] == true }
+func (f panelInput) InputValueType() reflect.Type { return f.core().ValueType }
+func (f panelInput) InputMultiple() bool          { return f.core().Opts["multiple"] == true }
 func (f panelInput) InputChildren() []formspkg.TypedField {
 	return typedPanelFields(f.core().childFields())
 }
@@ -121,7 +121,7 @@ func typedPanelFields(values []any) []formspkg.TypedField {
 // Accepts declares the Go type a field's value decodes into, for custom kinds
 // and fields with their own format: typed forms check their input against it.
 func (f *FieldBase[F]) Accepts[V any]() F {
-	f.valueType = reflect.TypeFor[V]()
+	f.ValueType = reflect.TypeFor[V]()
 
 	return f.self
 }
