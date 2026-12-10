@@ -1,6 +1,6 @@
 {
   "name": "@feluqa/platform",
-  "description": "Cross-platform operating system and architecture detection.",
+  "description": "Cross-platform system, hardware, memory, and standard directory inspection.",
   "private": true,
   "feluqa": {
     "id": "platform",

@@ -678,8 +678,8 @@
   ],
   "dependencyGraph": null,
   "feluqa": {
-    "commit": "15d5c39a4c4ee9069500aef74632d2b5c6415417",
-    "committedAt": "2026-12-10T16:57:21Z",
+    "commit": "02e9cba2a60807be75a7b3117cb4f39fd3b67b71",
+    "committedAt": "2026-12-10T18:23:26Z",
     "dirty": true,
     "module": "go.feluqa.numerimondes.com",
     "version": "0.3.0"
@@ -1024,6 +1024,23 @@
     },
     {
       "dependsOn": [],
+      "description": "Cross-platform operating system and architecture detection.",
+      "dir": "platform",
+      "doc": "Package platform exposes runtime OS, architecture, and distribution information for Feluqa server and desktop applications.",
+      "goName": "platform",
+      "icon": "lucide:monitor-cog",
+      "id": "platform",
+      "importPath": "go.feluqa.numerimondes.com/platform",
+      "layer": 0,
+      "license": "EPL-2.0",
+      "name": "Platform",
+      "npmName": "@feluqa/platform",
+      "since": "0.3.0",
+      "status": "beta",
+      "version": "0.3.0"
+    },
+    {
+      "dependsOn": [],
       "description": "Declarative conditions and shared page schema values.",
       "dir": "schemas",
       "doc": "Package schemas contains declarative conditions and shared page schema values.",
@@ -1151,6 +1168,6 @@
     "latest": "0.3.0"
   },
   "toolchain": {
-    "go": "go1.27.1"
+    "go": "go1.27.5"
   }
 }

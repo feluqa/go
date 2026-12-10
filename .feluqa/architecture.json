@@ -490,7 +490,7 @@
       "importPath": "go.feluqa.numerimondes.com/internal/commands",
       "name": "commands",
       "sourceFiles": 7,
-      "sourceLines": 751,
+      "sourceLines": 781,
       "inbound": 1,
       "testInbound": 0,
       "productionImports": [
@@ -502,6 +502,7 @@
         "fmt",
         "go.feluqa.numerimondes.com/internal/commands/architecture",
         "go.feluqa.numerimondes.com/internal/commands/manifest",
+        "go.feluqa.numerimondes.com/platform",
         "io",
         "os",
         "os/exec",
@@ -510,7 +511,8 @@
       ],
       "internalImports": [
         "go.feluqa.numerimondes.com/internal/commands/architecture",
-        "go.feluqa.numerimondes.com/internal/commands/manifest"
+        "go.feluqa.numerimondes.com/internal/commands/manifest",
+        "go.feluqa.numerimondes.com/platform"
       ],
       "externalImports": [
         "bytes",
@@ -528,7 +530,7 @@
       "testOnlyImports": [
         "testing"
       ],
-      "exportedAPIItems": 8,
+      "exportedAPIItems": 9,
       "unreferencedAPICandidates": 5
     },
     {
@@ -581,12 +583,11 @@
       "importPath": "go.feluqa.numerimondes.com/internal/commands/cmd/feluqa-tools",
       "name": "main",
       "sourceFiles": 2,
-      "sourceLines": 20,
+      "sourceLines": 19,
       "inbound": 0,
       "testInbound": 0,
       "productionImports": [
         "context",
-        "fmt",
         "go.feluqa.numerimondes.com/internal/commands",
         "os"
       ],
@@ -595,7 +596,6 @@
       ],
       "externalImports": [
         "context",
-        "fmt",
         "os"
       ],
       "testOnlyImports": null,
@@ -2090,6 +2090,32 @@
       "testOnlyImports": null,
       "exportedAPIItems": 22,
       "unreferencedAPICandidates": 21
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/platform",
+      "name": "platform",
+      "sourceFiles": 3,
+      "sourceLines": 141,
+      "inbound": 1,
+      "testInbound": 0,
+      "productionImports": [
+        "os",
+        "runtime",
+        "strconv",
+        "strings"
+      ],
+      "internalImports": null,
+      "externalImports": [
+        "os",
+        "runtime",
+        "strconv",
+        "strings"
+      ],
+      "testOnlyImports": [
+        "testing"
+      ],
+      "exportedAPIItems": 14,
+      "unreferencedAPICandidates": 8
     },
     {
       "importPath": "go.feluqa.numerimondes.com/schemas",
@@ -6081,6 +6107,54 @@
       "name": "User",
       "kind": "type",
       "file": "permissions/permissions.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/platform",
+      "name": "Info",
+      "kind": "type",
+      "file": "platform/system.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/platform",
+      "name": "Info.Distribution",
+      "kind": "field",
+      "file": "platform/system.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/platform",
+      "name": "Info.DistributionFamily",
+      "kind": "field",
+      "file": "platform/system.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/platform",
+      "name": "Info.DistributionName",
+      "kind": "field",
+      "file": "platform/system.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/platform",
+      "name": "Info.DistributionVersion",
+      "kind": "field",
+      "file": "platform/system.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/platform",
+      "name": "Info.OS",
+      "kind": "field",
+      "file": "platform/system.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/platform",
+      "name": "OSDarwin",
+      "kind": "const",
+      "file": "platform/system.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/platform",
+      "name": "OSWindows",
+      "kind": "const",
+      "file": "platform/system.go"
     },
     {
       "package": "go.feluqa.numerimondes.com/schemas",

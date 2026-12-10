@@ -1,6 +1,6 @@
 module go.feluqa.numerimondes.com
 
-go 1.27
+go 1.27.5
 
 require (
 	github.com/HugoSmits86/nativewebp v1.3.0

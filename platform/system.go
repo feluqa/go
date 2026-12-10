@@ -1,110 +1,56 @@
-// Package platform identifies the operating system and architecture running a
-// Feluqa application. On Linux, it also reports distribution metadata from
-// /etc/os-release.
 package platform
 
 import (
-	"os"
 	"runtime"
 	"strconv"
 	"strings"
+	"time"
 )
 
-const (
-	OSLinux   = "linux"
-	OSWindows = "windows"
-	OSDarwin  = "darwin"
-
-	FamilyDebian = "debian"
-)
-
-// Info describes the current runtime platform. OS and Architecture use Go's
-// GOOS and GOARCH values. Linux distribution fields are empty when unavailable.
+// Info describes the operating system and kernel running a Feluqa app.
+// Distribution fields are populated on Linux when os-release is readable.
+// DistributionFamily contains a normalized operating-system family on other
+// platforms. Unknown or restricted values remain empty or zero.
 type Info struct {
-	OS                  string
-	Architecture        string
-	Distribution        string
-	DistributionFamily  string
-	DistributionName    string
-	DistributionVersion string
+	OS                  string        // Go runtime operating-system identifier.
+	Architecture        string        // Go runtime architecture identifier.
+	Endianness          string        // Native byte order: "little" or "big".
+	PointerSize         int           // Size of a pointer in bytes.
+	KernelRelease       string        // Kernel release identifier.
+	KernelVersion       string        // Kernel build or version description.
+	Hostname            string        // Host name when exposed by the operating system.
+	Uptime              time.Duration // Time since the current boot, when available.
+	Distribution        string        // Linux distribution ID from os-release.
+	DistributionFamily  string        // Normalized Linux distribution family.
+	DistributionName    string        // Human-readable operating-system name.
+	DistributionVersion string        // Distribution version when available.
+	Virtualization      string        // Detected hypervisor name; empty when unknown.
+	Container           string        // Detected container runtime; empty when not detected.
 }
 
-// Current returns platform information for the running Feluqa application.
-// Cross-compiled applications report the target platform when they run.
+// Current returns best-effort information about the running operating system.
+// OS and Architecture use Go's GOOS and GOARCH values. On Linux and Android,
+// it also reads distribution, kernel, uptime, and virtualization metadata
+// from standard system files.
 func Current() Info {
-	info := Info{OS: runtime.GOOS, Architecture: runtime.GOARCH}
-	if info.OS != OSLinux {
-		return info
+	info := Info{
+		OS: runtime.GOOS, Architecture: runtime.GOARCH,
+		Endianness: nativeEndianness(), PointerSize: strconv.IntSize / 8,
 	}
-	data, err := os.ReadFile("/etc/os-release")
-	if err != nil {
-		return info
-	}
-	return parseOSRelease(info, data)
+	return collectSystem(info)
 }
 
 // IsOS reports whether the runtime OS matches name, ignoring case.
 func (info Info) IsOS(name string) bool {
-	return strings.EqualFold(info.OS, name)
+	return info.OS != "" && name != "" && equalFold(info.OS, name)
 }
 
-// IsDistributionFamily reports whether the Linux distribution belongs to name.
+// IsDistributionFamily reports whether the detected distribution family
+// matches name, ignoring case.
 func (info Info) IsDistributionFamily(name string) bool {
-	return strings.EqualFold(info.DistributionFamily, name)
+	return info.DistributionFamily != "" && name != "" && equalFold(info.DistributionFamily, name)
 }
 
-func parseOSRelease(info Info, data []byte) Info {
-	values := make(map[string]string)
-	for _, line := range strings.Split(string(data), "\n") {
-		line = strings.TrimSpace(line)
-		if line == "" || strings.HasPrefix(line, "#") {
-			continue
-		}
-		key, value, ok := strings.Cut(line, "=")
-		if ok {
-			values[key] = unquote(value)
-		}
-	}
-	info.Distribution = strings.ToLower(values["ID"])
-	info.DistributionFamily = family(info.Distribution, strings.Fields(strings.ToLower(values["ID_LIKE"])))
-	info.DistributionName = values["PRETTY_NAME"]
-	if info.DistributionName == "" {
-		info.DistributionName = values["NAME"]
-	}
-	info.DistributionVersion = values["VERSION_ID"]
-	return info
-}
-
-func unquote(value string) string {
-	value = strings.TrimSpace(value)
-	if strings.HasPrefix(value, "\"") {
-		if decoded, err := strconv.Unquote(value); err == nil {
-			return decoded
-		}
-	}
-	return strings.Trim(value, "\"")
-}
-
-func family(id string, like []string) string {
-	if result := knownFamily(id); result != "" {
-		return result
-	}
-	for _, candidate := range like {
-		if result := knownFamily(candidate); result != "" {
-			return result
-		}
-	}
-	if len(like) > 0 {
-		return like[0]
-	}
-	return id
-}
-
-func knownFamily(distribution string) string {
-	switch distribution {
-	case "debian", "ubuntu", "linuxmint", "raspbian", "pop", "kali", "elementary", "zorin":
-		return FamilyDebian
-	default:
-		return ""
-	}
+func equalFold(left, right string) bool {
+	return strings.EqualFold(left, right)
 }

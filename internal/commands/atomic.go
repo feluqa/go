@@ -174,7 +174,7 @@ func toolchainInstallSteps(nodeVersion, npmVersion string, nodeMismatch bool) []
 		arch, ok := nodeArchiveArchitecture(info.Architecture)
 		if ok {
 			return []string{
-				"Official Node.js binary for Debian (user-local):",
+				"# Official Node.js binary for Debian (user-local):",
 				"NODE_VERSION=" + nodeVersion,
 				"NODE_ARCH=" + arch,
 				"NODE_HOME=\"${XDG_DATA_HOME:-$HOME/.local/share}/feluqa/\"",
