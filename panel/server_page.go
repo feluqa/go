@@ -3,7 +3,9 @@ package panel
 import (
 	"encoding/json"
 	"fmt"
-	formspkg "go.feluqa.numerimondes.com/forms"
+	"go.feluqa.numerimondes.com/panel/dsl/node"
+	"go.feluqa.numerimondes.com/panel/internal/httpkit"
+	"go.feluqa.numerimondes.com/panel/internal/sessionroutes"
 	"go.feluqa.numerimondes.com/schemas"
 	"go.feluqa.numerimondes.com/support"
 	supportformat "go.feluqa.numerimondes.com/support/format"
@@ -12,13 +14,10 @@ import (
 	"sort"
 	"strings"
 
-	"go.laravel.com/auth"
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/web"
 )
-
-const sessionLocale = "feluqa.locale"
 
 // requestCtx is the request's panel context: user, locale, gate, timezone.
 func (p *Panel) requestCtx(r *web.Request) (*Ctx, error) {
@@ -28,7 +27,9 @@ func (p *Panel) requestCtx(r *web.Request) (*Ctx, error) {
 // buildCtx is requestCtx with its content locales read by locales.
 func (p *Panel) buildCtx(r *web.Request, locales func(*web.Request) ([]string, string, error)) (*Ctx, error) {
 	ctx := NewCtx(r.Context())
-	ctx.panel = p
+	ctx.lookupField = func(kind string) func(string) Field { return p.Fields[kind] }
+	ctx.resolveURL = p.URL
+	ctx.hostRules = p.hostRules
 	ctx.User = p.user(r)
 	ctx.Locale = p.currentLocale(r, ctx.User)
 	ctx.Messages = p.Messages[ctx.Locale]
@@ -123,7 +124,7 @@ func (p *Panel) currentLocale(r *web.Request, user any) string {
 		}
 	}
 	if r.HasSession() {
-		if stored, ok := r.Session().Get(sessionLocale).(string); ok && slices.Contains(available, stored) {
+		if stored, ok := sessionroutes.Locale(r); ok && slices.Contains(available, stored) {
 			return stored
 		}
 	}
@@ -220,8 +221,8 @@ func (p *Panel) brandLogoProp() any {
 		return nil
 	}
 	out := map[string]any{"src": p.BrandLogo}
-	setIf(out, "darkSrc", p.DarkModeBrandLogo)
-	setIf(out, "height", p.BrandLogoHeight)
+	node.SetText(out, "darkSrc", p.DarkModeBrandLogo)
+	node.SetText(out, "height", p.BrandLogoHeight)
 
 	return out
 }
@@ -234,7 +235,7 @@ func appearanceProp(a Appearance) any {
 	if a.DefaultThemeMode != "" && a.DefaultThemeMode != "system" {
 		out["defaultTheme"] = string(a.DefaultThemeMode)
 	}
-	setIf(out, "maxWidth", string(a.MaxContentWidth))
+	node.SetText(out, "maxWidth", string(a.MaxContentWidth))
 	if a.Density == "compact" {
 		out["density"] = "compact"
 	}
@@ -295,19 +296,19 @@ func (p *Panel) paletteProp(ctx *Ctx) any {
 		hotkey = "mod+k"
 	}
 	out := map[string]any{"hotkey": hotkey}
-	setIf(out, "placeholder", palette.Placeholder)
+	node.SetText(out, "placeholder", palette.Placeholder)
 	if palette.ExcludeNav {
 		out["includeNav"] = false
 	}
 	commands := []any{}
 	for _, c := range palette.Commands {
 		item := map[string]any{"label": c.Label}
-		setIf(item, "href", c.URL)
-		setIf(item, "handler", c.Handler)
+		node.SetText(item, "href", c.URL)
+		node.SetText(item, "handler", c.Handler)
 		if c.Icon != "" {
 			item["icon"] = schemas.IconValue(c.Icon, nil)
 		}
-		setIf(item, "group", c.Group)
+		node.SetText(item, "group", c.Group)
 		if c.NewTab {
 			item["newTab"] = true
 		}
@@ -329,10 +330,10 @@ func (p *Panel) serializeChrome(ctx *Ctx) (map[string]any, error) {
 	if c == nil {
 		c = &Chrome{}
 	}
-	s := NewS(ctx)
+	s := NewPageBuilder(ctx)
 	header := c.Header
 	if header == nil {
-		header = func(s *S) Node {
+		header = func(s *PageBuilder) Node {
 			items := []Node{s.UserMenu()}
 			if c.HeaderItems != nil {
 				items = c.HeaderItems(s, items)
@@ -343,7 +344,7 @@ func (p *Panel) serializeChrome(ctx *Ctx) (map[string]any, error) {
 	}
 	sidebar := c.Sidebar
 	if sidebar == nil {
-		sidebar = func(s *S) Node {
+		sidebar = func(s *PageBuilder) Node {
 			items := []Node{s.Logo(), s.NavMenu()}
 			if c.SidebarItems != nil {
 				items = c.SidebarItems(s, items)
@@ -353,7 +354,7 @@ func (p *Panel) serializeChrome(ctx *Ctx) (map[string]any, error) {
 		}
 	}
 	out := map[string]any{"footer": nil}
-	areas := map[string]func(*S) Node{"header": header, "sidebar": sidebar}
+	areas := map[string]func(*PageBuilder) Node{"header": header, "sidebar": sidebar}
 	if c.Footer != nil {
 		areas["footer"] = c.Footer
 	}
@@ -476,7 +477,7 @@ func (p *Panel) pageItem(ctx *Ctx, page *Page) (navItem, error) {
 	}
 	if badge != "" {
 		item["badge"] = badge
-		setIf(item, "badgeColor", string(nav.BadgeColor))
+		node.SetText(item, "badgeColor", string(nav.BadgeColor))
 	}
 
 	return item, nil
@@ -582,7 +583,7 @@ func (p *Panel) wireGroup(ctx *Ctx, key string, items []navItem) map[string]any 
 		if def.Collapsed {
 			out["collapsed"] = true
 		}
-		setIf(out, "description", ctx.Text(def.Description))
+		node.SetText(out, "description", ctx.Text(def.Description))
 	}
 	arranged, sections := arrangeSections(items, declared)
 	out["items"] = arranged
@@ -730,7 +731,7 @@ func (p *Panel) pageProps(res *resolved) (inertia.Props, error) {
 	}
 	data := map[string]any{}
 	for _, form := range res.s.Forms() {
-		if !form.included(ctx) {
+		if !form.Included(ctx) {
 			continue
 		}
 		record := form.RecordData(ctx)
@@ -865,14 +866,14 @@ func (p *Panel) renderErrorPage(r *web.Request, status int, refused bool) *web.R
 // fallback: the bare prefix goes home (login for a guest), anything else is the 404 page.
 func (p *Panel) fallback(r *web.Request, path string) *web.Response {
 	if (r.Method != http.MethodGet && r.Method != http.MethodHead) || r.ExpectsJSON() {
-		return jsonStatus(http.StatusNotFound, "Not found")
+		return httpkit.JSONStatus(http.StatusNotFound, "Not found")
 	}
 	if path == "" {
 		if p.loginPath() != "" && p.user(r) == nil {
-			return redirectVisit(p.loginPath())
+			return httpkit.RedirectVisit(p.loginPath())
 		}
 		if home := strings.Trim(p.Home, "/"); home != "" {
-			return redirectVisit(p.prefix() + "/" + home)
+			return httpkit.RedirectVisit(p.prefix() + "/" + home)
 		}
 		ctx, err := p.requestCtx(r)
 		if err != nil {
@@ -883,73 +884,9 @@ func (p *Panel) fallback(r *web.Request, path string) *web.Response {
 			return web.Fail(err)
 		}
 		if home := firstPageHref(nav, p.prefix()); home != "" {
-			return redirectVisit(home)
+			return httpkit.RedirectVisit(home)
 		}
 	}
 
 	return p.errorPage(r, http.StatusNotFound)
-}
-
-func redirectVisit(location string) *web.Response {
-	if strings.HasPrefix(location, "/") && !strings.HasPrefix(location, "//") {
-		return web.Redirect(location)
-	}
-
-	return inertia.Location(location)
-}
-
-// panelRoute is the panel's own routes: logout and the UI locale switch.
-func (p *Panel) panelRoute(r *web.Request, path string) *web.Response {
-	if r.Method != http.MethodPost {
-		return nil
-	}
-	switch path {
-	case "logout":
-		if p.Logout != nil {
-			if err := p.Logout(r); err != nil {
-				return web.Fail(err)
-			}
-		} else if p.authConfig != nil {
-			if err := auth.Logout(r); err != nil {
-				return web.Fail(err)
-			}
-		}
-
-		return redirectVisit(fallbackTo(p.loginPath(), p.prefix()+"/"))
-	case "locale":
-		return p.switchLocale(r)
-	}
-
-	return nil
-}
-
-func (p *Panel) switchLocale(r *web.Request) *web.Response {
-	locale, _ := p.readInput(r)["locale"].(string)
-	back := backTo(r, strings.TrimSuffix(r.URL.Path, "/locale"))
-	if !slices.Contains(p.uiLocales(), locale) {
-		flashErrors(r, formspkg.ValidationErrors{"locale": {"The selected locale is invalid."}})
-
-		return back
-	}
-	if user := p.user(r); user != nil && p.OnLocaleChange != nil {
-		if err := p.OnLocaleChange(r, user, locale); err != nil {
-			return web.Fail(err)
-		}
-	}
-	if r.HasSession() {
-		r.Session().Put(sessionLocale, locale)
-	}
-
-	return back
-}
-
-// backTo redirects to the Referer when it is the same page, else to fallback.
-func backTo(r *web.Request, fallback string) *web.Response {
-	if referer := r.Header.Get("Referer"); referer != "" {
-		if u, err := r.URL.Parse(referer); err == nil && u.Host == r.Host && u.Path == fallback {
-			return web.Redirect(u.RequestURI())
-		}
-	}
-
-	return web.Redirect(fallback)
 }

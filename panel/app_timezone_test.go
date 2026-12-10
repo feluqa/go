@@ -21,7 +21,7 @@ import (
 func zonedPanel() *panelpkg.Panel {
 	return &panelpkg.Panel{Prefix: "/panel", AllowGuests: true, Pages: []*panelpkg.Page{{
 		Path: "event", Title: "Event",
-		View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
+		View: func(s *panelpkg.PageBuilder, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
 			return s.Form("event", s.Datetime("at")).Record(map[string]any{"at": "2026-12-03 10:12:00"}), nil
 		},
 	}}}
@@ -92,7 +92,7 @@ func TestAnExportShowsTimesInTheAppTimezone(t *testing.T) {
 	at := time.Date(2026, 12, 9, 22, 30, 0, 0, time.UTC)
 	panel := &panelpkg.Panel{Prefix: "/panel", AllowGuests: true, Pages: []*panelpkg.Page{{
 		Path: "events", Title: "Events",
-		View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
+		View: func(s *panelpkg.PageBuilder, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
 			return s.Table("events").Driver(fixedRows{{"id": 1, "at": at}}).
 				Query(func(*panelpkg.Ctx) (any, error) { return nil, nil }).
 				Columns(panelpkg.Col("at").Label("At")).

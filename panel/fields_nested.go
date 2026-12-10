@@ -2,11 +2,12 @@ package panel
 
 import (
 	"fmt"
+	"go.feluqa.numerimondes.com/panel/dsl/node"
 	"mime/multipart"
 	"strings"
 
-	mediapkg "go.feluqa.numerimondes.com/media"
 	formspkg "go.feluqa.numerimondes.com/forms"
+	mediapkg "go.feluqa.numerimondes.com/media"
 	"go.feluqa.numerimondes.com/schemas"
 )
 
@@ -27,7 +28,7 @@ type UploadField struct {
 }
 
 // Upload is a file upload to a storage disk.
-func (s *S) Upload(name string) *UploadField {
+func (s *PageBuilder) Upload(name string) *UploadField {
 	f := &UploadField{}
 
 	return build(f, &f.FieldBase, "upload", name, &f.MultipleValues)
@@ -75,7 +76,7 @@ func (f *UploadField) MaxFiles(max int) *UploadField { return f.Set("maxFiles", 
 
 // Reorderable allows drag-to-reorder when multiple.
 func (f *UploadField) Reorderable(state ...bool) *UploadField {
-	return f.Set("reorderable", flag(state))
+	return f.Set("reorderable", node.Enabled(state))
 }
 
 // Crop opens a crop dialog before an image uploads, locked to one aspect ("16:9") or free.
@@ -101,7 +102,7 @@ func (f *UploadField) CropAspects(aspects ...string) *UploadField {
 
 // CropCircle is a round crop mask (avatars); it defaults the aspect to 1:1.
 func (f *UploadField) CropCircle(state ...bool) *UploadField {
-	on := flag(state)
+	on := node.Enabled(state)
 	current := f.cropOptions()
 	if current == nil && !on {
 		return f
@@ -137,14 +138,16 @@ type MediaField struct {
 }
 
 // Media is a media-library picker; the value is an id or a list of ids.
-func (s *S) Media(name string) *MediaField {
+func (s *PageBuilder) Media(name string) *MediaField {
 	f := &MediaField{}
 
 	return build(f, &f.FieldBase, "media", name, &f.MultipleValues)
 }
 
 // Reorderable allows drag-to-reorder when multiple.
-func (f *MediaField) Reorderable(state ...bool) *MediaField { return f.Set("reorderable", flag(state)) }
+func (f *MediaField) Reorderable(state ...bool) *MediaField {
+	return f.Set("reorderable", node.Enabled(state))
+}
 
 // Accept is the MIME types shown and uploadable in the picker, e.g. "image/*".
 func (f *MediaField) Accept(mimes ...string) *MediaField { return f.Set("accept", mimes) }
@@ -160,7 +163,7 @@ type RepeaterField struct {
 }
 
 // Repeater is rows of sub-fields; it may nest another repeater.
-func (s *S) Repeater(name string) *RepeaterField {
+func (s *PageBuilder) Repeater(name string) *RepeaterField {
 	f := &RepeaterField{}
 
 	return build(f, &f.FieldBase, "repeater", name)
@@ -189,7 +192,7 @@ func (f *RepeaterField) DefaultItemCount() int {
 
 // Collapsible collapses each row to a one-line summary.
 func (f *RepeaterField) Collapsible(state ...bool) *RepeaterField {
-	return f.Set("collapsible", flag(state))
+	return f.Set("collapsible", node.Enabled(state))
 }
 
 // Summary is the sub-field whose value titles a collapsed row.
@@ -217,7 +220,7 @@ type RelationField struct {
 }
 
 // Relation picks a related record by key, searching its label column.
-func (s *S) Relation(name string) *RelationField {
+func (s *PageBuilder) Relation(name string) *RelationField {
 	f := &RelationField{}
 	build(f, &f.FieldBase, "relation", name, &f.Affixes, &f.DatabaseRules, &f.Dependencies)
 	f.beforeWire = func(ctx *Ctx) error {
@@ -233,7 +236,7 @@ func (s *S) Relation(name string) *RelationField {
 
 // Searchable is type-ahead over the relation-search endpoint.
 func (f *RelationField) Searchable(state ...bool) *RelationField {
-	return f.Set("searchable", flag(state))
+	return f.Set("searchable", node.Enabled(state))
 }
 
 // LabelKey is the column used as the display label (default "name").
@@ -257,7 +260,7 @@ func (f *RelationField) SearchLimit(max int) *RelationField {
 func (f *RelationField) Creatable(fields []Field, using RelationCreate) *RelationField {
 	for _, field := range fields {
 		if field.FieldName() == "deps" {
-			panic(fmt.Sprintf("panel: relation %q: a Creatable field cannot be named \"deps\"", f.name))
+			panic(fmt.Sprintf("panel: relation %q: a Creatable field cannot be named \"deps\"", f.FieldName()))
 		}
 	}
 	f.createFn = using
@@ -381,7 +384,7 @@ type RichtextField struct {
 }
 
 // Richtext is a Lexical rich-text editor; the value is the editor state.
-func (s *S) Richtext(name string) *RichtextField {
+func (s *PageBuilder) Richtext(name string) *RichtextField {
 	f := &RichtextField{}
 
 	return build(f, &f.FieldBase, "richtext", name)

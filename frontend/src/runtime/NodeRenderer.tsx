@@ -16,7 +16,7 @@ const fieldKinds = new Set([
 ])
 const displayKinds = new Set(['displayText', 'displayHtml', 'displayAlert', 'displayDivider', 'displayImage', 'displayKeyValue', 'displayValue'])
 const featureKinds = new Set(['displayRichtext', 'mediaLibrary', 'table', 'chart:bar', 'chart:line', 'chart:area'])
-const layoutKinds = new Set(['section', 'flex', 'row', 'actionGroup', 'tabs'])
+const layoutKinds = new Set(['section', 'flex', 'row', 'actionGroup', 'tabs', 'stack', 'grid', 'aside', 'collapsible'])
 const shellKinds = new Set(['stat', 'list', 'spacer', 'logo', 'navMenu', 'notifications', 'themeToggle', 'userMenu', 'localeSwitcher', 'liveRegion', 'unsavedIndicator'])
 
 function renderFormChildren(node: WireNode): React.ReactNode {

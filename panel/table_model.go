@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	querydata "go.feluqa.numerimondes.com/data"
+	"go.feluqa.numerimondes.com/support"
 	supportformat "go.feluqa.numerimondes.com/support/format"
 	"reflect"
 	"slices"
@@ -15,7 +16,7 @@ import (
 	"go.laravel.com/model"
 )
 
-/* A table bound to a go.laravel.com/model struct: S.TableFor[T]. The model
+/* A table bound to a go.laravel.com/model struct: PageBuilder.TableFor[T]. The model
 names the table, the key, the columns a projection may read and the relations
 a dotted column reaches; Scope narrows every query the table runs. Callbacks
 typed on T (FormatUsing, TooltipUsing, DescriptionUsing, RecordURL, OnSave,
@@ -38,9 +39,9 @@ type modelSource struct {
 
 // TableFor is a table over model T, registered under name (default: T's table).
 // Its source, key and driver come from the model; Scope narrows it.
-func (s *S) TableFor[T any](name ...string) *TableBuilder {
+func (s *PageBuilder) TableFor[T any](name ...string) *TableBuilder {
 	meta := tables.ModelMetaOf(reflect.TypeFor[T]())
-	t := s.Table(orDefault(name, meta.Table))
+	t := s.Table(support.FirstOr(name, meta.Table))
 	src := &modelSource{meta: meta}
 	src.query = func() *db.Query { return builderFor[T](t).Select() }
 	src.load = func(ctx context.Context, keys []any) (map[string]any, error) {
@@ -105,7 +106,7 @@ func loadRecords[T any](ctx context.Context, src *modelSource, keys []any) (map[
 // assertModel panics unless the table is a TableFor over typ.
 func (t *TableBuilder) assertModel(typ reflect.Type, method string) {
 	if t.model == nil {
-		panic(fmt.Sprintf("panel: table %q: %s takes %s, but the table is not S.TableFor[%[3]s]", t.Name(), method, typ))
+		panic(fmt.Sprintf("panel: table %q: %s takes %s, but the table is not PageBuilder.TableFor[%[3]s]", t.Name(), method, typ))
 	}
 	if t.model.meta.Type != typ {
 		panic(fmt.Sprintf("panel: table %q reads %s, but %s takes %s", t.Name(), t.model.meta.Type, method, typ))
@@ -146,7 +147,7 @@ func (t *TableBuilder) checkRowType(col *Column) {
 		return
 	}
 	if t.model == nil || t.model.meta.Type != typ {
-		panic(fmt.Sprintf("panel: table %q column %q: a callback takes %s, so the table must be S.TableFor[%[3]s]", t.Name(), col.Name(), typ))
+		panic(fmt.Sprintf("panel: table %q column %q: a callback takes %s, so the table must be PageBuilder.TableFor[%[3]s]", t.Name(), col.Name(), typ))
 	}
 }
 
@@ -275,19 +276,4 @@ func notFoundRecord(err error) error {
 	}
 
 	return err
-}
-
-// Scope narrows the tab with a typed model scope: rows whose key the scoped
-// model query holds. Use it on TableFor[T] tables instead of Query.
-func (t *Tab) Scope[T any](scope func(q *model.Builder[T]) *model.Builder[T]) *Tab {
-	meta := tables.ModelMetaOf(reflect.TypeFor[T]())
-
-	return t.Query(func(_ *Ctx, query any) (any, error) {
-		q, err := querydata.Query(query)
-		if err != nil {
-			return nil, err
-		}
-
-		return q.WhereIn(meta.Table+"."+meta.Key, model.Query[T]().Scope(scope).Select(meta.Key)), nil
-	})
 }

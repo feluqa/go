@@ -16,7 +16,7 @@ func (j jsonColumn[T]) MarshalJSON() ([]byte, error) { return json.Marshal(j.V) 
 func TestTranslatableRecordsOpenFromAnyStringKeyedMap(t *testing.T) {
 	ctx := NewCtx(nil)
 	ctx.ContentLocales = []string{"en", "uk"}
-	s := NewS(ctx)
+	s := NewPageBuilder(ctx)
 	children := []any{s.Text("title").Translatable()}
 	want := map[string]any{"en": "Hello", "uk": "Привіт"}
 	var missing *jsonColumn[titles]
@@ -46,7 +46,7 @@ func TestTranslatableRecordsOpenFromAnyStringKeyedMap(t *testing.T) {
 func TestAnInactiveLocaleIsAcceptedAndKept(t *testing.T) {
 	ctx := NewCtx(nil)
 	ctx.ContentLocales = []string{"uk"}
-	s := NewS(ctx)
+	s := NewPageBuilder(ctx)
 	rules := CollectRules(ctx, []any{
 		s.Text("title").Translatable().Required(),
 		s.Repeater("rows").Set("fields", []any{s.Text("h").Translatable()}),
@@ -76,7 +76,7 @@ func TestAnInactiveLocaleIsAcceptedAndKept(t *testing.T) {
 
 func TestASelectRequiredOnlyUnderAConditionAcceptsNull(t *testing.T) {
 	ctx := NewCtx(nil)
-	s := NewS(ctx)
+	s := NewPageBuilder(ctx)
 	rules := CollectRules(ctx, []any{
 		s.Select("subtype").Options(formspkg.Opt("case", "Case"), formspkg.Opt("publication", "Publication")),
 		s.Select("kind").Options(formspkg.Opt("article", "Article"), formspkg.Opt("news", "News")).Rules("required_if:subtype,publication"),

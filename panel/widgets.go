@@ -2,6 +2,7 @@ package panel
 
 import (
 	"fmt"
+	"go.feluqa.numerimondes.com/panel/dsl/node"
 	"go.feluqa.numerimondes.com/schemas"
 	"go.feluqa.numerimondes.com/support"
 	widgetspkg "go.feluqa.numerimondes.com/widgets"
@@ -17,8 +18,8 @@ type StatValue func(ctx *Ctx, params map[string]any) (any, error)
 
 // StatBuilder is a KPI tile with an optional delta, icon, color and sparkline.
 type StatBuilder struct {
-	Meta[*StatBuilder]
-	Gate[*StatBuilder]
+	node.Meta[*Ctx, *StatBuilder]
+	node.Gate[*Ctx, *StatBuilder]
 	label   string
 	value   any
 	valueFn StatValue
@@ -29,10 +30,10 @@ type StatBuilder struct {
 }
 
 // Stat is a KPI tile, registered by label.
-func (s *S) Stat(label string) *StatBuilder {
+func (s *PageBuilder) Stat(label string) *StatBuilder {
 	st := &StatBuilder{label: label, opts: map[string]any{}, tail: map[string]any{}}
-	st.Meta.bind(st)
-	st.Gate.bind(st)
+	st.Meta.Bind(st)
+	st.Gate.Bind(st)
 
 	return register(s, kindStat, s.stats, label, st)
 }
@@ -108,7 +109,7 @@ func (st *StatBuilder) URL(url string) *StatBuilder {
 
 // OpenURLInNewTab opens URL in a new tab.
 func (st *StatBuilder) OpenURLInNewTab(state ...bool) *StatBuilder {
-	if flag(state) {
+	if node.Enabled(state) {
 		st.opts["newTab"] = true
 	} else {
 		delete(st.opts, "newTab")
@@ -201,7 +202,7 @@ func (st *StatBuilder) Wire(ctx *Ctx) (any, error) {
 		options["params"] = st.params
 	}
 
-	return newNode("stat", options, "", st.bag.resolved(ctx)).Wire(ctx)
+	return newNode("stat", options, "", st.ResolvedMeta(ctx)).Wire(ctx)
 }
 
 // ChartQuery loads a chart's rows from the data endpoint.
@@ -209,8 +210,8 @@ type ChartQuery func(ctx *Ctx, params map[string]any) ([]map[string]any, error)
 
 // ChartBuilder is a chart with static data or a server query.
 type ChartBuilder struct {
-	Meta[*ChartBuilder]
-	Gate[*ChartBuilder]
+	node.Meta[*Ctx, *ChartBuilder]
+	node.Gate[*Ctx, *ChartBuilder]
 	name, chartType string
 	opts            map[string]any
 	queryFn         ChartQuery
@@ -220,10 +221,10 @@ type ChartBuilder struct {
 var chartTypes = []string{"line", "bar", "area", "pie", "donut"}
 
 // Chart is a chart (line, bar, area, pie, donut), registered by name.
-func (s *S) Chart(name, chartType string) *ChartBuilder {
+func (s *PageBuilder) Chart(name, chartType string) *ChartBuilder {
 	c := &ChartBuilder{name: name, chartType: schemas.OneOf(chartType, chartTypes, "chart type"), opts: map[string]any{}}
-	c.Meta.bind(c)
-	c.Gate.bind(c)
+	c.Meta.Bind(c)
+	c.Gate.Bind(c)
 
 	return register(s, kindChart, s.charts, name, c)
 }
@@ -290,7 +291,7 @@ func (c *ChartBuilder) Wire(ctx *Ctx) (any, error) {
 		options["params"] = c.params
 	}
 
-	return newNode("chart:"+c.chartType, options, c.name, c.bag.resolved(ctx)).Wire(ctx)
+	return newNode("chart:"+c.chartType, options, c.name, c.ResolvedMeta(ctx)).Wire(ctx)
 }
 
 var listColors = []string{"success", "warning", "danger", "muted"}
@@ -302,7 +303,7 @@ type ListItem struct {
 }
 
 // ListItem starts a list row.
-func (s *S) ListItem(title string) *ListItem { return &ListItem{title: title} }
+func (s *PageBuilder) ListItem(title string) *ListItem { return &ListItem{title: title} }
 
 // Meta is muted secondary text on the right (e.g. "2h ago").
 func (i *ListItem) Meta(meta string) *ListItem {
@@ -327,15 +328,15 @@ func (i *ListItem) URL(url string) *ListItem {
 
 // OpenURLInNewTab opens URL in a new tab.
 func (i *ListItem) OpenURLInNewTab(state ...bool) *ListItem {
-	i.newTab = flag(state)
+	i.newTab = node.Enabled(state)
 
 	return i
 }
 
 func (i *ListItem) wire() map[string]any {
 	out := map[string]any{"title": i.title}
-	setIf(out, "meta", i.meta)
-	setIf(out, "color", i.color)
+	node.SetText(out, "meta", i.meta)
+	node.SetText(out, "color", i.color)
 	if i.url != "" {
 		out["url"] = i.url
 		if i.newTab {
@@ -348,15 +349,15 @@ func (i *ListItem) wire() map[string]any {
 
 // ListBuilder is a "recently updated" style row list; items resolve at serialization.
 type ListBuilder struct {
-	Meta[*ListBuilder]
+	node.Meta[*Ctx, *ListBuilder]
 	name    string
 	itemsFn func(ctx *Ctx) ([]*ListItem, error)
 }
 
 // List is a row list widget.
-func (s *S) List(name string) *ListBuilder {
+func (s *PageBuilder) List(name string) *ListBuilder {
 	l := &ListBuilder{name: name}
-	l.Meta.bind(l)
+	l.Meta.Bind(l)
 
 	return l
 }
@@ -381,16 +382,16 @@ func (l *ListBuilder) Wire(ctx *Ctx) (any, error) {
 		}
 	}
 
-	return newNode("list", map[string]any{"items": items}, l.name, l.bag.resolved(ctx)).Wire(ctx)
+	return newNode("list", map[string]any{"items": items}, l.name, l.ResolvedMeta(ctx)).Wire(ctx)
 }
 
 // RegionRender is a live region's content: (deps, s) → display nodes.
-type RegionRender func(ctx *Ctx, deps map[string]string, s *S) ([]Node, error)
+type RegionRender func(ctx *Ctx, deps map[string]string, s *PageBuilder) ([]Node, error)
 
 // LiveRegion is a server-rendered region inside a form, re-rendered when declared fields change.
 type LiveRegion struct {
-	Meta[*LiveRegion]
-	Gate[*LiveRegion]
+	node.Meta[*Ctx, *LiveRegion]
+	node.Gate[*Ctx, *LiveRegion]
 	name        string
 	deps        []string
 	renderFn    RegionRender
@@ -398,10 +399,10 @@ type LiveRegion struct {
 }
 
 // LiveRegion is a region re-rendered on the server when its DependsOn fields change.
-func (s *S) LiveRegion(name string) *LiveRegion {
+func (s *PageBuilder) LiveRegion(name string) *LiveRegion {
 	r := &LiveRegion{name: name, deps: []string{}, initialDeps: map[string]string{}}
-	r.Meta.bind(r)
-	r.Gate.bind(r)
+	r.Meta.Bind(r)
+	r.Gate.Bind(r)
 
 	return r
 }
@@ -435,7 +436,7 @@ func (r *LiveRegion) RenderWith(ctx *Ctx, bag map[string]any) ([]any, error) {
 	if r.renderFn == nil {
 		return nil, fmt.Errorf("liveRegion %q needs a Render closure", r.name)
 	}
-	rendered, err := r.renderFn(ctx, DependencyValues(r.deps, bag), NewS(ctx))
+	rendered, err := r.renderFn(ctx, DependencyValues(r.deps, bag), NewPageBuilder(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -470,5 +471,5 @@ func (r *LiveRegion) Wire(ctx *Ctx) (any, error) {
 	}
 	options := map[string]any{"dependsOn": r.deps, "initialDeps": r.initialDeps, "initial": initial}
 
-	return newNode("liveRegion", options, r.name, r.bag.resolved(ctx)).Wire(ctx)
+	return newNode("liveRegion", options, r.name, r.ResolvedMeta(ctx)).Wire(ctx)
 }

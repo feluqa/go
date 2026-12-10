@@ -3,6 +3,7 @@ package panel
 import (
 	"encoding/json"
 	"fmt"
+	"go.feluqa.numerimondes.com/panel/dsl/node"
 	"go.feluqa.numerimondes.com/schemas"
 	"go.feluqa.numerimondes.com/support"
 	supporttext "go.feluqa.numerimondes.com/support/text"
@@ -17,7 +18,7 @@ type Node interface {
 
 // includer is a builder that a when() gate or an authorize() check can drop.
 type includer interface {
-	included(ctx *Ctx) bool
+	Included(ctx *Ctx) bool
 }
 
 // RawNode is an immutable wire node: kind, options, meta and an optional name.
@@ -27,7 +28,7 @@ type RawNode struct {
 	Options map[string]any
 	Name    string
 	Meta    map[string]any
-	gate    gate
+	gate    node.Visibility
 }
 
 // NewNode builds a node of a custom kind, for blocks the host registers on the client.
@@ -46,15 +47,20 @@ func newNode(kind string, options map[string]any, name string, meta map[string]a
 	return &RawNode{Kind: kind, Options: options, Name: name, Meta: meta}
 }
 
+func renderNode(ctx *Ctx, kind string, options map[string]any, name string, meta map[string]any) (any, error) {
+	return newNode(kind, options, name, meta).Wire(ctx)
+}
+
 // When is the server-side existence gate: false drops the node from the wire.
 func (n *RawNode) When(condition bool) *RawNode {
 	clone := *n
-	clone.gate.set(condition)
+	clone.gate.Set(condition)
 
 	return &clone
 }
 
-func (n *RawNode) included(ctx *Ctx) bool { return n.gate.open() }
+// Included reports whether the node participates in the current request.
+func (n *RawNode) Included(ctx *Ctx) bool { return n.gate.Open() }
 
 // Wire implements Node.
 func (n *RawNode) Wire(ctx *Ctx) (any, error) {
@@ -76,17 +82,14 @@ func (n *RawNode) Wire(ctx *Ctx) (any, error) {
 	return out, nil
 }
 
-var (
-	childListKeys = []string{"children", "fields"}
-	childKeys     = []string{"prefix", "suffix"}
-)
+var childKeys = []string{"prefix", "suffix"}
 
 func filterChildLists(ctx *Ctx, options map[string]any) map[string]any {
 	out := make(map[string]any, len(options))
 	for key, value := range options {
 		out[key] = value
 	}
-	for _, key := range childListKeys {
+	for _, key := range schemas.ChildListKeys() {
 		if list, ok := out[key]; ok {
 			out[key] = includedList(ctx, list)
 		}
@@ -106,7 +109,7 @@ func includes(ctx *Ctx, child any) bool {
 		return false
 	}
 	if gated, ok := child.(includer); ok {
-		return gated.included(ctx)
+		return gated.Included(ctx)
 	}
 
 	return true
@@ -114,14 +117,7 @@ func includes(ctx *Ctx, child any) bool {
 
 // includedList keeps the included entries of any slice, as []any.
 func includedList(ctx *Ctx, list any) []any {
-	out := []any{}
-	for _, item := range asList(list) {
-		if includes(ctx, item) {
-			out = append(out, item)
-		}
-	}
-
-	return out
+	return node.IncludedList(ctx, list, includes)
 }
 
 // asList turns any slice into []any; a nil or non-slice value is an empty list.
@@ -230,15 +226,6 @@ func materializeReflect(ctx *Ctx, value any) (any, error) {
 	return value, nil
 }
 
-// gate is the when() state a builder holds; the zero value is open.
-type gate struct {
-	closed bool
-}
-
-func (g *gate) set(condition bool) { g.closed = !condition }
-
-func (g gate) open() bool { return !g.closed }
-
 // nodeList is a stored child list back as nodes; anything else is dropped.
 func nodeList(list any) []Node {
 	out := []Node{}
@@ -253,3 +240,12 @@ func nodeList(list any) []Node {
 
 // toAnyList is the panel boundary adapter for the shared support conversion.
 func toAnyList[T any](items []T) []any { return support.AnyList(items) }
+
+func copyMap(in map[string]any) map[string]any {
+	out := make(map[string]any, len(in))
+	for key, value := range in {
+		out[key] = value
+	}
+
+	return out
+}

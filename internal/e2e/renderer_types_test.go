@@ -15,47 +15,10 @@ import (
 
 func TestFrontendRendererTypes(t *testing.T) {
 	root := filepath.Join("..", "..")
-	entries, err := os.ReadDir(filepath.Join(root, "panel"))
-	if err != nil {
-		t.Fatal(err)
-	}
 	kinds := map[string]bool{"chart:area": true, "chart:bar": true, "chart:line": true}
-	for _, entry := range entries {
-		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".go") || strings.HasSuffix(entry.Name(), "_test.go") {
-			continue
-		}
-		file, err := parser.ParseFile(token.NewFileSet(), filepath.Join(root, "panel", entry.Name()), nil, 0)
-		if err != nil {
-			t.Fatal(err)
-		}
-		ast.Inspect(file, func(node ast.Node) bool {
-			call, ok := node.(*ast.CallExpr)
-			if !ok {
-				return true
-			}
-			name := ""
-			if fn, ok := call.Fun.(*ast.Ident); ok {
-				name = fn.Name
-			}
-			index := -1
-			switch name {
-			case "newNode":
-				index = 0
-			case "build":
-				index = 2
-			case "simple":
-				index = 0
-			}
-			if index >= 0 && len(call.Args) > index {
-				if value, ok := call.Args[index].(*ast.BasicLit); ok && value.Kind == token.STRING {
-					if text, err := strconv.Unquote(value.Value); err == nil {
-						kinds[text] = true
-					}
-				}
-			}
-			return true
-		})
-	}
+	collectRendererKinds(t, filepath.Join(root, "panel"), false, kinds)
+	collectRendererKinds(t, filepath.Join(root, "panel", "dsl", "layout"), true, kinds)
+	collectRendererKinds(t, filepath.Join(root, "panel", "dsl", "display"), true, kinds)
 	list := make([]string, 0, len(kinds))
 	for kind := range kinds {
 		list = append(list, kind)
@@ -78,5 +41,59 @@ func TestFrontendRendererTypes(t *testing.T) {
 	}
 	if string(want) != string(actual) {
 		t.Fatalf("renderer type list changed; run UPDATE_RENDERER_TYPES=1 go test ./internal/e2e -run TestFrontendRendererTypes")
+	}
+}
+
+func collectRendererKinds(t *testing.T, dir string, inDSL bool, kinds map[string]bool) {
+	t.Helper()
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".go") || strings.HasSuffix(entry.Name(), "_test.go") {
+			continue
+		}
+		file, err := parser.ParseFile(token.NewFileSet(), filepath.Join(dir, entry.Name()), nil, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ast.Inspect(file, func(node ast.Node) bool {
+			call, ok := node.(*ast.CallExpr)
+			if !ok {
+				return true
+			}
+			name := ""
+			switch fn := call.Fun.(type) {
+			case *ast.Ident:
+				name = fn.Name
+			case *ast.SelectorExpr:
+				name = fn.Sel.Name
+			}
+			index := -1
+			switch name {
+			case "newNode":
+				index = 0
+			case "build":
+				index = 2
+			case "simple":
+				index = 0
+			case "NewContainer":
+				index = 1
+			case "Render", "render":
+				// A DSL renderer takes the node kind after the context.
+				if inDSL {
+					index = 1
+				}
+			}
+			if index >= 0 && len(call.Args) > index {
+				if value, ok := call.Args[index].(*ast.BasicLit); ok && value.Kind == token.STRING {
+					if text, err := strconv.Unquote(value.Value); err == nil {
+						kinds[text] = true
+					}
+				}
+			}
+			return true
+		})
 	}
 }

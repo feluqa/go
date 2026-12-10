@@ -28,15 +28,15 @@
 // signed-in user through Panel.User.
 //
 // A [Page] is a path with a View. View runs on every request with a fresh
-// [S] and returns the page's tree of [Node] values. Closures (a submit
+// [PageBuilder] and returns the page's tree of [Node] values. Closures (a submit
 // handler, a table query, an action) are never serialized: the endpoint that
 // runs one builds the page again and finds the closure by its name. So names
 // must be stable and unique within a page, and a View must not depend on
 // state other than the request.
 //
-// # The S builder
+// # Authoring pages
 //
-// [S] is the authoring surface: s.Text, s.Select, s.Repeater … for fields,
+// [PageBuilder] is the authoring surface: s.Text, s.Select, s.Repeater … for fields,
 // s.Section, s.Grid, s.Tabs … for layout, s.Form and s.FormFor for forms,
 // s.TableFor for tables, s.Action, s.RowAction and s.BulkAction for actions,
 // s.Stat and s.Chart for widgets. Every builder returns itself, so options
@@ -65,6 +65,13 @@
 // sorting, summaries, row and bulk actions, export and reordering. Scope
 // narrows every query of the table, so a user's rows stay theirs in counts,
 // tabs, exports and actions too.
+//
+// # Package boundaries and extension points
+//
+// [PageBuilder] composes a page and registers its named operations. [Ctx]
+// supplies request services such as URL lookup and validation rules. The
+// forms, tables and actions packages own the reusable behavior, while panel
+// binds it to the request and keeps the transport adapters private.
 //
 // # Extending the panel
 //

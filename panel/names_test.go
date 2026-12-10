@@ -28,7 +28,7 @@ func mustPanic(t *testing.T, fn func()) string {
 }
 
 func TestTwoTablesWithDeleteActionOnOnePagePanic(t *testing.T) {
-	s := NewS(nil)
+	s := NewPageBuilder(nil)
 	s.Table("posts").RowActions(s.DeleteAction(noop))
 	s.Table("users").RowActions(s.DeleteAction(noop))
 
@@ -39,7 +39,7 @@ func TestTwoTablesWithDeleteActionOnOnePagePanic(t *testing.T) {
 }
 
 func TestDistinctDeleteNamesResolveToTheirOwnTable(t *testing.T) {
-	s := NewS(nil)
+	s := NewPageBuilder(nil)
 	var hit string
 	posts := s.DeleteAction(func(*ActionCtx) (*actionspkg.Effects, error) { hit = "posts"; return nil, nil })
 	users := s.DeleteAction(func(*ActionCtx) (*actionspkg.Effects, error) { hit = "users"; return nil, nil }, "delete-user")
@@ -62,13 +62,13 @@ func TestDistinctDeleteNamesResolveToTheirOwnTable(t *testing.T) {
 }
 
 func TestDuplicateFormTableChartAndStatNamesPanic(t *testing.T) {
-	for kind, build := range map[string]func(s *S){
-		"form":  func(s *S) { s.Form("post"); s.Form("post") },
-		"table": func(s *S) { s.Table("posts"); s.Table("posts") },
-		"chart": func(s *S) { s.Chart("sales", "line"); s.Chart("sales", "bar") },
-		"stat":  func(s *S) { s.Stat("Total"); s.Stat("Total") },
+	for kind, build := range map[string]func(s *PageBuilder){
+		"form":  func(s *PageBuilder) { s.Form("post"); s.Form("post") },
+		"table": func(s *PageBuilder) { s.Table("posts"); s.Table("posts") },
+		"chart": func(s *PageBuilder) { s.Chart("sales", "line"); s.Chart("sales", "bar") },
+		"stat":  func(s *PageBuilder) { s.Stat("Total"); s.Stat("Total") },
 	} {
-		s := NewS(nil)
+		s := NewPageBuilder(nil)
 		build(s)
 		msg := mustPanic(t, func() { s.checkNames(s.Ctx()) })
 		if !strings.Contains(msg, "duplicate "+kind+" name") {
@@ -78,14 +78,14 @@ func TestDuplicateFormTableChartAndStatNamesPanic(t *testing.T) {
 }
 
 func TestClientOnlyActionsMayShareAName(t *testing.T) {
-	s := NewS(nil)
+	s := NewPageBuilder(nil)
 	s.Form("profile", s.SaveCancel("/panel"))
 	s.Form("password", s.SaveCancel("/panel"))
 	s.checkNames(s.Ctx())
 }
 
 func TestAnExcludedRegistrationNeitherClashesNorShadows(t *testing.T) {
-	s := NewS(nil)
+	s := NewPageBuilder(nil)
 	var hit string
 	s.Action("publish").Handle(func(*ActionCtx) (actionspkg.Outcome, error) { hit = "draft"; return nil, nil })
 	s.Action("publish").When(false).Handle(func(*ActionCtx) (actionspkg.Outcome, error) { hit = "published"; return nil, nil })

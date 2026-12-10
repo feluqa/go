@@ -3,6 +3,7 @@ package panel
 import (
 	"encoding/json"
 	"fmt"
+	"go.feluqa.numerimondes.com/panel/dsl/node"
 	supportformat "go.feluqa.numerimondes.com/support/format"
 	"reflect"
 	"regexp"
@@ -11,7 +12,7 @@ import (
 
 // FormBuilder is a form: fields and layout, a record, an OnSubmit handler.
 type FormBuilder struct {
-	Gate[*FormBuilder]
+	node.Gate[*Ctx, *FormBuilder]
 	name     string
 	children []any
 	record   map[string]any
@@ -26,9 +27,9 @@ type FormBuilder struct {
 }
 
 // Form is a form, registered by name.
-func (s *S) Form(name string, children ...Node) *FormBuilder {
+func (s *PageBuilder) Form(name string, children ...Node) *FormBuilder {
 	f := &FormBuilder{name: name, children: toAnyList(children), record: map[string]any{}}
-	f.Gate.bind(f)
+	f.Gate.Bind(f)
 	s.order = append(s.order, f)
 
 	return register(s, kindForm, s.forms, name, f)
@@ -47,7 +48,8 @@ func (f *FormBuilder) GuardUnsaved(enabled bool) *FormBuilder {
 // SubmitHandler is the OnSubmit handler, nil when unset.
 func (f *FormBuilder) SubmitHandler() ActionHandler { return f.submit }
 
-func (f *FormBuilder) childList() []any { return f.children }
+// ChildList returns the content children for page traversal.
+func (f *FormBuilder) ChildList() []any { return f.children }
 
 // IncludedChildren are the children that survive their when() gates.
 func (f *FormBuilder) IncludedChildren() []any { return includedList(nil, f.children) }
@@ -126,12 +128,12 @@ func seedSecrets(record map[string]any, children []any) error {
 	top := secretFields(children)
 	for _, found := range collectAll(children, isSecret) {
 		if !containsPtr(top, found.(*PasswordField)) {
-			return fmt.Errorf("password %q: Secret works on a top-level form field only, not inside a repeater", found.(*PasswordField).name)
+			return fmt.Errorf("password %q: Secret works on a top-level form field only, not inside a repeater", found.(*PasswordField).FieldName())
 		}
 	}
 	seeded := seedDefaults(record, children)
 	for _, field := range top {
-		field.seedStored(seeded[field.name])
+		field.seedStored(seeded[field.FieldName()])
 	}
 
 	return nil
@@ -156,7 +158,7 @@ func containsPtr[T comparable](list []T, item T) bool {
 func stripSecrets(record map[string]any, children []any) map[string]any {
 	out := copyMap(record)
 	for _, field := range secretFields(children) {
-		delete(out, field.name)
+		delete(out, field.FieldName())
 	}
 
 	return out
@@ -165,16 +167,16 @@ func stripSecrets(record map[string]any, children []any) map[string]any {
 func applySecretInput(input map[string]any, children []any) map[string]any {
 	out := copyMap(input)
 	for _, field := range secretFields(children) {
-		value, ok := out[field.name]
+		value, ok := out[field.FieldName()]
 		if !ok {
 			continue
 		}
 		if value == "" {
 			value = nil
-			out[field.name] = nil
+			out[field.FieldName()] = nil
 		}
 		if value == nil && !field.IsClearable() {
-			delete(out, field.name)
+			delete(out, field.FieldName())
 		}
 	}
 
@@ -187,7 +189,7 @@ func assertNoQueryModalSecret(body any, action string) error {
 	}
 	found := collect(body, isSecret)
 	if len(found) > 0 {
-		return fmt.Errorf("password %q: Secret does not work in a modal form loaded by Query (action %q)", found[0].(*PasswordField).name, action)
+		return fmt.Errorf("password %q: Secret does not work in a modal form loaded by Query (action %q)", found[0].(*PasswordField).FieldName(), action)
 	}
 
 	return nil
@@ -380,7 +382,7 @@ func assertNoEmbedCollisions(children []any) error {
 					continue
 				}
 				if owner, clash := owners[key]; clash {
-					return fmt.Errorf("field %q in embed %q of richtext %q shares its name with a field of %s; the field endpoints resolve by name, so rename one", inner.FieldName(), embed.kind, rt.name, owner)
+					return fmt.Errorf("field %q in embed %q of richtext %q shares its name with a field of %s; the field endpoints resolve by name, so rename one", inner.FieldName(), embed.kind, rt.FieldName(), owner)
 				}
 				keyed[key] = inner
 			}

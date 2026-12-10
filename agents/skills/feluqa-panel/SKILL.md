@@ -14,7 +14,7 @@ The installed module documentation is authoritative. Inspect it before writing p
 ```sh
 go doc go.feluqa.numerimondes.com/panel
 go doc go.feluqa.numerimondes.com/panel Panel
-go doc go.feluqa.numerimondes.com/panel S
+go doc go.feluqa.numerimondes.com/panel PageBuilder
 go doc -all go.feluqa.numerimondes.com/testkit
 ```
 
@@ -24,7 +24,7 @@ The Feluqa source module and runnable examples can be located with:
 .agents/skills/feluqa-panel/scripts/source-path.sh
 ```
 
-Feluqa has its own Go API. The current panel package centers on `Panel`, `Page`, and the `S` builder; verify every proposed `Resource`, `Cluster`, action, or schema API against the installed version before using it.
+Feluqa has its own Go API. The current panel package centers on `Panel`, `Page`, and `PageBuilder`; verify every proposed `Resource`, `Cluster`, action, or schema API against the installed version before using it.
 
 ## Directory convention
 

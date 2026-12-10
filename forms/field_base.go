@@ -5,8 +5,8 @@ import (
 	"strings"
 
 	"go.feluqa.numerimondes.com/schemas"
-	supportformat "go.feluqa.numerimondes.com/support/format"
 	"go.feluqa.numerimondes.com/support"
+	supportformat "go.feluqa.numerimondes.com/support/format"
 )
 
 // Base is the pure fluent surface every field kind shares; F is the concrete
@@ -18,7 +18,7 @@ type Base[F any] struct {
 }
 
 // init sets the kind's pure state and binds the base to it.
-func (b *Base[F]) init(self F, core *Core, kind, name string) {
+func (b *Base[F]) Init(self F, core *Core, kind, name string) {
 	b.self = self
 	core.Kind = kind
 	core.Name = name
@@ -71,7 +71,7 @@ func (b *Base[F]) Rules(rules ...string) F {
 	return b.self
 }
 
-func (b *Base[F]) replaceRules(rules []string) {
+func (b *Base[F]) ReplaceRules(rules []string) {
 	b.core.Rules = rules
 }
 
@@ -108,7 +108,7 @@ func (b *Base[F]) ColumnStart(start schemas.Columns) F {
 
 // Copyable adds a copy-to-clipboard button next to the value.
 func (b *Base[F]) Copyable(message ...string) F {
-	b.core.Copyable = copyableWire(message)
+	b.core.Copyable = schemas.CopyableOptions(message)
 
 	return b.self
 }
@@ -176,16 +176,6 @@ func joinValues(values []any) string {
 
 func flag(values []bool) bool {
 	return len(values) == 0 || values[0]
-}
-
-// copyableWire is the wire shape of a Copyable button.
-func copyableWire(message []string) map[string]any {
-	text := "Copied"
-	if len(message) > 0 {
-		text = message[0]
-	}
-
-	return map[string]any{"message": text, "duration": 2000}
 }
 
 // mixin is the state a rule mixin reaches on the field it lands on.

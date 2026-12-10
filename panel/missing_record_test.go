@@ -12,8 +12,8 @@ import (
 // A page whose View loads a record that is not there answers the panel's 404
 // page, not raw JSON Inertia rejects — as ModelNotFoundException does in PHP.
 func TestAMissingRecordIsTheNotFoundPage(t *testing.T) {
-	missing := func(err error) func(*panelpkg.S, *panelpkg.PageCtx) (panelpkg.Node, error) {
-		return func(*panelpkg.S, *panelpkg.PageCtx) (panelpkg.Node, error) { return nil, err }
+	missing := func(err error) func(*panelpkg.PageBuilder, *panelpkg.PageCtx) (panelpkg.Node, error) {
+		return func(*panelpkg.PageBuilder, *panelpkg.PageCtx) (panelpkg.Node, error) { return nil, err }
 	}
 	client := install(t, &panelpkg.Panel{Prefix: "/panel", AllowGuests: true, Pages: []*panelpkg.Page{
 		{Path: "monitors/{monitor}", View: missing(&db.NotFoundError{Table: "monitors"})},

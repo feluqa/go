@@ -3,6 +3,7 @@ package panel
 import (
 	"fmt"
 	"go.feluqa.numerimondes.com/forms"
+	"go.feluqa.numerimondes.com/panel/dsl/node"
 	supportformat "go.feluqa.numerimondes.com/support/format"
 	"slices"
 	"strconv"
@@ -34,7 +35,7 @@ type TextField struct {
 }
 
 // Text is a single-line text input.
-func (s *S) Text(name string) *TextField {
+func (s *PageBuilder) Text(name string) *TextField {
 	f := &TextField{}
 
 	return build(f, &f.FieldBase, "text", name, &f.Affixes, &f.DatabaseRules, &f.Keyboard, &f.StringRules)
@@ -55,7 +56,7 @@ type TextareaField struct {
 }
 
 // Textarea is a multi-line text input.
-func (s *S) Textarea(name string) *TextareaField {
+func (s *PageBuilder) Textarea(name string) *TextareaField {
 	f := &TextareaField{}
 
 	return build(f, &f.FieldBase, "textarea", name, &f.StringRules)
@@ -76,7 +77,7 @@ type PasswordField struct {
 }
 
 // Password is a masked password input.
-func (s *S) Password(name string) *PasswordField {
+func (s *PageBuilder) Password(name string) *PasswordField {
 	f := &PasswordField{}
 	build(f, &f.FieldBase, "password", name, &f.StringRules)
 	f.RuleHook = f.secretRules
@@ -96,14 +97,14 @@ func (s *S) Password(name string) *PasswordField {
 // Secret keeps a stored value out of the browser: the form shows whether one is set,
 // and a field left alone is absent from the submitted data.
 func (f *PasswordField) Secret(state ...bool) *PasswordField {
-	f.secret = flag(state)
+	f.secret = node.Enabled(state)
 
 	return f
 }
 
 // Clearable adds a Clear button to a secret field; clearing submits null. Implies Secret.
 func (f *PasswordField) Clearable(state ...bool) *PasswordField {
-	f.clearable = flag(state)
+	f.clearable = node.Enabled(state)
 	if f.clearable {
 		f.secret = true
 	}
@@ -124,7 +125,7 @@ func (f *PasswordField) IsSecret() bool { return f.secret }
 
 // IsClearable reports a secret field with a Clear button; a required secret never is.
 func (f *PasswordField) IsClearable() bool {
-	return f.secret && f.clearable && !slices.Contains(f.Rules, "required")
+	return f.secret && f.clearable && !slices.Contains(f.RuleList(), "required")
 }
 
 // HasStoredValue reports whether the seeded record holds a value for this field.
@@ -175,7 +176,7 @@ type SlugField struct {
 }
 
 // Slug is a URL slug generated from another field while typing.
-func (s *S) Slug(name string) *SlugField {
+func (s *PageBuilder) Slug(name string) *SlugField {
 	f := &SlugField{}
 
 	return build(f, &f.FieldBase, "slug", name, &f.StringRules)
@@ -190,7 +191,7 @@ type OtpField struct {
 }
 
 // Otp is a row of one-time code slots.
-func (s *S) Otp(name string) *OtpField {
+func (s *PageBuilder) Otp(name string) *OtpField {
 	f := &OtpField{}
 
 	return build(f, &f.FieldBase, "otp", name)
@@ -199,7 +200,7 @@ func (s *S) Otp(name string) *OtpField {
 // Length is the slot count; also a digits:N rule, replaced on a second call.
 func (f *OtpField) Length(digits int) *OtpField {
 	f.Set("length", digits)
-	f.Rules = slices.DeleteFunc(f.Rules, func(rule string) bool { return strings.HasPrefix(rule, "digits:") })
+	f.ReplaceRules(slices.DeleteFunc(f.RuleList(), func(rule string) bool { return strings.HasPrefix(rule, "digits:") }))
 
 	return f.Rules("digits:" + strconv.Itoa(digits))
 }
@@ -216,7 +217,7 @@ type NumberField struct {
 }
 
 // Number is a numeric input.
-func (s *S) Number(name string) *NumberField {
+func (s *PageBuilder) Number(name string) *NumberField {
 	f := &NumberField{}
 
 	return build(f, &f.FieldBase, "number", name, &f.Affixes, &f.Keyboard, &f.NumericRules)
@@ -248,7 +249,7 @@ type SliderField struct {
 }
 
 // Slider is a range slider.
-func (s *S) Slider(name string) *SliderField {
+func (s *PageBuilder) Slider(name string) *SliderField {
 	f := &SliderField{}
 
 	return build(f, &f.FieldBase, "slider", name, &f.NumericRules)
@@ -275,16 +276,16 @@ func simple(kind, name string) *SimpleField {
 }
 
 // Boolean is an on/off toggle.
-func (s *S) Boolean(name string) *SimpleField { return simple("boolean", name) }
+func (s *PageBuilder) Boolean(name string) *SimpleField { return simple("boolean", name) }
 
 // Checkbox is a single checkbox.
-func (s *S) Checkbox(name string) *SimpleField { return simple("checkbox", name) }
+func (s *PageBuilder) Checkbox(name string) *SimpleField { return simple("checkbox", name) }
 
 // Colorpicker is a color picker.
-func (s *S) Colorpicker(name string) *SimpleField { return simple("colorpicker", name) }
+func (s *PageBuilder) Colorpicker(name string) *SimpleField { return simple("colorpicker", name) }
 
 // Keyvalue is a key/value pairs editor.
-func (s *S) Keyvalue(name string) *SimpleField { return simple("keyvalue", name) }
+func (s *PageBuilder) Keyvalue(name string) *SimpleField { return simple("keyvalue", name) }
 
 // Tags is a free-form tag list.
-func (s *S) Tags(name string) *SimpleField { return simple("tags", name) }
+func (s *PageBuilder) Tags(name string) *SimpleField { return simple("tags", name) }

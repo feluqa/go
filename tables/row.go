@@ -26,7 +26,7 @@ func RecordAs[T any](row Row) T {
 	}
 	record, ok := row[recordKey].(T)
 	if !ok {
-		panic(fmt.Sprintf("panel: no %s record on this row; typed callbacks need S.TableFor[%[1]s]", reflect.TypeFor[T]()))
+		panic(fmt.Sprintf("panel: no %s record on this row; typed callbacks need PageBuilder.TableFor[%[1]s]", reflect.TypeFor[T]()))
 	}
 
 	return record

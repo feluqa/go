@@ -332,7 +332,7 @@ func (c *ColumnCore[F]) Export(spec ColumnExport) F {
 
 // Copyable adds a copy-to-clipboard button next to the value.
 func (c *ColumnCore[F]) Copyable(message ...string) F {
-	c.copyable = copyableSpec(message)
+	c.copyable = schemas.CopyableOptions(message)
 
 	return c.self
 }
@@ -561,6 +561,15 @@ func (c *ColumnCore[F]) IsIndividuallySearchable() bool { return c.colSearch != 
 // IsTranslatable reports Translatable.
 func (c *ColumnCore[F]) IsTranslatable() bool { return c.translatable }
 
+// IsEmphasized reports Emphasized.
+func (c *ColumnCore[F]) IsEmphasized() bool { return c.emphasized }
+
+// IsMuted reports Muted.
+func (c *ColumnCore[F]) IsMuted() bool { return c.muted }
+
+// IsUppercase reports Uppercase.
+func (c *ColumnCore[F]) IsUppercase() bool { return c.uppercase }
+
 // IsSticky reports Sticky.
 func (c *ColumnCore[F]) IsSticky() bool { return c.sticky }
 
@@ -631,15 +640,6 @@ func typedRowOn[T any]() reflect.Type {
 	}
 
 	return reflect.TypeFor[T]()
-}
-
-func copyableSpec(message []string) map[string]any {
-	text := "Copied"
-	if len(message) > 0 {
-		text = message[0]
-	}
-
-	return map[string]any{"message": text, "duration": 2000}
 }
 
 func kindFormatMeta(format []string) map[string]any {

@@ -39,8 +39,10 @@ func startErr(panels ...*panelpkg.Panel) error {
 	return err
 }
 
-func view(text string) func(*panelpkg.S, *panelpkg.PageCtx) (panelpkg.Node, error) {
-	return func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) { return s.DisplayText(text), nil }
+func view(text string) func(*panelpkg.PageBuilder, *panelpkg.PageCtx) (panelpkg.Node, error) {
+	return func(s *panelpkg.PageBuilder, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
+		return s.DisplayText(text), nil
+	}
 }
 
 func postsPanel(middleware ...web.Middleware) *panelpkg.Panel {
@@ -48,12 +50,12 @@ func postsPanel(middleware ...web.Middleware) *panelpkg.Panel {
 		Prefix:      "/panel",
 		AllowGuests: true,
 		Pages: []*panelpkg.Page{
-			{Path: "posts", Title: "Posts", View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
+			{Path: "posts", Title: "Posts", View: func(s *panelpkg.PageBuilder, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
 				return s.Chart("posts", "bar").Query(func(*panelpkg.Ctx, map[string]any) ([]map[string]any, error) {
 					return []map[string]any{{"day": "mon", "posts": 1}}, nil
 				}), nil
 			}, Middleware: middleware},
-			{Path: "posts/{post}/edit", Title: "Edit", View: func(s *panelpkg.S, ctx *panelpkg.PageCtx) (panelpkg.Node, error) {
+			{Path: "posts/{post}/edit", Title: "Edit", View: func(s *panelpkg.PageBuilder, ctx *panelpkg.PageCtx) (panelpkg.Node, error) {
 				return s.DisplayText("post " + ctx.Params["post"] + " back " + ctx.URL("posts")), nil
 			}},
 			{Path: "", Title: "Home", View: view("home")},
@@ -194,7 +196,7 @@ func TestPanelURLFillsParams(t *testing.T) {
 }
 
 func TestAbilitiesAndFieldKindsBelongToThePanel(t *testing.T) {
-	page := &panelpkg.Page{Path: "posts", View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
+	page := &panelpkg.Page{Path: "posts", View: func(s *panelpkg.PageBuilder, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
 		return s.Stack(
 			s.Form("post", s.Field("rating", "score")),
 			s.Action("publish").URL("/p").Authorize("publish"),
@@ -229,7 +231,7 @@ func (r *recorder) Errorf(format string, args ...any) {
 func TestCheckPagesReportsEveryBrokenPage(t *testing.T) {
 	panel := &panelpkg.Panel{Prefix: "/panel", AllowGuests: true, Pages: []*panelpkg.Page{
 		{Path: "fine", View: view("fine")},
-		{Path: "broken", View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
+		{Path: "broken", View: func(s *panelpkg.PageBuilder, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
 			return s.Stack(s.Action("orphan")), nil
 		}},
 		{Path: "posts/{post}", View: view("post")},

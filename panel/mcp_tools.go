@@ -2,6 +2,7 @@ package panel
 
 import (
 	mcppkg "go.feluqa.numerimondes.com/mcp"
+	"go.feluqa.numerimondes.com/panel/internal/mcpsurface"
 	supportformat "go.feluqa.numerimondes.com/support/format"
 	"net/url"
 	"sort"
@@ -10,10 +11,18 @@ import (
 	"go.laravel.com/web"
 )
 
-type mcpTool func(r *web.Request, args map[string]any) (any, error)
-
-func (p *Panel) mcpTools() map[string]mcpTool {
-	return map[string]mcpTool{"search": p.mcpSearch, "query": p.mcpQuery, "execute": p.mcpExecute}
+// MCPTools adapts this panel's tools to the protocol package.
+func (p *Panel) MCPTools() mcppkg.Tools {
+	return mcpsurface.Tools{
+		Handlers: map[string]mcpsurface.Tool{"search": p.mcpSearch, "query": p.mcpQuery, "execute": p.mcpExecute},
+		PagePaths: func() (string, []string) {
+			pages := make([]string, len(p.Pages))
+			for i, page := range p.Pages {
+				pages[i] = page.Path
+			}
+			return p.prefix(), pages
+		},
+	}
 }
 
 // mcpPages are the pages an agent may see: never public ones (login, reset).
@@ -35,7 +44,7 @@ func (p *Panel) mcpPage(id string) (*Page, error) {
 		}
 	}
 
-	return nil, agentErr("Unknown page %q. Call search() to list pages.", id)
+	return nil, mcppkg.AgentErrorf("Unknown page %q. Call search() to list pages.", id)
 }
 
 // mcpOpen resolves a page with its params behind its gate: the first step of every tool.
@@ -107,7 +116,7 @@ func (p *Panel) mcpListed(r *web.Request, page *Page) map[string]any {
 			return out
 		}
 	}
-	reportAgentFailure(r.Context(), err)
+	mcpsurface.ReportFailure(r.Context(), err)
 
 	return map[string]any{"page": page.Path, "error": "This page failed to build; see the application log."}
 }
@@ -129,7 +138,7 @@ func (p *Panel) mcpQuery(r *web.Request, args map[string]any) (any, error) {
 	name := supportformat.ToString(args["table"])
 	table, ok := c.res.s.ReachableTable(c.ctx(), name)
 	if !ok || table.QueryClosure() == nil {
-		return nil, agentErr("Table %q has no query on this page.", name)
+		return nil, mcppkg.AgentErrorf("Table %q has no query on this page.", name)
 	}
 	checked, err := c.checkTableArgs(table, args)
 	if err != nil {

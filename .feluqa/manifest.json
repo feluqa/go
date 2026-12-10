@@ -3,8 +3,8 @@
   "feluqa": {
     "module": "go.feluqa.numerimondes.com",
     "version": "0.3.0",
-    "commit": "892417719e4133732f3fa097104005dd182fcf97",
-    "committedAt": "2026-12-10T04:27:40Z",
+    "commit": "573e58c2d61db9e65500e7d25f144b5d9e35cd64",
+    "committedAt": "2026-12-10T06:25:40Z",
     "dirty": true
   },
   "laravelGo": {
@@ -137,7 +137,7 @@
       "importPath": "go.feluqa.numerimondes.com/forms",
       "dir": "forms",
       "goName": "forms",
-      "doc": "Package forms defines fields, options, validation, and form data decoding.",
+      "doc": "Package forms defines field rules, options, validation, and form data decoding.",
       "dependsOn": []
     },
     {
@@ -188,7 +188,7 @@
       "importPath": "go.feluqa.numerimondes.com/media",
       "dir": "media",
       "goName": "media",
-      "doc": "Package media defines media-library configuration, remote URL import, and image-variant regeneration.",
+      "doc": "Package media defines media-library configuration, crop-option validation, remote URL import, ingestion and image-variant regeneration.",
       "dependsOn": []
     },
     {
@@ -375,7 +375,7 @@
       "importPath": "go.feluqa.numerimondes.com/tables",
       "dir": "tables",
       "goName": "tables",
-      "doc": "Package tables defines table schemas, query-window contracts, and projection of driver rows into the allowlisted data returned to table clients.",
+      "doc": "Package tables defines table schemas, query-window contracts, and projection of driver rows into the allowlisted data returned to table clients, and conversion of those values to export cells.",
       "dependsOn": []
     },
     {

@@ -20,7 +20,7 @@ func swapRequired(rules []string) []string {
 func TestReplaceRulesChangesWhatTheFormValidates(t *testing.T) {
 	panel := &panelpkg.Panel{Prefix: "/panel", AllowGuests: true, Pages: []*panelpkg.Page{{
 		Path: "client", Title: "Client",
-		View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
+		View: func(s *panelpkg.PageBuilder, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
 			name := panelpkg.ReplaceRules(s.Text("company_name").Required().Rules("max:5"), swapRequired)
 
 			return s.Form("client",
@@ -41,9 +41,9 @@ func TestReplaceRulesChangesWhatTheFormValidates(t *testing.T) {
 }
 
 func TestReplaceRulesReachesPerLocaleRules(t *testing.T) {
-	s := panelpkg.NewS(panelpkg.NewCtx(nil))
+	s := panelpkg.NewPageBuilder(panelpkg.NewCtx(nil))
 	field := panelpkg.ReplaceRules(s.Text("title").Translatable().Required().RulesForLocale("uk", "required"), swapRequired).(*panelpkg.TextField)
-	if got := field.LocaleRules()["uk"]; !slices.Equal(got, []string{"required_if:kind,company"}) {
+	if got := field.RulesByLocale()["uk"]; !slices.Equal(got, []string{"required_if:kind,company"}) {
 		t.Fatalf("uk rules = %v", got)
 	}
 	if slices.Contains(field.RuleList(), "required") {

@@ -4,6 +4,7 @@ import (
 	actionspkg "go.feluqa.numerimondes.com/actions"
 	querydata "go.feluqa.numerimondes.com/data"
 	formspkg "go.feluqa.numerimondes.com/forms"
+	"go.feluqa.numerimondes.com/panel/internal/httpkit"
 	"net/http"
 	"regexp"
 	"strings"
@@ -13,11 +14,11 @@ import (
 
 const embedAction = "__embed"
 
-func formEndpoints() []endpoint {
-	return []endpoint{
-		{method: http.MethodPost, pattern: []string{"forms", ":name"}, run: submitForm},
-		{method: http.MethodPost, pattern: []string{"actions", ":name"}, run: runAction},
-		{method: http.MethodPost, pattern: []string{"actions", ":name", "data"}, run: actionData},
+func formEndpoints() []httpkit.Endpoint[*endpointCtx] {
+	return []httpkit.Endpoint[*endpointCtx]{
+		{Method: http.MethodPost, Pattern: []string{"forms", ":name"}, Run: submitForm},
+		{Method: http.MethodPost, Pattern: []string{"actions", ":name"}, Run: runAction},
+		{Method: http.MethodPost, Pattern: []string{"actions", ":name", "data"}, Run: actionData},
 	}
 }
 
@@ -153,14 +154,14 @@ func submitForm(c *endpointCtx) (any, error) {
 	page := formsTail.ReplaceAllString(c.r.URL.Path, "")
 	switch {
 	case outcome.Errors != nil:
-		flashErrors(c.r, outcome.Errors)
+		httpkit.FlashErrors(c.r, outcome.Errors)
 	case outcome.Redirect != "":
-		return redirectVisit(outcome.Redirect), nil
+		return httpkit.RedirectVisit(outcome.Redirect), nil
 	default:
 		flashEffects(c.r, outcome.Effects)
 	}
 
-	return backTo(c.r, page), nil
+	return httpkit.BackTo(c.r, page), nil
 }
 
 func flashEffects(r *web.Request, effects any) {

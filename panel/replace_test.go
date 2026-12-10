@@ -7,7 +7,7 @@ import (
 )
 
 func TestReplaceFieldsReachesEveryDepth(t *testing.T) {
-	s := panelpkg.NewS(nil)
+	s := panelpkg.NewPageBuilder(nil)
 	nodes := []panelpkg.Node{
 		s.Text("title"),
 		s.Section(s.Text("intro")),

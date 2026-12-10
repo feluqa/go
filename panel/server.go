@@ -2,11 +2,14 @@ package panel
 
 import (
 	"cmp"
-	"encoding/json"
 	"errors"
 	querydata "go.feluqa.numerimondes.com/data"
 	formspkg "go.feluqa.numerimondes.com/forms"
-	"io"
+	"go.feluqa.numerimondes.com/panel/internal/authroutes"
+	"go.feluqa.numerimondes.com/panel/internal/httpkit"
+	"go.feluqa.numerimondes.com/panel/internal/mediaroutes"
+	"go.feluqa.numerimondes.com/panel/internal/notificationroutes"
+	"go.feluqa.numerimondes.com/panel/internal/sessionroutes"
 	"net/http"
 	"reflect"
 	"strings"
@@ -133,8 +136,8 @@ func (p *Panel) dispatch(r *web.Request) *web.Response {
 // owner is the page whose cluster the path belongs to: the page itself, or the
 // page an endpoint hangs under.
 func (p *Panel) owner(r *web.Request, path string) *Page {
-	if match := p.matchEndpoint(r, path); match != nil {
-		return match.page
+	if match := httpkit.MatchEndpoint(r.Method, p.routeEndpoints(path)); match != nil {
+		return match.Page
 	}
 	page, _ := findPage(p.Pages, path)
 
@@ -145,16 +148,33 @@ func (p *Panel) serve(r *web.Request, path string) *web.Response {
 	if res := p.gate(r, path); res != nil {
 		return res
 	}
-	if res := p.authRoute(r, path); res != nil {
+	if p.authConfig != nil {
+		routes := authroutes.Handler{
+			Config: p.authConfig, Prefix: p.prefix(), PanelID: p.id(), PageURL: p.pageURL,
+			ReadInput: p.readInput,
+			Locale:    func(r *web.Request) string { return p.currentLocale(r, p.user(r)) },
+			SignedIn:  func(r *web.Request) bool { return p.user(r) != nil },
+		}
+		if res := routes.Serve(r, path); res != nil {
+			return res
+		}
+	}
+	session := sessionroutes.Handler{
+		Logout: p.Logout, AuthEnabled: p.authConfig != nil,
+		LogoutURL: func() string { return fallbackTo(p.loginPath(), p.prefix()+"/") },
+		ReadInput: p.readInput, Locales: p.uiLocales, User: p.user, OnLocaleChange: p.OnLocaleChange,
+	}
+	if res := session.Serve(r, path); res != nil {
 		return res
 	}
-	if res := p.panelRoute(r, path); res != nil {
+	if res := notificationroutes.Serve(r, path, p.Notifications, p.user, p.loginPath() != "" || !p.AllowGuests); res != nil {
 		return res
 	}
-	if res := p.notificationsRoute(r, path); res != nil {
-		return res
+	media := mediaroutes.Handler{
+		Ingestor: p.mediaIngestor(), Authorize: p.authorizeMedia, ReadInput: p.readInput,
+		Disk: disk, Invalid: invalid, ErrorResponse: errorResponse,
 	}
-	if res := p.mediaRoute(r, path); res != nil {
+	if res := media.Serve(r, path); res != nil {
 		return res
 	}
 	if res := p.endpoint(r, path); res != nil {
@@ -211,14 +231,14 @@ func (p *Panel) denyGuest(r *web.Request, page *Page, jsonOnly bool) *web.Respon
 			return nil
 		}
 
-		return jsonStatus(http.StatusUnauthorized, "Unauthenticated.")
+		return httpkit.JSONStatus(http.StatusUnauthorized, "Unauthenticated.")
 	}
 	if jsonOnly && r.Header.Get("X-Inertia") == "" {
-		return jsonStatus(http.StatusUnauthorized, "Unauthenticated.")
+		return httpkit.JSONStatus(http.StatusUnauthorized, "Unauthenticated.")
 	}
 	rememberIntended(r, jsonOnly)
 
-	return redirectVisit(p.loginPath())
+	return httpkit.RedirectVisit(p.loginPath())
 }
 
 // intendedKey is where Laravel (and laravel-go's auth) keep the URL a guest
@@ -232,10 +252,6 @@ func rememberIntended(r *web.Request, endpoint bool) {
 		return
 	}
 	r.Session().Put(intendedKey, r.FullURL())
-}
-
-func jsonStatus(status int, message string) *web.Response {
-	return web.JSON(map[string]any{"message": message}).WithStatus(status)
 }
 
 // errorResponse answers an HTTPError with its JSON body, an auth denial with its
@@ -272,7 +288,7 @@ func errorResponse(err error) *web.Response {
 type resolved struct {
 	page          *Page
 	ctx           *PageCtx
-	s             *S
+	s             *PageBuilder
 	tree          any
 	headerActions []any
 }
@@ -286,7 +302,7 @@ func (p *Panel) resolve(r *web.Request, page *Page, params map[string]string) (*
 	if page.Authorize != nil && !page.Authorize(ctx) {
 		return nil, &HTTPError{Status: http.StatusForbidden, Message: "This action is unauthorized."}
 	}
-	s := NewS(ctx.Ctx)
+	s := NewPageBuilder(ctx.Ctx)
 	var tree any
 	if page.View != nil {
 		var err error
@@ -308,22 +324,8 @@ func (p *Panel) resolve(r *web.Request, page *Page, params map[string]string) (*
 	return &resolved{page: page, ctx: ctx, s: s, tree: tree, headerActions: header}, nil
 }
 
-// readInput is the JSON body, trimmed like Laravel's TrimStrings; only a JSON body
-// is read, since a cross-site form cannot post application/json.
 func (p *Panel) readInput(r *web.Request) map[string]any {
-	if !strings.Contains(r.Header.Get("Content-Type"), "json") || r.Body == nil {
-		return map[string]any{}
-	}
-	raw, err := io.ReadAll(io.LimitReader(r.Body, 16<<20))
-	if err != nil {
-		return map[string]any{}
-	}
-	var body map[string]any
-	if json.Unmarshal(raw, &body) != nil || body == nil {
-		return map[string]any{}
-	}
-
-	return p.trim(body)
+	return p.trim(httpkit.ReadInput(r))
 }
 
 func (p *Panel) trim(body map[string]any) map[string]any {
@@ -345,4 +347,18 @@ func bag(value any) map[string]any {
 
 func scalarString(value any) (string, bool) {
 	return supportformat.ScalarString(value)
+}
+
+func (p *Panel) authorizeMedia(r *web.Request) (mediaroutes.Context, *web.Response) {
+	if p.user(r) == nil && (p.loginPath() != "" || !p.AllowGuests) {
+		return nil, httpkit.JSONStatus(http.StatusUnauthorized, "Unauthenticated.")
+	}
+	ctx, err := p.requestCtx(r)
+	if err != nil {
+		return nil, web.Fail(err)
+	}
+	if gate := p.Media.Gate; gate != "" && !ctx.can(gate, nil) {
+		return nil, httpkit.JSONStatus(http.StatusForbidden, "This action is unauthorized.")
+	}
+	return ctx, nil
 }

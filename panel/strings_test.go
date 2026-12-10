@@ -37,10 +37,10 @@ func stringsPanel() *panelpkg.Panel {
 		Pages: []*panelpkg.Page{{
 			// a page in the sidebar, under a group with a section
 			Path: "posts", Title: "post.page", Nav: &panelpkg.NavEntry{Group: "content", Section: "posts"},
-			View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) { return s.Stack(), nil },
+			View: func(s *panelpkg.PageBuilder, _ *panelpkg.PageCtx) (panelpkg.Node, error) { return s.Stack(), nil },
 		}, {
 			Path: "labels/{lang}", Title: "post.page",
-			View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
+			View: func(s *panelpkg.PageBuilder, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
 				form := s.Form("post",
 					s.Section(
 						s.Text("title").Label("post.title").HelperText("post.help").Required(),

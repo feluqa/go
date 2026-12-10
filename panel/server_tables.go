@@ -5,18 +5,19 @@ import (
 	actionspkg "go.feluqa.numerimondes.com/actions"
 	querydata "go.feluqa.numerimondes.com/data"
 	formspkg "go.feluqa.numerimondes.com/forms"
+	"go.feluqa.numerimondes.com/panel/internal/httpkit"
 	supportformat "go.feluqa.numerimondes.com/support/format"
 	tablepkg "go.feluqa.numerimondes.com/tables"
 	"net/http"
 	"net/url"
 )
 
-func tableEndpoints() []endpoint {
-	return []endpoint{
-		{method: http.MethodGet, pattern: []string{"tables", ":name"}, run: tableData},
-		{method: http.MethodPost, pattern: []string{"cells", ":table", ":column"}, run: saveCell},
-		{method: http.MethodPost, pattern: []string{"tables", ":name", "reorder"}, run: reorder},
-		{method: http.MethodPost, pattern: []string{"tables", ":table", "filters", ":field", "options"}, run: filterOptions},
+func tableEndpoints() []httpkit.Endpoint[*endpointCtx] {
+	return []httpkit.Endpoint[*endpointCtx]{
+		{Method: http.MethodGet, Pattern: []string{"tables", ":name"}, Run: tableData},
+		{Method: http.MethodPost, Pattern: []string{"cells", ":table", ":column"}, Run: saveCell},
+		{Method: http.MethodPost, Pattern: []string{"tables", ":name", "reorder"}, Run: reorder},
+		{Method: http.MethodPost, Pattern: []string{"tables", ":table", "filters", ":field", "options"}, Run: filterOptions},
 	}
 }
 

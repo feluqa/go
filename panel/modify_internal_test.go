@@ -7,12 +7,12 @@ import (
 
 func TestAMissingKeyErrorNamesThePageAndItsKeys(t *testing.T) {
 	page := &Page{Path: "posts", Name: "blog.posts"}
-	page.EditView(func(s *S, _ *PageCtx, v *View) error {
+	page.EditView(func(s *PageBuilder, _ *PageCtx, v *View) error {
 		v.Section("totals").After(s.DisplayText("never"))
 
 		return nil
 	})
-	s := NewS(nil)
+	s := NewPageBuilder(nil)
 	tree := s.Stack(s.Section().Key("main"), s.Section().Key("seo"))
 
 	_, _, err := page.applyEdits(s, &PageCtx{Ctx: &Ctx{}}, tree, nil)
@@ -24,12 +24,12 @@ func TestAMissingKeyErrorNamesThePageAndItsKeys(t *testing.T) {
 
 func TestTwoMatchesAskToNarrowTheLookup(t *testing.T) {
 	page := &Page{Path: "posts"}
-	page.EditView(func(s *S, _ *PageCtx, v *View) error {
+	page.EditView(func(s *PageBuilder, _ *PageCtx, v *View) error {
 		v.Field("email").Remove()
 
 		return nil
 	})
-	s := NewS(nil)
+	s := NewPageBuilder(nil)
 	tree := s.Stack(s.Form("a", s.Text("email")), s.Form("b", s.Text("email")))
 
 	_, _, err := page.applyEdits(s, &PageCtx{Ctx: &Ctx{}}, tree, nil)
@@ -40,12 +40,12 @@ func TestTwoMatchesAskToNarrowTheLookup(t *testing.T) {
 
 func TestInNarrowsToOneForm(t *testing.T) {
 	page := &Page{Path: "posts"}
-	page.EditView(func(s *S, _ *PageCtx, v *View) error {
+	page.EditView(func(s *PageBuilder, _ *PageCtx, v *View) error {
 		v.Field("email").In(v.Form("b")).Remove()
 
 		return nil
 	})
-	s := NewS(nil)
+	s := NewPageBuilder(nil)
 	a, b := s.Form("a", s.Text("email")), s.Form("b", s.Text("email"))
 
 	if _, _, err := page.applyEdits(s, &PageCtx{Ctx: &Ctx{}}, s.Stack(a, b), nil); err != nil {
@@ -58,7 +58,7 @@ func TestInNarrowsToOneForm(t *testing.T) {
 
 func TestATableEditAddsColumnsAndWrapsTheQuery(t *testing.T) {
 	page := &Page{Path: "orders"}
-	page.EditView(func(s *S, _ *PageCtx, v *View) error {
+	page.EditView(func(s *PageBuilder, _ *PageCtx, v *View) error {
 		orders := v.Table("orders")
 		orders.Columns().After("number", Col("crm"))
 		orders.Columns().Remove("total")
@@ -67,7 +67,7 @@ func TestATableEditAddsColumnsAndWrapsTheQuery(t *testing.T) {
 
 		return nil
 	})
-	s := NewS(nil)
+	s := NewPageBuilder(nil)
 	table := s.Table("orders").Columns(Col("number"), Col("total")).
 		Query(func(*Ctx) (any, error) { return "orders", nil })
 
@@ -91,12 +91,12 @@ func TestATableEditAddsColumnsAndWrapsTheQuery(t *testing.T) {
 
 func TestAMissingColumnNamesTheTablesColumns(t *testing.T) {
 	page := &Page{Path: "orders"}
-	page.EditView(func(s *S, _ *PageCtx, v *View) error {
+	page.EditView(func(s *PageBuilder, _ *PageCtx, v *View) error {
 		v.Table("orders").Columns().After("totl", Col("crm"))
 
 		return nil
 	})
-	s := NewS(nil)
+	s := NewPageBuilder(nil)
 	table := s.Table("orders").Columns(Col("number"), Col("total"))
 
 	_, _, err := page.applyEdits(s, &PageCtx{Ctx: &Ctx{}}, table, nil)

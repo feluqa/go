@@ -10,14 +10,14 @@ import (
 	testkit "go.feluqa.numerimondes.com/testkit"
 )
 
-func datesPanel(fields func(s *panelpkg.S) []panelpkg.Node) *panelpkg.Panel {
+func datesPanel(fields func(s *panelpkg.PageBuilder) []panelpkg.Node) *panelpkg.Panel {
 	handle := func(*panelpkg.ActionCtx) (actionspkg.Outcome, error) {
 		return actionspkg.NewEffects().Notify("done"), nil
 	}
 
 	return &panelpkg.Panel{Prefix: "/panel", AllowGuests: true, Pages: []*panelpkg.Page{{
 		Path: "event", Title: "Event",
-		View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
+		View: func(s *panelpkg.PageBuilder, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
 			children := append(fields(s), s.Action("save").Handle(handle, actionspkg.NeedForm))
 
 			return s.ActionGroup("More", s.Action("schedule").Modal("Schedule", s.Form("event", children...))), nil
@@ -28,7 +28,7 @@ func datesPanel(fields func(s *panelpkg.S) []panelpkg.Node) *panelpkg.Panel {
 // A modal form's action in an action group runs the form's rules: an empty
 // Required datetime is refused, and a date has to come after another field.
 func TestDateRulesCompareWithADateOrAnotherField(t *testing.T) {
-	panel := datesPanel(func(s *panelpkg.S) []panelpkg.Node {
+	panel := datesPanel(func(s *panelpkg.PageBuilder) []panelpkg.Node {
 		return []panelpkg.Node{
 			s.Datetime("starts_at").Required().Rules("after:2026-01-01"),
 			s.Datetime("ends_at").Rules("after:starts_at"),
@@ -52,7 +52,7 @@ func TestDateRulesCompareWithADateOrAnotherField(t *testing.T) {
 
 // "today" and "now" read the app timezone, as Carbon does.
 func TestDateRulesReadTodayInTheAppTimezone(t *testing.T) {
-	panel := datesPanel(func(s *panelpkg.S) []panelpkg.Node {
+	panel := datesPanel(func(s *panelpkg.PageBuilder) []panelpkg.Node {
 		return []panelpkg.Node{s.Date("day").Rules("after_or_equal:today")}
 	})
 	page := testkit.New(t, install(t, panel).Client, "/panel").Page("event")
@@ -67,12 +67,12 @@ func TestDateRulesReadTodayInTheAppTimezone(t *testing.T) {
 // A rule the validator can't run fails the page when it renders, not on submit.
 func TestARuleTheValidatorCannotRunFailsThePageRender(t *testing.T) {
 	for _, rule := range []string{"date_format:Y-m-d|starts_with:x|shout", "date_format:Q", `date_format:Y\TH`, "after:next monday", "regex:/[a-z/"} {
-		panel := datesPanel(func(s *panelpkg.S) []panelpkg.Node {
+		panel := datesPanel(func(s *panelpkg.PageBuilder) []panelpkg.Node {
 			return []panelpkg.Node{s.Text("title").Rules(rule)}
 		})
 		testkit.New(t, install(t, panel).Client, "/panel").Page("event").AssertStatus(500)
 	}
-	panel := datesPanel(func(s *panelpkg.S) []panelpkg.Node {
+	panel := datesPanel(func(s *panelpkg.PageBuilder) []panelpkg.Node {
 		return []panelpkg.Node{s.Text("code").Rules("shout")}
 	})
 	panel.HostRules = map[string]formspkg.HostRule{"shout": {Check: func(formspkg.Context, any, []string, string) (bool, string, error) { return true, "", nil }}}
@@ -81,7 +81,7 @@ func TestARuleTheValidatorCannotRunFailsThePageRender(t *testing.T) {
 
 // date_format is Laravel's: the value formats back to itself.
 func TestDateFormatMatchesTheValueExactly(t *testing.T) {
-	panel := datesPanel(func(s *panelpkg.S) []panelpkg.Node {
+	panel := datesPanel(func(s *panelpkg.PageBuilder) []panelpkg.Node {
 		return []panelpkg.Node{s.Time("at").Rules("date_format:H:i")}
 	})
 	page := testkit.New(t, install(t, panel).Client, "/panel").Page("event").AssertOK()

@@ -18,7 +18,7 @@ type blog struct{}
 func (blog) ExtendPanel(p *panelpkg.Panel) error {
 	p.Pages = append(p.Pages, &panelpkg.Page{
 		Path: "blog/posts/{post}/edit", Name: "blog.posts.edit", Title: "Post",
-		View: func(s *panelpkg.S, ctx *panelpkg.PageCtx) (panelpkg.Node, error) {
+		View: func(s *panelpkg.PageBuilder, ctx *panelpkg.PageCtx) (panelpkg.Node, error) {
 			sections := []panelpkg.Node{
 				s.Section(s.DisplayText("main of " + ctx.Params["post"])).Title("Main").Key("main"),
 				s.Section(s.DisplayText("seo")).Title("SEO").Key("seo"),
@@ -34,7 +34,7 @@ func (blog) ExtendPanel(p *panelpkg.Panel) error {
 				s.Tabs(s.Tab("Body").Name("body").Children(s.DisplayText("body text"))).Name("tabs"),
 			)...), nil
 		},
-		HeaderActions: func(s *panelpkg.S, _ *panelpkg.PageCtx) []panelpkg.Node {
+		HeaderActions: func(s *panelpkg.PageBuilder, _ *panelpkg.PageCtx) []panelpkg.Node {
 			return []panelpkg.Node{s.Action("archive").Label("Archive").Handle(func(*panelpkg.ActionCtx) (actionspkg.Outcome, error) {
 				return actionspkg.NewEffects().Notify("archived"), nil
 			})}
@@ -49,7 +49,7 @@ type stats struct{}
 
 func (stats) ExtendPanel(p *panelpkg.Panel) error {
 	p.Modify("blog.posts.edit", func(page *panelpkg.Page) {
-		page.EditView(func(s *panelpkg.S, _ *panelpkg.PageCtx, v *panelpkg.View) error {
+		page.EditView(func(s *panelpkg.PageBuilder, _ *panelpkg.PageCtx, v *panelpkg.View) error {
 			v.Section("seo").After(s.Section(s.DisplayText("views: 42")).Key("stats"))
 
 			return nil
@@ -75,7 +75,7 @@ func edit(panel *panelpkg.Panel, fn panelpkg.ViewEdit) {
 
 func TestAHostInsertsBesideAKeyedSection(t *testing.T) {
 	panel := blogPanel()
-	edit(panel, func(s *panelpkg.S, ctx *panelpkg.PageCtx, v *panelpkg.View) error {
+	edit(panel, func(s *panelpkg.PageBuilder, ctx *panelpkg.PageCtx, v *panelpkg.View) error {
 		v.Section("seo").After(s.Section(s.DisplayText("telegram for " + ctx.Params["post"])).Key("telegram"))
 		v.Section("main").Before(s.DisplayText("first"))
 
@@ -94,7 +94,7 @@ func TestAHostInsertsBesideAKeyedSection(t *testing.T) {
 
 func TestThePackagesEditsRunBeforeTheHostsWhateverTheOrder(t *testing.T) {
 	panel := blogPanel(stats{})
-	edit(panel, func(s *panelpkg.S, _ *panelpkg.PageCtx, v *panelpkg.View) error {
+	edit(panel, func(s *panelpkg.PageBuilder, _ *panelpkg.PageCtx, v *panelpkg.View) error {
 		v.Node("stats").After(s.DisplayText("host after stats"))
 
 		return nil
@@ -125,7 +125,7 @@ func TestModifyChangesThePagesFields(t *testing.T) {
 
 func TestAMissingKeyFailsTheRequest(t *testing.T) {
 	panel := blogPanel()
-	edit(panel, func(s *panelpkg.S, _ *panelpkg.PageCtx, v *panelpkg.View) error {
+	edit(panel, func(s *panelpkg.PageBuilder, _ *panelpkg.PageCtx, v *panelpkg.View) error {
 		v.Section("totals").After(s.DisplayText("never"))
 
 		return nil
@@ -138,7 +138,7 @@ func TestAMissingKeyFailsTheRequest(t *testing.T) {
 
 func TestOptionalSkipsANodeThePageLacks(t *testing.T) {
 	panel := blogPanel()
-	edit(panel, func(s *panelpkg.S, _ *panelpkg.PageCtx, v *panelpkg.View) error {
+	edit(panel, func(s *panelpkg.PageBuilder, _ *panelpkg.PageCtx, v *panelpkg.View) error {
 		v.Section("note").Optional().After(s.DisplayText("after note"))
 
 		return nil
@@ -152,7 +152,7 @@ func TestOptionalSkipsANodeThePageLacks(t *testing.T) {
 
 func TestAHeaderActionTheHostAddsRuns(t *testing.T) {
 	panel := blogPanel()
-	edit(panel, func(s *panelpkg.S, _ *panelpkg.PageCtx, v *panelpkg.View) error {
+	edit(panel, func(s *panelpkg.PageBuilder, _ *panelpkg.PageCtx, v *panelpkg.View) error {
 		v.Header().After("archive", s.Action("resend").Label("Resend").Handle(func(*panelpkg.ActionCtx) (actionspkg.Outcome, error) {
 			return actionspkg.NewEffects().Notify("resent"), nil
 		}))
@@ -165,7 +165,7 @@ func TestAHeaderActionTheHostAddsRuns(t *testing.T) {
 
 func TestARemovedActionCannotBeCalled(t *testing.T) {
 	panel := blogPanel()
-	edit(panel, func(_ *panelpkg.S, _ *panelpkg.PageCtx, v *panelpkg.View) error {
+	edit(panel, func(_ *panelpkg.PageBuilder, _ *panelpkg.PageCtx, v *panelpkg.View) error {
 		v.Header().Remove("archive")
 
 		return nil
@@ -181,7 +181,7 @@ func TestARemovedActionCannotBeCalled(t *testing.T) {
 
 func TestAFieldTheHostAddsIsSubmitted(t *testing.T) {
 	panel := blogPanel()
-	edit(panel, func(s *panelpkg.S, _ *panelpkg.PageCtx, v *panelpkg.View) error {
+	edit(panel, func(s *panelpkg.PageBuilder, _ *panelpkg.PageCtx, v *panelpkg.View) error {
 		v.Field("slug").After(s.Text("telegram").Required())
 
 		return nil
@@ -194,7 +194,7 @@ func TestAFieldTheHostAddsIsSubmitted(t *testing.T) {
 
 func TestATabTakesContentAndNeighbours(t *testing.T) {
 	panel := blogPanel()
-	edit(panel, func(s *panelpkg.S, _ *panelpkg.PageCtx, v *panelpkg.View) error {
+	edit(panel, func(s *panelpkg.PageBuilder, _ *panelpkg.PageCtx, v *panelpkg.View) error {
 		v.Tab("body").Append(s.DisplayText("appended to body"))
 		v.Tab("body").After(s.Tab("Telegram").Name("telegram").Children(s.DisplayText("tg tab")))
 
@@ -211,7 +211,7 @@ func TestATabTakesContentAndNeighbours(t *testing.T) {
 
 func TestThePageCanBePrependedAndWrapped(t *testing.T) {
 	panel := blogPanel()
-	edit(panel, func(s *panelpkg.S, _ *panelpkg.PageCtx, v *panelpkg.View) error {
+	edit(panel, func(s *panelpkg.PageBuilder, _ *panelpkg.PageCtx, v *panelpkg.View) error {
 		v.Prepend(s.DisplayText("tiles"))
 		v.Wrap(func(content panelpkg.Node) panelpkg.Node { return s.Section(content).Title("Wrapped") })
 
@@ -243,7 +243,7 @@ type blogInput struct {
 func typedBlogPanel(saved *blogInput) *panelpkg.Panel {
 	return &panelpkg.Panel{Prefix: "/panel", AllowGuests: true, Pages: []*panelpkg.Page{{
 		Path: "post", Name: "post",
-		View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
+		View: func(s *panelpkg.PageBuilder, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
 			return s.FormFor[blogInput]("post", s.Text("title"), s.Text("slug")).
 				Record(map[string]any{"title": "Hi", "slug": "hi"}).
 				OnSubmit(func(_ *panelpkg.ActionCtx, in blogInput) (actionspkg.Outcome, error) {
@@ -260,7 +260,7 @@ func TestAHostSavesItsFieldBesideATypedForm(t *testing.T) {
 	var hosted map[string]any
 	panel := typedBlogPanel(&saved)
 	panel.Modify("post", func(p *panelpkg.Page) {
-		p.EditView(func(s *panelpkg.S, _ *panelpkg.PageCtx, v *panelpkg.View) error {
+		p.EditView(func(s *panelpkg.PageBuilder, _ *panelpkg.PageCtx, v *panelpkg.View) error {
 			v.Field("slug").After(s.Text("telegram").Required())
 			v.Form("post").Fill(map[string]any{"telegram": "t.me/old", "title": "host loses"})
 			v.Form("post").AfterSubmit(func(_ *panelpkg.ActionCtx, in map[string]any) error {
@@ -285,7 +285,7 @@ func TestABeforeSubmitRefusalStopsTheSave(t *testing.T) {
 	var saved blogInput
 	panel := typedBlogPanel(&saved)
 	panel.Modify("post", func(p *panelpkg.Page) {
-		p.EditView(func(_ *panelpkg.S, _ *panelpkg.PageCtx, v *panelpkg.View) error {
+		p.EditView(func(_ *panelpkg.PageBuilder, _ *panelpkg.PageCtx, v *panelpkg.View) error {
 			v.Form("post").BeforeSubmit(func(_ *panelpkg.ActionCtx, in map[string]any) error {
 				if in["slug"] == "taken" {
 					return panelpkg.Invalid(formspkg.ValidationErrors{"slug": {"The slug is taken."}})
@@ -307,7 +307,7 @@ func TestABeforeSubmitRefusalStopsTheSave(t *testing.T) {
 
 func TestCheckPagesReportsAnEditOnAMissingKey(t *testing.T) {
 	panel := blogPanel()
-	edit(panel, func(s *panelpkg.S, _ *panelpkg.PageCtx, v *panelpkg.View) error {
+	edit(panel, func(s *panelpkg.PageBuilder, _ *panelpkg.PageCtx, v *panelpkg.View) error {
 		v.Section("totals").After(s.DisplayText("never"))
 
 		return nil
@@ -336,7 +336,7 @@ func TestTakingATypedFormsFieldOutFailsTheEdit(t *testing.T) {
 	var saved blogInput
 	panel := typedBlogPanel(&saved)
 	panel.Modify("post", func(p *panelpkg.Page) {
-		p.EditView(func(_ *panelpkg.S, _ *panelpkg.PageCtx, v *panelpkg.View) error {
+		p.EditView(func(_ *panelpkg.PageBuilder, _ *panelpkg.PageCtx, v *panelpkg.View) error {
 			v.Field("slug").Remove()
 
 			return nil

@@ -2,6 +2,8 @@ package mcp
 
 import (
 	"strings"
+
+	supportformat "go.feluqa.numerimondes.com/support/format"
 )
 
 // FieldDescription is the panel-independent form field data exposed by MCP.
@@ -101,4 +103,23 @@ func hasRule(rules []string, want string) bool {
 		}
 	}
 	return false
+}
+
+// FieldChoices is the field's choices as {value, label}, "dynamic" when query()
+// serves them, nil when free-form.
+func FieldChoices(options map[string]any, dynamic bool) any {
+	if list, ok := options["options"].([]any); ok {
+		out := []any{}
+		for _, o := range list {
+			option, _ := o.(map[string]any)
+			out = append(out, map[string]any{"value": option["value"], "label": supportformat.ToString(option["label"])})
+		}
+
+		return out
+	}
+	if dynamic {
+		return "dynamic"
+	}
+
+	return nil
 }

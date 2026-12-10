@@ -136,7 +136,7 @@ const sourceRule = "feluqa_source"
 func bindSources(ctx *Ctx, rules map[string][]string, children []any, records []any, hostRules map[string]formspkg.HostRule) {
 	sources := map[string]*fieldCore{}
 	for key, field := range FieldsByKey(children, "") {
-		if core := field.core(); core.source != nil && core.included(ctx) {
+		if core := field.core(); core.source != nil && core.Included(ctx) {
 			sources[key] = core
 			rules[key] = append(rules[key], sourceRule+":"+key)
 		}

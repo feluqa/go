@@ -1,15 +1,12 @@
 package forms
 
 import (
+	"go.feluqa.numerimondes.com/schemas"
 	"reflect"
 	"slices"
 
 	"go.feluqa.numerimondes.com/support"
 )
-
-// childListKeys are the wire option keys that hold a container field's
-// sub-fields (a repeater's rows).
-var childListKeys = []string{"children", "fields"}
 
 // metaBag is the pure meta storage of a field: its entries go on the node's
 // meta as they are; a host resolves request-dependent entries (a deferred
@@ -110,17 +107,17 @@ func (c *Core) TranslatableFlag() bool {
 
 // IsTranslatable reports a per-locale value: translatable and not a container field.
 func (c *Core) IsTranslatable() bool {
-	return c.Translatable != nil && *c.Translatable && len(c.childFields()) == 0
+	return c.Translatable != nil && *c.Translatable && len(c.ChildFields()) == 0
 }
 
-func (c *Core) optedOutOfTranslatable() bool {
+func (c *Core) OptedOutOfTranslatable() bool {
 	return c.Translatable != nil && !*c.Translatable
 }
 
-// childFields are the sub-fields of a container field (a repeater's rows).
-func (c *Core) childFields() []any {
+// ChildFields are the sub-fields of a container field (a repeater's rows).
+func (c *Core) ChildFields() []any {
 	out := []any{}
-	for _, key := range childListKeys {
+	for _, key := range schemas.ChildListKeys() {
 		out = append(out, support.AsList(c.Opts[key])...)
 	}
 
@@ -141,10 +138,35 @@ func (c *Core) InputValueType() reflect.Type { return c.ValueType }
 func (c *Core) InputMultiple() bool          { return c.Opts["multiple"] == true }
 func (c *Core) InputChildren() []TypedField {
 	out := []TypedField{}
-	for _, child := range c.childFields() {
+	for _, child := range c.ChildFields() {
 		if field, ok := child.(Field); ok {
 			out = append(out, field)
 		}
 	}
 	return out
 }
+
+// WireOptions builds field metadata before the caller filters and materializes
+// child nodes for the request.
+func (c *Core) WireOptions() map[string]any {
+	options := make(map[string]any, len(c.Opts))
+	for key, value := range c.Opts {
+		options[key] = value
+	}
+	if c.Copyable != nil {
+		options["copyable"] = c.Copyable
+	}
+	if constraints := schemas.ToConstraints(c.RuleList()); len(constraints) > 0 {
+		options["constraints"] = constraints
+	}
+	if c.IsTranslatable() {
+		options["translatable"] = true
+	}
+	return options
+}
+
+// AllowsAnyValue reports whether to omit fixed-choice allowlist validation.
+func (c *Core) AllowsAnyValue() bool { return c.AnyValue }
+
+// RulesByLocale returns the declared overrides for translatable fields.
+func (c *Core) RulesByLocale() map[string][]string { return c.LocaleRules }

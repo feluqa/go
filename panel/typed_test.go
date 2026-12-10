@@ -53,7 +53,7 @@ func asText(v any) string {
 }
 
 func TestTableForReadsTheModel(t *testing.T) {
-	table := NewS(nil).TableFor[article]().Columns(Col("title"), Col("author.name"))
+	table := NewPageBuilder(nil).TableFor[article]().Columns(Col("title"), Col("author.name"))
 	if table.Name() != "articles" || table.SourceSpec().Table != "articles" || table.SourceSpec().Key != "id" {
 		t.Fatalf("source = %+v", table.SourceSpec())
 	}
@@ -64,56 +64,60 @@ func TestTableForReadsTheModel(t *testing.T) {
 }
 
 func TestTableForPanicsOnAnUnknownColumn(t *testing.T) {
-	panicsWith(t, `no column "titel"`, func() { NewS(nil).TableFor[article]().Columns(Col("titel")) })
-	panicsWith(t, `no column "nmae"`, func() { NewS(nil).TableFor[article]().Columns(Col("author.nmae")) })
-	panicsWith(t, `relation "writer"`, func() { NewS(nil).TableFor[article]().Columns(Col("writer.name")) })
+	panicsWith(t, `no column "titel"`, func() { NewPageBuilder(nil).TableFor[article]().Columns(Col("titel")) })
+	panicsWith(t, `no column "nmae"`, func() { NewPageBuilder(nil).TableFor[article]().Columns(Col("author.nmae")) })
+	panicsWith(t, `relation "writer"`, func() { NewPageBuilder(nil).TableFor[article]().Columns(Col("writer.name")) })
 }
 
 func TestAJSONHiddenFieldIsNeverAColumn(t *testing.T) {
-	panicsWith(t, `json:"-"`, func() { NewS(nil).TableFor[author]().Columns(Col("password")) })
-	panicsWith(t, `no column "password"`, func() { NewS(nil).TableFor[article]().Columns(Col("author.password")) })
+	panicsWith(t, `json:"-"`, func() { NewPageBuilder(nil).TableFor[author]().Columns(Col("password")) })
+	panicsWith(t, `no column "password"`, func() { NewPageBuilder(nil).TableFor[article]().Columns(Col("author.password")) })
 }
 
 func TestAComputedColumnIsDeclared(t *testing.T) {
-	table := NewS(nil).TableFor[article]().Columns(Col("label").Computed().FormatUsing(func(_ any, a article) any { return a.Title }))
+	table := NewPageBuilder(nil).TableFor[article]().Columns(Col("label").Computed().FormatUsing(func(_ any, a article) any { return a.Title }))
 	if !table.FindColumn("label").IsComputed() {
 		t.Fatal("computed column lost its flag")
 	}
 	panicsWith(t, "can't be searchable", func() {
-		NewS(nil).TableFor[article]().Columns(Col("label").Computed().Searchable()).assertModelNames()
+		NewPageBuilder(nil).TableFor[article]().Columns(Col("label").Computed().Searchable()).assertModelNames()
 	})
 }
 
 func TestTableForPanicsOnAnUnknownSearchOrSort(t *testing.T) {
-	panicsWith(t, `Searchable "slug"`, func() { NewS(nil).TableFor[article]().Searchable("slug").assertModelNames() })
-	panicsWith(t, `DefaultSort "views"`, func() { NewS(nil).TableFor[article]().DefaultSort("views").assertModelNames() })
+	panicsWith(t, `Searchable "slug"`, func() { NewPageBuilder(nil).TableFor[article]().Searchable("slug").assertModelNames() })
+	panicsWith(t, `DefaultSort "views"`, func() { NewPageBuilder(nil).TableFor[article]().DefaultSort("views").assertModelNames() })
 }
 
 func TestATypedCallbackNeedsItsModelTable(t *testing.T) {
 	typed := func() *Column { return Col("title").FormatUsing(func(_ any, a article) any { return a.Title }) }
-	panicsWith(t, "must be S.TableFor[panel.article]", func() { NewS(nil).Table("x").Columns(typed()) })
-	panicsWith(t, "must be S.TableFor[panel.article]", func() {
-		NewS(nil).TableFor[author]().Columns(Col("name").DescriptionUsing(func(a article) string { return "" }))
+	panicsWith(t, "must be PageBuilder.TableFor[panel.article]", func() { NewPageBuilder(nil).Table("x").Columns(typed()) })
+	panicsWith(t, "must be PageBuilder.TableFor[panel.article]", func() {
+		NewPageBuilder(nil).TableFor[author]().Columns(Col("name").DescriptionUsing(func(a article) string { return "" }))
 	})
-	panicsWith(t, "RecordURL", func() { NewS(nil).Table("x").RecordURL(func(a article) string { return "" }) })
-	panicsWith(t, "is S.TableFor", func() { NewS(nil).TableFor[article]().Query(func(*Ctx) (any, error) { return nil, nil }) })
+	panicsWith(t, "RecordURL", func() { NewPageBuilder(nil).Table("x").RecordURL(func(a article) string { return "" }) })
+	panicsWith(t, "is PageBuilder.TableFor", func() { NewPageBuilder(nil).TableFor[article]().Query(func(*Ctx) (any, error) { return nil, nil }) })
 }
 
 func TestTypedRowCallbacksGetTheRecord(t *testing.T) {
-	table := NewS(nil).TableFor[article]().
+	table := NewPageBuilder(nil).TableFor[article]().
 		Columns(Col("title").FormatUsing(func(v any, a article) any { return strings.ToUpper(a.Title) }).
 			TooltipUsing(func(a article) string { return "#" + supportformat.ToString(a.ID) })).
 		RecordURL(func(a article) string { return "/articles/" + supportformat.ToString(a.ID) })
 	if !table.typedRows() {
 		t.Fatal("a table with typed display callbacks must load records")
 	}
-	rows := projectTableRows(NewCtx(nil), table, []tables.Row{{"id": int64(3), "title": "x", recordKey: article{ID: 3, Title: "hello"}}}, "id")
+	row := tables.Row{"id": int64(3), "title": "x"}
+	tables.AttachRecord(row, article{ID: 3, Title: "hello"})
+	rows := projectTableRows(NewCtx(nil), table, []tables.Row{row}, "id")
 	got := rows[0]
 	if got["title"] != "HELLO" || got["_recordUrl"] != "/articles/3" || got["_tooltips"].(map[string]any)["title"] != "#3" {
 		t.Fatalf("row = %v", got)
 	}
-	if _, leaked := got[recordKey]; leaked {
-		t.Fatal("the typed record reached the wire")
+	for _, value := range got {
+		if _, leaked := value.(article); leaked {
+			t.Fatal("the typed record reached the wire")
+		}
 	}
 }
 
@@ -173,7 +177,7 @@ func TestAMismatchIsA422OnTheNestedPath(t *testing.T) {
 	}
 }
 
-func postFields(s *S) []Node {
+func postFields(s *PageBuilder) []Node {
 	return []Node{
 		s.Text("title").Translatable(),
 		s.Relation("author_id"),
@@ -186,12 +190,12 @@ func postFields(s *S) []Node {
 }
 
 func TestATypedFormMatchesItsInput(t *testing.T) {
-	s := NewS(nil)
+	s := NewPageBuilder(nil)
 	s.FormFor[postInput]("post", postFields(s)...).assertInput()
 }
 
 func TestATypedFormPanicsOnAMismatch(t *testing.T) {
-	s := NewS(nil)
+	s := NewPageBuilder(nil)
 	panicsWith(t, `field "titel" has no`, func() {
 		s.FormFor[postInput]("a", append(postFields(s), s.Text("titel"))...).assertInput()
 	})
@@ -215,7 +219,7 @@ type ratedInput struct {
 }
 
 func TestACustomKindDeclaresItsType(t *testing.T) {
-	s := NewS(nil)
+	s := NewPageBuilder(nil)
 	s.FormFor[ratedInput]("ok", NewCustomField("rating", "score").Accepts[rating]()).assertInput()
 	panicsWith(t, "declares", func() {
 		s.FormFor[ratedInput]("bad", NewCustomField("rating", "score").Accepts[string]()).assertInput()
@@ -240,7 +244,7 @@ func validateFields(t *testing.T, data map[string]any, fields ...any) formspkg.V
 }
 
 func TestAnEnumBoundsTheValueWithAnInRule(t *testing.T) {
-	s := NewS(nil)
+	s := NewPageBuilder(nil)
 	if errs := validateFields(t, map[string]any{"status": "gone"}, s.Select("status").Enum[status]()); len(errs["status"]) == 0 {
 		t.Fatal("a value outside the enum passed")
 	}
@@ -253,7 +257,7 @@ func TestAnEnumBoundsTheValueWithAnInRule(t *testing.T) {
 }
 
 func TestTheOptionsRuleAppliesPerElementAndCanBeDropped(t *testing.T) {
-	s := NewS(nil)
+	s := NewPageBuilder(nil)
 	multi := s.Select("tags").Multiple().Options(formspkg.Opt("a", "A"), formspkg.Opt("b", "B"))
 	if errs := validateFields(t, map[string]any{"tags": []any{"a", "x"}}, multi); len(errs["tags.1"]) == 0 {
 		t.Fatalf("errs = %v, want tags.1", errs)
@@ -284,7 +288,7 @@ func TestTheOptionsRuleAppliesPerElementAndCanBeDropped(t *testing.T) {
 }
 
 func TestTheOptionsRuleStaysOffTheWire(t *testing.T) {
-	wired, err := NewS(nil).Select("status").Enum[status]().Wire(NewCtx(nil))
+	wired, err := NewPageBuilder(nil).Select("status").Enum[status]().Wire(NewCtx(nil))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -308,5 +312,5 @@ func TestAnEnumColumnIsABadge(t *testing.T) {
 }
 
 func TestFromNeedsALabelColumn(t *testing.T) {
-	panicsWith(t, `no column "nmae"`, func() { NewS(nil).Select("author").From(model.Query[author](), "nmae") })
+	panicsWith(t, `no column "nmae"`, func() { NewPageBuilder(nil).Select("author").From(model.Query[author](), "nmae") })
 }

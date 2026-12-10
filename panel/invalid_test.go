@@ -19,7 +19,7 @@ func TestAHandlerRefusesFieldByField(t *testing.T) {
 	}
 	panel := &panelpkg.Panel{Prefix: "/panel", AllowGuests: true, Pages: []*panelpkg.Page{{
 		Path: "post", Title: "Post",
-		View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
+		View: func(s *panelpkg.PageBuilder, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
 			return s.Form("post", s.Text("slug"), s.Action("check").Handle(refuse, actionspkg.NeedForm)).OnSubmit(
 				func(actx *panelpkg.ActionCtx, _ map[string]any) (actionspkg.Outcome, error) { return refuse(actx) },
 			), nil
@@ -33,7 +33,7 @@ func TestAHandlerRefusesFieldByField(t *testing.T) {
 
 // Panel.Home sends the bare prefix to that page instead of the first nav link.
 func TestTheBarePrefixOpensPanelHome(t *testing.T) {
-	view := func(*panelpkg.S, *panelpkg.PageCtx) (panelpkg.Node, error) { return nil, nil }
+	view := func(*panelpkg.PageBuilder, *panelpkg.PageCtx) (panelpkg.Node, error) { return nil, nil }
 	panel := &panelpkg.Panel{Prefix: "/panel", AllowGuests: true, Home: "dashboard", Pages: []*panelpkg.Page{
 		{Path: "posts", Title: "Posts", Nav: &panelpkg.NavEntry{Label: "Posts"}, View: view},
 		{Path: "dashboard", Title: "Dashboard", View: view},
@@ -52,7 +52,7 @@ func TestAHandlerRefusesWithTheFrameworksInputError(t *testing.T) {
 	}
 	panel := &panelpkg.Panel{Prefix: "/panel", AllowGuests: true, Pages: []*panelpkg.Page{{
 		Path: "login", Title: "Sign in", Public: true, Layout: "center",
-		View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
+		View: func(s *panelpkg.PageBuilder, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
 			return s.Form("login", s.Text("email"), s.Action("check").Handle(refuse, actionspkg.NeedForm)).OnSubmit(
 				func(actx *panelpkg.ActionCtx, _ map[string]any) (actionspkg.Outcome, error) { return refuse(actx) },
 			), nil

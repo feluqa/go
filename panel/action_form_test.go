@@ -19,7 +19,7 @@ func TestAFormActionValidatesItsEnclosingForm(t *testing.T) {
 	}
 	panel := &panelpkg.Panel{Prefix: "/panel", AllowGuests: true, Pages: []*panelpkg.Page{{
 		Path: "post", Title: "Post",
-		View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
+		View: func(s *panelpkg.PageBuilder, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
 			return s.Form("post",
 				s.Text("title").Required(),
 				s.Tabs(s.Tab("More").Children(

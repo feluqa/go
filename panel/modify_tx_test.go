@@ -20,14 +20,14 @@ import (
 func TestAFailingAfterSubmitRollsBackTheFormsSave(t *testing.T) {
 	panel := &panelpkg.Panel{Prefix: "/panel", AllowGuests: true, Pages: []*panelpkg.Page{{
 		Path: "post", Name: "post",
-		View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
+		View: func(s *panelpkg.PageBuilder, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
 			return s.Form("post", s.Text("title")).OnSubmit(func(actx *panelpkg.ActionCtx, in map[string]any) (actionspkg.Outcome, error) {
 				return actionspkg.NewEffects(), db.Table("posts").Insert(actx, db.Values{"title": in["title"]})
 			}), nil
 		},
 	}}}
 	panel.Modify("post", func(p *panelpkg.Page) {
-		p.EditView(func(_ *panelpkg.S, _ *panelpkg.PageCtx, v *panelpkg.View) error {
+		p.EditView(func(_ *panelpkg.PageBuilder, _ *panelpkg.PageCtx, v *panelpkg.View) error {
 			v.Form("post").AfterSubmit(func(*panelpkg.ActionCtx, map[string]any) error { return errors.New("crm is down") })
 
 			return nil
@@ -58,7 +58,7 @@ func TestASaveThatCannotBeginItsTransactionDoesNotRun(t *testing.T) {
 	ran := false
 	panel := &panelpkg.Panel{Prefix: "/panel", AllowGuests: true, Pages: []*panelpkg.Page{{
 		Path: "post", Name: "post",
-		View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
+		View: func(s *panelpkg.PageBuilder, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
 			return s.Form("post", s.Text("title")).OnSubmit(func(*panelpkg.ActionCtx, map[string]any) (actionspkg.Outcome, error) {
 				ran = true
 
@@ -67,7 +67,7 @@ func TestASaveThatCannotBeginItsTransactionDoesNotRun(t *testing.T) {
 		},
 	}}}
 	panel.Modify("post", func(p *panelpkg.Page) {
-		p.EditView(func(_ *panelpkg.S, _ *panelpkg.PageCtx, v *panelpkg.View) error {
+		p.EditView(func(_ *panelpkg.PageBuilder, _ *panelpkg.PageCtx, v *panelpkg.View) error {
 			v.Form("post").AfterSubmit(func(*panelpkg.ActionCtx, map[string]any) error { return nil })
 
 			return nil

@@ -3,7 +3,7 @@ package panel
 import "testing"
 
 func TestRenameMovesAFieldToAnotherKey(t *testing.T) {
-	s := NewS(NewCtx(nil))
+	s := NewPageBuilder(NewCtx(nil))
 	field := Rename(s.Text("title").Label("Title").Translatable().Required(), "block_1_title")
 	if field.FieldName() != "block_1_title" {
 		t.Fatalf("name = %q", field.FieldName())
@@ -19,7 +19,7 @@ func TestRenameMovesAFieldToAnotherKey(t *testing.T) {
 }
 
 func TestTranslatableFlagIsAContainersOwnSetting(t *testing.T) {
-	s := NewS(NewCtx(nil))
+	s := NewPageBuilder(NewCtx(nil))
 	rows := s.Repeater("items").Fields(s.Text("q")).Translatable()
 	if rows.IsTranslatable() {
 		t.Fatal("a container reports per-locale values")

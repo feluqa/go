@@ -9,8 +9,8 @@ import (
 func TestASearchableColumnShowsTheSearchInput(t *testing.T) {
 	ctx := NewCtx(nil)
 	for name, table := range map[string]*TableBuilder{
-		"column only": NewS(ctx).Table("posts").Columns(Col("title").Searchable(), Col("views")),
-		"both":        NewS(ctx).Table("posts").Searchable("slug").Columns(Col("title").Searchable()),
+		"column only": NewPageBuilder(ctx).Table("posts").Columns(Col("title").Searchable(), Col("views")),
+		"both":        NewPageBuilder(ctx).Table("posts").Searchable("slug").Columns(Col("title").Searchable()),
 	} {
 		wired, err := table.Wire(ctx)
 		if err != nil {

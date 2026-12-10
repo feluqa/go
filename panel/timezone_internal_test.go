@@ -13,7 +13,7 @@ func TestADatetimeReadsAsOneInstantInTheTableAndTheForm(t *testing.T) {
 		t.Skip(err)
 	}
 	ctx := &Ctx{Timezone: kyiv}
-	s := &S{}
+	s := &PageBuilder{}
 	children := []any{s.Datetime("at"), s.Date("day")}
 	for _, stored := range []any{
 		time.Date(2026, 12, 3, 8, 12, 0, 0, time.UTC),
@@ -43,7 +43,8 @@ func TestADatetimeReadsAsOneInstantInTheTableAndTheForm(t *testing.T) {
 // An editable cell's date rule may name another column: render can't see the
 // row, so it checks the rule's name only.
 func TestAnEditableCellsDateRuleMayNameAnotherColumn(t *testing.T) {
-	ctx := &Ctx{panel: &Panel{}}
+	ctx := NewCtx(nil)
+	ctx.hostRules = (&Panel{}).hostRules
 	if err := checkColumnRules(ctx, "ends_at", []string{"nullable", "after:starts_at"}); err != nil {
 		t.Errorf("after another column: %v", err)
 	}

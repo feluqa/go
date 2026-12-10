@@ -1,17 +1,17 @@
 {
   "../auth/frontend/pages/FlowPage.tsx": {
-    "file": "assets/FlowPage-qGhtpnwg.js",
+    "file": "assets/FlowPage-BiszjZCf.js",
     "name": "FlowPage",
     "src": "../auth/frontend/pages/FlowPage.tsx",
     "isDynamicEntry": true,
     "imports": [
       "virtual:feluqa/entry",
-      "_AuthLayout-B7p12y88.js",
-      "_SchemaForm-C8CYcSwB.js"
+      "_AuthLayout-DyBR_ZF2.js",
+      "_SchemaForm-CtL9EuyU.js"
     ]
   },
   "../auth/frontend/pages/ForgotPassword.tsx": {
-    "file": "assets/ForgotPassword-CONw18RY.js",
+    "file": "assets/ForgotPassword-DEF3IhXA.js",
     "name": "ForgotPassword",
     "src": "../auth/frontend/pages/ForgotPassword.tsx",
     "isDynamicEntry": true,
@@ -21,7 +21,7 @@
     ]
   },
   "../auth/frontend/pages/Login.tsx": {
-    "file": "assets/Login-CONw18RY.js",
+    "file": "assets/Login-DEF3IhXA.js",
     "name": "Login",
     "src": "../auth/frontend/pages/Login.tsx",
     "isDynamicEntry": true,
@@ -31,7 +31,7 @@
     ]
   },
   "../auth/frontend/pages/Register.tsx": {
-    "file": "assets/Register-CONw18RY.js",
+    "file": "assets/Register-DEF3IhXA.js",
     "name": "Register",
     "src": "../auth/frontend/pages/Register.tsx",
     "isDynamicEntry": true,
@@ -41,7 +41,7 @@
     ]
   },
   "../auth/frontend/pages/ResetPassword.tsx": {
-    "file": "assets/ResetPassword-CONw18RY.js",
+    "file": "assets/ResetPassword-DEF3IhXA.js",
     "name": "ResetPassword",
     "src": "../auth/frontend/pages/ResetPassword.tsx",
     "isDynamicEntry": true,
@@ -51,7 +51,7 @@
     ]
   },
   "../auth/frontend/pages/VerifyEmail.tsx": {
-    "file": "assets/VerifyEmail-CONw18RY.js",
+    "file": "assets/VerifyEmail-DEF3IhXA.js",
     "name": "VerifyEmail",
     "src": "../auth/frontend/pages/VerifyEmail.tsx",
     "isDynamicEntry": true,
@@ -61,16 +61,16 @@
     ]
   },
   "../auth/frontend/pages/VerifyPhone.tsx": {
-    "file": "assets/VerifyPhone-bgJQHC38.js",
+    "file": "assets/VerifyPhone-DfigDmbG.js",
     "name": "VerifyPhone",
     "src": "../auth/frontend/pages/VerifyPhone.tsx",
     "isDynamicEntry": true,
     "imports": [
       "virtual:feluqa/entry",
-      "_AuthLayout-B7p12y88.js",
-      "_messages-HXp-sYZZ.js",
-      "_button-BFRoFrk9.js",
-      "_label-BUABGXk6.js"
+      "_AuthLayout-DyBR_ZF2.js",
+      "_messages-C3rau8vZ.js",
+      "_button-C7N10x_j.js",
+      "_label-DCIYowib.js"
     ]
   },
   "../auth/frontend/pages/types.ts": {
@@ -80,22 +80,22 @@
     "isDynamicEntry": true
   },
   "../forms/frontend/features/dates/index.tsx": {
-    "file": "assets/dates-9EEduzU6.js",
+    "file": "assets/dates-DhSvZ6le.js",
     "name": "dates",
     "src": "../forms/frontend/features/dates/index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "virtual:feluqa/entry",
-      "_lucide-react-DSbc0NVC.js",
-      "_button-BFRoFrk9.js",
-      "_use-primitive-_RmchyML.js"
+      "_lucide-react-CNEfHZbq.js",
+      "_button-C7N10x_j.js",
+      "_use-primitive-YEpcsqxX.js"
     ],
     "dynamicImports": [
       "node_modules/@ui-sdk/core/dist/foundation/popups/sheet-presentation.js"
     ]
   },
   "../forms/frontend/features/richtext/index.tsx": {
-    "file": "assets/richtext-Ceb3nIse.js",
+    "file": "assets/richtext-BVIx_Bgs.js",
     "name": "richtext",
     "src": "../forms/frontend/features/richtext/index.tsx",
     "isDynamicEntry": true,
@@ -104,7 +104,7 @@
     ]
   },
   "../media/frontend/features/media/index.tsx": {
-    "file": "assets/media-CVBcpBYJ.js",
+    "file": "assets/media-J-VHLhY5.js",
     "name": "media",
     "src": "../media/frontend/features/media/index.tsx",
     "isDynamicEntry": true,
@@ -113,7 +113,7 @@
     ]
   },
   "../panel/frontend/pages/ErrorPage.tsx": {
-    "file": "assets/ErrorPage-yE-255Nq.js",
+    "file": "assets/ErrorPage-d_fMH6fS.js",
     "name": "ErrorPage",
     "src": "../panel/frontend/pages/ErrorPage.tsx",
     "isDynamicEntry": true,
@@ -122,7 +122,7 @@
     ]
   },
   "../panel/frontend/pages/Page.tsx": {
-    "file": "assets/Page-DIUlgtUL.js",
+    "file": "assets/Page-D7iTUODM.js",
     "name": "Page",
     "src": "../panel/frontend/pages/Page.tsx",
     "isDynamicEntry": true,
@@ -138,7 +138,7 @@
     ]
   },
   "../tables/frontend/features/tables/index.tsx": {
-    "file": "assets/tables-Mxy13_pa.js",
+    "file": "assets/tables-Cw7ZDEj7.js",
     "name": "tables",
     "src": "../tables/frontend/features/tables/index.tsx",
     "isDynamicEntry": true,
@@ -147,7 +147,7 @@
     ]
   },
   "../widgets/frontend/features/charts/index.tsx": {
-    "file": "assets/charts-Ddld2wH2.js",
+    "file": "assets/charts-C6REumBO.js",
     "name": "charts",
     "src": "../widgets/frontend/features/charts/index.tsx",
     "isDynamicEntry": true,
@@ -155,75 +155,75 @@
       "virtual:feluqa/entry"
     ]
   },
-  "_AuthLayout-B7p12y88.js": {
-    "file": "assets/AuthLayout-B7p12y88.js",
+  "_AuthLayout-DyBR_ZF2.js": {
+    "file": "assets/AuthLayout-DyBR_ZF2.js",
     "name": "AuthLayout",
     "imports": [
       "virtual:feluqa/entry",
-      "_lucide-react-DSbc0NVC.js",
-      "_button-BFRoFrk9.js",
-      "_messages-HXp-sYZZ.js"
+      "_lucide-react-CNEfHZbq.js",
+      "_button-C7N10x_j.js",
+      "_messages-C3rau8vZ.js"
     ]
   },
-  "_SchemaForm-C8CYcSwB.js": {
-    "file": "assets/SchemaForm-C8CYcSwB.js",
+  "_SchemaForm-CtL9EuyU.js": {
+    "file": "assets/SchemaForm-CtL9EuyU.js",
     "name": "SchemaForm",
     "imports": [
       "virtual:feluqa/entry",
-      "_button-BFRoFrk9.js",
-      "_label-BUABGXk6.js",
-      "_messages-HXp-sYZZ.js"
+      "_button-C7N10x_j.js",
+      "_label-DCIYowib.js",
+      "_messages-C3rau8vZ.js"
     ]
   },
-  "_button-BFRoFrk9.js": {
-    "file": "assets/button-BFRoFrk9.js",
+  "_button-C7N10x_j.js": {
+    "file": "assets/button-C7N10x_j.js",
     "name": "button",
     "imports": [
       "virtual:feluqa/entry"
     ]
   },
-  "_label-BUABGXk6.js": {
-    "file": "assets/label-BUABGXk6.js",
+  "_label-DCIYowib.js": {
+    "file": "assets/label-DCIYowib.js",
     "name": "label",
     "imports": [
       "virtual:feluqa/entry",
-      "_use-primitive-_RmchyML.js",
-      "_button-BFRoFrk9.js"
+      "_use-primitive-YEpcsqxX.js",
+      "_button-C7N10x_j.js"
     ]
   },
-  "_lucide-react-DSbc0NVC.js": {
-    "file": "assets/lucide-react-DSbc0NVC.js",
+  "_lucide-react-CNEfHZbq.js": {
+    "file": "assets/lucide-react-CNEfHZbq.js",
     "name": "lucide-react",
     "imports": [
       "virtual:feluqa/entry"
     ]
   },
-  "_messages-HXp-sYZZ.js": {
-    "file": "assets/messages-HXp-sYZZ.js",
+  "_messages-C3rau8vZ.js": {
+    "file": "assets/messages-C3rau8vZ.js",
     "name": "messages",
     "imports": [
       "virtual:feluqa/entry"
     ]
   },
-  "_use-primitive-_RmchyML.js": {
-    "file": "assets/use-primitive-_RmchyML.js",
+  "_use-primitive-YEpcsqxX.js": {
+    "file": "assets/use-primitive-YEpcsqxX.js",
     "name": "use-primitive",
     "imports": [
       "virtual:feluqa/entry"
     ]
   },
   "node_modules/@ui-sdk/core/dist/foundation/popups/sheet-presentation.js": {
-    "file": "assets/sheet-presentation-CkO1HUbR.js",
+    "file": "assets/sheet-presentation-B2oMUjDZ.js",
     "name": "sheet-presentation",
     "src": "node_modules/@ui-sdk/core/dist/foundation/popups/sheet-presentation.js",
     "isDynamicEntry": true,
     "imports": [
-      "_use-primitive-_RmchyML.js",
+      "_use-primitive-YEpcsqxX.js",
       "../forms/frontend/features/dates/index.tsx"
     ]
   },
   "src/pages/errors/UnsupportedPage.tsx": {
-    "file": "assets/UnsupportedPage-C3KRP51m.js",
+    "file": "assets/UnsupportedPage-BmyG5Xeu.js",
     "name": "UnsupportedPage",
     "src": "src/pages/errors/UnsupportedPage.tsx",
     "isDynamicEntry": true,
@@ -232,28 +232,28 @@
     ]
   },
   "virtual:feluqa/entry": {
-    "file": "assets/entry-CMvXO8Nm.js",
+    "file": "assets/entry-CLYqo0uZ.js",
     "name": "entry",
     "src": "virtual:feluqa/entry",
     "isEntry": true,
     "dynamicImports": [
-      "_AuthLayout-B7p12y88.js",
+      "_AuthLayout-DyBR_ZF2.js",
       "../auth/frontend/pages/FlowPage.tsx",
       "../auth/frontend/pages/ForgotPassword.tsx",
       "../auth/frontend/pages/Login.tsx",
       "../auth/frontend/pages/Register.tsx",
       "../auth/frontend/pages/ResetPassword.tsx",
-      "_SchemaForm-C8CYcSwB.js",
+      "_SchemaForm-CtL9EuyU.js",
       "../auth/frontend/pages/VerifyEmail.tsx",
       "../auth/frontend/pages/VerifyPhone.tsx",
-      "_messages-HXp-sYZZ.js",
+      "_messages-C3rau8vZ.js",
       "../auth/frontend/pages/types.ts",
       "../panel/frontend/pages/ErrorPage.tsx",
       "../panel/frontend/pages/Page.tsx",
       "src/pages/errors/UnsupportedPage.tsx"
     ],
     "css": [
-      "assets/entry-D2pmzf77.css"
+      "assets/entry-C6VlqojY.css"
     ]
   }
 }

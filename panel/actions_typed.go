@@ -40,7 +40,7 @@ func (a *ActionBuilder) checkRecord[T any](ctx *ActionCtx, record T) error {
 
 // RowAction is a row action on a TableFor[T] table: fn gets the clicked
 // record, loaded inside the table's scope. Nil effects notify and refresh.
-func (s *S) RowAction[T any](name string, fn func(ctx *ActionCtx, record T) (*actionspkg.Effects, error)) *ActionBuilder {
+func (s *PageBuilder) RowAction[T any](name string, fn func(ctx *ActionCtx, record T) (*actionspkg.Effects, error)) *ActionBuilder {
 	a := s.Action(name)
 	tail := s.tailOr(nil, "action.done")
 
@@ -61,7 +61,7 @@ func (s *S) RowAction[T any](name string, fn func(ctx *ActionCtx, record T) (*ac
 // BulkAction is a bulk action on a TableFor[T] table: fn gets the selection
 // as the table's scoped model query, the checked keys or, when the user picked
 // every matching row, the table's tab, search and filters.
-func (s *S) BulkAction[T any](name string, fn func(ctx *ActionCtx, records *model.Builder[T]) (*actionspkg.Effects, error)) *ActionBuilder {
+func (s *PageBuilder) BulkAction[T any](name string, fn func(ctx *ActionCtx, records *model.Builder[T]) (*actionspkg.Effects, error)) *ActionBuilder {
 	a := s.Action(name)
 	tail := s.tailOr(nil, "action.done")
 
@@ -84,7 +84,7 @@ func (s *S) BulkAction[T any](name string, fn func(ctx *ActionCtx, records *mode
 
 // ownerTable is the reachable TableFor[T] table holding action among its
 // row (or bulk) actions; a page without one has no such record to act on.
-func ownerTable[T any](s *S, ctx *Ctx, action *ActionBuilder, bulk bool) (*TableBuilder, error) {
+func ownerTable[T any](s *PageBuilder, ctx *Ctx, action *ActionBuilder, bulk bool) (*TableBuilder, error) {
 	typ := reflect.TypeFor[T]()
 	key := "rowActions"
 	if bulk {
@@ -118,7 +118,7 @@ func holdsAction(ctx *Ctx, roots []any, action *ActionBuilder) bool {
 }
 
 // rowRecord is the clicked row's record inside its table's scope, checked.
-func rowRecord[T any](s *S, ctx *ActionCtx, owner *ActionBuilder) (T, error) {
+func rowRecord[T any](s *PageBuilder, ctx *ActionCtx, owner *ActionBuilder) (T, error) {
 	var zero T
 	t, err := ownerTable[T](s, ctx.Ctx, owner, false)
 	if err != nil {
@@ -136,7 +136,7 @@ func rowRecord[T any](s *S, ctx *ActionCtx, owner *ActionBuilder) (T, error) {
 	return record, owner.checkRecord(ctx, record)
 }
 
-func bulkRecords[T any](s *S, ctx *ActionCtx, owner *ActionBuilder) (*model.Builder[T], error) {
+func bulkRecords[T any](s *PageBuilder, ctx *ActionCtx, owner *ActionBuilder) (*model.Builder[T], error) {
 	t, err := ownerTable[T](s, ctx.Ctx, owner, true)
 	if err != nil {
 		return nil, err
@@ -169,7 +169,7 @@ type EditFor[T, F any] struct {
 
 // EditActionFor is EditAction on a TableFor[T] table: the modal loads the
 // clicked record in the table's scope and Save gets it with the typed input.
-func (s *S) EditActionFor[T, F any](opts EditFor[T, F]) *ActionBuilder {
+func (s *PageBuilder) EditActionFor[T, F any](opts EditFor[T, F]) *ActionBuilder {
 	opts.Form.expectInput(reflect.TypeFor[F]())
 	var edit *ActionBuilder
 	load := func(ctx *ActionCtx) (map[string]any, error) {
@@ -209,7 +209,7 @@ type ViewFor[T any] struct {
 }
 
 // ViewActionFor is ViewAction on a TableFor[T] table, loading the record in scope.
-func (s *S) ViewActionFor[T any](opts ViewFor[T]) *ActionBuilder {
+func (s *PageBuilder) ViewActionFor[T any](opts ViewFor[T]) *ActionBuilder {
 	var view *ActionBuilder
 	load := func(ctx *ActionCtx) (map[string]any, error) {
 		record, err := rowRecord[T](s, ctx, view)
@@ -236,7 +236,7 @@ type CreateFor[F any] struct {
 }
 
 // CreateActionFor is CreateAction with typed input.
-func (s *S) CreateActionFor[F any](opts CreateFor[F]) *ActionBuilder {
+func (s *PageBuilder) CreateActionFor[F any](opts CreateFor[F]) *ActionBuilder {
 	opts.Form.expectInput(reflect.TypeFor[F]())
 	store := func(ctx *ActionCtx) (*actionspkg.Effects, error) {
 		in, err := formspkg.DecodeData[F](ctx.Ctx, ctx.Form)

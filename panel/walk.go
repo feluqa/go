@@ -1,8 +1,10 @@
 package panel
 
+import "go.feluqa.numerimondes.com/schemas"
+
 // parent is a builder with child nodes: layouts, tabs, container fields.
 type parent interface {
-	childList() []any
+	ChildList() []any
 }
 
 // actionParent is a builder whose actions (and their modal bodies) contain nested nodes.
@@ -21,9 +23,9 @@ var actionListKeys = []string{"headerActions", "rowActions", "bulkActions", "act
 func children(value any) []any {
 	switch v := value.(type) {
 	case Field:
-		return includedList(nil, v.core().childFields())
+		return includedList(nil, v.core().ChildFields())
 	case parent:
-		return includedList(nil, v.childList())
+		return includedList(nil, v.ChildList())
 	case *RawNode:
 		return nodeChildren(v.Options, false)
 	}
@@ -45,9 +47,9 @@ func actionSearchChildren(value any) []any {
 }
 
 func nodeChildren(options map[string]any, withActions bool) []any {
-	keys := childListKeys
+	keys := schemas.ChildListKeys()
 	if withActions {
-		keys = append(append([]string{}, childListKeys...), actionListKeys...)
+		keys = append(schemas.ChildListKeys(), actionListKeys...)
 	}
 	out := []any{}
 	for _, key := range keys {

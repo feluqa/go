@@ -21,7 +21,7 @@ import (
 const contracts = "../internal/e2e/testdata/contracts"
 
 // kitchenSink is a line-for-line port of packages/php/tests/Fixtures/KitchenSinkPage.php.
-func kitchenSink(s *panelpkg.S) any {
+func kitchenSink(s *panelpkg.PageBuilder) any {
 
 	return s.Stack(
 		s.DisplayText("Kitchen sink").Variant("heading"),
@@ -108,7 +108,7 @@ func lexicalHello() map[string]any {
 	return map[string]any{"root": map[string]any{"children": []any{paragraph}, "direction": "ltr", "format": "", "indent": 0, "type": "root", "version": 1}}
 }
 
-func postForm(s *panelpkg.S) *panelpkg.FormBuilder {
+func postForm(s *panelpkg.PageBuilder) *panelpkg.FormBuilder {
 	return s.Form("post",
 		s.Text("title").Label("Title").Prefix("Post").Suffix("title").Required().Rules("max:200").
 			ColumnSpan(schemas.Breakpoints{SM: 1, MD: 2}),
@@ -182,7 +182,7 @@ func postForm(s *panelpkg.S) *panelpkg.FormBuilder {
 			Multiple().Rules("array"),
 		s.Slider("score").Min(0).Max(10).Step(1).Rules("min:0|max:10"),
 		s.LiveRegion("titlePreview").DependsOn("title").
-			Render(func(_ *panelpkg.Ctx, deps map[string]string, r *panelpkg.S) ([]panelpkg.Node, error) {
+			Render(func(_ *panelpkg.Ctx, deps map[string]string, r *panelpkg.PageBuilder) ([]panelpkg.Node, error) {
 				title := deps["title"]
 				if title == "" {
 					title = "No title yet"
@@ -197,7 +197,7 @@ func postForm(s *panelpkg.S) *panelpkg.FormBuilder {
 	).Record(map[string]any{"title": "Hello"}).OnSubmit(func(ctx *panelpkg.ActionCtx, _ map[string]any) (actionspkg.Outcome, error) { return noEffects(ctx) })
 }
 
-func postsTable(s *panelpkg.S) *panelpkg.TableBuilder {
+func postsTable(s *panelpkg.PageBuilder) *panelpkg.TableBuilder {
 	statusOptions := []formspkg.Choice{formspkg.Opt("draft", "Draft"), formspkg.Opt("published", "Published")}
 
 	return s.Table("posts").Columns(
@@ -208,8 +208,8 @@ func postsTable(s *panelpkg.S) *panelpkg.TableBuilder {
 		panelpkg.Col("brand_color").Color().Rounded().Label("Color"),
 		panelpkg.Col("excerpt").Label("Excerpt").LineClamp(2).Export(tablepkg.ColumnExport{Label: "Summary", Disabled: true}),
 		panelpkg.Col("amount").Money("USD").Summarize(
-			panelpkg.SummarySum("Total"), panelpkg.SummaryCount(),
-			panelpkg.SummaryCustom(func(*panelpkg.Ctx, any) (any, error) { return "n/a", nil }, "Note"),
+			tablepkg.SummarySum[*panelpkg.Ctx]("Total"), tablepkg.SummaryCount[*panelpkg.Ctx](),
+			tablepkg.SummaryCustom[*panelpkg.Ctx](func(*panelpkg.Ctx, any) (any, error) { return "n/a", nil }, "Note"),
 		),
 		panelpkg.Col("status").Badge(schemas.Badges{"in_progress": {Label: "In progress", Color: "warning"}}),
 		panelpkg.Col("published").Label("Published").Toggle().
@@ -244,10 +244,10 @@ func postsTable(s *panelpkg.S) *panelpkg.TableBuilder {
 		OpenRecordURLInNewTab().
 		DefaultSort("views", "desc").
 		Reorderable("sort_order").
-		Groups("views", panelpkg.GroupOpts{Collapsed: true}).
+		Groups("views", tablepkg.GroupOpts{Collapsed: true}).
 		Tabs(
-			panelpkg.NewTab("all"),
-			panelpkg.NewTab("published").Label("Published").Icon("check").Tooltip("Published posts").
+			tablepkg.NewTab[*panelpkg.Ctx]("all"),
+			tablepkg.NewTab[*panelpkg.Ctx]("published").Label("Published").Icon("check").Tooltip("Published posts").
 				Description("Live posts visible to readers").Query(func(_ *panelpkg.Ctx, q any) (any, error) { return q, nil }).Count(),
 		).
 		RowActions(
@@ -264,7 +264,7 @@ func postsTable(s *panelpkg.S) *panelpkg.TableBuilder {
 		Query(func(*panelpkg.Ctx) (any, error) { return nil, nil })
 }
 
-func modalActions(s *panelpkg.S) []*panelpkg.ActionBuilder {
+func modalActions(s *panelpkg.PageBuilder) []*panelpkg.ActionBuilder {
 	return []*panelpkg.ActionBuilder{
 		s.Action("info").Label("About").Modal("About", s.DisplayText("Modal body").Variant("muted")).Size("sm").Outlined(),
 		s.Action("details").Label("Details").Modal("Details", nil, "More info").ModalWidth("4xl").SlideOver(),
@@ -301,7 +301,7 @@ func wireKitchenSink(t *testing.T) any {
 	t.Helper()
 	ctx := panelpkg.NewCtx(nil)
 	ctx.Can = func(ability string, _ ...any) bool { return ability == "kitchen-sink-edit" }
-	wired, err := panelpkg.Materialize(ctx, kitchenSink(panelpkg.NewS(ctx)))
+	wired, err := panelpkg.Materialize(ctx, kitchenSink(panelpkg.NewPageBuilder(ctx)))
 	if err != nil {
 		t.Fatalf("wire: %v", err)
 	}
@@ -406,7 +406,7 @@ func short(v any) string {
 }
 
 func TestKeyValueEntriesKeepTheirOrder(t *testing.T) {
-	s := panelpkg.NewS(nil)
+	s := panelpkg.NewPageBuilder(nil)
 	wired, err := panelpkg.Materialize(nil, s.DisplayKeyValue(schemas.KV("Zeta", 1), schemas.KV("Alpha", "two")))
 	if err != nil {
 		t.Fatal(err)

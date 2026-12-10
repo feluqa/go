@@ -8,13 +8,13 @@ import (
 	"slices"
 )
 
-/* Typed form input: S.FormFor[F] and OnSubmit(func(ctx, in F)). The form's
+/* Typed form input: PageBuilder.FormFor[F] and OnSubmit(func(ctx, in F)). The form's
 fields are checked against F when the page is built (a name, a type or a
 repeater's rows that don't match panic), and the validated data is decoded
 into F on submit (see decode.go). */
 
 // FormFor is a form whose input is F: its fields are checked against F, OnSubmit gets one.
-func (s *S) FormFor[F any](name string, children ...Node) *FormBuilder {
+func (s *PageBuilder) FormFor[F any](name string, children ...Node) *FormBuilder {
 	f := s.Form(name, children...)
 	f.expectInput(reflect.TypeFor[F]())
 
@@ -97,7 +97,7 @@ func (f panelInput) InputTranslatable() bool      { return f.core().IsTranslatab
 func (f panelInput) InputValueType() reflect.Type { return f.core().ValueType }
 func (f panelInput) InputMultiple() bool          { return f.core().Opts["multiple"] == true }
 func (f panelInput) InputChildren() []formspkg.TypedField {
-	return typedPanelFields(f.core().childFields())
+	return typedPanelFields(f.core().ChildFields())
 }
 
 func typedPanelFieldList(fields []Field) []formspkg.TypedField {
@@ -123,5 +123,5 @@ func typedPanelFields(values []any) []formspkg.TypedField {
 func (f *FieldBase[F]) Accepts[V any]() F {
 	f.ValueType = reflect.TypeFor[V]()
 
-	return f.self
+	return f.Self()
 }

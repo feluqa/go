@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"errors"
 	"fmt"
+	"go.feluqa.numerimondes.com/panel/internal/httpkit"
 	"io"
 	stdmime "mime"
 	"net/http"
@@ -32,10 +33,10 @@ const (
 	signedURLTimeout = 5 * time.Minute
 )
 
-func uploadEndpoints() []endpoint {
-	return []endpoint{
-		{method: http.MethodPost, pattern: []string{"uploads", ":field"}, run: uploadFile},
-		{method: http.MethodGet, pattern: []string{"uploads", ":field", "view"}, run: viewUpload},
+func uploadEndpoints() []httpkit.Endpoint[*endpointCtx] {
+	return []httpkit.Endpoint[*endpointCtx]{
+		{Method: http.MethodPost, Pattern: []string{"uploads", ":field"}, Run: uploadFile},
+		{Method: http.MethodGet, Pattern: []string{"uploads", ":field", "view"}, Run: viewUpload},
 	}
 }
 
@@ -49,7 +50,7 @@ type uploadConfig struct {
 }
 
 func configOf(field *UploadField) uploadConfig {
-	opts := field.core().opts
+	opts := field.core().Opts
 	cfg := uploadConfig{disk: "public", directory: "uploads", visibility: "public", maxSize: defaultMaxSize}
 	if v, ok := opts["disk"].(string); ok && v != "" {
 		cfg.disk = v

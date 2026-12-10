@@ -9,7 +9,7 @@ func MediaLibraryPage() *Page {
 		Path:    "media-library",
 		TitleFn: func(ctx *PageCtx) string { return title(ctx.Ctx) },
 		Nav:     &NavEntry{LabelFn: title, Group: "Content", Order: 10},
-		View: func(s *S, _ *PageCtx) (Node, error) {
+		View: func(s *PageBuilder, _ *PageCtx) (Node, error) {
 			return s.MediaLibrary(), nil
 		},
 	}
@@ -17,4 +17,4 @@ func MediaLibraryPage() *Page {
 
 // MediaLibrary is the client-rendered media library block; it talks to the
 // panel's media API (Panel.Media).
-func (s *S) MediaLibrary() *RawNode { return newNode("mediaLibrary", nil, "", nil) }
+func (s *PageBuilder) MediaLibrary() *RawNode { return newNode("mediaLibrary", nil, "", nil) }

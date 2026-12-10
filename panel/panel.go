@@ -9,15 +9,15 @@ import (
 	uploadspkg "go.feluqa.numerimondes.com/media/uploads"
 	notificationpkg "go.feluqa.numerimondes.com/notifications"
 	panelfrontend "go.feluqa.numerimondes.com/panel/frontend"
+	"go.feluqa.numerimondes.com/panel/internal/httpkit"
 	"go.feluqa.numerimondes.com/support"
-	"net/url"
 	"regexp"
 	"strings"
 
 	"go.laravel.com/web"
 )
 
-// Page is one panel page. View runs on every request with a fresh S: closures are
+// Page is one panel page. View runs on every request with a fresh PageBuilder: closures are
 // found again by name, never serialized.
 type Page struct {
 	// Path is relative to the panel prefix, with {name} params: "posts/{post}/edit".
@@ -48,8 +48,8 @@ type Page struct {
 	Public bool
 	// HideFromMCP keeps the page off the panel's MCP server; public pages always are.
 	HideFromMCP   bool
-	View          func(s *S, ctx *PageCtx) (Node, error)
-	HeaderActions func(s *S, ctx *PageCtx) []Node
+	View          func(s *PageBuilder, ctx *PageCtx) (Node, error)
+	HeaderActions func(s *PageBuilder, ctx *PageCtx) []Node
 
 	// edits run after View on every request, in the order EditView added them.
 	edits []ViewEdit
@@ -154,11 +154,11 @@ type EnvironmentBadge struct {
 
 // Chrome is the shell in the DSL; nil areas keep the stock shell.
 type Chrome struct {
-	Header       func(s *S) Node
-	Sidebar      func(s *S) Node
-	Footer       func(s *S) Node
-	HeaderItems  func(s *S, defaults []Node) []Node
-	SidebarItems func(s *S, defaults []Node) []Node
+	Header       func(s *PageBuilder) Node
+	Sidebar      func(s *PageBuilder) Node
+	Footer       func(s *PageBuilder) Node
+	HeaderItems  func(s *PageBuilder, defaults []Node) []Node
+	SidebarItems func(s *PageBuilder, defaults []Node) []Node
 }
 
 // Abilities are named authorize() checks: the user (nil for a guest) and the
@@ -182,7 +182,7 @@ type Panel struct {
 	// Dashboard builds the panel's dashboard page. Its node tree uses the same
 	// shadcn-style cards, stats, charts and layout builders as other pages.
 	// When set, the package registers /dashboard and uses it as Home by default.
-	Dashboard      func(s *S, ctx *PageCtx) (Node, error)
+	Dashboard      func(s *PageBuilder, ctx *PageCtx) (Node, error)
 	frontendBuild  *panelfrontend.Build
 	frontendAssets *panelfrontend.Assets
 	authConfig     *authpkg.Config
@@ -320,45 +320,9 @@ type AuthPageLayout struct {
 	Description string
 }
 
-var pathParam = regexp.MustCompile(`^\{([A-Za-z_][A-Za-z0-9_]*)\}$`)
-
-// matchPath matches "posts/{post}/edit" against "posts/7/edit".
-func matchPath(pattern, path string) (map[string]string, bool) {
-	want := splitPath(pattern)
-	got := splitPath(path)
-	if len(want) != len(got) {
-		return nil, false
-	}
-	params := map[string]string{}
-	for i, segment := range want {
-		if m := pathParam.FindStringSubmatch(segment); m != nil {
-			value, err := url.PathUnescape(got[i])
-			if err != nil {
-				return nil, false
-			}
-			params[m[1]] = value
-		} else if segment != got[i] {
-			return nil, false
-		}
-	}
-
-	return params, true
-}
-
-func splitPath(path string) []string {
-	out := []string{}
-	for _, part := range strings.Split(path, "/") {
-		if part != "" {
-			out = append(out, part)
-		}
-	}
-
-	return out
-}
-
 func findPage(pages []*Page, path string) (*Page, map[string]string) {
 	for _, page := range pages {
-		if params, ok := matchPath(page.Path, path); ok {
+		if params, ok := httpkit.MatchPath(page.Path, path); ok {
 			return page, params
 		}
 	}

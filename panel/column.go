@@ -2,6 +2,7 @@ package panel
 
 import (
 	"fmt"
+
 	"strings"
 
 	actionspkg "go.feluqa.numerimondes.com/actions"
@@ -27,7 +28,7 @@ type Column struct {
 	sortUsing SortUsing
 	onSave    SaveCell
 	visibleFn func(ctx *Ctx) bool
-	summaries []*Summary
+	summaries []*tablepkg.Summary[*Ctx]
 }
 
 // Col starts a column.
@@ -50,11 +51,11 @@ func (c *Column) Visible(fn func(ctx *Ctx) bool) *Column {
 }
 
 // Summarize adds summaries in a footer row and per row group; a second call replaces the first.
-func (c *Column) Summarize(summaries ...*Summary) *Column {
+func (c *Column) Summarize(summaries ...*tablepkg.Summary[*Ctx]) *Column {
 	for _, summary := range summaries {
-		aggregate := summary.kind == "sum" || summary.kind == "avg" || summary.kind == "min" || summary.kind == "max"
+		aggregate := summary.Type() == "sum" || summary.Type() == "avg" || summary.Type() == "min" || summary.Type() == "max"
 		if aggregate && (strings.Contains(c.Name(), ".") || c.RelatedSpec() != nil) {
-			panic(fmt.Sprintf("panel: column %q: Summary %s needs a column of the table's own query; use SummaryUsing for a relation value", c.Name(), summary.kind))
+			panic(fmt.Sprintf("panel: column %q: Summary %s needs a column of the table's own query; use SummaryUsing for a relation value", c.Name(), summary.Type()))
 		}
 	}
 	c.summaries = summaries
@@ -112,7 +113,7 @@ func (c *Column) cellRules() []string {
 	if c.EditAs() != "select" || len(c.EditOptions()) == 0 {
 		return c.EditRules()
 	}
-	core := &fieldCore{kind: "select", opts: map[string]any{"options": c.EditOptions()}}
+	core := &fieldCore{Kind: "select", Opts: map[string]any{"options": c.EditOptions()}}
 
 	return withOptionsRule(core, c.EditRules())
 }
@@ -121,76 +122,16 @@ func (c *Column) cellRules() []string {
 func (c *Column) SaveClosure() SaveCell { return c.onSave }
 
 // Summaries are the column's summaries.
-func (c *Column) Summaries() []*Summary { return c.summaries }
+func (c *Column) Summaries() []*tablepkg.Summary[*Ctx] { return c.summaries }
 
 // Wire is the sparse wire shape: only what was set.
 func (c *Column) Wire(ctx *Ctx) (any, error) {
-	out := map[string]any{"name": c.Name()}
-	setIf(out, "label", ctx.Text(c.LabelText()))
-	setIf(out, "kind", c.KindName())
-	if sortable := c.SortableOption(); sortable != nil {
-		out["sortable"] = *sortable
-	}
-	if searchable := c.SearchableOption(); searchable != nil {
-		out["searchable"] = *searchable
-	}
-	if colSearch := c.ColumnSearchOption(); colSearch != nil {
-		out["columnSearchable"] = *colSearch
-	}
-	toggleable, hiddenDefault := c.ToggleOption()
-	if toggleable != nil {
-		out["toggleable"] = *toggleable
-		if hiddenDefault {
-			out["hiddenByDefault"] = true
-		}
-	}
-	setIf(out, "align", c.AlignValue())
-	if icon := c.IconValue(); icon != nil {
-		out["icon"] = icon
-	}
-	setIf(out, "width", c.WidthValue())
-	if c.IsSticky() {
-		out["sticky"] = true
-	}
-	if wrap := c.WrapOption(); wrap != nil {
-		out["wrap"] = *wrap
-	}
-	if noWrap := c.NoWrapOption(); noWrap != nil && *noWrap {
-		out["noWrap"] = true
-	}
-	if lineClamp := c.LineClampCount(); lineClamp > 0 {
-		out["lineClamp"] = lineClamp
-	}
-	setIf(out, "tooltip", ctx.Text(c.TooltipText()))
-	setIf(out, "description", ctx.Text(c.DescriptionText()))
-	for key, on := range map[string]bool{"emphasized": c.IsEmphasized(), "muted": c.IsMuted(), "uppercase": c.IsUppercase(), "translatable": c.IsTranslatable()} {
-		if on {
-			out[key] = true
-		}
-	}
-	if copyable := c.CopyableSpec(); copyable != nil {
-		out["copyable"] = copyable
-	}
-	for k, v := range c.KindMeta() {
-		out[k] = v
-	}
-	for k, v := range c.Affixes() {
-		out[k] = v
-	}
 	if c.KindName() == "group" {
 		if err := c.assertGroup(); err != nil {
 			return nil, err
 		}
-		out["columns"] = c.GroupColumns()
 	}
-	if spec := c.ExportSpec(); spec != nil {
-		exportSpec := map[string]any{}
-		setIf(exportSpec, "label", spec.Label)
-		if spec.Disabled {
-			exportSpec["on"] = false
-		}
-		out["export"] = exportSpec
-	}
+	out := c.ColumnCore.WireOptions(ctx.Text)
 	if len(c.summaries) > 0 {
 		out["summaries"] = c.summaries
 	}
@@ -264,49 +205,4 @@ func (c *Column) assertGroup() error {
 	}
 
 	return nil
-}
-
-// SummaryUsing computes a custom summary from the filtered query.
-type SummaryUsing func(ctx *Ctx, query any) (any, error)
-
-// Summary is one summary under a table column.
-type Summary struct {
-	kind, label string
-	using       SummaryUsing
-}
-
-// SummarySum is the sum of the column over every matching row.
-func SummarySum(label ...string) *Summary { return &Summary{kind: "sum", label: orDefault(label, "")} }
-
-// SummaryAvg is the average of the column.
-func SummaryAvg(label ...string) *Summary { return &Summary{kind: "avg", label: orDefault(label, "")} }
-
-// SummaryMin is the smallest value of the column.
-func SummaryMin(label ...string) *Summary { return &Summary{kind: "min", label: orDefault(label, "")} }
-
-// SummaryMax is the largest value of the column.
-func SummaryMax(label ...string) *Summary { return &Summary{kind: "max", label: orDefault(label, "")} }
-
-// SummaryCount is the number of matching rows.
-func SummaryCount(label ...string) *Summary {
-	return &Summary{kind: "count", label: orDefault(label, "")}
-}
-
-// SummaryCustom is a custom summary: fn gets the filtered query and returns a number or text.
-func SummaryCustom(fn SummaryUsing, label string) *Summary {
-	return &Summary{kind: "custom", label: label, using: fn}
-}
-
-// Type is sum, avg, min, max, count or custom.
-func (s *Summary) Type() string { return s.kind }
-
-// Closure is the custom function, nil for a built-in.
-func (s *Summary) Closure() SummaryUsing { return s.using }
-
-// Wire implements Node.
-func (s *Summary) Wire(*Ctx) (any, error) {
-	out := map[string]any{"type": s.kind}
-	setIf(out, "label", s.label)
-
-	return out, nil
 }

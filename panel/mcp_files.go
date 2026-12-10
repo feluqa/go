@@ -5,6 +5,7 @@ import (
 	"errors"
 	querydata "go.feluqa.numerimondes.com/data"
 	mcppkg "go.feluqa.numerimondes.com/mcp"
+	"go.feluqa.numerimondes.com/panel/internal/mcpsurface"
 )
 
 /* {url} uploads over MCP: an upload field takes {"url": "https://…"}, which the
@@ -19,7 +20,7 @@ type remoteTarget struct {
 // fetchInto replaces every {url} in the form's upload fields by the stored path,
 // issued to this call so the upload rule passes.
 func (c *endpointCtx) fetchInto(form *FormBuilder, input map[string]any) error {
-	if !mcpFiles(c.r.Context()) {
+	if !mcpsurface.AllowsFiles(c.r.Context()) {
 		return nil
 	}
 	fields, _ := c.formShape(form)
@@ -44,7 +45,7 @@ func (c *endpointCtx) fetchInto(form *FormBuilder, input map[string]any) error {
 		count += mcppkg.RemoteReferenceCount(value)
 	}
 	if count > mcppkg.MaxRemotePerCall {
-		return agentErr("At most %d files may be sent as {url} in one call; this one has %d.", mcppkg.MaxRemotePerCall, count)
+		return mcppkg.AgentErrorf("At most %d files may be sent as {url} in one call; this one has %d.", mcppkg.MaxRemotePerCall, count)
 	}
 	for i, target := range targets {
 		resolved, err := c.resolveRemote(target, values[i])
@@ -59,10 +60,10 @@ func (c *endpointCtx) fetchInto(form *FormBuilder, input map[string]any) error {
 
 func assertPlaced(at remoteTarget, value any) error {
 	if at.multiple && mcppkg.IsRemoteReference(value) {
-		return agentErr("%s: a multiple field takes a list; send [{url}].", at.path)
+		return mcppkg.AgentErrorf("%s: a multiple field takes a list; send [{url}].", at.path)
 	}
 	if !mcppkg.PlacedRemoteValue(value, at.multiple, at.field.core().IsTranslatable()) {
-		return agentErr("%s: send {url} as the value, in a list when the field is multiple, or per locale when it is translatable.", at.path)
+		return mcppkg.AgentErrorf("%s: send {url} as the value, in a list when the field is multiple, or per locale when it is translatable.", at.path)
 	}
 
 	return nil
@@ -120,7 +121,7 @@ func (c *endpointCtx) uploadRemote(at remoteTarget, ref map[string]any) (string,
 	}
 	var httpErr *HTTPError
 	if asHTTP(err, &httpErr) {
-		return "", agentErr("%s: %s", at.path, httpErr.Message)
+		return "", mcppkg.AgentErrorf("%s: %s", at.path, httpErr.Message)
 	}
 	if err != nil {
 		return "", err
@@ -134,7 +135,7 @@ func (c *endpointCtx) uploadRemote(at remoteTarget, ref map[string]any) (string,
 // answer, within the size cap, of a type the field accepts.
 func (c *endpointCtx) fetchRemote(at remoteTarget, ref map[string]any, cfg uploadConfig) ([]byte, string, string, error) {
 	refuse := func(key string) error {
-		return agentErr("%s: %s", at.path, c.ctx().Trans("media.errors."+key))
+		return mcppkg.AgentErrorf("%s: %s", at.path, c.ctx().Trans("media.errors."+key))
 	}
 	name, _ := ref["name"].(string)
 	file, err := mcppkg.FetchRemoteFile(c.r.Context(), ref["url"].(string), mcppkg.SettingsOf(c.r.Context()).FetchRemote, cfg.maxSize, cfg.accept, name)
@@ -142,7 +143,7 @@ func (c *endpointCtx) fetchRemote(at remoteTarget, ref map[string]any, cfg uploa
 		var downloadErr *mcppkg.RemoteFileError
 		if errors.As(err, &downloadErr) {
 			if downloadErr.Cause != nil {
-				reportAgentFailure(c.r.Context(), downloadErr.Cause)
+				mcpsurface.ReportFailure(c.r.Context(), downloadErr.Cause)
 			}
 			return nil, "", "", refuse(downloadErr.Reason)
 		}

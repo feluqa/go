@@ -1,10 +1,11 @@
 package panel
 
 import (
-	"go.feluqa.numerimondes.com/support"
 	"errors"
 	"fmt"
 	actionspkg "go.feluqa.numerimondes.com/actions"
+	"go.feluqa.numerimondes.com/support"
+	tablepkg "go.feluqa.numerimondes.com/tables"
 )
 
 // RecordFunc is the body of a record action: nil effects fall back to the action's default tail.
@@ -25,12 +26,12 @@ func withTail(fn RecordFunc, tail func() *actionspkg.Effects) ActionHandler {
 }
 
 // RecordAction is a single-row server action with a default "Done" notify and refresh.
-func (s *S) RecordAction(name string, using RecordFunc, tail ...func() *actionspkg.Effects) *ActionBuilder {
+func (s *PageBuilder) RecordAction(name string, using RecordFunc, tail ...func() *actionspkg.Effects) *ActionBuilder {
 	return s.Action(name).Handle(withTail(using, s.tailOr(tail, "action.done")), actionspkg.NeedRow)
 }
 
 // BulkRecordAction is a bulk server action; an empty selection notifies and skips the closure.
-func (s *S) BulkRecordAction(name string, using RecordFunc, tail ...func() *actionspkg.Effects) *ActionBuilder {
+func (s *PageBuilder) BulkRecordAction(name string, using RecordFunc, tail ...func() *actionspkg.Effects) *ActionBuilder {
 	wrapped := withTail(using, s.tailOr(tail, "action.done"))
 
 	return s.Action(name).Handle(func(ctx *ActionCtx) (actionspkg.Outcome, error) {
@@ -42,7 +43,7 @@ func (s *S) BulkRecordAction(name string, using RecordFunc, tail ...func() *acti
 	}, actionspkg.NeedSelection)
 }
 
-func (s *S) tailOr(tail []func() *actionspkg.Effects, key string) func() *actionspkg.Effects {
+func (s *PageBuilder) tailOr(tail []func() *actionspkg.Effects, key string) func() *actionspkg.Effects {
 	if len(tail) > 0 && tail[0] != nil {
 		return tail[0]
 	}
@@ -59,7 +60,7 @@ func (a *ActionBuilder) clientOnly() bool {
 }
 
 // formWithActions appends the inner actions to a form as an actions row.
-func (s *S) formWithActions(form *FormBuilder, actions ...*ActionBuilder) *FormBuilder {
+func (s *PageBuilder) formWithActions(form *FormBuilder, actions ...*ActionBuilder) *FormBuilder {
 	form.children = append(form.children, s.ActionsRow(actions...))
 
 	return form
@@ -74,7 +75,7 @@ type CreateOpts struct {
 }
 
 // CreateAction is create-in-modal: the form plus Create and Cancel.
-func (s *S) CreateAction(opts CreateOpts) *ActionBuilder {
+func (s *PageBuilder) CreateAction(opts CreateOpts) *ActionBuilder {
 	name := support.FirstOr([]string{opts.Name}, "create")
 	record := opts.DefaultRecord
 	if record == nil {
@@ -101,7 +102,7 @@ type EditOpts struct {
 }
 
 // EditAction is edit-in-modal, preloaded per row by Load.
-func (s *S) EditAction(opts EditOpts) *ActionBuilder {
+func (s *PageBuilder) EditAction(opts EditOpts) *ActionBuilder {
 	name := support.FirstOr([]string{opts.Name}, "edit")
 	tail := func() *actionspkg.Effects {
 		return actionspkg.NewEffects().Notify(s.trans("entity.update.success")).CloseModal().RefreshTable()
@@ -123,7 +124,7 @@ type ViewOpts struct {
 }
 
 // ViewAction is a read-only detail modal; DisplayValue(nil).Field(...) nodes read the loaded data.
-func (s *S) ViewAction(opts ViewOpts) *ActionBuilder {
+func (s *PageBuilder) ViewAction(opts ViewOpts) *ActionBuilder {
 	name := support.FirstOr([]string{opts.Name}, "view")
 	body := s.Stack(opts.Body, s.ActionsRow(s.CloseButton(name+"Close", "Close")))
 
@@ -131,7 +132,7 @@ func (s *S) ViewAction(opts ViewOpts) *ActionBuilder {
 }
 
 // DeleteAction is a confirmed, danger-styled delete of the clicked row.
-func (s *S) DeleteAction(using RecordFunc, name ...string) *ActionBuilder {
+func (s *PageBuilder) DeleteAction(using RecordFunc, name ...string) *ActionBuilder {
 	tail := func() *actionspkg.Effects {
 		return actionspkg.NewEffects().Notify(s.trans("delete.notify.success")).RefreshTable()
 	}
@@ -142,7 +143,7 @@ func (s *S) DeleteAction(using RecordFunc, name ...string) *ActionBuilder {
 }
 
 // BulkDeleteAction is a confirmed delete of the selection.
-func (s *S) BulkDeleteAction(using RecordFunc, name ...string) *ActionBuilder {
+func (s *PageBuilder) BulkDeleteAction(using RecordFunc, name ...string) *ActionBuilder {
 	tail := func() *actionspkg.Effects {
 		return actionspkg.NewEffects().Notify(s.trans("delete.notify.bulk_success")).RefreshTable()
 	}
@@ -153,7 +154,7 @@ func (s *S) BulkDeleteAction(using RecordFunc, name ...string) *ActionBuilder {
 }
 
 // ReplicateAction clones the clicked row; no auto-redirect.
-func (s *S) ReplicateAction(using RecordFunc, name ...string) *ActionBuilder {
+func (s *PageBuilder) ReplicateAction(using RecordFunc, name ...string) *ActionBuilder {
 	tail := func() *actionspkg.Effects {
 		return actionspkg.NewEffects().Notify(s.trans("replicate.notify.success")).RefreshTable()
 	}
@@ -162,19 +163,19 @@ func (s *S) ReplicateAction(using RecordFunc, name ...string) *ActionBuilder {
 }
 
 // SaveAction is a form footer Save (mod+s) that submits the enclosing form.
-func (s *S) SaveAction(label ...string) *ActionBuilder {
+func (s *PageBuilder) SaveAction(label ...string) *ActionBuilder {
 	return s.Action("save").Label(support.FirstOr(label, "Save")).Color("primary").Keybinding("mod+s").Submit()
 }
 
 // SaveCancel is a Save/…/Cancel footer row.
-func (s *S) SaveCancel(cancelURL string, extra ...*ActionBuilder) *RawNode {
+func (s *PageBuilder) SaveCancel(cancelURL string, extra ...*ActionBuilder) *RawNode {
 	actions := append([]*ActionBuilder{s.SaveAction()}, extra...)
 
 	return s.ActionsRow(append(actions, s.Action("cancel").Label("Cancel").URL(cancelURL))...)
 }
 
 // ExportAction is a header or bulk action that downloads the table's rows as CSV or XLSX.
-func (s *S) ExportAction(opts actionspkg.ExportOpts) *ActionBuilder {
+func (s *PageBuilder) ExportAction(opts actionspkg.ExportOpts) *ActionBuilder {
 	formats := opts.Formats
 	if formats == nil {
 		formats = []string{actionspkg.ExportCSV, actionspkg.ExportXLSX}
@@ -213,7 +214,7 @@ func selectionOf(fn func(*Ctx, []any) error) RecordFunc {
 }
 
 // RestoreAction restores a trashed row.
-func (s *S) RestoreAction(driver actionspkg.SoftDeleteDriver) *ActionBuilder {
+func (s *PageBuilder) RestoreAction(driver actionspkg.SoftDeleteDriver) *ActionBuilder {
 	tail := func() *actionspkg.Effects {
 		return actionspkg.NewEffects().Notify(s.trans("restore.notify.success")).RefreshTable()
 	}
@@ -222,7 +223,7 @@ func (s *S) RestoreAction(driver actionspkg.SoftDeleteDriver) *ActionBuilder {
 }
 
 // BulkRestoreAction restores the trashed selection.
-func (s *S) BulkRestoreAction(driver actionspkg.SoftDeleteDriver) *ActionBuilder {
+func (s *PageBuilder) BulkRestoreAction(driver actionspkg.SoftDeleteDriver) *ActionBuilder {
 	tail := func() *actionspkg.Effects {
 		return actionspkg.NewEffects().Notify(s.trans("restore.notify.bulk_success")).RefreshTable()
 	}
@@ -231,7 +232,7 @@ func (s *S) BulkRestoreAction(driver actionspkg.SoftDeleteDriver) *ActionBuilder
 }
 
 // ForceDeleteAction permanently deletes a trashed row.
-func (s *S) ForceDeleteAction(driver actionspkg.SoftDeleteDriver) *ActionBuilder {
+func (s *PageBuilder) ForceDeleteAction(driver actionspkg.SoftDeleteDriver) *ActionBuilder {
 	tail := func() *actionspkg.Effects {
 		return actionspkg.NewEffects().Notify(s.trans("force_delete.notify.success")).RefreshTable()
 	}
@@ -240,7 +241,7 @@ func (s *S) ForceDeleteAction(driver actionspkg.SoftDeleteDriver) *ActionBuilder
 }
 
 // BulkForceDeleteAction permanently deletes the trashed selection.
-func (s *S) BulkForceDeleteAction(driver actionspkg.SoftDeleteDriver) *ActionBuilder {
+func (s *PageBuilder) BulkForceDeleteAction(driver actionspkg.SoftDeleteDriver) *ActionBuilder {
 	tail := func() *actionspkg.Effects {
 		return actionspkg.NewEffects().Notify(s.trans("force_delete.notify.bulk_success")).RefreshTable()
 	}
@@ -248,21 +249,21 @@ func (s *S) BulkForceDeleteAction(driver actionspkg.SoftDeleteDriver) *ActionBui
 	return s.confirmForce(s.BulkRecordAction("forceDeleteSelected", selectionOf(func(ctx *Ctx, keys []any) error { return driver.ForceDelete(ctx, keys) }), tail))
 }
 
-func (s *S) confirmForce(a *ActionBuilder) *ActionBuilder {
+func (s *PageBuilder) confirmForce(a *ActionBuilder) *ActionBuilder {
 	return a.Label(s.trans("action.force_delete")).Color("danger").
 		Confirm(s.trans("force_delete.confirm.title"), s.trans("force_delete.confirm.body"))
 }
 
 // SoftDeletes prepends Active / Trashed / All tabs and appends restore and force-delete
 // row and bulk actions; call it after the table's own Tabs, RowActions and BulkActions.
-func (s *S) SoftDeletes(table *TableBuilder, driver actionspkg.SoftDeleteDriver) *TableBuilder {
+func (s *PageBuilder) SoftDeletes(table *TableBuilder, driver actionspkg.SoftDeleteDriver) *TableBuilder {
 	if driver == nil {
 		panic(fmt.Sprintf("panel: SoftDeletes on table %q needs a driver", table.Name()))
 	}
-	tabs := []*Tab{
-		NewTab("active").Label(s.trans("table.tabs.active")).Query(func(ctx *Ctx, query any) (any, error) { return driver.Active(ctx, query) }),
-		NewTab("trashed").Label(s.trans("table.tabs.trashed")).Query(func(ctx *Ctx, query any) (any, error) { return driver.Trashed(ctx, query) }),
-		NewTab("withTrashed").Label(s.trans("table.tabs.all")).Query(func(ctx *Ctx, query any) (any, error) { return driver.WithTrashed(ctx, query) }),
+	tabs := []*tablepkg.Tab[*Ctx]{
+		tablepkg.NewTab[*Ctx]("active").Label(s.trans("table.tabs.active")).Query(func(ctx *Ctx, query any) (any, error) { return driver.Active(ctx, query) }),
+		tablepkg.NewTab[*Ctx]("trashed").Label(s.trans("table.tabs.trashed")).Query(func(ctx *Ctx, query any) (any, error) { return driver.Trashed(ctx, query) }),
+		tablepkg.NewTab[*Ctx]("withTrashed").Label(s.trans("table.tabs.all")).Query(func(ctx *Ctx, query any) (any, error) { return driver.WithTrashed(ctx, query) }),
 	}
 	table.Tabs(append(tabs, table.tabs...)...)
 	rowActions := append(nodeList(table.Option("rowActions")), s.RestoreAction(driver), s.ForceDeleteAction(driver))

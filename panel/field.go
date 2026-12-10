@@ -2,10 +2,12 @@ package panel
 
 import (
 	"fmt"
+	"go.feluqa.numerimondes.com/panel/dsl/display"
+	"go.feluqa.numerimondes.com/panel/dsl/node"
+	"go.feluqa.numerimondes.com/schemas"
 	"slices"
 
 	formspkg "go.feluqa.numerimondes.com/forms"
-	"go.feluqa.numerimondes.com/schemas"
 )
 
 // Field is any form field builder.
@@ -21,7 +23,7 @@ type Field interface {
 type fieldCore struct {
 	formspkg.Core
 	disabledFn func(*Ctx) bool
-	gate       gate
+	gate       node.Visibility
 	filter     FilterFunc
 	// beforeWire lets a kind refresh its options from server state (a secret's
 	// stored value, a daterange's closure) right before it serializes.
@@ -36,7 +38,7 @@ type FilterFunc func(ctx *Ctx, query any, value any) (any, error)
 
 func (c *fieldCore) core() *fieldCore { return c }
 
-func (c *fieldCore) included(*Ctx) bool { return c.gate.open() }
+func (c *fieldCore) Included(*Ctx) bool { return c.gate.Open() }
 
 // Filter is the server-side table filter, nil when none.
 func (c *fieldCore) Filter() FilterFunc { return c.filter }
@@ -71,9 +73,9 @@ func ReplaceRules(f Field, fn func(rules []string) []string) Field {
 	return f
 }
 
-func (c *fieldCore) childList() []any {
+func (c *fieldCore) ChildList() []any {
 	out := []any{}
-	for _, child := range c.childFields() {
+	for _, child := range c.ChildFields() {
 		if c.Translatable != nil && *c.Translatable {
 			cascadeTranslatable(child)
 		}
@@ -90,14 +92,8 @@ func (c *fieldCore) Wire(ctx *Ctx) (any, error) {
 			return nil, fmt.Errorf("%s %q: %w", c.Kind, c.Name, err)
 		}
 	}
-	options := copyMap(c.Opts)
-	if c.Copyable != nil {
-		options["copyable"] = c.Copyable
-	}
-	if constraints := schemas.ToConstraints(c.RuleList()); len(constraints) > 0 {
-		options["constraints"] = constraints
-	}
-	for _, key := range childListKeys {
+	options := c.Core.WireOptions()
+	for _, key := range schemas.ChildListKeys() {
 		list := includedList(ctx, c.Opts[key])
 		if len(list) == 0 {
 			delete(options, key)
@@ -109,9 +105,6 @@ func (c *fieldCore) Wire(ctx *Ctx) (any, error) {
 			}
 		}
 		options[key] = list
-	}
-	if c.IsTranslatable() {
-		options["translatable"] = true
 	}
 	meta := c.MetaSnapshot()
 	if c.disabledFn != nil {
@@ -125,7 +118,7 @@ func (c *fieldCore) Wire(ctx *Ctx) (any, error) {
 func cascadeTranslatable(child any) {
 	if f, ok := child.(Field); ok {
 		core := f.core()
-		if !core.optedOutOfTranslatable() && !core.IsTranslatable() {
+		if !core.OptedOutOfTranslatable() && !core.IsTranslatable() {
 			on := true
 			core.Translatable = &on
 		}
@@ -161,13 +154,13 @@ func (f *FieldBase[F]) DisabledUsing(fn func(ctx *Ctx) bool) F {
 
 // When is the server-side existence gate: false drops the field and 404s its endpoints.
 func (f *FieldBase[F]) When(condition bool) F {
-	f.gate.set(condition)
+	f.gate.Set(condition)
 
 	return f.Self()
 }
 
 // Affixes is content inside the control before/after the input. It stays in
-// panel because affixNode builds a panel display node (newText) and checks
+// panel because affixNode builds a display.Text node and checks
 // the panel Field interface.
 type Affixes[F any] struct{ m affixMixin[F] }
 
@@ -197,7 +190,7 @@ type affixMixin[F any] struct {
 // affixNode turns a prefix/suffix argument into a display node; a field there panics.
 func affixNode(owner, key string, content any) any {
 	if text, ok := content.(string); ok {
-		return newText(text)
+		return display.NewText(renderNode, text)
 	}
 	assertDisplayOnly(owner+" "+key+"()", content)
 
@@ -247,7 +240,7 @@ func InitField[F any](self F, base *FieldBase[F], kind, name string) F {
 	if name == "" {
 		panic("panel: a " + kind + " field needs a name")
 	}
-	base.Base.init(self, &base.fieldCore.Core, kind, name)
+	base.Base.Init(self, &base.fieldCore.Core, kind, name)
 
 	return self
 }
@@ -257,7 +250,7 @@ func build[F fluentField[F]](self F, base *FieldBase[F], kind, name string, mixi
 	if name == "" {
 		panic("panel: a " + kind + " field needs a name")
 	}
-	base.Base.init(self, &base.fieldCore.Core, kind, name)
+	base.Base.Init(self, &base.fieldCore.Core, kind, name)
 	for _, m := range mixins {
 		m.BindTo(&base.fieldCore.Core, self, self.Rules)
 	}

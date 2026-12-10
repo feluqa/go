@@ -290,7 +290,7 @@ func (st tableStep) requestedSort() (string, string) {
 func (st tableStep) applyFilters(query any, values map[string]any) (any, error) {
 	q := query
 	for _, field := range st.table.FilterFields() {
-		if !field.core().included(st.ctx) {
+		if !field.core().Included(st.ctx) {
 			continue
 		}
 		name := field.FieldName()
@@ -491,19 +491,19 @@ func (st tableStep) summarize(columns []*Column, query any) (map[string][]any, e
 	return out, nil
 }
 
-func (st tableStep) summaryValue(col *Column, summary *Summary, query any) (any, error) {
-	if summary.using != nil {
-		return summary.using(st.ctx, query)
+func (st tableStep) summaryValue(col *Column, summary *tables.Summary[*Ctx], query any) (any, error) {
+	if summary.Closure() != nil {
+		return summary.Closure()(st.ctx, query)
 	}
-	if summary.kind == "count" {
+	if summary.Type() == "count" {
 		return st.driver.Count(st.ctx, query)
 	}
-	raw, err := st.driver.Aggregate(st.ctx, query, summary.kind, st.target(col.Name()))
+	raw, err := st.driver.Aggregate(st.ctx, query, summary.Type(), st.target(col.Name()))
 	if err != nil {
 		return nil, err
 	}
 
-	return formatSummary(st.ctx, col, summary.kind, raw), nil
+	return formatSummary(st.ctx, col, summary.Type(), raw), nil
 }
 
 // formatSummary: sum of nothing is 0; an average rounds to two decimals unless

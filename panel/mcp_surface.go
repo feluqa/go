@@ -5,6 +5,7 @@ import (
 	querydata "go.feluqa.numerimondes.com/data"
 	"go.feluqa.numerimondes.com/forms"
 	mcppkg "go.feluqa.numerimondes.com/mcp"
+	"go.feluqa.numerimondes.com/panel/internal/mcpsurface"
 	supportformat "go.feluqa.numerimondes.com/support/format"
 	"slices"
 	"strings"
@@ -43,7 +44,7 @@ func (c *endpointCtx) describeSurface(withValues bool) (map[string]any, error) {
 	}
 	for _, form := range c.res.s.Forms() {
 		name := form.Name()
-		if !form.included(c.ctx()) || form.SubmitHandler() == nil || c.res.s.Actions()[name] != nil {
+		if !form.Included(c.ctx()) || form.SubmitHandler() == nil || c.res.s.Actions()[name] != nil {
 			continue
 		}
 		id := c.res.page.Path + ":" + name
@@ -121,7 +122,7 @@ func (c *endpointCtx) exposedAction(name string) (*ActionBuilder, bool) {
 // form) and the form it submits; anything search() does not list is refused.
 func (c *endpointCtx) executable(name string) (*ActionBuilder, *FormBuilder, error) {
 	id := c.res.page.Path + ":" + name
-	refused := agentErr("%q is not executable here. Call search() for this page.", id)
+	refused := mcppkg.AgentErrorf("%q is not executable here. Call search() for this page.", id)
 	if c.res.s.Actions()[name] != nil {
 		action, ok := c.exposedAction(name)
 		if !ok || action.handlerFn() == nil || action.specMap()["type"] == "custom" {
@@ -142,7 +143,7 @@ func (c *endpointCtx) executable(name string) (*ActionBuilder, *FormBuilder, err
 		return nil, form, nil
 	}
 
-	return nil, nil, agentErr("Unknown executable %q. Call search() for this page.", id)
+	return nil, nil, mcppkg.AgentErrorf("Unknown executable %q. Call search() for this page.", id)
 }
 
 func (c *endpointCtx) describeAction(id string, action *ActionBuilder, form *FormBuilder, table string, withValues bool) (map[string]any, error) {
@@ -231,7 +232,7 @@ func (c *endpointCtx) formShape(form *FormBuilder) (map[string]Field, map[string
 
 func (c *endpointCtx) describeForm(form *FormBuilder, withValues bool) (map[string]any, error) {
 	fields, rules := c.formShape(form)
-	described, excluded, _, err := c.describeFields(fields, rules, mcpFiles(c.r.Context()))
+	described, excluded, _, err := c.describeFields(fields, rules, mcpsurface.AllowsFiles(c.r.Context()))
 	if err != nil {
 		return nil, err
 	}
@@ -267,7 +268,7 @@ func (c *endpointCtx) unfillableReason(form *FormBuilder, validated bool) string
 		return ""
 	}
 	fields, rules := c.formShape(form)
-	described, excluded, required, err := c.describeFields(fields, rules, mcpFiles(c.r.Context()))
+	described, excluded, required, err := c.describeFields(fields, rules, mcpsurface.AllowsFiles(c.r.Context()))
 	if err != nil {
 		return "the form failed to build"
 	}
@@ -366,7 +367,7 @@ func (c *endpointCtx) describeField(field Field, name string, options map[string
 		Mask:          mask,
 		HasMask:       hasMask,
 		DependsOn:     dependsOn,
-		Options:       optionsOf(field, options),
+		Options:       mcppkg.FieldChoices(options, isServed(field)),
 		File:          mcppkg.IsFileKind(field.FieldKind()),
 		Accept:        options["accept"],
 		AcceptIsText:  acceptIsText,
@@ -401,25 +402,6 @@ func (c *endpointCtx) describeEmbeds(field *RichtextField) []any {
 	return out
 }
 
-// optionsOf is the field's choices as {value, label}, "dynamic" when query()
-// serves them, nil when free-form.
-func optionsOf(field Field, options map[string]any) any {
-	if list, ok := options["options"].([]any); ok {
-		out := []any{}
-		for _, o := range list {
-			option := bag(o)
-			out = append(out, map[string]any{"value": option["value"], "label": supportformat.ToString(option["label"])})
-		}
-
-		return out
-	}
-	if isServed(field) {
-		return "dynamic"
-	}
-
-	return nil
-}
-
 func isServed(field Field) bool {
 	switch f := field.(type) {
 	case *SelectField:
@@ -433,7 +415,7 @@ func isServed(field Field) bool {
 
 // assertSendable refuses a changed file field: an agent may only echo its stored value.
 func (c *endpointCtx) assertSendable(form *FormBuilder, input map[string]any) error {
-	files := mcpFiles(c.r.Context())
+	files := mcpsurface.AllowsFiles(c.r.Context())
 	stored := form.RecordData(c.ctx())
 	fields, _ := c.formShape(form)
 	changed := []string{}
@@ -455,7 +437,7 @@ func (c *endpointCtx) assertSendable(form *FormBuilder, input map[string]any) er
 		}
 	}
 	if len(changed) > 0 {
-		return agentErr("Send a file field as {url} or its current value; fields listed in excludedFields only as their current value: %s.", strings.Join(changed, ", "))
+		return mcppkg.AgentErrorf("Send a file field as {url} or its current value; fields listed in excludedFields only as their current value: %s.", strings.Join(changed, ", "))
 	}
 
 	return nil

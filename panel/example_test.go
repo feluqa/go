@@ -22,7 +22,7 @@ func Example() {
 			Path:  "contact",
 			Title: "Contact",
 			Nav:   &panelpkg.NavEntry{Label: "Contact", Icon: "mail"},
-			View: func(s *panelpkg.S, page *panelpkg.PageCtx) (panelpkg.Node, error) {
+			View: func(s *panelpkg.PageBuilder, page *panelpkg.PageCtx) (panelpkg.Node, error) {
 				return s.Form("contact",
 					s.Text("email").Label("Email").Required().Rules("email"),
 					s.Textarea("message").Label("Message").Required().Rules("max:2000"),
@@ -45,8 +45,8 @@ type PostInput struct {
 	Published bool   `json:"published"`
 }
 
-func ExampleS_FormFor() {
-	s := panelpkg.NewS(panelpkg.NewCtx(context.Background()))
+func ExamplePageBuilder_FormFor() {
+	s := panelpkg.NewPageBuilder(panelpkg.NewCtx(context.Background()))
 
 	form := s.FormFor[PostInput]("post",
 		s.Text("title").Label("Title").Required().Rules("max:120"),
@@ -63,7 +63,7 @@ func ExampleS_FormFor() {
 // If is the shorthand every *If method takes; the client evaluates the
 // condition against the form's current values.
 func ExampleIf() {
-	s := panelpkg.NewS(panelpkg.NewCtx(context.Background()))
+	s := panelpkg.NewPageBuilder(panelpkg.NewCtx(context.Background()))
 	field := s.Text("company").Label("Company").
 		HiddenIf(schemas.If("kind", "=", "person")).
 		RequiredIf(schemas.If("kind", "=", "business"))

@@ -17,3 +17,22 @@
 15. Ambiguity: apply the documented default, log the decision, continue. Do not stop to ask.
 16. Dependencies stay at the smallest Go package or opt-in frontend feature that needs them. Shared runtime deps (React, Inertia) are deduplicated. Never add a feature-only dependency to the core.
 17. Code reused from third parties keeps its license notice in THIRD_PARTY_NOTICES.md and a header comment on the file.
+
+
+# System Design
+
+SoC (Separation of Concerns): Dividing a system into distinct parts where each part addresses one specific concern or responsibility.
+
+SOLID: Five object-oriented and modular design principles:
+
+S — Single Responsibility Principle (SRP): A module, type, or component should have one clear reason to change.
+
+O — Open/Closed Principle (OCP): Code should be open for extension (such as plugins, fields, or actions) without modifying existing core logic.
+
+L — Liskov Substitution Principle (LSP): Implementations of an interface or contract should be interchangeable without breaking caller expectations.
+
+I — Interface Segregation Principle (ISP): Keep interfaces focused on what a caller actually uses rather than forcing broad, bloated contracts.
+
+D — Dependency Inversion Principle (DIP): High-level logic should depend on abstractions rather than concrete implementations or transport details.
+
+KISS (Keep It Simple, Stupid): Favor straightforward, direct structures and avoid unnecessary indirection, cleverness, or over-fragmentation.

@@ -2,6 +2,8 @@ package panel
 
 import (
 	"fmt"
+	"go.feluqa.numerimondes.com/panel/dsl/layout"
+	"go.feluqa.numerimondes.com/panel/internal/modify"
 	"slices"
 	"strings"
 )
@@ -158,13 +160,13 @@ func (s *Spot) intoChildren(nodes []any, first bool) {
 	if !ok {
 		return
 	}
-	holder, ok := m.node.(childHolder)
+	holder, ok := m.Node.(childHolder)
 	if !ok {
 		s.v.fail("%s %q holds no children to add to", s.sel.kind, s.sel.key)
 
 		return
 	}
-	holder.editChildren(func(children []any) []any {
+	holder.EditChildren(func(children []any) []any {
 		if first {
 			return append(slices.Clone(nodes), children...)
 		}
@@ -175,21 +177,21 @@ func (s *Spot) intoChildren(nodes []any, first bool) {
 
 func (s *Spot) edit(fn func(list []any, i int) []any) {
 	if m, ok := s.find(); ok {
-		m.apply(fn)
+		m.Apply(fn)
 	}
 }
 
 // find is the one node the spot names, failing the view on none or several.
-func (s *Spot) find() (match, bool) {
+func (s *Spot) find() (modify.Match, bool) {
 	scope := any(&rootList{v: s.v})
 	if s.within != nil {
 		parent, ok := s.within.find()
 		if !ok {
-			return match{}, false
+			return modify.Match{}, false
 		}
-		scope = parent.node
+		scope = parent.Node
 	}
-	found := findAll(s.v.ctx, scope, s.sel.match)
+	found := editTree(s.v.ctx).FindAll(scope, s.sel.match)
 	switch {
 	case len(found) == 1:
 		return found[0], true
@@ -199,13 +201,13 @@ func (s *Spot) find() (match, bool) {
 		s.v.fail("no %s %q; %ss here: %s", s.sel.kind, s.sel.key, s.sel.kind, strings.Join(s.v.keys(s.sel.kind), ", "))
 	}
 
-	return match{}, false
+	return modify.Match{}, false
 }
 
 // keys are the names of kind on the page, for an error message.
 func (v *View) keys(kind string) []string {
 	names := []string{}
-	walkLists(v.ctx, &rootList{v: v}, func(_ listOwner, _ int, list []any) {
+	editTree(v.ctx).Walk(&rootList{v: v}, func(_ modify.EditLists, _ int, list []any) {
 		for _, item := range list {
 			if name := (selector{kind: kind}).name(item); name != "" && !slices.Contains(names, name) {
 				names = append(names, name)
@@ -241,49 +243,49 @@ func (t *TabEdit) Prepend(nodes ...Node) { t.content(toAnyList(nodes), true) }
 func (t *TabEdit) Append(nodes ...Node) { t.content(toAnyList(nodes), false) }
 
 // Before inserts tabs before this one.
-func (t *TabEdit) Before(tabs ...*TabSpec) {
-	t.edit(func(b *Tabs, i int) { b.tabs = slices.Insert(b.tabs, i, tabs...) })
+func (t *TabEdit) Before(tabs ...*layout.TabSpec[Node]) {
+	t.edit(func(b *layout.Tabs[*Ctx, Node], i int) { b.Insert(i, tabs...) })
 }
 
 // After inserts tabs after this one.
-func (t *TabEdit) After(tabs ...*TabSpec) {
-	t.edit(func(b *Tabs, i int) { b.tabs = slices.Insert(b.tabs, i+1, tabs...) })
+func (t *TabEdit) After(tabs ...*layout.TabSpec[Node]) {
+	t.edit(func(b *layout.Tabs[*Ctx, Node], i int) { b.Insert(i+1, tabs...) })
 }
 
 // Remove takes the tab out with its content.
 func (t *TabEdit) Remove() {
-	t.edit(func(b *Tabs, i int) {
-		for _, child := range b.tabBodyList(b.tabs[i]) {
+	t.edit(func(b *layout.Tabs[*Ctx, Node], i int) {
+		for _, child := range b.Items()[i].Content() {
 			closeTree(child)
 		}
-		b.tabs = slices.Delete(b.tabs, i, i+1)
+		b.Remove(i)
 	})
 }
 
 func (t *TabEdit) content(nodes []any, first bool) {
-	t.edit(func(b *Tabs, i int) {
-		tab := b.tabs[i]
-		children := b.tabBodyList(tab)
+	t.edit(func(b *layout.Tabs[*Ctx, Node], i int) {
+		tab := b.Items()[i]
+		children := tab.Content()
 		if first {
 			children = append(slices.Clone(nodes), children...)
 		} else {
 			children = append(children, nodes...)
 		}
-		tab.body, tab.children, tab.hasChildren = nil, children, true
+		tab.SetContent(children)
 	})
 }
 
-func (t *TabEdit) edit(fn func(block *Tabs, i int)) {
+func (t *TabEdit) edit(fn func(block *layout.Tabs[*Ctx, Node], i int)) {
 	type hit struct {
-		block *Tabs
+		block *layout.Tabs[*Ctx, Node]
 		i     int
 	}
 	hits := []hit{}
-	walkLists(t.v.ctx, &rootList{v: t.v}, func(_ listOwner, _ int, list []any) {
+	editTree(t.v.ctx).Walk(&rootList{v: t.v}, func(_ modify.EditLists, _ int, list []any) {
 		for _, item := range list {
-			if block, ok := item.(*Tabs); ok {
-				for i, tab := range block.tabs {
-					if tab.name == t.name {
+			if block, ok := item.(*layout.Tabs[*Ctx, Node]); ok {
+				for i, tab := range block.Items() {
+					if tab.Named() == t.name {
 						hits = append(hits, hit{block, i})
 					}
 				}
@@ -388,11 +390,11 @@ func entryName(item Node) string {
 // stackWith adds nodes to the page's root: into it when it is a stack, else
 // in a new stack around it.
 func stackWith(root any, nodes []any, first bool) any {
-	if c, ok := root.(*Container); ok && c.kind == "stack" {
+	if c, ok := root.(*layout.Container[*Ctx]); ok && c.Kind() == "stack" {
 		if first {
-			c.children = append(slices.Clone(nodes), c.children...)
+			c.EditChildren(func(children []any) []any { return append(slices.Clone(nodes), children...) })
 		} else {
-			c.children = append(c.children, nodes...)
+			c.EditChildren(func(children []any) []any { return append(children, nodes...) })
 		}
 
 		return c
@@ -407,5 +409,5 @@ func stackWith(root any, nodes []any, first bool) any {
 		children = append(children, nodes...)
 	}
 
-	return newContainer("stack", children).Gap(6)
+	return layout.NewContainer(layoutRenderer, "stack", children).Gap(6)
 }

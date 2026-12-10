@@ -4,6 +4,7 @@ import (
 	actionspkg "go.feluqa.numerimondes.com/actions"
 	querydata "go.feluqa.numerimondes.com/data"
 	formspkg "go.feluqa.numerimondes.com/forms"
+	"go.feluqa.numerimondes.com/panel/internal/httpkit"
 	supportformat "go.feluqa.numerimondes.com/support/format"
 	"go.feluqa.numerimondes.com/tables"
 	"io"
@@ -20,8 +21,8 @@ import (
 
 const exportChunk = 500
 
-func exportEndpoints() []endpoint {
-	return []endpoint{{method: http.MethodGet, pattern: []string{"tables", ":table", "export", ":action"}, run: tableExport}}
+func exportEndpoints() []httpkit.Endpoint[*endpointCtx] {
+	return []httpkit.Endpoint[*endpointCtx]{{Method: http.MethodGet, Pattern: []string{"tables", ":table", "export", ":action"}, Run: tableExport}}
 }
 
 // tableExport is GET tables/{table}/export/{action}: the table's rows as CSV or XLSX,

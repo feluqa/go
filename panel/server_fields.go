@@ -4,20 +4,21 @@ import (
 	"fmt"
 	querydata "go.feluqa.numerimondes.com/data"
 	formspkg "go.feluqa.numerimondes.com/forms"
+	"go.feluqa.numerimondes.com/panel/internal/httpkit"
 	supportformat "go.feluqa.numerimondes.com/support/format"
 	tablepkg "go.feluqa.numerimondes.com/tables"
 	"net/http"
 	"strings"
 )
 
-func fieldEndpoints() []endpoint {
-	return []endpoint{
-		{method: http.MethodPost, pattern: []string{"select-options", ":field"}, run: selectOptions},
-		{method: http.MethodPost, pattern: []string{"select-create", ":field"}, run: selectCreate},
-		{method: http.MethodPost, pattern: []string{"relation-search", ":field"}, run: relationSearch},
-		{method: http.MethodPost, pattern: []string{"relation-create", ":field"}, run: relationCreate},
-		{method: http.MethodPost, pattern: []string{"daterange-ranges", ":field"}, run: daterangeRanges},
-		{method: http.MethodPost, pattern: []string{"live-region", ":name"}, run: liveRegion},
+func fieldEndpoints() []httpkit.Endpoint[*endpointCtx] {
+	return []httpkit.Endpoint[*endpointCtx]{
+		{Method: http.MethodPost, Pattern: []string{"select-options", ":field"}, Run: selectOptions},
+		{Method: http.MethodPost, Pattern: []string{"select-create", ":field"}, Run: selectCreate},
+		{Method: http.MethodPost, Pattern: []string{"relation-search", ":field"}, Run: relationSearch},
+		{Method: http.MethodPost, Pattern: []string{"relation-create", ":field"}, Run: relationCreate},
+		{Method: http.MethodPost, Pattern: []string{"daterange-ranges", ":field"}, Run: daterangeRanges},
+		{Method: http.MethodPost, Pattern: []string{"live-region", ":name"}, Run: liveRegion},
 	}
 }
 
@@ -270,8 +271,8 @@ func liveRegion(c *endpointCtx) (any, error) {
 	return map[string]any{"nodes": nodes}, nil
 }
 
-func dataEndpoints() []endpoint {
-	return []endpoint{{method: http.MethodGet, pattern: []string{"data", ":name"}, run: dataSource}}
+func dataEndpoints() []httpkit.Endpoint[*endpointCtx] {
+	return []httpkit.Endpoint[*endpointCtx]{{Method: http.MethodGet, Pattern: []string{"data", ":name"}, Run: dataSource}}
 }
 
 // dataSource is GET data/{name}: a chart's query with its declared params, or a stat's.

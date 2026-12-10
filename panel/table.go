@@ -3,8 +3,8 @@ package panel
 import (
 	"fmt"
 	actionspkg "go.feluqa.numerimondes.com/actions"
+	"go.feluqa.numerimondes.com/panel/dsl/node"
 	"go.feluqa.numerimondes.com/schemas"
-	"go.feluqa.numerimondes.com/support"
 	tablepkg "go.feluqa.numerimondes.com/tables"
 	"reflect"
 	"slices"
@@ -15,116 +15,33 @@ var filtersInModes = []string{"modal", "inline", "aside"}
 // TableQuery builds the table's base query; the panel's driver runs it.
 type TableQuery func(ctx *Ctx) (any, error)
 
-// TabQuery scopes a table query to a tab.
-type TabQuery func(ctx *Ctx, query any) (any, error)
-
 // ReorderUsing replaces the default reorder write: the ids in their new order, the scoped query.
 type ReorderUsing func(ctx *ActionCtx, ids []any, query any) (*actionspkg.Effects, error)
-
-// Tab is a predefined table tab: a named server-side query scope.
-type Tab struct {
-	name, label, description string
-	count                    bool
-	tail                     map[string]any
-	queryFn                  TabQuery
-}
-
-// NewTab starts a table tab.
-func NewTab(name string) *Tab { return &Tab{name: name, tail: map[string]any{}} }
-
-// Name is the tab's name.
-func (t *Tab) Name() string { return t.name }
-
-// Label is the display text; the name when unset.
-func (t *Tab) Label(label string) *Tab {
-	t.label = label
-
-	return t
-}
-
-// Description is the subtitle under the page title while the tab is active.
-func (t *Tab) Description(text string) *Tab {
-	t.description = text
-
-	return t
-}
-
-// Count shows a count badge.
-func (t *Tab) Count(state ...bool) *Tab {
-	t.count = flag(state)
-
-	return t
-}
-
-// Query narrows the table query.
-func (t *Tab) Query(fn TabQuery) *Tab {
-	t.queryFn = fn
-
-	return t
-}
-
-// Icon is a Lucide icon, left (default) or right.
-func (t *Tab) Icon(name string, position ...string) *Tab {
-	t.tail["icon"] = schemas.IconValue(name, position)
-
-	return t
-}
-
-// Tooltip is shown on hover.
-func (t *Tab) Tooltip(text string) *Tab {
-	t.tail["tooltip"] = text
-
-	return t
-}
-
-// HasCount reports Count.
-func (t *Tab) HasCount() bool { return t.count }
-
-// QueryClosure is the scope, nil for none.
-func (t *Tab) QueryClosure() TabQuery { return t.queryFn }
-
-// Wire implements Node.
-func (t *Tab) Wire(ctx *Ctx) (any, error) {
-	label := t.label
-	if label == "" {
-		label = t.name
-	}
-	out := map[string]any{"name": t.name, "label": ctx.Text(label), "count": t.count}
-	for k, v := range t.tail {
-		out[k] = v
-	}
-	if tooltip, ok := out["tooltip"].(string); ok {
-		out["tooltip"] = ctx.Text(tooltip)
-	}
-	setIf(out, "description", ctx.Text(t.description))
-
-	return out, nil
-}
 
 // TableBuilder is a table. Its query, tab and filter closures pass the driver's
 // query through; they never reach the wire. Its pure definition (name, columns,
 // options, pagination, search) lives in tables.TableBase; the request-aware
 // wiring stays here.
 type TableBuilder struct {
-	Gate[*TableBuilder]
+	node.Gate[*Ctx, *TableBuilder]
 	tablepkg.TableBase[*TableBuilder, *Column]
-	filters        []Field
-	tabs           []*Tab
-	filtersIn      string
-	recordURL      func(row tablepkg.Row) string
-	queryFn        TableQuery
-	reorderFn      ReorderUsing
-	source         *TableSource
-	driver         any
-	model          *modelSource
-	recordURLType  reflect.Type
+	filters       []Field
+	tabs          []*tablepkg.Tab[*Ctx]
+	filtersIn     string
+	recordURL     func(row tablepkg.Row) string
+	queryFn       TableQuery
+	reorderFn     ReorderUsing
+	source        *TableSource
+	driver        any
+	model         *modelSource
+	recordURLType reflect.Type
 }
 
 // Table is a table, registered by name.
-func (s *S) Table(name string) *TableBuilder {
+func (s *PageBuilder) Table(name string) *TableBuilder {
 	t := &TableBuilder{}
 	t.TableBase = *tablepkg.NewTableBase[*TableBuilder, *Column](name, t)
-	t.Gate.bind(t)
+	t.Gate.Bind(t)
 
 	return register(s, kindTable, s.tables, name, t)
 }
@@ -174,13 +91,13 @@ func (t *TableBuilder) Filters(fields ...Field) *TableBuilder {
 }
 
 // Tabs are the predefined tabs; the first is the default.
-func (t *TableBuilder) Tabs(tabs ...*Tab) *TableBuilder {
+func (t *TableBuilder) Tabs(tabs ...*tablepkg.Tab[*Ctx]) *TableBuilder {
 	seen := map[string]bool{}
 	for _, tab := range tabs {
-		if seen[tab.name] {
-			panic(fmt.Sprintf("panel: duplicate tab name %q on table %q", tab.name, t.Name()))
+		if seen[tab.Name()] {
+			panic(fmt.Sprintf("panel: duplicate tab name %q on table %q", tab.Name(), t.Name()))
 		}
-		seen[tab.name] = true
+		seen[tab.Name()] = true
 	}
 	t.tabs = tabs
 
@@ -194,7 +111,7 @@ func (t *TableBuilder) FiltersIn(mode string) *TableBuilder {
 	return t
 }
 
-// RowActions are per-row actions; wrap them in S.Dropdown to collapse into a menu.
+// RowActions are per-row actions; wrap them in PageBuilder.Dropdown to collapse into a menu.
 func (t *TableBuilder) RowActions(actions ...Node) *TableBuilder {
 	return t.Set("rowActions", toAnyList(actions))
 }
@@ -316,12 +233,12 @@ func (t *TableBuilder) ReorderClosure() ReorderUsing { return t.reorderFn }
 func (t *TableBuilder) RecordURLResolver() func(tablepkg.Row) string { return t.recordURL }
 
 // TabList is the tabs.
-func (t *TableBuilder) TabList() []*Tab { return t.tabs }
+func (t *TableBuilder) TabList() []*tablepkg.Tab[*Ctx] { return t.tabs }
 
 // FindTab is the tab named name.
-func (t *TableBuilder) FindTab(name string) *Tab {
+func (t *TableBuilder) FindTab(name string) *tablepkg.Tab[*Ctx] {
 	for _, tab := range t.tabs {
-		if tab.name == name {
+		if tab.Name() == name {
 			return tab
 		}
 	}
@@ -330,7 +247,7 @@ func (t *TableBuilder) FindTab(name string) *Tab {
 }
 
 // DefaultTab is the first tab, nil without tabs.
-func (t *TableBuilder) DefaultTab() *Tab {
+func (t *TableBuilder) DefaultTab() *tablepkg.Tab[*Ctx] {
 	if len(t.tabs) == 0 {
 		return nil
 	}
@@ -344,7 +261,7 @@ func (t *TableBuilder) FilterFields() []Field { return t.filters }
 // FindQueryableSelectFilter is an included filter select named name with a Query.
 func (t *TableBuilder) FindQueryableSelectFilter(name string) *SelectField {
 	for _, field := range t.filters {
-		if sel, ok := field.(*SelectField); ok && sel.included(nil) && sel.name == name && sel.searchFn != nil {
+		if sel, ok := field.(*SelectField); ok && sel.Included(nil) && sel.FieldName() == name && sel.searchFn != nil {
 			return sel
 		}
 	}
@@ -503,7 +420,7 @@ type TableSource struct {
 	Columns []string
 }
 
-// Source binds the table to a model's table; S.TableFor fills it from a struct.
+// Source binds the table to a model's table; PageBuilder.TableFor fills it from a struct.
 func (t *TableBuilder) Source(src TableSource) *TableBuilder {
 	t.assertUntyped("Source", "the model")
 	if src.Key == "" {
@@ -520,6 +437,6 @@ func (t *TableBuilder) SourceSpec() *TableSource { return t.source }
 // assertUntyped panics when a TableFor table is given what its model decides.
 func (t *TableBuilder) assertUntyped(method, instead string) {
 	if t.model != nil {
-		panic(fmt.Sprintf("panel: table %q is S.TableFor[%s]: %s comes from %s", t.Name(), t.model.meta.Type, method, instead))
+		panic(fmt.Sprintf("panel: table %q is PageBuilder.TableFor[%s]: %s comes from %s", t.Name(), t.model.meta.Type, method, instead))
 	}
 }

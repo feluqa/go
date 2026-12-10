@@ -3,6 +3,7 @@ package panel
 import (
 	"fmt"
 	formspkg "go.feluqa.numerimondes.com/forms"
+	"go.feluqa.numerimondes.com/panel/dsl/node"
 	supportformat "go.feluqa.numerimondes.com/support/format"
 	"regexp"
 	"time"
@@ -31,14 +32,16 @@ type DateField struct {
 }
 
 // Date is a calendar day picker; the value is a Y-m-d string.
-func (s *S) Date(name string) *DateField {
+func (s *PageBuilder) Date(name string) *DateField {
 	f := &DateField{}
 
 	return build(f, &f.FieldBase, "date", name)
 }
 
 // YearPicker adds a year dropdown, bounded by MinDate/MaxDate.
-func (f *DateField) YearPicker(state ...bool) *DateField { return f.Set("yearPicker", flag(state)) }
+func (f *DateField) YearPicker(state ...bool) *DateField {
+	return f.Set("yearPicker", node.Enabled(state))
+}
 
 // MinDate is the earliest selectable day.
 func (f *DateField) MinDate(date any) *DateField { return f.Set("minDate", day(date, "MinDate")) }
@@ -52,7 +55,7 @@ type DatetimeField struct {
 }
 
 // Datetime is a date and time picker; the client sends a UTC instant, read in the app timezone.
-func (s *S) Datetime(name string) *DatetimeField {
+func (s *PageBuilder) Datetime(name string) *DatetimeField {
 	f := &DatetimeField{}
 
 	return build(f, &f.FieldBase, "datetime", name)
@@ -64,7 +67,7 @@ type TimeField struct {
 }
 
 // Time is a time-of-day picker.
-func (s *S) Time(name string) *TimeField {
+func (s *PageBuilder) Time(name string) *TimeField {
 	f := &TimeField{}
 
 	return build(f, &f.FieldBase, "time", name)
@@ -120,7 +123,7 @@ type DaterangeField struct {
 }
 
 // Daterange is a date range; the value is {from, to}.
-func (s *S) Daterange(name string) *DaterangeField {
+func (s *PageBuilder) Daterange(name string) *DaterangeField {
 	f := &DaterangeField{}
 	build(f, &f.FieldBase, "daterange", name, &f.Dependencies)
 	f.beforeWire = func(ctx *Ctx) error {
@@ -237,7 +240,7 @@ type RadioField struct {
 }
 
 // Radio is a fixed-option radio group.
-func (s *S) Radio(name string) *RadioField {
+func (s *PageBuilder) Radio(name string) *RadioField {
 	f := &RadioField{}
 
 	return build(f, &f.FieldBase, "radio", name)
@@ -254,7 +257,7 @@ func (f *RadioField) Enum[E enum.Enum[E]]() *RadioField {
 }
 
 // Inline lays the options out horizontally.
-func (f *RadioField) Inline(state ...bool) *RadioField { return f.Set("inline", flag(state)) }
+func (f *RadioField) Inline(state ...bool) *RadioField { return f.Set("inline", node.Enabled(state)) }
 
 // Boolean is the Yes/No shorthand ("1"/"0"); a no-op once Options is set.
 func (f *RadioField) Boolean() *RadioField {
@@ -281,7 +284,7 @@ type CheckboxListField struct {
 }
 
 // CheckboxList is a checkbox per option; it submits the checked values.
-func (s *S) CheckboxList(name string) *CheckboxListField {
+func (s *PageBuilder) CheckboxList(name string) *CheckboxListField {
 	f := &CheckboxListField{}
 
 	return build(f, &f.FieldBase, "checkboxlist", name)
@@ -304,7 +307,7 @@ type ToggleButtonsField struct {
 }
 
 // ToggleButtons is segmented buttons, single or multiple.
-func (s *S) ToggleButtons(name string) *ToggleButtonsField {
+func (s *PageBuilder) ToggleButtons(name string) *ToggleButtonsField {
 	f := &ToggleButtonsField{}
 
 	return build(f, &f.FieldBase, "togglebuttons", name, &f.MultipleValues)
@@ -326,7 +329,7 @@ type InFilterField struct {
 }
 
 // InFilter is a filter-bar only multi-value WHERE IN.
-func (s *S) InFilter(name string) *InFilterField {
+func (s *PageBuilder) InFilter(name string) *InFilterField {
 	f := &InFilterField{}
 
 	return build(f, &f.FieldBase, "in", name)
@@ -359,7 +362,7 @@ type SelectField struct {
 }
 
 // Select is a dropdown: static options, an async query, creatable.
-func (s *S) Select(name string) *SelectField {
+func (s *PageBuilder) Select(name string) *SelectField {
 	f := &SelectField{}
 	build(f, &f.FieldBase, "select", name, &f.Affixes, &f.DatabaseRules, &f.Dependencies, &f.MultipleValues)
 	f.beforeWire = func(ctx *Ctx) error {
@@ -384,13 +387,15 @@ func (f *SelectField) Enum[E enum.Enum[E]]() *SelectField {
 }
 
 // Searchable makes a filterable combobox; with Search the term reaches the closure.
-func (f *SelectField) Searchable(state ...bool) *SelectField { return f.Set("searchable", flag(state)) }
+func (f *SelectField) Searchable(state ...bool) *SelectField {
+	return f.Set("searchable", node.Enabled(state))
+}
 
 // Creatable adds a "+ Create" mini-form; using saves it and returns the new choice.
 func (f *SelectField) Creatable(fields []Field, using CreateOption) *SelectField {
 	f.createFn = using
 	f.createFields = fields
-	f.AnyValue = true
+	f.Core.AnyValue = true
 
 	return f
 }

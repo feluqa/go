@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"go.feluqa.numerimondes.com/panel/internal/httpkit"
 	"io/fs"
 	"net/url"
 	"sort"
@@ -88,7 +89,7 @@ func (p *Panel) installDashboardPage() {
 	}
 }
 
-func (p *Panel) defaultDashboard(s *S, _ *PageCtx) (Node, error) {
+func (p *Panel) defaultDashboard(s *PageBuilder, _ *PageCtx) (Node, error) {
 	var pages, navigation int
 	groups := map[string]int{}
 	for _, page := range p.Pages {
@@ -297,11 +298,11 @@ func (p *Panel) checkPages() error {
 
 func checkPagePath(path string) error {
 	seen := map[string]bool{}
-	for _, segment := range splitPath(path) {
+	for _, segment := range httpkit.SplitPath(path) {
 		if !strings.ContainsAny(segment, "{}") {
 			continue
 		}
-		m := pathParam.FindStringSubmatch(segment)
+		m := httpkit.PathParameterMatch(segment)
 		if m == nil {
 			return fmt.Errorf("panel: page path %q: a {param} must be a whole segment, such as posts/{post}/edit", path)
 		}
@@ -317,13 +318,13 @@ func checkPagePath(path string) error {
 // pathsOverlap reports two page paths that some URL matches and neither is
 // strictly more specific than the other, which Go's router refuses at start.
 func pathsOverlap(a, b string) bool {
-	as, bs := splitPath(a), splitPath(b)
+	as, bs := httpkit.SplitPath(a), httpkit.SplitPath(b)
 	if len(as) != len(bs) {
 		return false
 	}
 	aWider, bWider := false, false
 	for i := range as {
-		aParam, bParam := pathParam.MatchString(as[i]), pathParam.MatchString(bs[i])
+		aParam, bParam := httpkit.IsPathParameter(as[i]), httpkit.IsPathParameter(bs[i])
 		switch {
 		case !aParam && !bParam && as[i] != bs[i]:
 			return false
@@ -346,16 +347,16 @@ func (page *Page) routeName() string {
 	}
 	parts := []string{}
 	last := ""
-	for _, segment := range splitPath(page.Path) {
+	for _, segment := range httpkit.SplitPath(page.Path) {
 		last = segment
-		if !pathParam.MatchString(segment) {
+		if !httpkit.IsPathParameter(segment) {
 			parts = append(parts, segment)
 		}
 	}
 	switch {
 	case len(parts) == 0 && last == "":
 		return "home"
-	case pathParam.MatchString(last):
+	case httpkit.IsPathParameter(last):
 		parts = append(parts, "show")
 	}
 
@@ -434,7 +435,7 @@ func fillPageURL(pattern string, params []any) (string, error) {
 	segments := strings.Split(pattern, "/")
 	next := 0
 	for i, segment := range segments {
-		m := pathParam.FindStringSubmatch(segment)
+		m := httpkit.PathParameterMatch(segment)
 		if m == nil {
 			continue
 		}
@@ -457,19 +458,4 @@ func fillPageURL(pattern string, params []any) (string, error) {
 	}
 
 	return strings.Join(segments, "/"), nil
-}
-
-// URL is the path of a page of the panel serving this request, by its route
-// name: ctx.URL("posts.edit", post.ID). An unknown name or a missing param
-// panics, as any other mistake in a page does.
-func (c *Ctx) URL(page string, params ...any) string {
-	if c.panel == nil {
-		panic("panel: Ctx.URL needs a request served by a panel")
-	}
-	path, err := c.panel.URL(page, params...)
-	if err != nil {
-		panic(err)
-	}
-
-	return path
 }

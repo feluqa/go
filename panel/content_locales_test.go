@@ -25,7 +25,7 @@ func TestContentLocalesAreReadPerRequest(t *testing.T) {
 		ContentLocalesFor: func(*web.Request) ([]string, string, error) { return locales, def, readErr },
 		Pages: []*panelpkg.Page{{
 			Path: "post", Title: "Post",
-			View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
+			View: func(s *panelpkg.PageBuilder, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
 				return s.Form("post",
 					s.Text("title").Translatable().Required(),
 					s.Action("save").Handle(func(a *panelpkg.ActionCtx) (actionspkg.Outcome, error) {

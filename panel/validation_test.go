@@ -164,7 +164,7 @@ func TestLookaroundPatterns(t *testing.T) {
 
 func TestDistinctOnAMultipleSelect(t *testing.T) {
 	ctx := panelpkg.NewCtx(nil)
-	s := panelpkg.NewS(ctx)
+	s := panelpkg.NewPageBuilder(ctx)
 	rules := panelpkg.CollectRules(ctx, []any{s.Select("tags").Multiple().Rules("distinct")})
 	if !slices.Contains(rules["tags.*"], "distinct") {
 		t.Fatalf("tags.* rules: %v", rules["tags.*"])
@@ -194,7 +194,7 @@ func TestDistinctLooseStrictAndIgnoreCase(t *testing.T) {
 func TestCollectRulesKeys(t *testing.T) {
 	ctx := panelpkg.NewCtx(nil)
 	ctx.ContentLocales = []string{"en", "uk"}
-	s := panelpkg.NewS(ctx)
+	s := panelpkg.NewPageBuilder(ctx)
 	rules := panelpkg.CollectRules(ctx, []any{
 		s.Section(s.Text("title").Required().Translatable()).Title("x"),
 		s.Select("tags").Multiple().Rules("required|in:a,b"),
@@ -213,7 +213,7 @@ func TestCollectRulesKeys(t *testing.T) {
 
 func TestFieldLabelsReachMessages(t *testing.T) {
 	ctx := panelpkg.NewCtx(nil)
-	s := panelpkg.NewS(ctx)
+	s := panelpkg.NewPageBuilder(ctx)
 	nodes := []any{s.Text("title").Label("Post title").Required()}
 	_, errs, err := formspkg.Validate(ctx, map[string]any{}, panelpkg.CollectRules(ctx, nodes),
 		formspkg.ValidateOptions{Attributes: panelpkg.CollectAttributes(ctx, nodes)})
@@ -228,7 +228,7 @@ func TestFieldLabelsReachMessages(t *testing.T) {
 func TestATranslatableFieldsOwnErrorUsesItsLabel(t *testing.T) {
 	ctx := panelpkg.NewCtx(nil)
 	ctx.ContentLocales = []string{"en", "uk"}
-	s := panelpkg.NewS(ctx)
+	s := panelpkg.NewPageBuilder(ctx)
 	nodes := []any{
 		s.Text("title").Label("Title").Translatable(),
 		s.Repeater("rows").Fields(s.Text("caption").Label("Caption").Translatable()),

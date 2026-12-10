@@ -39,7 +39,7 @@ func (c *endpointCtx) describeTable(table *TableBuilder) (map[string]any, error)
 		if label := field.core().LabelText(); label != "" {
 			entry["label"] = ctx.Text(label)
 		}
-		if choices := optionsOf(field, options); choices != nil {
+		if choices := mcppkg.FieldChoices(options, isServed(field)); choices != nil {
 			entry["options"] = choices
 		}
 		filters = append(filters, entry)
@@ -108,15 +108,15 @@ func (c *endpointCtx) checkTableArgs(table *TableBuilder, args map[string]any) (
 	}
 	sortable, _ := described["sortable"].([]string)
 	if isSent(args["sort"]) && !slices.Contains(sortable, supportformat.ToString(args["sort"])) {
-		return nil, agentErr("Unknown sort %q for table %q.", supportformat.ToString(args["sort"]), table.Name())
+		return nil, mcppkg.AgentErrorf("Unknown sort %q for table %q.", supportformat.ToString(args["sort"]), table.Name())
 	}
 	if dir := args["dir"]; isSent(dir) && dir != "asc" && dir != "desc" {
-		return nil, agentErr(`dir must be "asc" or "desc".`)
+		return nil, mcppkg.AgentErrorf(`dir must be "asc" or "desc".`)
 	}
 	if !isSent(args["sort"]) && isSent(args["dir"]) {
 		field, _ := table.DefaultSortSpec()
 		if field == "" {
-			return nil, agentErr("dir needs sort for table %q.", table.Name())
+			return nil, mcppkg.AgentErrorf("dir needs sort for table %q.", table.Name())
 		}
 		out["sort"] = field
 	}
@@ -130,24 +130,24 @@ func (c *endpointCtx) checkTableArgs(table *TableBuilder, args map[string]any) (
 	}
 	for _, key := range sortedKeys(bag(args["filters"])) {
 		if !slices.Contains(filterNames, key) {
-			return nil, agentErr("Unknown filter %q for table %q.", key, table.Name())
+			return nil, mcppkg.AgentErrorf("Unknown filter %q for table %q.", key, table.Name())
 		}
 	}
 	columnSearch, _ := described["columnSearch"].([]string)
 	for _, key := range sortedKeys(bag(args["columnSearch"])) {
 		if !slices.Contains(columnSearch, key) {
-			return nil, agentErr("Column %q is not searchable in table %q.", key, table.Name())
+			return nil, mcppkg.AgentErrorf("Column %q is not searchable in table %q.", key, table.Name())
 		}
 		if v := bag(args["columnSearch"])[key]; v != nil && !isText(v) {
-			return nil, agentErr("columnSearch %q must be text for table %q.", key, table.Name())
+			return nil, mcppkg.AgentErrorf("columnSearch %q must be text for table %q.", key, table.Name())
 		}
 	}
 	if isSent(args["search"]) {
 		if described["search"] == nil {
-			return nil, agentErr("Table %q has no search.", table.Name())
+			return nil, mcppkg.AgentErrorf("Table %q has no search.", table.Name())
 		}
 		if !isText(args["search"]) {
-			return nil, agentErr("search must be text for table %q.", table.Name())
+			return nil, mcppkg.AgentErrorf("search must be text for table %q.", table.Name())
 		}
 	}
 
@@ -161,22 +161,22 @@ func (c *endpointCtx) optionsLookup(args map[string]any) (any, error) {
 	given := func(k string) bool { return args[k] != nil }
 	switch {
 	case given("table") && (given("executable") || given("field")):
-		return nil, agentErr("Pass either table (with filter for options) or executable with field, not both.")
+		return nil, mcppkg.AgentErrorf("Pass either table (with filter for options) or executable with field, not both.")
 	case given("executable") != given("field") || (given("filter") && !given("table")):
-		return nil, agentErr("field and executable go together; filter needs table.")
+		return nil, mcppkg.AgentErrorf("field and executable go together; filter needs table.")
 	case !given("table") && !given("executable"):
-		return nil, agentErr("Pass table, or executable with field.")
+		return nil, mcppkg.AgentErrorf("Pass table, or executable with field.")
 	}
 	if !given("executable") && !given("filter") {
 		if given("deps") {
-			return nil, agentErr("deps applies only to an options lookup (executable + field, or table + filter).")
+			return nil, mcppkg.AgentErrorf("deps applies only to an options lookup (executable + field, or table + filter).")
 		}
 
 		return nil, nil
 	}
 	for _, arg := range rowArgs {
 		if given(arg) {
-			return nil, agentErr("Row arguments do not apply to an options lookup.")
+			return nil, mcppkg.AgentErrorf("Row arguments do not apply to an options lookup.")
 		}
 	}
 	search, _ := scalarString(args["search"])
@@ -191,7 +191,7 @@ func (c *endpointCtx) optionsLookup(args map[string]any) (any, error) {
 	}
 	table, ok := c.res.s.ReachableTable(c.ctx(), supportformat.ToString(args["table"]))
 	if !ok {
-		return nil, agentErr("Table %q is not on this page.", supportformat.ToString(args["table"]))
+		return nil, mcppkg.AgentErrorf("Table %q is not on this page.", supportformat.ToString(args["table"]))
 	}
 	name := supportformat.ToString(args["filter"])
 	for _, f := range table.FilterFields() {
@@ -200,14 +200,14 @@ func (c *endpointCtx) optionsLookup(args map[string]any) (any, error) {
 		}
 	}
 
-	return nil, agentErr("Unknown filter %q for table %q.", name, table.Name())
+	return nil, mcppkg.AgentErrorf("Unknown filter %q for table %q.", name, table.Name())
 }
 
 // lookupField finds a field inside the named executable's form, so MCP(false) holds.
 func (c *endpointCtx) lookupField(executable, name string) (Field, string, error) {
 	page, action, _ := strings.Cut(executable, ":")
 	if page != c.res.page.Path {
-		return nil, "", agentErr("Executable %q is not on page %q.", executable, c.res.page.Path)
+		return nil, "", mcppkg.AgentErrorf("Executable %q is not on page %q.", executable, c.res.page.Path)
 	}
 	_, form, err := c.executable(action)
 	if err != nil {
@@ -220,17 +220,17 @@ func (c *endpointCtx) lookupField(executable, name string) (Field, string, error
 		}
 	}
 
-	return nil, "", agentErr("Field %q is not in the form of %q.", name, executable)
+	return nil, "", mcppkg.AgentErrorf("Field %q is not in the form of %q.", name, executable)
 }
 
 func (c *endpointCtx) serveOptions(field Field, what, search string, deps map[string]any) (any, error) {
 	if !isServed(field) {
-		return nil, agentErr("%s has no dynamic options; search() lists its options.", what)
+		return nil, mcppkg.AgentErrorf("%s has no dynamic options; search() lists its options.", what)
 	}
 	for _, parent := range dependsOnFields(field.core()) {
 		value, ok := scalarString(deps[parent])
 		if !ok || value == "" {
-			return nil, agentErr("%s needs deps.%s (dependsOn).", what, parent)
+			return nil, mcppkg.AgentErrorf("%s needs deps.%s (dependsOn).", what, parent)
 		}
 	}
 	body := map[string]any{"search": search, "deps": deps}

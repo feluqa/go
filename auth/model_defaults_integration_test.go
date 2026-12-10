@@ -164,7 +164,7 @@ func modelAuthRoutes(cfg *Config) func(*routing.Router, *config.Config) {
 	}
 }
 
-func newModelAuthClient(t *testing.T, failMail bool) (*laraveltest.Client, *mailtest.Fake, *failingTransport) {
+func newModelAuthHarness(t *testing.T, failMail bool) (*laraveltest.Client, *mailtest.Fake, *failingTransport) {
 	t.Helper()
 	cfg := NewForModel[modelTestUser]()
 	failing := &failingTransport{}
@@ -207,7 +207,7 @@ func findModelUser(t *testing.T, client *laraveltest.Client, email string) model
 }
 
 func TestNewForModelRegistersHashedUserAndQueuesVerification(t *testing.T) {
-	client, fake, _ := newModelAuthClient(t, false)
+	client, fake, _ := newModelAuthHarness(t, false)
 	const password = "correct horse battery staple"
 	registerModelUser(t, client, "Ada@Example.Test", password)
 
@@ -246,7 +246,7 @@ func TestNewForModelRegistersHashedUserAndQueuesVerification(t *testing.T) {
 }
 
 func TestNewForModelVerificationLinkMarksEmailVerified(t *testing.T) {
-	client, fake, _ := newModelAuthClient(t, false)
+	client, fake, _ := newModelAuthHarness(t, false)
 	const password = "correct horse battery staple"
 	registerModelUser(t, client, "ada@example.test", password)
 
@@ -272,8 +272,8 @@ func TestNewForModelVerificationLinkMarksEmailVerified(t *testing.T) {
 }
 
 func TestNewForModelResetLinkIsSingleUseAndUpdatesHashedPassword(t *testing.T) {
-	client, fake, _ := newModelAuthClient(t, false)
-	const oldPassword = "old correct horse battery"
+	client, fake, _ := newModelAuthHarness(t, false)
+	const oldPassword = "original correct horse battery"
 	oldHash, err := hash.Hasher{Rounds: hash.MinRounds}.Make(oldPassword)
 	if err != nil {
 		t.Fatal(err)
@@ -309,7 +309,7 @@ func TestNewForModelResetLinkIsSingleUseAndUpdatesHashedPassword(t *testing.T) {
 		t.Fatalf("reset password is not a hash of the new password: %q", updated.Password)
 	}
 	if hash.Check(oldPassword, updated.Password) {
-		t.Fatal("reset password still matches the old password")
+		t.Fatal("reset password still matches the original password")
 	}
 
 	client.Post(reset, url.Values{"password": {"another horse battery"}, "password_confirmation": {"another horse battery"}}).AssertStatus(422)
@@ -323,7 +323,7 @@ func TestNewForModelResetLinkIsSingleUseAndUpdatesHashedPassword(t *testing.T) {
 }
 
 func TestNewForModelKeepsCreatedAccountAndSessionWhenVerificationMailFails(t *testing.T) {
-	client, _, transport := newModelAuthClient(t, true)
+	client, _, transport := newModelAuthHarness(t, true)
 	const password = "correct horse battery staple"
 	client.Post("/test/register", url.Values{
 		"name": {"Ada Lovelace"}, "email": {"ada@example.test"},
@@ -353,7 +353,7 @@ func TestNewForModelKeepsCreatedAccountAndSessionWhenVerificationMailFails(t *te
 // in, request a reset link, reset the password, log in with the new password,
 // and verify the email from the queued signed link.
 func TestNewForModelZeroConfigurationHostedJourney(t *testing.T) {
-	client, fake, _ := newModelAuthClient(t, false)
+	client, fake, _ := newModelAuthHarness(t, false)
 	const password = "correct horse battery staple"
 
 	// Register with zero adapters: the account is created hashed and signed in.
@@ -395,7 +395,7 @@ func TestNewForModelZeroConfigurationHostedJourney(t *testing.T) {
 	reset := "/test/reset-password?email=" + url.QueryEscape("ada@example.test") + "&token=" + url.QueryEscape(token)
 	client.Post(reset, url.Values{"password": {newPassword}, "password_confirmation": {newPassword}}).AssertOK().AssertSee("Your password has been reset.")
 
-	// The old password no longer signs in; the new one does.
+	// The original password is rejected and the new one signs in.
 	client.Get("/test/logout").AssertNoContent()
 	client.Post("/test/login", url.Values{"email": {"ada@example.test"}, "password": {password}}).AssertStatus(422)
 	client.Post("/test/login", url.Values{"email": {"ada@example.test"}, "password": {newPassword}}).AssertNoContent()

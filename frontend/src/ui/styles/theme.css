@@ -101,3 +101,9 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 .fu-page{display:grid;gap:1.5rem;padding:1.5rem}.fu-page-header{display:flex;align-items:center;justify-content:space-between}.fu-page-header h1{font-size:1.5rem;font-weight:650}.fu-page-header p,.fu-field-description{color:var(--muted-foreground,#71717a)}.fu-structure,.fu-stack,.fu-form{display:grid;gap:1rem}.fu-field input,.fu-field textarea,.fu-field select{width:100%;min-height:2.25rem;border:1px solid var(--input,#e4e4e7);border-radius:.5rem;padding:.5rem .75rem;background:var(--background,#fff);color:var(--foreground,#18181b)}.fu-field-error{color:#b91c1c;font-size:.85rem}.fu-alert{border:1px solid var(--border,#e4e4e7);border-radius:.5rem;padding:1rem}.fu-unsupported{border:1px dashed #d97706;background:#fffbeb;color:#78350f;padding:1rem;overflow:auto}.fu-error{display:grid;place-items:center;min-height:100vh;text-align:center;padding:2rem}.fu-error>span{font-size:3rem;font-weight:700}
+
+.fu-grid { --fu-cols: var(--fu-cols-base, 1); grid-template-columns: repeat(var(--fu-cols), minmax(0, 1fr)); }
+@media (min-width: 40rem) { .fu-grid { --fu-cols: var(--fu-cols-sm, var(--fu-cols-base, 1)); } }
+@media (min-width: 48rem) { .fu-grid { --fu-cols: var(--fu-cols-md, var(--fu-cols-sm, var(--fu-cols-base, 1))); } }
+@media (min-width: 64rem) { .fu-grid { --fu-cols: var(--fu-cols-lg, var(--fu-cols-md, var(--fu-cols-sm, var(--fu-cols-base, 1)))); } }
+@media (min-width: 80rem) { .fu-grid { --fu-cols: var(--fu-cols-xl, var(--fu-cols-lg, var(--fu-cols-md, var(--fu-cols-sm, var(--fu-cols-base, 1))))); } }

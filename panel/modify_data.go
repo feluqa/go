@@ -27,7 +27,7 @@ func (t *TableEdit) table() (*TableBuilder, bool) {
 	if !ok {
 		return nil, false
 	}
-	table, _ := m.node.(*TableBuilder)
+	table, _ := m.Node.(*TableBuilder)
 
 	return table, true
 }
@@ -112,7 +112,7 @@ func (f *FormEdit) form() (*FormBuilder, bool) {
 	if !ok {
 		return nil, false
 	}
-	form, _ := m.node.(*FormBuilder)
+	form, _ := m.Node.(*FormBuilder)
 
 	return form, true
 }
@@ -218,8 +218,8 @@ func hasApplication(ctx context.Context) (ok bool) {
 // edits which fields a host added to a typed form.
 func formFieldNames(ctx *Ctx, root any) map[*FormBuilder][]string {
 	out := map[*FormBuilder][]string{}
-	for _, m := range findAll(ctx, &rootList{v: &View{root: root}}, func(n any) bool { _, ok := n.(*FormBuilder); return ok }) {
-		form := m.node.(*FormBuilder)
+	for _, m := range editTree(ctx).FindAll(&rootList{v: &View{root: root}}, func(n any) bool { _, ok := n.(*FormBuilder); return ok }) {
+		form := m.Node.(*FormBuilder)
 		for _, field := range topLevelFields(form.children) {
 			out[form] = append(out[form], field.FieldName())
 		}

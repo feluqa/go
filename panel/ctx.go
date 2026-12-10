@@ -8,6 +8,7 @@ import (
 	"sync"
 	"time"
 
+	formspkg "go.feluqa.numerimondes.com/forms"
 	supportformat "go.feluqa.numerimondes.com/support/format"
 )
 
@@ -34,8 +35,10 @@ type Ctx struct {
 	Strings map[string]string
 	// ValidationMessages override validation messages by rule ("required", "max.string").
 	ValidationMessages map[string]string
-	// panel is the panel serving the request; nil outside one.
-	panel *Panel
+	// Services are bound by the host when it prepares a panel request.
+	lookupField func(kind string) func(name string) Field
+	resolveURL  func(page string, params ...any) (string, error)
+	hostRules   func() map[string]formspkg.HostRule
 }
 
 // NewCtx returns the default context around parent.
@@ -154,4 +157,19 @@ func (c *Ctx) Trans(key string, replace ...string) string {
 	}
 
 	return text
+}
+
+// URL is the path of a page of the panel serving this request, by its route
+// name: ctx.URL("posts.edit", post.ID). An unknown name or a missing param
+// panics, as any other mistake in a page does.
+func (c *Ctx) URL(page string, params ...any) string {
+	if c.resolveURL == nil {
+		panic("panel: Ctx.URL needs a request served by a panel")
+	}
+	path, err := c.resolveURL(page, params...)
+	if err != nil {
+		panic(err)
+	}
+
+	return path
 }

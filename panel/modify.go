@@ -12,7 +12,7 @@ start; Page.EditView changes the page's tree on every request, right after View,
 so the render, form submits, actions, table data and MCP all see the edit. */
 
 // ViewEdit changes a page's tree for one request; see Page.EditView.
-type ViewEdit func(s *S, ctx *PageCtx, v *View) error
+type ViewEdit func(s *PageBuilder, ctx *PageCtx, v *View) error
 
 // pageMod is one Panel.Modify call; host marks a call made outside ExtendPanel.
 type pageMod struct {
@@ -28,7 +28,7 @@ type pageMod struct {
 // EditView edits:
 //
 //	panel.Modify("blog.posts.edit", func(p *panel.Page) {
-//		p.EditView(func(s *panel.S, ctx *panel.PageCtx, v *panel.View) error {
+//		p.EditView(func(s *panel.PageBuilder, ctx *panel.PageCtx, v *panel.View) error {
 //			v.Section("seo").After(s.Section(s.DisplayValue(url)).Title("Telegram"))
 //			return nil
 //		})
@@ -106,7 +106,7 @@ func (p *Panel) pageNames() []string {
 }
 
 // applyEdits runs the page's edits on one request's tree and header actions.
-func (page *Page) applyEdits(s *S, ctx *PageCtx, tree any, header []any) (any, []any, error) {
+func (page *Page) applyEdits(s *PageBuilder, ctx *PageCtx, tree any, header []any) (any, []any, error) {
 	v := &View{page: page, ctx: ctx.Ctx, root: tree, header: header}
 	fields := formFieldNames(ctx.Ctx, tree)
 	for _, edit := range page.edits {

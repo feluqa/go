@@ -10,10 +10,10 @@ type RuleField interface {
 	FieldKind() string
 	LabelText() string
 	IsTranslatable() bool
-	IsMultiple() bool
-	AnyValue() bool
+	InputMultiple() bool
+	AllowsAnyValue() bool
 	RuleList() []string
-	LocaleRules() map[string][]string
+	RulesByLocale() map[string][]string
 	Option(key string) any
 }
 
@@ -55,7 +55,7 @@ func translatableRules(ctx RuleContext, field RuleField, key string) map[string]
 	rules := map[string][]string{key: {"nullable", "array"}}
 	fallback := ctx.FormDefaultLocale()
 	for _, locale := range ctx.FormContentLocales() {
-		entries, ok := field.LocaleRules()[locale]
+		entries, ok := field.RulesByLocale()[locale]
 		if !ok {
 			entries = nil
 			if locale == fallback {
@@ -77,12 +77,12 @@ func translatableRules(ctx RuleContext, field RuleField, key string) map[string]
 
 func uploadRules(field RuleField, key string, entries []string) map[string][]string {
 	maxFiles, _ := field.Option("maxFiles").(int)
-	return UploadRules(key, entries, field.IsMultiple(), maxFiles)
+	return UploadRules(key, entries, field.InputMultiple(), maxFiles)
 }
 
 func withOptionsRule(field RuleField, rules []string) []string {
 	options, fixed := field.Option("options").([]any)
-	return WithOptionsRule(field.FieldKind(), options, rules, fixed, field.AnyValue(), field.Option("async") == true)
+	return WithOptionsRule(field.FieldKind(), options, rules, fixed, field.AllowsAnyValue(), field.Option("async") == true)
 }
 
 // isListField is a value checked per element under key.*: a checkbox list, or
@@ -92,7 +92,7 @@ func isListField(field RuleField) bool {
 	case "checkboxlist":
 		return true
 	case "select", "togglebuttons":
-		return field.IsMultiple()
+		return field.InputMultiple()
 	}
 
 	return false
@@ -103,7 +103,7 @@ func isListField(field RuleField) bool {
 func isMultipleField(field RuleField) bool {
 	switch field.FieldKind() {
 	case "select", "upload":
-		return field.IsMultiple()
+		return field.InputMultiple()
 	}
 
 	return false

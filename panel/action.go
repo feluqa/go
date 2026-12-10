@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	actionspkg "go.feluqa.numerimondes.com/actions"
+	"go.feluqa.numerimondes.com/panel/dsl/node"
 	"go.feluqa.numerimondes.com/schemas"
 	"go.feluqa.numerimondes.com/support"
 	supportformat "go.feluqa.numerimondes.com/support/format"
@@ -68,8 +69,8 @@ func (c *ActionCtx) Key() any {
 
 // ActionBuilder is one action; exactly one spec: URL, Submit, Handle, Modal or Custom.
 type ActionBuilder struct {
-	Meta[*ActionBuilder]
-	Gate[*ActionBuilder]
+	node.Meta[*Ctx, *ActionBuilder]
+	node.Gate[*Ctx, *ActionBuilder]
 	name         string
 	opts, tail   map[string]any
 	spec         map[string]any
@@ -88,15 +89,15 @@ type ActionBuilder struct {
 }
 
 // Action is an action, registered by name.
-func (s *S) Action(name string) *ActionBuilder {
+func (s *PageBuilder) Action(name string) *ActionBuilder {
 	return register(s, kindAction, s.actions, name, NewAction(name))
 }
 
-// NewAction is an unregistered action (a page registers it through S.Action).
+// NewAction is an unregistered action (a page registers it through PageBuilder.Action).
 func NewAction(name string) *ActionBuilder {
 	a := &ActionBuilder{name: name, opts: map[string]any{}, tail: map[string]any{}, mcp: true}
-	a.Meta.bind(a)
-	a.Gate.bind(a)
+	a.Meta.Bind(a)
+	a.Gate.Bind(a)
 
 	return a
 }
@@ -138,7 +139,7 @@ func (a *ActionBuilder) URL(href string) *ActionBuilder {
 
 // OpenURLInNewTab opens URL in a new tab.
 func (a *ActionBuilder) OpenURLInNewTab(state ...bool) *ActionBuilder {
-	a.newTab = flag(state)
+	a.newTab = node.Enabled(state)
 
 	return a
 }
@@ -165,7 +166,7 @@ func (a *ActionBuilder) Handle(handler ActionHandler, needs ...actionspkg.Need) 
 
 // WithoutValidation keeps the enclosing form's rules as a key filter but stops them blocking.
 func (a *ActionBuilder) WithoutValidation(state ...bool) *ActionBuilder {
-	a.skipValidate = flag(state)
+	a.skipValidate = node.Enabled(state)
 
 	return a
 }
@@ -202,7 +203,7 @@ func (a *ActionBuilder) ModalWidth(width support.Size) *ActionBuilder {
 
 // SlideOver renders the modal as a right-anchored slide-over.
 func (a *ActionBuilder) SlideOver(state ...bool) *ActionBuilder {
-	a.slideOver = flag(state)
+	a.slideOver = node.Enabled(state)
 
 	return a
 }
@@ -221,7 +222,9 @@ func (a *ActionBuilder) Size(size support.Size) *ActionBuilder {
 }
 
 // Outlined is an outlined trigger.
-func (a *ActionBuilder) Outlined(state ...bool) *ActionBuilder { return a.opt("outlined", flag(state)) }
+func (a *ActionBuilder) Outlined(state ...bool) *ActionBuilder {
+	return a.opt("outlined", node.Enabled(state))
+}
 
 // Link styles the trigger as a link.
 func (a *ActionBuilder) Link() *ActionBuilder { return a.opt("as", "link") }
@@ -276,8 +279,9 @@ func (a *ActionBuilder) IsAuthorized(ctx *Ctx) bool {
 	return a.ability == "" || (ctx != nil && ctx.can(a.ability, a.abilityArgs))
 }
 
-func (a *ActionBuilder) included(ctx *Ctx) bool {
-	if !a.Gate.included(ctx) {
+// Included reports whether the node participates in the current request.
+func (a *ActionBuilder) Included(ctx *Ctx) bool {
+	if !a.Gate.Included(ctx) {
 		return false
 	}
 
@@ -343,7 +347,7 @@ func (a *ActionBuilder) Wire(ctx *Ctx) (any, error) {
 	}
 	options["spec"] = spec
 
-	return newNode("action", options, a.name, a.bag.resolved(ctx)).Wire(ctx)
+	return newNode("action", options, a.name, a.ResolvedMeta(ctx)).Wire(ctx)
 }
 
 func (a *ActionBuilder) finalSpec() (map[string]any, error) {
@@ -397,7 +401,7 @@ func (a *ActionBuilder) setSpec(spec map[string]any) *ActionBuilder {
 }
 
 // CloseButton is a server round-trip that only closes the modal.
-func (s *S) CloseButton(name, label string) *ActionBuilder {
+func (s *PageBuilder) CloseButton(name, label string) *ActionBuilder {
 	return s.Action(name).Label(label).Handle(func(*ActionCtx) (actionspkg.Outcome, error) {
 		return actionspkg.NewEffects().CloseModal(), nil
 	})

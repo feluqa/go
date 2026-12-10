@@ -21,7 +21,7 @@ func sourceForm(t *testing.T, locale string, record map[string]any, input map[st
 
 		return out, nil
 	}
-	s := NewS(nil)
+	s := NewPageBuilder(nil)
 	pick := s.Select("product")
 	many := s.Select("products").Multiple()
 	pick.core().source, many.core().source = live, live

@@ -14,7 +14,7 @@ func TestAStatResultRefreshesTheSparklineOnPoll(t *testing.T) {
 	var history []float64
 	panel := &panelpkg.Panel{Prefix: "/panel", AllowGuests: true, Pages: []*panelpkg.Page{{
 		Path: "stats", Title: "Stats",
-		View: func(s *panelpkg.S, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
+		View: func(s *panelpkg.PageBuilder, _ *panelpkg.PageCtx) (panelpkg.Node, error) {
 			return s.Stat("Load").Sparkline([]float64{0}).Description("static").Poll(5).
 				Value(func(*panelpkg.Ctx, map[string]any) (any, error) {
 					history = append(history, float64(len(history)+1))
