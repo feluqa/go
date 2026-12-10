@@ -168,6 +168,7 @@ go.laravel.com/lottery
 go.laravel.com/mail
 go.laravel.com/mail/resend
 go.laravel.com/mail/ses
+go.laravel.com/mailtest
 go.laravel.com/middleware
 go.laravel.com/model
 go.laravel.com/notification

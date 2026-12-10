@@ -385,17 +385,11 @@ func (c *mediaCall) importURL() (*web.Response, error) {
 	if err != nil {
 		return nil, err
 	}
-	file, err := c.p.download(c.ctx, data["url"].(string))
-	if err != nil {
-		return nil, err
-	}
-	name, _ := data["name"].(string)
-	row, err := c.p.mediaIngestor().Create(c.ctx, file, optionalID(data["folderId"]), name, "", "")
-	var refusal *mediapkg.IngestError
-	if errors.As(err, &refusal) && refusal.Reason() == mediapkg.ReasonStoreFailed {
-		// PHP's import reports a failed store as a failed download.
-		return nil, mediapkg.NewImportError(mediapkg.ReasonDownload, err)
-	}
+	row, err := c.p.mediaIngestor().ImportRow(c.ctx, mediapkg.MediaImport{
+		URL:      data["url"].(string),
+		FolderID: optionalID(data["folderId"]),
+		Name:     data["name"].(string),
+	})
 	if err != nil {
 		return nil, err
 	}
