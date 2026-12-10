@@ -5,6 +5,7 @@ import (
 	querydata "go.feluqa.numerimondes.com/data"
 	"go.feluqa.numerimondes.com/forms"
 	mcppkg "go.feluqa.numerimondes.com/mcp"
+	supportformat "go.feluqa.numerimondes.com/support/format"
 	"slices"
 	"strings"
 )
@@ -242,7 +243,7 @@ func (c *endpointCtx) describeForm(form *FormBuilder, withValues bool) (map[stri
 		shown := map[string]bool{}
 		for _, f := range described {
 			if f["kind"] != "password" {
-				shown[phpString(f["name"])] = true
+				shown[supportformat.ToString(f["name"])] = true
 			}
 		}
 		values := map[string]any{}
@@ -433,7 +434,7 @@ func optionsOf(field Field, options map[string]any) any {
 		out := []any{}
 		for _, o := range list {
 			option := bag(o)
-			out = append(out, map[string]any{"value": option["value"], "label": phpString(option["label"])})
+			out = append(out, map[string]any{"value": option["value"], "label": supportformat.ToString(option["label"])})
 		}
 
 		return out

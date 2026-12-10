@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	querydata "go.feluqa.numerimondes.com/data"
+	supportformat "go.feluqa.numerimondes.com/support/format"
 	"reflect"
 	"slices"
 	"strings"
@@ -32,7 +33,7 @@ type modelSource struct {
 	// query is the scoped base query as the driver reads it.
 	query func() *db.Query
 	// load reads the typed records with these keys (relations of related
-	// columns eager-loaded), by phpString(key).
+	// columns eager-loaded), by supportformat.ToString(key).
 	load func(ctx context.Context, keys []any) (map[string]any, error)
 	// relations are the relations related columns read.
 	relations []string
@@ -98,7 +99,7 @@ func loadRecords[T any](ctx context.Context, src *modelSource, keys []any) (map[
 	}
 	for _, record := range records {
 		key := reflect.ValueOf(record).FieldByIndex(src.meta.KeyIndex).Interface()
-		out[phpString(key)] = record
+		out[supportformat.ToString(key)] = record
 	}
 
 	return out, nil
@@ -250,7 +251,7 @@ func (d modelDriver) Rows(ctx context.Context, query any, window querydata.Windo
 	kept := rows[:0]
 	for _, row := range rows {
 		// A row deleted between the two reads is dropped, never zero-filled.
-		if record, ok := records[phpString(row[d.KeyName()])]; ok {
+		if record, ok := records[supportformat.ToString(row[d.KeyName()])]; ok {
 			row[recordKey] = record
 			kept = append(kept, row)
 		}

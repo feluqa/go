@@ -22,7 +22,7 @@ func TestADatetimeReadsAsOneInstantInTheTableAndTheForm(t *testing.T) {
 		"2026-12-03 10:12:00",
 		"2026-12-03T10:12:00+02:00",
 	} {
-		if got := applyKindFormat(ctx, "datetime", nil, stored); got != "2026-12-03 10:12:00" {
+		if got := ctx.applyKindFormat("datetime", nil, stored); got != "2026-12-03 10:12:00" {
 			t.Errorf("cell of %v = %v, want the Kyiv wall clock", stored, got)
 		}
 		record := RecordData(ctx, map[string]any{"at": stored, "day": stored}, children)

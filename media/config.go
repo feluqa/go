@@ -12,8 +12,9 @@ import (
 
 // Media turns on the media library's API under {prefix}/api/media: the
 // MediaLibraryPage, the media picker field and URL import all use it. Rows live
-// in Laravel's feluqa_media and feluqa_media_folders tables (library.MediaMigration), so a
-// Go panel and a Laravel app can share one database.
+// in Laravel's feluqa_media and feluqa_media_folders tables. Provider registers
+// those tables' migrations automatically, so a Go panel and a Laravel app can
+// share one database.
 type Config struct {
 	// Disk is the storage disk new files go to; "public" by default.
 	Disk string

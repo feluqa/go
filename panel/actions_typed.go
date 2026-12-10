@@ -3,6 +3,7 @@ package panel
 import (
 	actionspkg "go.feluqa.numerimondes.com/actions"
 	formspkg "go.feluqa.numerimondes.com/forms"
+	supportformat "go.feluqa.numerimondes.com/support/format"
 	"reflect"
 
 	querydata "go.feluqa.numerimondes.com/data"
@@ -127,7 +128,7 @@ func rowRecord[T any](s *S, ctx *ActionCtx, owner *ActionBuilder) (T, error) {
 	if !isKeyValue(key) {
 		return zero, unprocessable("Missing record id.")
 	}
-	record, err := builderFor[T](t).Find(ctx, phpString(key))
+	record, err := builderFor[T](t).Find(ctx, supportformat.ToString(key))
 	if err != nil {
 		return zero, notFoundRecord(err)
 	}

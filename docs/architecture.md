@@ -24,8 +24,25 @@ adapts auth requests and registers routes. `testkit -> panel` is a declared L4 e
 helpers exercise the actual panel HTTP stack. Core packages do not import optional modules. Module
 dependencies are declared in each module's `package.json` under `feluqa.dependsOn`.
 
+## Host lifecycle
+
+Feluqa packages own their persistence and runtime contributions. A package that needs Laravel
+resources exposes a `Provider() laravel.Package`; its `Register(*laravel.Registrar)` adds owned
+migrations, seeders, commands, routes, services, event listeners, handlers, or schedules through
+Laravel's registrar. `feluqa.Run` assembles first-party providers with the host's
+`laravel.Options.Packages`, so `migrate`, `db:seed`, command discovery, and the application runtime
+collect package contributions through Laravel's normal lifecycle. The app does not copy a package's
+migration into its own migration directory or list it by hand. `auth` registers its challenge tables
+and cleanup schedule; `media` registers its library tables. An app that calls `laravel.Run` directly
+can add those providers to `Options.Packages` itself.
+
 `internal/e2e/architecture_test.go` checks import direction, package documentation and metadata,
-directory names, package file counts, test placement, and forbidden identifiers.
+directory names, package file counts, test placement, and forbidden identifiers. The default
+source limit is 30 files per Go package. `panel` has a deliberate fixed ceiling of 61: its fluent
+public APIs are methods on panel-owned receivers (`S`, `Ctx`, `Page`, fields, tables and endpoint
+context), so moving those adapters without relocating/changing public types creates import cycles.
+Independent contracts and Vite middleware already live in their owner packages. Any new file in
+`panel` needs a boundary review; the test fails above 61.
 
 ## Package ownership
 

@@ -6,6 +6,7 @@ import (
 	formspkg "go.feluqa.numerimondes.com/forms"
 	"go.feluqa.numerimondes.com/schemas"
 	"go.feluqa.numerimondes.com/support"
+	supportformat "go.feluqa.numerimondes.com/support/format"
 	"net/http"
 	"slices"
 	"sort"
@@ -381,7 +382,7 @@ func serverAction(tree any) string {
 	case map[string]any:
 		if v["kind"] == "action" {
 			if spec, ok := bag(v["options"])["spec"].(map[string]any); ok && spec["type"] == "server" {
-				return phpString(v["name"])
+				return supportformat.ToString(v["name"])
 			}
 		}
 		for _, child := range v {

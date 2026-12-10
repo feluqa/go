@@ -2,6 +2,7 @@ package panel
 
 import (
 	mcppkg "go.feluqa.numerimondes.com/mcp"
+	supportformat "go.feluqa.numerimondes.com/support/format"
 	"net/url"
 	"sort"
 	"strings"
@@ -125,7 +126,7 @@ func (p *Panel) mcpQuery(r *web.Request, args map[string]any) (any, error) {
 	if options, err := c.optionsLookup(args); options != nil || err != nil {
 		return options, err
 	}
-	name := phpString(args["table"])
+	name := supportformat.ToString(args["table"])
 	table, ok := c.res.s.ReachableTable(c.ctx(), name)
 	if !ok || table.QueryClosure() == nil {
 		return nil, agentErr("Table %q has no query on this page.", name)
@@ -149,7 +150,7 @@ func (p *Panel) mcpQuery(r *web.Request, args map[string]any) (any, error) {
 }
 
 func (p *Panel) mcpExecute(r *web.Request, args map[string]any) (any, error) {
-	id := phpString(args["id"])
+	id := supportformat.ToString(args["id"])
 	slug, name, _ := strings.Cut(id, ":")
 	c, err := p.mcpOpen(r, slug, args["params"])
 	if err != nil {

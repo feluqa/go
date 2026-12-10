@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	formspkg "go.feluqa.numerimondes.com/forms"
+	supportformat "go.feluqa.numerimondes.com/support/format"
 	tables "go.feluqa.numerimondes.com/tables"
 	"strings"
 	"testing"
@@ -101,8 +102,8 @@ func TestATypedCallbackNeedsItsModelTable(t *testing.T) {
 func TestTypedRowCallbacksGetTheRecord(t *testing.T) {
 	table := NewS(nil).TableFor[article]().
 		Columns(Col("title").FormatUsing(func(v any, a article) any { return strings.ToUpper(a.Title) }).
-			TooltipUsing(func(a article) string { return "#" + phpString(a.ID) })).
-		RecordURL(func(a article) string { return "/articles/" + phpString(a.ID) })
+			TooltipUsing(func(a article) string { return "#" + supportformat.ToString(a.ID) })).
+		RecordURL(func(a article) string { return "/articles/" + supportformat.ToString(a.ID) })
 	if !table.typedRows() {
 		t.Fatal("a table with typed display callbacks must load records")
 	}

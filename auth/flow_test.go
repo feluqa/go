@@ -45,7 +45,7 @@ func TestDefaultsAndUnknownFlowMutations(t *testing.T) {
 		t.Fatalf("phone login fields = %#v", login.Schema(nil).Options["children"])
 	}
 	identity, ok := children[0].(map[string]any)
-	if !ok || identity["kind"] != "text" || identity["name"] != "phone" {
+	if !ok || identity["kind"] != "tel" || identity["name"] != "phone" {
 		t.Fatalf("phone login field = %#v", children[0])
 	}
 	if err := c.Disable("missing"); err == nil {

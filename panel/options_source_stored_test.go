@@ -11,7 +11,7 @@ import (
 // source that knows only the live product ids 1 and 2.
 func sourceForm(t *testing.T, locale string, record map[string]any, input map[string]any) formspkg.ValidationErrors {
 	t.Helper()
-	live := func(_ *Ctx, l Lookup) ([]formspkg.Choice, error) {
+	live := func(_ *Ctx, l formspkg.OptionLookup) ([]formspkg.Choice, error) {
 		out := []formspkg.Choice{}
 		for _, k := range l.Keys {
 			if k == "1" || k == "2" {

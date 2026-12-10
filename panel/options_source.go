@@ -3,6 +3,9 @@ package panel
 import (
 	"fmt"
 	formspkg "go.feluqa.numerimondes.com/forms"
+	"go.feluqa.numerimondes.com/support"
+	"go.feluqa.numerimondes.com/support/enum"
+	supportformat "go.feluqa.numerimondes.com/support/format"
 	"reflect"
 	"strings"
 
@@ -18,19 +21,25 @@ the field is multiple, with the field's DependsOn values applied. A key the
 stored record already holds passes, so a saved choice the query has since
 dropped does not block the save. */
 
-// Lookup is what an option search is asked: a term, or the keys whose labels
-// the client needs (a stored value beyond the search limit), with the field's
-// DependsOn values.
-type Lookup struct {
-	Search string
-	// Keys, when set, asks for exactly these options and no others.
-	Keys  []string
-	Deps  map[string]string
-	Limit int
+// EnumBadges are enum cases as badges keyed by the stored value.
+func EnumBadges[E enum.Enum[E]]() Badges {
+	out := Badges{}
+	for _, c := range enum.Cases[E]() {
+		out[enum.Value(c)] = Badge{Label: enum.Label(c), Color: support.Color(enum.Color(c))}
+	}
+	return out
 }
 
-// OptionsSearch answers a Lookup with choices.
-type OptionsSearch func(ctx *Ctx, lookup Lookup) ([]formspkg.Choice, error)
+func choicesWire(choices []formspkg.Choice) []any {
+	out := make([]any, 0, len(choices))
+	for _, choice := range choices {
+		out = append(out, formspkg.ToWire(choice))
+	}
+	return out
+}
+
+// OptionsSearch answers an option lookup with choices.
+type OptionsSearch func(ctx *Ctx, lookup formspkg.OptionLookup) ([]formspkg.Choice, error)
 
 // fromModel is the lookup over T's query: key and label read, the search a
 // literal substring of the label, ordered by label and capped.
@@ -40,7 +49,7 @@ func fromModel[T any](query func(ctx *Ctx, deps map[string]string) *model.Builde
 		panic(fmt.Sprintf("panel: From[%s]: %s has no column %q to label options with", meta.Type, meta.Name, label))
 	}
 
-	return func(ctx *Ctx, lookup Lookup) ([]formspkg.Choice, error) {
+	return func(ctx *Ctx, lookup formspkg.OptionLookup) ([]formspkg.Choice, error) {
 		q := query(ctx, lookup.Deps).Select(meta.Key, label)
 		if lookup.Keys != nil {
 			keys := make([]any, len(lookup.Keys))
@@ -60,7 +69,7 @@ func fromModel[T any](query func(ctx *Ctx, deps map[string]string) *model.Builde
 		}
 		out := make([]formspkg.Choice, 0, len(rows))
 		for _, row := range rows {
-			out = append(out, formspkg.Choice{Value: phpString(row[meta.Key]), Label: phpString(pickTranslation(ctx, row[label]))})
+			out = append(out, formspkg.Choice{Value: supportformat.ToString(row[meta.Key]), Label: supportformat.ToString(pickTranslation(ctx, row[label]))})
 		}
 
 		return out, nil
@@ -179,13 +188,13 @@ func inSource(ctx *Ctx, core *fieldCore, data any, value any, key string, stored
 	if len(keys) == 0 {
 		return true, "", nil
 	}
-	choices, err := core.source(ctx, Lookup{Keys: keys, Deps: depsAt(data, key, dependsOnFields(core))})
+	choices, err := core.source(ctx, formspkg.OptionLookup{Keys: keys, Deps: depsAt(data, key, dependsOnFields(core))})
 	if err != nil {
 		return false, "", err
 	}
 	found := map[string]bool{}
 	for _, choice := range choices {
-		found[phpString(choice.Value)] = true
+		found[supportformat.ToString(choice.Value)] = true
 	}
 	for _, k := range keys {
 		if !found[k] {

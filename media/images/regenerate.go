@@ -25,7 +25,7 @@ func ProfilesToRegenerate(existing map[string]Variant, profiles []Profile, force
 }
 
 // MergeRegeneratedVariants replaces the selected profiles with variants that
-// were successfully written and returns old paths that can be removed after
+// were successfully written and returns superseded paths that can be removed after
 // persistence succeeds.
 func MergeRegeneratedVariants(existing, written map[string]Variant, profiles []Profile) (map[string]Variant, []string) {
 	updated := maps.Clone(existing)

@@ -1,1 +1,0 @@
-import{FlowPage as e}from"./FlowPage-BnTbl7gg.js";import{t}from"./entry-DA5F9n1s.js";var n=t();function r(t){return(0,n.jsx)(e,{...t})}export{r as default};

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	querydata "go.feluqa.numerimondes.com/data"
 	formspkg "go.feluqa.numerimondes.com/forms"
+	supportformat "go.feluqa.numerimondes.com/support/format"
 	tablepkg "go.feluqa.numerimondes.com/tables"
 	"net/http"
 	"strings"
@@ -37,7 +38,7 @@ func selectOptions(c *endpointCtx) (any, error) {
 // respondOptions answers three modes by body: {search} → options, {value} → option,
 // {values} → options. Keys are looked up by key: a capped search never lends a label.
 func respondOptions(ctx *Ctx, field *SelectField, body map[string]any) (any, error) {
-	lookup := Lookup{Deps: deps(body, field), Limit: field.SearchLimitValue()}
+	lookup := formspkg.OptionLookup{Deps: deps(body, field), Limit: field.SearchLimitValue()}
 	if raw, ok := body["values"]; ok {
 		list, _ := raw.([]any)
 		keys := []string{}
@@ -70,13 +71,13 @@ func respondOptions(ctx *Ctx, field *SelectField, body map[string]any) (any, err
 	}
 	out := []any{}
 	for _, choice := range choices {
-		out = append(out, optionWire(choice, phpString(choice.Value)))
+		out = append(out, optionWire(choice, supportformat.ToString(choice.Value)))
 	}
 
 	return map[string]any{"options": out}, nil
 }
 
-func searchOptions(ctx *Ctx, field *SelectField, lookup Lookup) ([]formspkg.Choice, error) {
+func searchOptions(ctx *Ctx, field *SelectField, lookup formspkg.OptionLookup) ([]formspkg.Choice, error) {
 	if field.SearchClosure() == nil {
 		return nil, nil
 	}
@@ -85,7 +86,7 @@ func searchOptions(ctx *Ctx, field *SelectField, lookup Lookup) ([]formspkg.Choi
 }
 
 // lookupKeys labels each key; an unknown one keeps its value as the label.
-func lookupKeys(ctx *Ctx, field *SelectField, lookup Lookup, keys []string) (map[string]map[string]any, error) {
+func lookupKeys(ctx *Ctx, field *SelectField, lookup formspkg.OptionLookup, keys []string) (map[string]map[string]any, error) {
 	lookup.Keys = keys
 	choices, err := searchOptions(ctx, field, lookup)
 	if err != nil {
@@ -96,7 +97,7 @@ func lookupKeys(ctx *Ctx, field *SelectField, lookup Lookup, keys []string) (map
 		out[key] = map[string]any{"value": key, "label": key}
 	}
 	for _, choice := range choices {
-		value := phpString(choice.Value)
+		value := supportformat.ToString(choice.Value)
 		if _, asked := out[value]; asked {
 			out[value] = optionWire(choice, value)
 		}
@@ -146,7 +147,7 @@ func selectCreate(c *endpointCtx) (any, error) {
 		return nil, err
 	}
 
-	return optionWire(choice, phpString(choice.Value)), nil
+	return optionWire(choice, supportformat.ToString(choice.Value)), nil
 }
 
 func relationSearch(c *endpointCtx) (any, error) {
@@ -171,7 +172,7 @@ func (c *endpointCtx) relationOptions(field *RelationField, body map[string]any)
 	key, label := driver.KeyName(), field.LabelColumn()
 	window := querydata.Window{Select: []querydata.Target{{Field: label}}}
 	if raw, ok := body["value"]; ok {
-		scoped, err := driver.Where(base, querydata.Clause{Target: querydata.Target{Field: key}, Op: "=", Value: phpString(raw)})
+		scoped, err := driver.Where(base, querydata.Clause{Target: querydata.Target{Field: key}, Op: "=", Value: supportformat.ToString(raw)})
 		if err != nil {
 			return nil, err
 		}
@@ -207,9 +208,9 @@ func (c *endpointCtx) relationOptions(field *RelationField, body map[string]any)
 
 // relationSourceOptions answers a relation read From a model query.
 func (c *endpointCtx) relationSourceOptions(field *RelationField, body map[string]any) (any, error) {
-	lookup := Lookup{Deps: deps(body, field), Limit: field.SearchLimitValue()}
+	lookup := formspkg.OptionLookup{Deps: deps(body, field), Limit: field.SearchLimitValue()}
 	if raw, ok := body["value"]; ok {
-		lookup.Keys = []string{phpString(raw)}
+		lookup.Keys = []string{supportformat.ToString(raw)}
 	} else {
 		lookup.Search, _ = body["search"].(string)
 	}
@@ -219,7 +220,7 @@ func (c *endpointCtx) relationSourceOptions(field *RelationField, body map[strin
 	}
 	out := []any{}
 	for _, choice := range choices {
-		out = append(out, map[string]any{"value": phpString(choice.Value), "label": choice.Label})
+		out = append(out, map[string]any{"value": supportformat.ToString(choice.Value), "label": choice.Label})
 	}
 	if lookup.Keys == nil {
 		return map[string]any{"options": out}, nil
@@ -232,7 +233,7 @@ func (c *endpointCtx) relationSourceOptions(field *RelationField, body map[strin
 }
 
 func (c *endpointCtx) relationOption(row tablepkg.Row, key, label string) map[string]any {
-	return map[string]any{"value": phpString(row[key]), "label": phpString(pickTranslation(c.ctx(), row[label]))}
+	return map[string]any{"value": supportformat.ToString(row[key]), "label": supportformat.ToString(pickTranslation(c.ctx(), row[label]))}
 }
 
 func relationCreate(c *endpointCtx) (any, error) {

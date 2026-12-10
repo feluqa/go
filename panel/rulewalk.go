@@ -2,6 +2,7 @@ package panel
 
 import (
 	formspkg "go.feluqa.numerimondes.com/forms"
+	supportformat "go.feluqa.numerimondes.com/support/format"
 	"maps"
 	"slices"
 	"strconv"
@@ -259,7 +260,7 @@ func withOptionsRule(core *fieldCore, rules []string) []string {
 func quotedValues(values []any) string {
 	parts := make([]string, 0, len(values))
 	for _, value := range values {
-		part := `"` + strings.ReplaceAll(phpString(value), `"`, `""`) + `"`
+		part := `"` + strings.ReplaceAll(supportformat.ToString(value), `"`, `""`) + `"`
 		if !slices.Contains(parts, part) {
 			parts = append(parts, part)
 		}

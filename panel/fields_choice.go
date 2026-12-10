@@ -3,6 +3,7 @@ package panel
 import (
 	"fmt"
 	formspkg "go.feluqa.numerimondes.com/forms"
+	supportformat "go.feluqa.numerimondes.com/support/format"
 	"regexp"
 	"time"
 
@@ -205,7 +206,7 @@ func scalarText(value any) (string, bool) {
 	case string:
 		return v, true
 	case int, int64, int32, float64, float32, uint, uint64:
-		return phpString(v), true
+		return supportformat.ToString(v), true
 	}
 
 	return "", false

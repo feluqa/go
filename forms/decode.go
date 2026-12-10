@@ -38,7 +38,7 @@ func DecodeAs[V any](ctx Context, value any, path string) (V, error) {
 func DecodeData[F any](ctx Context, data Data) (F, error) {
 	var out F
 	errs := ValidationErrors{}
-	decodeInto(ctx, reflect.ValueOf(&out).Elem(), data, "", errs)
+	decodeInto(ctx, reflect.ValueOf(&out).Elem(), map[string]any(data), "", errs)
 	if len(errs) > 0 {
 		return out, Invalid(errs)
 	}

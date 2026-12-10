@@ -5,6 +5,7 @@ import (
 	actionspkg "go.feluqa.numerimondes.com/actions"
 	querydata "go.feluqa.numerimondes.com/data"
 	formspkg "go.feluqa.numerimondes.com/forms"
+	supportformat "go.feluqa.numerimondes.com/support/format"
 	tablepkg "go.feluqa.numerimondes.com/tables"
 	"net/http"
 	"net/url"
@@ -163,7 +164,7 @@ func reorder(c *endpointCtx) (any, error) {
 	for _, id := range list {
 		if isKeyValue(id) {
 			ids = append(ids, id)
-			seen[phpString(id)] = true
+			seen[supportformat.ToString(id)] = true
 		}
 	}
 	st := c.step(table, nil)

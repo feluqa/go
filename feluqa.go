@@ -8,7 +8,9 @@ import (
 	"maps"
 	"path/filepath"
 
+	authpkg "go.feluqa.numerimondes.com/auth"
 	"go.feluqa.numerimondes.com/config"
+	mediapkg "go.feluqa.numerimondes.com/media"
 	"go.feluqa.numerimondes.com/permissions"
 	laravel "go.laravel.com"
 )
@@ -37,6 +39,9 @@ func Run(options laravel.Options) {
 		maps.Copy(functions, configFuncs(ctx))
 		return functions
 	}
-	options.Packages = append(options.Packages, permissions.New())
+	// First-party packages register their Laravel lifecycle through the same
+	// package contract as application packages. Their migrations, commands,
+	// routes, services, and other registrations are collected by the host.
+	options.Packages = append(options.Packages, authpkg.Provider(), mediapkg.Provider(), permissions.New())
 	laravel.Run(options)
 }

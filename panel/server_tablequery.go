@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	querydata "go.feluqa.numerimondes.com/data"
+	supportformat "go.feluqa.numerimondes.com/support/format"
 	"go.feluqa.numerimondes.com/tables"
 	"math"
 	"slices"
@@ -42,7 +43,7 @@ func textParam(v any) string {
 	case string:
 		return strings.TrimSpace(x)
 	case float64, int:
-		return phpString(x)
+		return supportformat.ToString(x)
 	}
 
 	return ""
@@ -381,7 +382,7 @@ func cellValue(ctx *Ctx, col *Column, raw any, row tables.Row) any {
 		return format(value, row)
 	}
 
-	return applyKindFormat(ctx, col.KindName(), col.KindMeta(), value)
+	return ctx.applyKindFormat(col.KindName(), col.KindMeta(), value)
 }
 
 func attachResolved(target tables.Row, key string, columns []*Column, row tables.Row, pick func(*Column) tables.RowFunc) {
@@ -397,7 +398,7 @@ func attachResolved(target tables.Row, key string, columns []*Column, row tables
 				values[col.Name()] = v
 			}
 		case float64, int, int64, bool:
-			values[col.Name()] = phpString(v)
+			values[col.Name()] = supportformat.ToString(v)
 		}
 	}
 	if len(values) > 0 {
@@ -548,7 +549,7 @@ func formatSummary(ctx *Ctx, col *Column, fn string, raw any) any {
 		value = math.Round(f*100) / 100
 	}
 
-	return applyKindFormat(ctx, kind, col.KindMeta(), value)
+	return ctx.applyKindFormat(kind, col.KindMeta(), value)
 }
 
 func numeric(value any) any {

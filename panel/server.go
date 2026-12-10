@@ -55,6 +55,10 @@ func Invalid(errs formspkg.ValidationErrors) error { return invalid(errs) }
 // *web.InputError (what auth.Attempt returns for wrong credentials, as PHP's
 // ValidationException); false for any other error.
 func fieldErrors(err error) (formspkg.ValidationErrors, bool) {
+	var decoded *formspkg.InvalidError
+	if errors.As(err, &decoded) {
+		return decoded.Errors, len(decoded.Errors) > 0
+	}
 	var input *web.InputError
 	if errors.As(err, &input) && len(input.Fields) > 0 {
 		errs := formspkg.ValidationErrors{}

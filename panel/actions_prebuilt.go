@@ -49,6 +49,14 @@ func (s *S) tailOr(tail []func() *actionspkg.Effects, key string) func() *action
 	return func() *actionspkg.Effects { return actionspkg.NewEffects().Notify(s.trans(key)).RefreshTable() }
 }
 
+func (a *ActionBuilder) clientOnly() bool {
+	if a.handler != nil || a.queryFn != nil || a.spec == nil {
+		return false
+	}
+	kind, _ := a.spec["type"].(string)
+	return kind == "visit" || kind == "submit"
+}
+
 // formWithActions appends the inner actions to a form as an actions row.
 func (s *S) formWithActions(form *FormBuilder, actions ...*ActionBuilder) *FormBuilder {
 	form.children = append(form.children, s.ActionsRow(actions...))

@@ -135,6 +135,7 @@ type RemoteFileError struct {
 	Cause  error
 }
 
+// Error describes a rejected or failed remote file fetch.
 func (e *RemoteFileError) Error() string {
 	if e.Cause != nil {
 		return e.Cause.Error()
@@ -142,6 +143,7 @@ func (e *RemoteFileError) Error() string {
 	return e.Reason
 }
 
+// Unwrap returns the fetch error that caused this failure, when available.
 func (e *RemoteFileError) Unwrap() error { return e.Cause }
 
 // FetchRemoteFile downloads and validates a remote URL before it is handed to

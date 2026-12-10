@@ -36,8 +36,12 @@ export default function VerifyPhone(props: FlowProps) {
   }
 
   const wrongNumberHref = changeLink?.href ?? '/login'
+  const title = flow.id === 'verify-phone' ? authText('verifyPhoneTitle', language) : flow.title
+  const description = flow.id === 'verify-phone'
+    ? authText('verifyPhoneDescription', language)
+    : flow.description
 
-  return <AuthLayout title={flow.title} description={flow.description}>
+  return <AuthLayout title={title} description={description}>
     <div className="grid gap-5">
       <p className="text-sm text-muted-foreground" aria-live="polite">
         {verify?.target ? `${verify.target} · ${verify.channel}` : flow.description}
@@ -69,14 +73,14 @@ export default function VerifyPhone(props: FlowProps) {
           {error && <p id="verification-code-error" role="alert" aria-live="polite" className="text-sm text-destructive">{error}</p>}
         </div>
         <Button type="submit" disabled={form.processing || form.data.code.length !== 6} className="w-full">
-          {form.processing ? authText('processing', language) : flow.title}
+          {form.processing ? authText('processing', language) : title}
         </Button>
       </form>
       <div className="flex flex-col items-center gap-3 text-sm">
         {remaining > 0
           ? <p role="status" aria-live="polite" className="text-muted-foreground">{authText('resendIn', language, { seconds: remaining })}</p>
-          : <Button type="button" variant="link" disabled={form.processing} onClick={resend}>{form.processing ? authText('sending', language) : resendLink?.label ?? authText('resend', language)}</Button>}
-        <a href={wrongNumberHref} className="text-primary underline-offset-4 hover:underline">{changeLink?.label ?? authText('wrongNumber', language)}</a>
+          : <Button type="button" variant="link" disabled={form.processing} onClick={resend}>{form.processing ? authText('sending', language) : authText('resend', language)}</Button>}
+        <a href={wrongNumberHref} className="text-primary underline-offset-4 hover:underline">{authText('wrongNumber', language)}</a>
       </div>
     </div>
   </AuthLayout>

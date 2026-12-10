@@ -67,7 +67,7 @@ A resource may be registered by multiple providers. Keep panel identity, URL pre
 
 ## Scaffolding
 
-Run `scripts/scaffold-resource.sh <singular_snake> <plural_snake> [panel_id]` from the host application's module root. Review every generated file against the installed Feluqa API and the host's model and authorization conventions before implementing behavior. The scaffold creates package skeletons only; it does not guess application-specific model fields or framework APIs.
+Run `scripts/scaffold-resource.sh <singular_snake> <plural_snake> [panel_id]` from the host application's module root. Review every generated file against the installed Feluqa API and the host's model and authorization conventions before implementing behavior. This script generates package skeletons only; it does not guess application-specific model fields or framework APIs.
 
 ## Code and verification
 

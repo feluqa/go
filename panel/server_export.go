@@ -4,6 +4,7 @@ import (
 	actionspkg "go.feluqa.numerimondes.com/actions"
 	querydata "go.feluqa.numerimondes.com/data"
 	formspkg "go.feluqa.numerimondes.com/forms"
+	supportformat "go.feluqa.numerimondes.com/support/format"
 	"go.feluqa.numerimondes.com/tables"
 	"io"
 	"net/http"
@@ -102,10 +103,10 @@ func tableExport(c *endpointCtx) (any, error) {
 	}
 	headers := exportHeaders(columns)
 	contentType := "text/csv; charset=UTF-8"
-	write := func(w io.Writer) error { return tables.WriteCSV(w, headers, rows, phpString) }
+	write := func(w io.Writer) error { return tables.WriteCSV(w, headers, rows, supportformat.ToString) }
 	if format == actionspkg.ExportXLSX {
 		contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-		write = func(w io.Writer) error { return tables.WriteXLSX(w, headers, rows, phpString) }
+		write = func(w io.Writer) error { return tables.WriteXLSX(w, headers, rows, supportformat.ToString) }
 	}
 
 	return web.StreamDownload(name, write).
@@ -228,7 +229,7 @@ func exportCell(ctx *Ctx, col *Column, value any) any {
 	if b, ok := value.(bool); col.KindName() == "boolean" || ok {
 		truthy := b
 		if !ok {
-			truthy = slices.Contains([]string{"1", "true", "on", "yes"}, strings.ToLower(phpString(value))) || value == 1.0 || value == int64(1)
+			truthy = slices.Contains([]string{"1", "true", "on", "yes"}, strings.ToLower(supportformat.ToString(value))) || value == 1.0 || value == int64(1)
 		}
 		if truthy {
 			return ctx.Trans("export.yes")
@@ -237,7 +238,7 @@ func exportCell(ctx *Ctx, col *Column, value any) any {
 		return ctx.Trans("export.no")
 	}
 	if s, ok := value.(string); ok || tables.IsNumber(value) {
-		key := phpString(value)
+		key := supportformat.ToString(value)
 		if col.KindName() == "badge" {
 			if labels, ok := bag(col.KindMeta()["badge"])["labels"].(map[string]any); ok {
 				if label, ok := labels[key].(string); ok {
@@ -247,7 +248,7 @@ func exportCell(ctx *Ctx, col *Column, value any) any {
 		}
 		for _, raw := range col.editOptions {
 			option := bag(raw)
-			if phpString(option["value"]) == key {
+			if supportformat.ToString(option["value"]) == key {
 				if label, ok := option["label"].(string); ok {
 					return label
 				}
@@ -266,7 +267,7 @@ func exportCell(ctx *Ctx, col *Column, value any) any {
 			case bool:
 				parts[i] = map[bool]string{true: "1", false: "0"}[x]
 			default:
-				parts[i] = phpString(x)
+				parts[i] = supportformat.ToString(x)
 			}
 		}
 
@@ -276,5 +277,5 @@ func exportCell(ctx *Ctx, col *Column, value any) any {
 		return t.In(ctx.location()).Format(time.RFC3339)
 	}
 
-	return phpString(value)
+	return supportformat.ToString(value)
 }

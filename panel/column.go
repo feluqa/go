@@ -4,6 +4,7 @@ import (
 	"fmt"
 	actionspkg "go.feluqa.numerimondes.com/actions"
 	formspkg "go.feluqa.numerimondes.com/forms"
+	supportformat "go.feluqa.numerimondes.com/support/format"
 	"reflect"
 	"strconv"
 	"strings"
@@ -499,7 +500,7 @@ func (c *Column) Suffix(content any) *Column {
 func (c *Column) Options(choices ...formspkg.Choice) *Column {
 	c.editOptions = []any{}
 	for _, choice := range choices {
-		c.editOptions = append(c.editOptions, map[string]any{"value": phpString(choice.Value), "label": choice.Label})
+		c.editOptions = append(c.editOptions, map[string]any{"value": supportformat.ToString(choice.Value), "label": choice.Label})
 	}
 
 	return c

@@ -1,0 +1,1 @@
+import{FlowPage as e}from"./FlowPage-qGhtpnwg.js";import{t}from"./entry-CMvXO8Nm.js";var n=t();function r(t){return(0,n.jsx)(e,{...t})}export{r as default};

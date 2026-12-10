@@ -61,7 +61,7 @@ func (p *Panel) FindMedia(ctx context.Context, key string) (item librarypkg.Item
 		return librarypkg.Item{}, false, nil
 	}
 	if err != nil {
-		return librarypkg.Item{}, false, fmt.Errorf("panel: find media by key (is library.KeyMigration listed?): %w", err)
+		return librarypkg.Item{}, false, fmt.Errorf("panel: find media by key (has the Feluqa media schema been migrated?): %w", err)
 	}
 	row, err := librarypkg.FindMedia(ctx, id)
 	if err != nil {

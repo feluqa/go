@@ -4,6 +4,7 @@ import (
 	actionspkg "go.feluqa.numerimondes.com/actions"
 	querydata "go.feluqa.numerimondes.com/data"
 	formspkg "go.feluqa.numerimondes.com/forms"
+	supportformat "go.feluqa.numerimondes.com/support/format"
 	"net/http"
 	"regexp"
 	"strings"
@@ -443,7 +444,7 @@ func mapAt(data any, segments []string, fn func(any) any) {
 		}
 	case []any:
 		for i := range v {
-			if head == "*" || phpString(i) == head {
+			if head == "*" || supportformat.ToString(i) == head {
 				visit(func() any { return v[i] }, func(x any) { v[i] = x })
 			}
 		}

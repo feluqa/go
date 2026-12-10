@@ -1,11 +1,11 @@
 package panel
 
 import (
+	supportformat "go.feluqa.numerimondes.com/support/format"
 	"net/http"
 	"regexp"
 	"strconv"
 	"strings"
-	"time"
 
 	notificationpkg "go.feluqa.numerimondes.com/notifications"
 	"go.laravel.com/web"
@@ -77,7 +77,7 @@ func (p *Panel) notificationIndex(r *web.Request, user any) *web.Response {
 	}
 	data := make([]any, len(rows))
 	for i, row := range rows {
-		data[i] = projectNotification(row)
+		data[i] = notificationpkg.Project(row)
 	}
 
 	return web.JSON(map[string]any{"data": data, "unreadCount": unread})
@@ -102,66 +102,9 @@ func owned(found bool, err error) *web.Response {
 	return web.NoContent()
 }
 
-// projectNotification never trusts a key's presence or type in stored data.
-func projectNotification(row notificationpkg.Stored) map[string]any {
-	data := row.Data
-	optional := func(v any) any {
-		if v == nil {
-			return nil
-		}
-
-		return notificationText(v)
-	}
-
-	return map[string]any{
-		"id":        row.ID,
-		"title":     notificationText(data["title"]),
-		"body":      optional(data["body"]),
-		"icon":      optional(data["icon"]),
-		"color":     optional(data["color"]),
-		"actions":   notificationLinks(data["actions"]),
-		"readAt":    isoTime(row.ReadAt),
-		"createdAt": isoTime(&row.CreatedAt),
-	}
-}
-
-func notificationText(v any) string {
-	if s, ok := scalarString(v); ok {
-		return s
-	}
-
-	return ""
-}
-
-func isoTime(t *time.Time) any {
-	if t == nil || t.IsZero() {
-		return nil
-	}
-
-	return t.UTC().Format("2006-01-02T15:04:05+00:00")
-}
-
-func notificationLinks(v any) []any {
-	list, _ := v.([]any)
-	out := []any{}
-	for _, item := range list {
-		action, ok := item.(map[string]any)
-		if !ok {
-			continue
-		}
-		link := map[string]any{"label": notificationText(action["label"]), "url": notificationText(action["url"])}
-		if action["newTab"] == true {
-			link["newTab"] = true
-		}
-		out = append(out, link)
-	}
-
-	return out
-}
-
 // userKey is a user's "id" as text, read like the user prop is.
 func userKey(user any) string {
 	props, _ := userProp(user).(map[string]any)
 
-	return phpString(props["id"])
+	return supportformat.ToString(props["id"])
 }

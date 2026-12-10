@@ -3,7 +3,6 @@ package notifications
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 	"slices"
 	"sync"
 	"time"
@@ -27,7 +26,7 @@ func (m *MemoryNotifications) key(user any) string {
 		return m.KeyOf(user)
 	}
 
-	return fmt.Sprint(notificationUserKey(user))
+	return notificationUserKey(user)
 }
 
 func (m *MemoryNotifications) own(user any) []int {

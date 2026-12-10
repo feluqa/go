@@ -15,7 +15,7 @@ import (
 // the client names a row field by its path, row index left out.
 func TestAFieldEndpointFindsARepeaterRowFieldByItsPath(t *testing.T) {
 	options := func(labels ...string) panelpkg.OptionsSearch {
-		return func(*panelpkg.Ctx, panelpkg.Lookup) ([]formspkg.Choice, error) {
+		return func(*panelpkg.Ctx, formspkg.OptionLookup) ([]formspkg.Choice, error) {
 			out := []formspkg.Choice{}
 			for i, l := range labels {
 				out = append(out, formspkg.Opt(i+1, l))

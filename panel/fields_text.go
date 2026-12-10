@@ -3,6 +3,7 @@ package panel
 import (
 	"fmt"
 	"go.feluqa.numerimondes.com/forms"
+	supportformat "go.feluqa.numerimondes.com/support/format"
 	"slices"
 	"strconv"
 	"strings"
@@ -158,7 +159,7 @@ func (f *PasswordField) secretState() map[string]any {
 	stored := f.stored
 	switch v := stored.(type) {
 	case int, int64, float64:
-		stored = phpString(v)
+		stored = supportformat.ToString(v)
 	}
 	if text, ok := stored.(string); ok && text != "" && f.previewFn != nil {
 		state["preview"] = f.previewFn(text)

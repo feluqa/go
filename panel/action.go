@@ -6,6 +6,7 @@ import (
 	actionspkg "go.feluqa.numerimondes.com/actions"
 	"go.feluqa.numerimondes.com/schemas"
 	"go.feluqa.numerimondes.com/support"
+	supportformat "go.feluqa.numerimondes.com/support/format"
 	tablepkg "go.feluqa.numerimondes.com/tables"
 	"slices"
 
@@ -120,7 +121,7 @@ func (a *ActionBuilder) Color(color support.Color) *ActionBuilder {
 
 // Badge is a count after the label, optionally tinted.
 func (a *ActionBuilder) Badge(count any, color ...support.Color) *ActionBuilder {
-	a.opts["badge"] = phpString(count)
+	a.opts["badge"] = supportformat.ToString(count)
 	if len(color) > 0 {
 		a.opts["badgeColor"] = string(color[0])
 	}

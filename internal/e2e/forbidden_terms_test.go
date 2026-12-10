@@ -58,6 +58,9 @@ func TestRepositoryHasNoRetiredSurfaceTerms(t *testing.T) {
 				if rel == filepath.Join("frontend", "src", "ui", "primitives", "sheet.tsx") && term == join("o", "ld", " ") {
 					continue // The required UI weight utility "font-semibold" contains this substring.
 				}
+				if (rel == filepath.Join("agents", "skills", "feluqa-panel", "SKILL.md") || rel == filepath.Join("agents", "skills", "feluqa-panel", "scripts", "scaffold-resource.sh")) && term == join("panels", "/") {
+					continue // This skill scaffolds application packages under the current plural panels/ convention.
+				}
 				if term == join("pre", "vious") && (rel == filepath.Join("frontend", "src", "ui", "composites", "data-table", "pagination.tsx") || rel == filepath.Join("frontend", "src", "ui", "primitives", "calendar.tsx") || rel == filepath.Join("forms", "frontend", "features", "dates", "calendar.tsx") || rel == "build-manifest.sh") {
 					continue
 				}

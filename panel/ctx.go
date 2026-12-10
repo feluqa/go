@@ -7,6 +7,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	supportformat "go.feluqa.numerimondes.com/support/format"
 )
 
 // Ctx is what one page render reads: the request's context, the panel's
@@ -85,6 +87,14 @@ func (c *Ctx) location() *time.Location {
 	}
 
 	return c.Timezone
+}
+
+func (c *Ctx) applyKindFormat(kind string, meta map[string]any, value any) any {
+	var location *time.Location
+	if c != nil {
+		location = c.location()
+	}
+	return supportformat.ApplyKindFormat(kind, meta, value, location)
 }
 
 //go:embed lang/*.json

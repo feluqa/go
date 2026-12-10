@@ -2,7 +2,7 @@
 // serialize to the StructureNode JSON that the shared React client renders.
 //
 // Install it as a Laravel for Go package in bootstrap/app.go, with one or more
-// panels, and the MCP server from package panel/mcp when agents should reach it:
+// panels, and the MCP server from package mcp when agents should reach it:
 //
 //	panel := panel.New()
 //	Packages: []laravel.Package{
@@ -100,7 +100,7 @@
 //	go doc -all go.feluqa.numerimondes.com/testkit
 //
 // The source of that version is in the module cache:
-// go list -m -f '{{.Dir}}' go.feluqa.numerimondes.com/panels.
+// go list -m -f '{{.Dir}}' go.feluqa.numerimondes.com.
 //
 // The app's skills:install command writes the agent skills of the panel and of
 // every panel package that ships some into .agents/skills, matched to the

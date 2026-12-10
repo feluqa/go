@@ -325,7 +325,7 @@ func (d *DisplayValueBlock) Copyable(message ...string) *DisplayValueBlock {
 
 // Wire implements Node.
 func (d *DisplayValueBlock) Wire(ctx *Ctx) (any, error) {
-	options := map[string]any{"value": applyKindFormat(ctx, d.kind, d.kindMeta, d.value)}
+	options := map[string]any{"value": ctx.applyKindFormat(d.kind, d.kindMeta, d.value)}
 	setIf(options, "kind", d.kind)
 	for _, key := range []string{"badge", "boolean", "iconMap"} {
 		if value, ok := d.kindMeta[key]; ok {

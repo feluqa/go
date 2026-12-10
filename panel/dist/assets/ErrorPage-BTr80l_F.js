@@ -1,1 +1,0 @@
-import{s as e,t}from"./entry-DA5F9n1s.js";e();var n=t();function r({status:e,title:t,message:r}){return(0,n.jsxs)(`main`,{className:`fu-error`,role:`alert`,children:[(0,n.jsx)(`span`,{children:e??500}),(0,n.jsx)(`h1`,{children:t??`Something went wrong`}),(0,n.jsx)(`p`,{children:r??`The request could not be completed.`})]})}export{r as default};
