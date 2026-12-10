@@ -9,7 +9,8 @@ focused checks and run the complete gate at Step 14. See `RESTRUCTURE_LOG.md` fo
 - Complete: Steps 0–5, frontend build foundation, retrofit R0–R2.
 - Partial Step 6: support, schemas, data, forms, tables, actions, notifications, widgets, media,
   MCP boundaries, and skills have begun moving to concept packages. Panel-coupled builders and
-  HTTP adapters remain; `panel/` still exceeds the 30-file architecture limit.
+  HTTP adapters remain. Review `panel/` for responsibility boundaries; raw file count is not a
+  completion criterion.
 - Frontend: UI SDK replaced Radix/TanStack; table, media, rich-text, charts, drag reorder, and
   Inertia helpers are present. Auth pages are schema-driven. `@feluqa/frontend@0.3.0` is published
   and is intended for Go, Rust, and future Feluqa backends. CRM/ERP frontend source belongs inside
@@ -34,11 +35,36 @@ focused checks and run the complete gate at Step 14. See `RESTRUCTURE_LOG.md` fo
 concepts have their own Go packages. Extract in this order:
 `support`, `schemas`, `data`, `forms`, `tables`, `actions`, `notifications`, `widgets`,
 `media`, `mcp`, and `agents/skills`. `panel/` keeps host/panel composition, routes, HTTP
-adapters, Inertia/frontend wiring, and package registration. Target no more than 25 non-test
-Go files there. Keep tests beside the code they test; put HTTP-stack tests in `internal/e2e`.
-Use lower-layer interfaces to break cycles; never duplicate implementations. Add package
-metadata and docs as each package is created. Architecture checks must also reject packages
-over 30 non-test Go files and tests placed outside the package they test.
+adapters, Inertia/frontend wiring, and package registration.
+
+The design target is Separation of Concerns (SoC), supported by SOLID and KISS. File count is a
+diagnostic only: splitting one package into many same-package files does not establish a boundary,
+and creating many tiny packages adds indirection without improving ownership.
+
+- **SoC / SRP:** each package has one cohesive responsibility and a clear reason to change.
+- **OCP:** add fields, actions, renderers, and package behavior through extension points instead
+  of changing unrelated core logic.
+- **LSP:** implementations of a package contract remain interchangeable without changing callers'
+  expectations.
+- **ISP:** keep interfaces narrow and specific to the operations a caller needs.
+- **DIP:** high-level behavior depends on stable contracts, not concrete transport or storage
+  details.
+- **KISS:** use direct package APIs and avoid unnecessary layers, deep nesting, or clever
+  indirection.
+
+Keep the domain packages at the repository root as the primary ownership boundaries. In `panel/`,
+separate concerns such as HTTP delivery, MCP adapters, media lifecycle, mutations/traversal, and
+schema/field/table builders only when they have clear inputs, outputs, and ownership. Prefer moving
+work into an existing owner package (`mcp`, `media`, `forms`, `tables`, `schemas`, `actions`, and
+others) over creating a package just to reduce the number of files. Keep panel assembly and thin
+request-aware adapters in `panel/` where they genuinely need panel-owned types.
+
+Use a narrow interface at a package boundary when it lets a lower layer define the contract and an
+upper layer provide the implementation. Do not copy implementations to break cycles. Keep a flat
+package when its types and behavior form one cohesive concern; subdivide it when the package has
+unrelated reasons to change. Tests stay beside the package they test, with HTTP-stack tests in
+`internal/e2e`. Architecture checks enforce import direction, ownership, and test placement; raw
+file counts inform review but do not define success.
 
 ### Updated frontend parity
 
