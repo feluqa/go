@@ -86,7 +86,9 @@ copies the version only to the published `frontend/package.json` and its npm loc
 manifests keep unique npm description/name data and `feluqa` catalog metadata consumed by the
 generated website manifest and `PackageCatalog`; the release version and repository license are
 inherited during generation. Nested Go subpackages inherit owner metadata. There is no separate
-package metadata file. `releases/` is source history, root `dist/` is generated website output,
-`panel/dist/` is the generated Go runtime bundle, and `frontend/dist/` is ignored npm prepack output.
-Release notes live under `releases/`; see
+package metadata file. `.feluqa/releases/` is authored source history; the generated
+`.feluqa/manifest.json`, `.feluqa/timeline.json`, and `.feluqa/timeline-assets/` live beside it in
+the same directory, with no nested `dist/`. `panel/dist/` is the generated Go runtime bundle, and
+`frontend/dist/` is ignored npm prepack output.
+Release notes live under `.feluqa/releases/`; see
 [releasing](releasing.md).

@@ -1,5 +1,8 @@
 # Releasing Feluqa
 
+Use the pinned toolchain: install Node.js `26.15.0` from `.nvmrc`, then install npm
+`12.2.3` with `npm install --global npm@12.2.3`. The `engines` and `devEngines` fields enforce it.
+
 The Go implementation and shared npm frontend package use the same Feluqa release version, while
 Laravel for Go is versioned independently. The npm package is language-neutral and can be consumed
 by Go, Rust, and other implementations that emit Feluqa's Inertia contract. `go.mod` supplies the
@@ -7,9 +10,13 @@ exact Laravel for Go version and `feluqa.json` declares its supported series.
 
 1. Edit `feluqa.json`: set the Feluqa version and supported `laravelGo.series`.
 2. Run `make sync` so the published `frontend/package.json` and npm lockfile inherit the release version. Catalog owner manifests do not repeat it.
-3. For each `x.y.0`, write `releases/vX.Y.0/release.json` and `notes.md`.
+3. For each `x.y.0`, write `.feluqa/releases/vX.Y.0/release.json` and `notes.md`. Set
+   `release.json.version` to `X.Y.0` and `release.json.schemaVersion` to `1`; the version must match
+   the directory name.
 4. Run `make check`; it performs strict npm advisory validation, Go and frontend checks, builds `panel/dist`, checks that the
-   generated bundle is current, and creates the release manifests under `dist/`.
+   generated bundle is current, and creates `.feluqa/manifest.json` and `.feluqa/timeline.json`
+   directly inside `.feluqa/` (there is no nested `dist/`). The timeline's top-level `version`
+   identifies its format.
 5. Commit and tag the Go release as `vX.Y.Z`, then publish the Go module.
 6. From `frontend/`, verify `npm pack --dry-run`, then publish the scoped package:
 

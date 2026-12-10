@@ -105,6 +105,8 @@ for dir in .feluqa/releases/v*/; do
   [[ -f "$dir/release.json" && -f "$dir/notes.md" ]] || fail "release $version needs release.json and notes.md"
   RELEASE_VERSION="$(jq -er .version "$dir/release.json")"
   [[ "$RELEASE_VERSION" == "${version#v}" ]] || fail "$dir/release.json version $RELEASE_VERSION does not match directory $version"
+  RELEASE_SCHEMA="$(jq -er .schemaVersion "$dir/release.json")"
+  [[ "$RELEASE_SCHEMA" == 1 ]] || fail "$dir/release.json has unsupported schemaVersion $RELEASE_SCHEMA"
   if [[ -d "$dir/assets" ]]; then mkdir -p "$OUT/timeline-assets/$version"; cp -R "$dir/assets/." "$OUT/timeline-assets/$version/"; fi
   digest="$(find "$dir" -type f -print0 | sort -z | xargs -0 cat | sha256sum | cut -d' ' -f1)"
   jq --rawfile notes "$dir/notes.md" --arg id "$version" --arg digest "$digest" '. + {id: $id, version: ($id | sub("^v"; "")), notes: $notes, digest: $digest, images: ((.images // []) | map({src: ., url: ("timeline-assets/" + $id + "/" + sub("^assets/"; ""))}))}' "$dir/release.json"

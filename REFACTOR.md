@@ -278,9 +278,9 @@ and steering above.
 | 6 | One canonical frontend source and integration, built by the app's own Vite in one pass. | One build, one React instance, one dev server. No importmap hacks, no separate library build. Feature-only dependencies stay feature-scoped. |
 | 7 | Built bundle for zero-Node apps lives in `panel/dist/` (committed, generated). | `go get` downloads git sources, so `go:embed` assets must be in the tag. |
 | 8 | CRM and ERP are plugins under `modules/`. Core never imports them. | Core must not know what a "deal" or "invoice" is. |
-| 9 | `feluqa.json` is the single hand-edited version source. `feluqa.manifest.json` is generated. | Nothing drifts. |
+| 9 | `feluqa.json` is the single hand-edited version source. `manifest.json` is generated. | Nothing drifts. |
 | 10 | Feluqa and Laravel for Go are versioned independently, linked by a declared series. The real version is read from `go.mod`. | `go.mod` is the truth; a guard fails the build on mismatch. |
-| 11 | `releases/`: hand-written notes for every `x.y.0`, auto entries for patches. | The website timeline needs human highlights/images; patches stay cheap. |
+| 11 | `.feluqa/releases/`: hand-written notes for every `x.y.0`, auto entries for patches. | The website timeline needs human highlights/images; patches stay cheap. |
 
 ---
 
@@ -291,7 +291,7 @@ feluqa/
 ├── AGENTS.md  RULES.md  README.md  WARNINGS.md  LICENSE  THIRD_PARTY_NOTICES.md
 ├── Makefile                   # web, package, manifest, test, check, sync
 ├── feluqa.json                # INPUT: version + Laravel for Go series
-├── build-manifest.sh          # generates dist/feluqa.manifest*.json
+├── build-manifest.sh          # generates .feluqa/manifest.json and timeline.json
 ├── go.mod / go.sum  (+ vendor/ if it was committed)   # ONE module: go.feluqa.numerimondes.com
 ├── feluqa.go                  # ONLY feluqa.Run(...). Nothing else at root.
 ├── package.json               # npm metadata + nested feluqa catalog metadata
@@ -319,7 +319,10 @@ feluqa/
 │   └── tsconfig*.json
 │
 ├── docs/
-├── releases/v0.3.0/{release.json, notes.md, assets/}
+├── .feluqa/                   # release sources and generated files; no nested dist/
+│   ├── releases/v0.3.0/{release.json, notes.md, assets/}
+│   ├── manifest.json
+│   └── timeline.json
 └── internal/e2e/              # architecture_test.go, kitchensink, app/ (sample app)
 ```
 
@@ -397,7 +400,7 @@ L6  root feluqa (entry)                     imports: anything
 
 ### npm supply-chain policy
 
-Treat dependencies as code that runs for developers and may ship to applications. `npm-report.sh`
+Treat dependencies as code that runs for developers and may ship to applications. `npm-report.mjs`
 is an inventory and risk-signal report, not a security audit. A clean or empty heuristic result is
 not a pass when advisory, registry, signature, or maintainer data is missing. Unknown must be
 reported as unknown.
@@ -678,27 +681,28 @@ Rules:
 - Feluqa and Laravel for Go versions are independent. `laravelGo.series` is the `MAJOR.MINOR` this release is built and tested against. The actual version is read from `go.mod`; mismatch makes `build-manifest.sh` fail.
 - The npm package version MUST equal the Feluqa version (`make sync` writes it, the script verifies it).
 - MAJOR = breaking public API; MINOR = new feature/package or new Laravel for Go series; PATCH = fixes. Before 1.0, MINOR may break; no deprecation shims.
-- Every `x.y.0` needs `releases/vX.Y.0/` with hand-written notes.
+- Every `x.y.0` needs `.feluqa/releases/vX.Y.0/` with hand-written notes.
 
 ```
-releases/v0.3.0/
-├── release.json   {"date","title","summary","highlights":[],"breaking":[],"images":["assets/hero.png"],"laravelGo":{"series":"v0.3"}}
+.feluqa/releases/v0.3.0/
+├── release.json   {"version":"0.3.0","schemaVersion":1,"date":"YYYY-MM-DD","title":"...","summary":"...","highlights":[],"breaking":[],"images":["assets/hero.png"],"laravelGo":{"series":"v0.3"}}
 ├── notes.md
 └── assets/
 ```
 
-Outputs (in `dist/`, deterministic: commit date only, no wall-clock time):
-- `feluqa.manifest.json`: schema version; Feluqa version/commit/dirty; Laravel for Go version (go.mod) + series; npm name/version; Go toolchain; **packages** (id, name, description, icon, status, layer, import path, dir, internal deps); **external Go dependencies**; optional dependency graph; frontend deps (regular + optional peers) and bundle hash; pointer to the timeline.
-- `feluqa.manifest.timeline.json`: all releases newest first, with notes, images (copied to `dist/timeline-assets/<version>/`), content digest per release. **Append-only**: with `PREVIOUS_TIMELINE=<published file>` the script fails if a published release disappeared or changed.
+Outputs (in `.feluqa/`, deterministic: commit date only, no wall-clock time):
+- `.feluqa/manifest.json`: schema version; Feluqa version/commit/dirty; Laravel for Go version (go.mod) + series; npm name/version; Go toolchain; **packages** (id, name, description, icon, status, layer, import path, dir, internal deps); **external Go dependencies**; optional dependency graph; frontend deps (regular + optional peers) and bundle hash; pointer to the timeline.
+- `.feluqa/timeline.json`: top-level format `version`; all releases newest first, with notes, images (copied to `.feluqa/timeline-assets/<version>/`), content digest per release. **Append-only**: with `PREVIOUS_TIMELINE=<published file>` the script fails if a published release disappeared or changed.
 
-These directories have separate roles: `releases/vX.Y.0/` is hand-authored release history;
-repository-root `dist/` is generated website catalog/timeline output; `panel/dist/` is the generated
-runtime bundle embedded by Go; and `frontend/dist/` is transient npm prepack output and is
-gitignored. Regenerate each output from its source; do not hand-edit generated artifacts. The
-release directory name is the version source for a release entry; `release.json` must not repeat
-that version. `feluqa.json` is the single hand-edited current version; `make sync` derives the
-published frontend package version from it. Owner package manifests do not repeat the global
-version or repository license.
+`.feluqa/` contains both authored release history (`.feluqa/releases/vX.Y.Z/`) and generated website
+artifacts (`manifest.json`, `timeline.json`, and `timeline-assets/`) directly beside it. There is no
+root `dist/` and no `.feluqa/dist/`. `panel/dist/` is the generated runtime bundle embedded by Go;
+`frontend/dist/` is transient npm prepack output and is gitignored. Regenerate outputs from their
+sources; do not hand-edit generated artifacts. `release.json.version` is required and must match
+the release folder; `release.json.schemaVersion` versions that record format. The top-level
+`timeline.json.version` versions the timeline format. `feluqa.json` is the single hand-edited current
+framework version; `make sync` derives the published frontend package version from it. Owner package
+manifests do not repeat the global version or repository license.
 
 Per-package `package.json` (npm fields stay at the top level; Feluqa catalog metadata is nested):
 
@@ -727,14 +731,14 @@ identity, layer, icon, status, dependency edges, and optional frontend sources a
 
 ```bash
 #!/usr/bin/env bash
-# Generates dist/feluqa.manifest.json and dist/feluqa.manifest.timeline.json
+# Generates .feluqa/manifest.json and .feluqa/timeline.json directly; no nested dist/.
 # Usage: ./build-manifest.sh   (env: OUT_DIR, WITH_GRAPH=1, PREVIOUS_TIMELINE=path)
 set -euo pipefail
 shopt -s nullglob
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
-OUT="${OUT_DIR:-dist}"
+OUT="${OUT_DIR:-.feluqa}"
 WITH_GRAPH="${WITH_GRAPH:-0}"
 PREVIOUS_TIMELINE="${PREVIOUS_TIMELINE:-}"
 
@@ -765,8 +769,8 @@ case "$LG_VERSION" in
 esac
 
 # Guard 2: every x.y.0 release needs hand-written notes.
-if [[ "$FELUQA_VERSION" =~ ^[0-9]+\.[0-9]+\.0$ && ! -d "releases/v$FELUQA_VERSION" ]]; then
-  fail "releases/v$FELUQA_VERSION/ is required for a minor/major release"
+if [[ "$FELUQA_VERSION" =~ ^[0-9]+\.[0-9]+\.0$ && ! -d ".feluqa/releases/v$FELUQA_VERSION" ]]; then
+  fail ".feluqa/releases/v$FELUQA_VERSION/ is required for a minor/major release"
 fi
 
 # Guard 3: npm and Feluqa versions move together.
@@ -826,9 +830,11 @@ jq --arg h "$BUNDLE_HASH" '{
   bundleSha256: $h}' frontend/package.json > "$TMP/frontend.json"
 
 # ---- timeline --------------------------------------------------------------
-for dir in releases/v*/; do
+for dir in .feluqa/releases/v*/; do
   v="$(basename "$dir")"
   [[ -f "$dir/release.json" && -f "$dir/notes.md" ]] || fail "release $v needs release.json and notes.md"
+  [[ "$(jq -r .version "$dir/release.json")" == "${v#v}" ]] || fail "$dir/release.json version must match $v"
+  [[ "$(jq -r .schemaVersion "$dir/release.json")" == "1" ]] || fail "$dir/release.json schemaVersion is unsupported"
   if [[ -d "$dir/assets" ]]; then
     mkdir -p "$OUT/timeline-assets/$v"; cp -R "$dir/assets/." "$OUT/timeline-assets/$v/"
   fi
@@ -848,7 +854,7 @@ if [[ -n "$PREVIOUS_TIMELINE" && -f "$PREVIOUS_TIMELINE" ]]; then
 fi
 
 jq -n --slurpfile releases "$TMP/timeline.json" --arg at "$COMMITTED_AT" \
-  '{schemaVersion: 1, committedAt: $at, releases: $releases[0]}' > "$OUT/feluqa.manifest.timeline.json"
+  '{version: 1, committedAt: $at, releases: $releases[0]}' > "$OUT/timeline.json"
 
 # ---- manifest --------------------------------------------------------------
 jq -n \
@@ -870,19 +876,19 @@ jq -n \
     dependencies: $deps[0],
     dependencyGraph: $graph[0],
     frontend: $frontend[0],
-    timeline: {file: "feluqa.manifest.timeline.json", count: ($tl[0] | length), latest: ($tl[0][0].version // null)}
-  }' > "$OUT/feluqa.manifest.json"
+    timeline: {file: "timeline.json", count: ($tl[0] | length), latest: ($tl[0][0].version // null)}
+  }' > "$OUT/manifest.json"
 
-echo "wrote $OUT/feluqa.manifest.json and $OUT/feluqa.manifest.timeline.json"
+echo "wrote $OUT/manifest.json and $OUT/timeline.json"
 ```
 
 If the script misbehaves on this repo (jq/Go quirks), fix the script and log it; its guards must stay.
 
-The website (`https://go.feluqa.numerimondes.com/`) consumes `feluqa.manifest.json` (package cards with `packages[].icon`, versions block, dependency view) and `feluqa.manifest.timeline.json` (timeline page). Image URLs resolve relative to the timeline file.
+The website (`https://go.feluqa.numerimondes.com/`) consumes `manifest.json` (package cards with `packages[].icon`, versions block, dependency view) and `timeline.json` (timeline page). Image URLs resolve relative to the timeline file.
 
-`Makefile` targets: `web` (build `panel/dist`), `package` (build the Vite plugin), `manifest` (`./build-manifest.sh`), `test` (`go build/vet/test` + frontend type/renderer checks), `sync` (copy the `feluqa.json` version into `frontend/package.json` and its lockfile only), `security` (`npm-report.sh --strict`), and `check` (`sync`, `security`, `test`, `web`, `git diff --exit-code panel/dist`, `manifest`). Strict security validation fails closed if registry advisory data cannot be verified or any advisory is reported. `WARNINGS.md` records the latest review findings and accepted exceptions; it is not a substitute for running the check.
+`Makefile` targets: `web` (build `panel/dist`), `package` (build the Vite plugin), `manifest` (`./build-manifest.sh`), `test` (`go build/vet/test` + frontend type/renderer checks), `sync` (copy the `feluqa.json` version into `frontend/package.json` and its lockfile only), `security` (`node frontend/npm-report.mjs --strict`), and `check` (`sync`, `security`, `test`, `web`, `git diff --exit-code panel/dist`, `manifest`). Strict security validation fails closed if registry advisory data cannot be verified or any advisory is reported. `WARNINGS.md` contains general contributor warnings and supply-chain rules; generated report data belongs in `frontend/npm-report.short.json`, not in that guidance document.
 
-`docs/releasing.md`: edit `feluqa.json` -> `make sync` -> write `releases/vX.Y.0/` (the directory supplies the release version; do not repeat it in `release.json`) -> review `WARNINGS.md` -> `make check` -> tag `vX.Y.Z` -> publish the matching npm package. `@feluqa/frontend@0.3.0` is already published.
+`docs/releasing.md`: edit `feluqa.json` -> `make sync` -> write `.feluqa/releases/vX.Y.0/` with matching `release.json.version` and `schemaVersion: 1` -> review `WARNINGS.md` -> `make check` -> tag `vX.Y.Z` -> publish the matching npm package. `@feluqa/frontend@0.3.0` is already published.
 
 ---
 
@@ -913,7 +919,7 @@ Never edit `panel/dist/`. Never run destructive git commands. One task = one com
 9. Frontend: edit frontend/ only. panel/dist is generated (make web). Pages are resolved app first, then module, then Feluqa, under the namespace feluqa/<package>/<Page>. There is ONE npm package and ONE build; never add a second build pipeline or an importmap.
 10. Auth customization goes through auth.Flow / auth.Step / auth.Verifier. Never hard-code an auth page or field in panel/.
 11. core never imports modules/*. Modules never import each other without a declared dependency in their package.json.
-12. Versions: edit only feluqa.json, then run make sync. Never hand-edit dist/ or the manifest. Minor/major releases require releases/vX.Y.0/ with notes.
+12. Versions: edit only feluqa.json, then run make sync. Never hand-edit `.feluqa/manifest.json`, `.feluqa/timeline.json`, or timeline assets. Minor/major releases require .feluqa/releases/vX.Y.0/ with notes.
 13. Tests live next to the code; cross-package tests live in internal/e2e.
 14. Import cycle: move the shared type down a layer or define an interface in the lower package. Never duplicate code.
 15. Ambiguity: apply the documented default, log the decision, continue. Do not stop to ask.
@@ -993,7 +999,7 @@ Create `RESTRUCTURE_LOG.md` with `## Progress`, `## Decisions`, `## Blockers`, `
 
 **Step 4: Delete root shims and fix the baseline.** Remove root `config.go`, `i18n.go`, `icons.go`, `view.go`, `frontend_build.go` (the `ExposeViews`/`RegisterViews`/`FrontendSource` mechanism and the `frontend:build` command go away). Move `simplesite/` and `view/` into `site/`. `feluqa.go` keeps only `Run`. Make `panel/views/app.html` self-contained (no `feluqa::layouts.simple-page`) and have `panel` register its own views directly with Laravel's view API. **The step is done only when `go test ./...` is fully green** (the baseline failure must be gone; if a residual failure is unrelated to views, log it under `## Blockers` after 3 attempts). Gate: full green from here on.
 
-**Step 5: Remove "admin".** `grep -rniI admin .` excluding `vendor`, `node_modules`, `icons/`, `releases/`, `panel/dist` (regenerated in step 8), `LICENSE`, `THIRD_PARTY_NOTICES.md`, `RULES.md`, `AGENTS.md`, `RESTRUCTURE_LOG.md`, `DISCOVERY.md`. Mechanical, word-boundary-aware rename in this order: Go identifiers (use `gofmt -r` or `gopls rename`, never blind `sed` on identifiers inside vendored/third-party text), then paths, strings, comments, JSON keys, TSX/HTML. Apply the mapping in rule 0.8 (`Admin` -> `Host`, `AdminErrorPage` -> `ErrorPage`, skill `feluqa-admin` -> `feluqa-panel`, role names -> `owner`). Default route prefix per A5. Gate: grep empty, then build/vet/test.
+**Step 5: Remove "admin".** `grep -rniI admin .` excluding `vendor`, `node_modules`, `icons/`, `.feluqa/releases/`, `panel/dist` (regenerated in step 8), `LICENSE`, `THIRD_PARTY_NOTICES.md`, `RULES.md`, `AGENTS.md`, `RESTRUCTURE_LOG.md`, `DISCOVERY.md`. Mechanical, word-boundary-aware rename in this order: Go identifiers (use `gofmt -r` or `gopls rename`, never blind `sed` on identifiers inside vendored/third-party text), then paths, strings, comments, JSON keys, TSX/HTML. Apply the mapping in rule 0.8 (`Admin` -> `Host`, `AdminErrorPage` -> `ErrorPage`, skill `feluqa-admin` -> `feluqa-panel`, role names -> `owner`). Default route prefix per A5. Gate: grep empty, then build/vet/test.
 
 **Step 6: Extract packages bottom-up**, in order: `support`, `schemas`, `data`, `forms`, `tables`, `actions`, `notifications`, `widgets`, `media`, `mcp`. For each: move files, fix package names/imports, apply the Cycle procedure, add `doc.go`, add/update catalog metadata at the owning package root only, and split `lang/*.json` keys into `<pkg>/lang/`. Nested Go implementation packages inherit their owner's metadata. Keep moves mechanically identifiable. Third-party imports move with their code. Run focused checks during extraction and the full gate at Step 14.
 
@@ -1021,7 +1027,7 @@ Include an example extension and tests for generation, stale output, missing imp
 registration, and host command/provider discovery. `go get` alone must not be described as runtime
 discovery. Keep module skeletons empty. Gate + architecture test.
 
-**Step 12: Versioning and releases.** `feluqa.json` (A1-A3), `releases/v0.3.0/` (`release.json`, `notes.md` describing this restructuring as **breaking**: every Go import path, package `admin` -> `panel`, single module, the npm package, the Vite-based build, removed `Client`/`ClientPlugins`/`ExposeViews`/`frontend:build`, the new auth package and `.Auth()` option), `build-manifest.sh` (`chmod +x`), `Makefile`, `docs/releasing.md`. `make sync`, then `./build-manifest.sh`. Gate: script exits 0, every package listed, none missing metadata. The first npm publication of `@feluqa/frontend@0.3.0` has already been completed and verified; do not publish a second time in this step.
+**Step 12: Versioning and releases.** `feluqa.json` (A1-A3), `.feluqa/releases/v0.3.0/` (`release.json`, `notes.md` describing this restructuring as **breaking**: every Go import path, package `admin` -> `panel`, single module, the npm package, the Vite-based build, removed `Client`/`ClientPlugins`/`ExposeViews`/`frontend:build`, the new auth package and `.Auth()` option), `build-manifest.sh` (`chmod +x`), `Makefile`, `docs/releasing.md`. `make sync`, then `./build-manifest.sh`. Gate: script exits 0, every package listed, none missing metadata. The first npm publication of `@feluqa/frontend@0.3.0` has already been completed and verified; do not publish a second time in this step.
 
 **Step 13: Docs and rules.** `AGENTS.md`, `RULES.md` (section 10), `docs/architecture.md` (tree, layers, rationale from section 1), replace `README.md` (section 11), fold `docs/README.en.md` and `docs/views.md` into `docs/` pages, point `agents/skills/feluqa-panel/SKILL.md` to `RULES.md`. Add `docs/custom-auth.md`, `docs/frontend-build.md` (include the feature/optional-dependency table and the three Go frontend modes), and `docs/package-development.md` (package-owned capabilities, npm `feluqa` metadata, `feluqa/sdk`, static Go discovery, and the `go get` + `go generate` workflow).
 
@@ -1054,6 +1060,6 @@ Reply with exactly:
 2. `tree -L 2` of the repo (excluding node_modules and vendor).
 3. The `## Decisions` list from `RESTRUCTURE_LOG.md`.
 4. Blockers and TODOs, if any, plus renderer coverage and the package-owned frontend parity summary.
-5. The generated `dist/feluqa.manifest.json` header (first 40 lines).
+5. The generated `.feluqa/manifest.json` header (first 40 lines).
 
 # NOW EXECUTE: START AT STEP 0.

@@ -78,8 +78,10 @@
 - TypeScript 6 rejects deprecated `baseUrl`; aliases use relative `paths` targets.
 - Extension discovery decision: `go.mod`/`go.sum` own Go dependency identity and import paths. App `package.json` only selects Feluqa IDs under `feluqa.<namespace>`; the generator maps selected IDs through direct `go list -m` module directories and module-root `package.json` metadata, then derives imports from each Go module. No Go import path is stored in npm metadata; extensions expose module-root `New() sdk.Extension`.
 - Supply-chain decision: an empty npm heuristic report is not a security pass. Missing maintainer data is unknown; advisory audit and package signature checks must report explicit `clear`, `findings`, `unverified`, or `unavailable` states. Strict release validation fails when advisory data is not verified. Current concrete findings and limits are in `WARNINGS.md`.
-- Version/artifact decision: `feluqa.json` is the hand-edited framework version; `frontend/package.json` and its lockfile are the only synchronized npm version mirrors. Owner package manifests omit repeated global version/license. Release directory names own release versions. `releases/` is source history, root `dist/` is generated website data, `panel/dist/` is the embedded bundle, and ignored `frontend/dist/` is npm prepack output.
+- Version/artifact decision: `feluqa.json` is the hand-edited framework version; `frontend/package.json` and its lockfile are the only synchronized npm version mirrors. Owner package manifests omit repeated global version/license. `.feluqa/releases/vX.Y.Z/release.json` repeats the release `version` and has `schemaVersion`; the build verifies that version matches its directory. `.feluqa/` is the single home for authored release sources and generated website data: `manifest.json`, versioned `timeline.json`, and `timeline-assets/` live directly inside it. There is no root `dist/` and no nested `.feluqa/dist/`. `panel/dist/` is the embedded bundle, and ignored `frontend/dist/` is npm prepack output.
+- Toolchain decision: `.nvmrc` pins Node.js `26.15.0`; root and frontend `package.json` pin npm `12.2.3` and enforce both through `engines`/`devEngines`. `frontend/npm-report.mjs` checks the toolchain. The active environment still runs Node `20.19.2` and npm `9.2.0`; its system binaries have not been replaced.
 - The standalone build emits `virtual:feluqa/entry`; the embedded default client resolves that entry.
+- The `.feluqa/` catalog outputs and release sources now share one directory; `release.json` and `timeline.json` include explicit versions. The npm report entry point is `frontend/npm-report.mjs`.
 - The renderer coverage script reads the generated type list from `internal/e2e/testdata/contracts`; its earlier root `contracts/` path was stale after the fixture move.
 - The retired-terms scan flagged a visible table pager label; the control now reads “Back” while preserving its previous-page behavior.
 - The initial schema fixture was minimal and is explicitly superseded by R2's generated strict schema.
@@ -91,6 +93,7 @@
 
 ## Blockers
 
+- The repository now pins Node `26.15.0` and npm `12.2.3`, but this shell still has Node `20.19.2` and npm `9.2.0`. `frontend/npm-report.long.json` therefore retains old `npm-report.sh` strings until the report can be regenerated under the pinned toolchain; do not hand-edit generated report JSON.
 - R2 is complete: `TestRepositoryHasNoRetiredSurfaceTerms` passes for authored sources, with explicit file exceptions and generated-output exclusions described above.
 - The active plan was restored and updated in `REFACTOR.md` at the user's request; the term scanner skips that planning document.
 

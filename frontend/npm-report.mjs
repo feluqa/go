@@ -1,143 +1,142 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/usr/bin/env node
+import fs from 'node:fs'
+import path from 'node:path'
+import os from 'node:os'
+import { spawnSync } from 'node:child_process'
+import { createRequire } from 'node:module'
+import { fileURLToPath } from 'node:url'
 
-# Generate <script-name>.short.json and <script-name>.long.json for an npm package,
-# computed from npm's lockfile for local packages (and from the registry for
-# published sources): dependencies + optionalDependencies are followed,
-# devDependencies are ignored, peerDependencies are checked but not installed.
+const require = createRequire(import.meta.url)
+const env = process.env
+const scriptDir = path.dirname(fileURLToPath(import.meta.url))
+const scriptName = path.basename(fileURLToPath(import.meta.url), '.mjs')
+let source = ''
+let packageSpec = ''
+let includeDev = '0'
+let enrich = '1'
+let audit = '1'
+let strict = '0'
+let shortOut = path.join(scriptDir, `${scriptName}.short.json`)
+let longOut = path.join(scriptDir, `${scriptName}.long.json`)
 
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-SCRIPT_NAME="$(basename -- "${BASH_SOURCE[0]}" .sh)"
-SHORT_OUT="$SCRIPT_DIR/${SCRIPT_NAME}.short.json"
-LONG_OUT="$SCRIPT_DIR/${SCRIPT_NAME}.long.json"
-SOURCE=""
-PACKAGE_SPEC=""
-INCLUDE_DEV=0
-ENRICH=1
-AUDIT=1
-STRICT=0
-MIN_NODE_MAJOR=18
-
-if [[ -t 1 && -z "${NO_COLOR:-}" && "${CLICOLOR:-1}" != 0 ]]; then
-    RESET=$'\033[0m'; BOLD=$'\033[1m'; RED=$'\033[31m'; GREEN=$'\033[32m'; CYAN=$'\033[36m'
-else
-    RESET=''; BOLD=''; RED=''; GREEN=''; CYAN=''
-fi
-
-err() { printf '%s%sError:%s %s\n' "$RED" "$BOLD" "$RESET" "$*" >&2; }
-
-usage() {
-    printf '%s%sNPM Report Generator%s\n' "$BOLD" "$CYAN" "$RESET"
-    printf '\n%sUSAGE%s\n  %s [options] [dir]\n' "$BOLD" "$RESET" "$(basename -- "${BASH_SOURCE[0]}")"
-    printf '\n%sOPTIONS%s\n' "$BOLD" "$RESET"
-    printf '      --source=<src>    package.json to analyze: directory, file or http(s) URL\n'
-    printf '                        (default: ./package.json, else the one next to this script)\n'
-    printf '  -p, --package <spec>  Analyze a published package instead (name or name@1.2.3)\n'
-    printf '      --dev             Also include the root devDependencies\n'
-    printf '      --no-enrich       Skip GitHub stars and npm download counts\n'
-    printf '      --no-audit        Skip npm advisory/signature checks\n'
-    printf '      --strict          Fail if the advisory audit is unavailable or reports findings\n'
-    printf '  -s, --short <file>    Short report path (default: %s)\n' "$SHORT_OUT"
-    printf '  -l, --long <file>     Long report path (default: %s)\n' "$LONG_OUT"
-    printf '  -h, --help            Show this help message\n'
-    printf '\n%sENVIRONMENT%s\n  GITHUB_TOKEN / GH_TOKEN (or "gh auth login") raises the GitHub limit above 60 requests/hour.\n' "$BOLD" "$RESET"
+const colors = process.stdout.isTTY && !env.NO_COLOR && env.CLICOLOR !== '0'
+const RESET = colors ? '\u001b[0m' : ''
+const BOLD = colors ? '\u001b[1m' : ''
+const RED = colors ? '\u001b[31m' : ''
+const CYAN = colors ? '\u001b[36m' : ''
+const err = (message) => console.error(`${RED}${BOLD}Error:${RESET} ${message}`)
+const usage = () => {
+  console.log(`${BOLD}${CYAN}NPM Report Generator${RESET}\n\nUSAGE\n  node ${path.basename(fileURLToPath(import.meta.url))} [options] [dir]\n\nOPTIONS\n  --source=<src>    package.json directory, file or http(s) URL\n  -p, --package <spec>  Analyze a published package (name or name@version)\n  --dev             Include root devDependencies\n  --no-enrich       Skip GitHub stars and npm download counts\n  --no-audit        Skip npm advisory/signature checks\n  --strict          Fail if advisory audit is unavailable or reports findings\n  -s, --short <file>  Short report output\n  -l, --long <file>   Long report output\n  -h, --help          Show this help`)
+}
+const setSource = (value) => {
+  if (source) { err('Only one source can be given.'); process.exit(2) }
+  if (!value) { err('The source is empty.'); process.exit(2) }
+  source = value
+}
+const args = process.argv.slice(2)
+for (let i = 0; i < args.length; i++) {
+  const arg = args[i]
+  if (arg === '-h' || arg === '--help') { usage(); process.exit(0) }
+  if (arg === '--dev') { includeDev = '1'; continue }
+  if (arg === '--no-enrich') { enrich = '0'; continue }
+  if (arg === '--no-audit') { audit = '0'; continue }
+  if (arg === '--strict') { strict = '1'; continue }
+  if (arg.startsWith('--source=')) { setSource(arg.slice('--source='.length)); continue }
+  if (['--source', '-p', '--package', '-s', '--short', '-l', '--long'].includes(arg)) {
+    const value = args[++i]
+    if (!value || value.startsWith('-')) { err(`Missing value for ${arg}.`); process.exit(2) }
+    if (arg === '--source') setSource(value)
+    else if (arg === '-p' || arg === '--package') packageSpec = value
+    else if (arg === '-s' || arg === '--short') shortOut = value
+    else longOut = value
+    continue
+  }
+  if (arg.startsWith('-')) { err(`Unknown option '${arg}'.`); usage(); process.exit(2) }
+  setSource(arg)
 }
 
-set_source() {
-    [[ -z "$SOURCE" ]] || { err "Only one source can be given."; exit 2; }
-    [[ -n "$1" ]] || { err "The source is empty."; exit 2; }
-    SOURCE="$1"
+if (source && packageSpec) { err('A source and --package cannot be used together.'); process.exit(2) }
+if (!source && !packageSpec) {
+  if (fs.existsSync(path.join(process.cwd(), 'package.json'))) source = process.cwd()
+  else if (fs.existsSync(path.join(scriptDir, 'package.json'))) source = scriptDir
+  else { err('No package.json here. Use --source=<dir|file|url> or --package <name>.'); process.exit(1) }
+}
+if (shortOut === longOut) { err('--short and --long must be different files.'); process.exit(2) }
+
+const findCommand = (name) => {
+  for (const base of (env.PATH || '').split(path.delimiter)) {
+    const candidate = path.join(base, name)
+    try { fs.accessSync(candidate, fs.constants.X_OK); return candidate } catch {}
+  }
+  return null
+}
+const npmBin = findCommand(process.platform === 'win32' ? 'npm.cmd' : 'npm')
+if (!npmBin) { err('npm is not installed or not in PATH.'); process.exit(1) }
+const npmReal = fs.realpathSync(npmBin)
+const npmPackageRoot = path.dirname(path.dirname(npmReal))
+let npmVersion = 'unknown'
+try { npmVersion = JSON.parse(fs.readFileSync(path.join(npmPackageRoot, 'package.json'), 'utf8')).version }
+catch {}
+const npmRoot = path.dirname(npmPackageRoot)
+const nodeVersion = process.versions.node
+const minNode = [26, 15, 0]
+const nodeParts = nodeVersion.split('.').map(Number)
+if (nodeParts[0] !== 26 || nodeParts[1] < minNode[1] || (nodeParts[1] === minNode[1] && nodeParts[2] < minNode[2])) {
+  err(`Node.js 26.15.0 or newer in the 26.x line is required (found v${nodeVersion}); run: nvm install`)
+  process.exit(1)
+}
+const npmParts = npmVersion.split('.').map(Number)
+if (npmVersion === 'unknown' || npmParts[0] !== 12 || npmParts[1] < 2 || (npmParts[1] === 2 && npmParts[2] < 3)) {
+  err(`npm 12.2.3 or newer in the 12.x line is required (found ${npmVersion}); run: npm install --global npm@12.2.3`)
+  process.exit(1)
 }
 
-while (($#)); do
-    case "$1" in
-        -h|--help) usage; exit 0 ;;
-        --dev) INCLUDE_DEV=1 ;;
-        --no-enrich) ENRICH=0 ;;
-        --no-audit) AUDIT=0 ;;
-        --strict) STRICT=1 ;;
-        --source=*) set_source "${1#*=}" ;;
-        --source|-p|--package|-s|--short|-l|--long)
-            opt="$1"; shift
-            [[ $# -gt 0 && -n "$1" && "$1" != -* ]] || { err "Missing value for $opt."; exit 2; }
-            case "$opt" in
-                --source) set_source "$1" ;;
-                -p|--package) PACKAGE_SPEC="$1" ;;
-                -s|--short) SHORT_OUT="$1" ;;
-                -l|--long) LONG_OUT="$1" ;;
-            esac
-            ;;
-        -*) err "Unknown option '$1'."; usage >&2; exit 2 ;;
-        *) set_source "$1" ;;
-    esac
-    shift
-done
+let configuredRegistry = env.npm_config_registry || env.NPM_CONFIG_REGISTRY || 'https://registry.npmjs.org'
+for (const config of [path.join(process.cwd(), '.npmrc'), path.join(os.homedir(), '.npmrc')]) {
+  try {
+    const line = fs.readFileSync(config, 'utf8').split(/\r?\n/).find((x) => /^\s*registry\s*=/.test(x))
+    if (line && !env.npm_config_registry && !env.NPM_CONFIG_REGISTRY) configuredRegistry = line.split('=').slice(1).join('=').trim()
+  } catch {}
+}
+env.SOURCE = source
+if (packageSpec) env.PACKAGE_SPEC = packageSpec
+else env.PACKAGE_SPEC = ''
+env.SHORT_OUT = shortOut
+env.LONG_OUT = longOut
+env.INCLUDE_DEV = includeDev
+env.ENRICH = enrich
+env.AUDIT = audit
+env.STRICT = strict
+env.NPM_BIN = npmBin
+env.NPM_ROOT = npmRoot
+env.NPM_VERSION = npmVersion
+env.REGISTRY = configuredRegistry
+if (!env.GH_AUTH) env.GH_AUTH = env.GITHUB_TOKEN || env.GH_TOKEN || ''
+env.C_BOLD = BOLD
+env.C_CYAN = CYAN
+env.C_RESET = RESET
 
-command -v node >/dev/null 2>&1 || { err "'node' is not installed or not in PATH. Install Node.js LTS (https://nodejs.org)."; exit 1; }
-NODE_VERSION="$(node -v 2>/dev/null)" || { err "'node -v' failed. Check your Node.js installation."; exit 1; }
-NODE_MAJOR="${NODE_VERSION#v}"; NODE_MAJOR="${NODE_MAJOR%%.*}"
-if ! [[ "$NODE_MAJOR" =~ ^[0-9]+$ ]] || ((NODE_MAJOR < MIN_NODE_MAJOR)); then
-    err "Node.js $MIN_NODE_MAJOR or newer is required (found $NODE_VERSION). Update Node first."
-    exit 1
-fi
-command -v npm >/dev/null 2>&1 || { err "'npm' is not installed or not in PATH."; exit 1; }
+let packTmp = ''
+if (!packageSpec && source && !/^https?:\/\//.test(source)) {
+  let packDir = ''
+  try {
+    const input = fs.existsSync(source) && fs.statSync(source).isFile() ? path.dirname(source) : source
+    packDir = path.resolve(input)
+    if (!fs.existsSync(path.join(packDir, 'package.json'))) packDir = ''
+  } catch {}
+  if (packDir) {
+    packTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'feluqa-npm-pack-'))
+    const packFile = path.join(packTmp, 'pack.json')
+    const packed = spawnSync(npmBin, ['pack', '--dry-run', '--json', '--ignore-scripts', '--offline', '--cache', path.join(packTmp, 'cache'), '--', packDir], {
+      cwd: packDir, encoding: 'utf8', timeout: 30000, maxBuffer: 8 * 1024 * 1024,
+    })
+    if (!packed.error && packed.status === 0) fs.writeFileSync(packFile, packed.stdout)
+    else console.warn(`Warning: npm pack dry-run unavailable: ${packed.error?.message || packed.stderr || `npm exited ${packed.status}`}`)
+    env.PACK_MANIFEST = fs.existsSync(packFile) ? packFile : ''
+  }
+}
+process.on('exit', () => { if (packTmp) fs.rmSync(packTmp, { recursive: true, force: true }) })
 
-if [[ -n "$SOURCE" && -n "$PACKAGE_SPEC" ]]; then
-    err "A source and --package cannot be used together."
-    exit 2
-fi
-if [[ -z "$SOURCE" && -z "$PACKAGE_SPEC" ]]; then
-    if [[ -f ./package.json ]]; then SOURCE="."
-    elif [[ -f "$SCRIPT_DIR/package.json" ]]; then SOURCE="$SCRIPT_DIR"
-    else err "No package.json here. Use --source=<dir|file|url> or --package <name>."; exit 1
-    fi
-fi
-[[ "$SHORT_OUT" != "$LONG_OUT" ]] || { err "--short and --long must be different files."; exit 2; }
-
-GH_AUTH="${GITHUB_TOKEN:-${GH_TOKEN:-}}"
-if [[ -z "$GH_AUTH" && $ENRICH == 1 ]] && command -v gh >/dev/null 2>&1; then
-    GH_AUTH="$(gh auth token 2>/dev/null || true)"
-fi
-
-NPM_BIN="$(command -v npm)"
-NPM_ROOT="$(npm root -g)"
-NPM_VERSION="$(npm -v)"
-export NPM_VERSION
-REGISTRY="$(npm config get registry)"
-
-# npm owns the package file-selection rules. Generate its dry-run manifest in
-# a private temporary directory; lifecycle scripts are disabled and no archive
-# is written or published.
-PACK_TMP=""
-PACK_MANIFEST=""
-if [[ -z "$PACKAGE_SPEC" && -n "$SOURCE" && ! "$SOURCE" =~ ^https?:// ]]; then
-    if [[ -d "$SOURCE" ]]; then
-        PACK_DIR="$(cd -- "$SOURCE" && pwd)"
-    elif [[ -f "$SOURCE" ]]; then
-        PACK_DIR="$(cd -- "$(dirname -- "$SOURCE")" && pwd)"
-    else
-        PACK_DIR=""
-    fi
-    if [[ -n "$PACK_DIR" && -f "$PACK_DIR/package.json" ]]; then
-        PACK_TMP="$(mktemp -d)"
-        PACK_MANIFEST="$PACK_TMP/pack.json"
-        if ! npm pack --dry-run --json --ignore-scripts --offline --cache "$PACK_TMP/npm-cache" -- "$PACK_DIR" >"$PACK_MANIFEST"; then
-            rm -rf -- "$PACK_TMP"
-            err "npm pack dry-run could not inspect the local package."
-            exit 1
-        fi
-    fi
-fi
-cleanup() { [[ -z "$PACK_TMP" ]] || rm -rf -- "$PACK_TMP"; }
-trap cleanup EXIT
-
-SOURCE="$SOURCE" SHORT_OUT="$SHORT_OUT" LONG_OUT="$LONG_OUT" PACKAGE_SPEC="$PACKAGE_SPEC" \
-INCLUDE_DEV="$INCLUDE_DEV" ENRICH="$ENRICH" AUDIT="$AUDIT" STRICT="$STRICT" GH_AUTH="$GH_AUTH" C_BOLD="$BOLD" C_CYAN="$CYAN" C_RESET="$RESET" \
-NPM_BIN="$NPM_BIN" NPM_ROOT="$NPM_ROOT" REGISTRY="$REGISTRY" PACK_MANIFEST="$PACK_MANIFEST" node - <<'EOF'
-const fs = require("node:fs");
-const path = require("node:path");
-const { spawnSync } = require("node:child_process");
-const env = process.env;
 
 // Reuse the semver library that ships inside npm.
 function loadSemver() {
@@ -820,7 +819,3 @@ main().catch((e) => {
   console.error(`Error: ${e.message}`);
   process.exit(1);
 });
-EOF
-
-printf '%sWrote%s %s%s%s\n' "$GREEN" "$RESET" "$BOLD" "$SHORT_OUT" "$RESET"
-printf '%sWrote%s %s%s%s\n' "$GREEN" "$RESET" "$BOLD" "$LONG_OUT" "$RESET"

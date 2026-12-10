@@ -20,7 +20,7 @@ sync:
 	node frontend/scripts/sync-package-versions.mjs "$$(jq -r .version feluqa.json)"
 
 security:
-	./frontend/npm-report.sh --no-enrich --strict
+	node frontend/npm-report.mjs --no-enrich --strict
 
 check: sync security test web
 	git diff --exit-code panel/dist

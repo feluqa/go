@@ -70,6 +70,9 @@ assets may carry their own upstream terms.
 
 ## Dependency security
 
+For frontend work, use Node.js `26.15.0` from `.nvmrc` and npm `12.2.3`. Install Node with your
+preferred version manager, then run `npm install --global npm@12.2.3`.
+
 Review [WARNINGS.md](WARNINGS.md) and run `make security` before publishing. The release check needs
 current npm registry advisory data; an unavailable audit is reported as unverified and fails the
 strict check. A clean advisory audit does not prove that third-party code is benign.

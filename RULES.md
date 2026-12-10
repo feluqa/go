@@ -11,7 +11,7 @@
 9. Shared UI/runtime/Vite tooling lives in `frontend/`; package-specific pages, components, blocks, templates, features, hooks, and styles live in the owning Go package's `frontend/` directory (including `modules/<name>/frontend/`). `@feluqa/frontend` discovers and aggregates these sources. `panel/dist` is generated with `make web`. Pages resolve app first, enabled module, then Feluqa package, under `feluqa/<package>/<Page>`. There is one published npm package and one build pipeline.
 10. Auth customization goes through auth.Flow / auth.Step / auth.Verifier. Never hard-code an auth page or field in panel/.
 11. Core never imports modules/*. Modules never import each other without a declared dependency in their package.json `feluqa.dependsOn`.
-12. Versions: edit only feluqa.json, then run make sync. Never hand-edit dist/ or the manifest. Minor/major releases require releases/vX.Y.0/ with notes.
+12. Versions: edit only `feluqa.json`, then run `make sync`. Never hand-edit `.feluqa/manifest.json`, `.feluqa/timeline.json`, or timeline assets. Minor/major releases require `.feluqa/releases/vX.Y.0/` with `release.json` and notes; the JSON version must match the directory.
 13. Tests live next to the code; cross-package tests live in internal/e2e.
 14. Import cycle: move the shared type down a layer or define an interface in the lower package. Never duplicate code.
 15. Ambiguity: apply the documented default, log the decision, continue. Do not stop to ask.
