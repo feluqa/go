@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { cn } from '../lib/utils'
+import { cn } from '../lib/class_names'
 import {
   Popover,
   PopoverContent,

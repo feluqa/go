@@ -52,6 +52,9 @@ while IFS= read -r -d '' metadata; do
   jq -e . "$metadata" >/dev/null || fail "invalid JSON in $metadata"
   id="$(jq -r '.feluqa.id // empty' "$metadata")"
   [[ -n "$id" ]] || continue
+  # Third-party extension manifests describe Go modules, not first-party
+  # website catalog entries. The generator reads them directly from Go tooling.
+  if jq -e '.feluqa.provides != null' "$metadata" >/dev/null; then continue; fi
   package_dir="$(dirname "$metadata")"
   dir="$(printf '%s' "$package_dir" | sed 's|^\./||')"
   [[ "$package_dir" == . ]] && dir=.
@@ -71,7 +74,9 @@ jq -s --arg mod "$MODULE" --arg root "$ROOT" --slurpfile meta "$TMP/meta.json" '
   | ([$all[] | select((.ImportPath | contains("/internal/")) | not)
       | select(owner(rel(.Dir); $metas) == null) | .ImportPath]) as $unowned
   | if ($unowned | length) > 0 then error("Go packages lack a catalog owner: " + ($unowned | join(", "))) else . end
-  | [$metas[] as $m
+  # frontend is a published npm package; its nested Go commands package
+  # inherits metadata but the Go website catalog contains Go package owners.
+  | [$metas[] as $m | select($m.dir != "frontend")
      | ($all | map(select(rel(.Dir) == $m.dir)) | first) as $primary
      | if $primary == null then error("catalog root " + $m.dir + " has no Go package") else . end
      | ($all | map(select((owner(rel(.Dir); $metas) // {}).dir == $m.dir))) as $owned

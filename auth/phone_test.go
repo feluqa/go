@@ -14,6 +14,18 @@ type phoneVerifierStub struct {
 	checkErr      error
 }
 
+type phoneVerifierFromStub struct {
+	phoneVerifierStub
+	checkedIP     string
+	checkedTarget string
+}
+
+func (v *phoneVerifierFromStub) CheckFrom(_ context.Context, id, code, ip, target string) error {
+	v.checkedID, v.checkedCode = id, code
+	v.checkedIP, v.checkedTarget = ip, target
+	return v.checkErr
+}
+
 func (v *phoneVerifierStub) Start(_ context.Context, target string) (string, error) {
 	v.startedTarget = target
 	return "challenge-1", nil
@@ -87,6 +99,19 @@ func TestPhoneVerificationMapsAttemptLimitAndIgnoresOtherFlows(t *testing.T) {
 	out, err := step.Run(&Request{Context: context.Background(), FlowID: "register", Locale: "en"}, &State{Values: map[string]any{"phone": "123", "phone_challenge_id": "id", "phone_code": "code"}})
 	if err != nil || out.Errors["phone_code"] == "" {
 		t.Fatalf("attempt limit = %#v, %v", out, err)
+	}
+}
+
+func TestPhoneVerificationPassesRequestIPAndCanonicalTargetToRateAwareVerifier(t *testing.T) {
+	verifier := &phoneVerifierFromStub{}
+	step := &phoneVerificationStep{verifier: verifier}
+	req := &Request{Context: context.Background(), FlowID: "register", IP: "192.0.2.44", Locale: "en"}
+	state := &State{Values: map[string]any{"phone": " +15555550123 ", "phone_challenge_id": "challenge-4", "phone_code": "123456"}}
+	if _, err := step.Run(req, state); err != nil {
+		t.Fatal(err)
+	}
+	if verifier.checkedID != "challenge-4" || verifier.checkedCode != "123456" || verifier.checkedIP != req.IP || verifier.checkedTarget != "+15555550123" {
+		t.Fatalf("check arguments = id %q, code %q, IP %q, target %q", verifier.checkedID, verifier.checkedCode, verifier.checkedIP, verifier.checkedTarget)
 	}
 }
 

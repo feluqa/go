@@ -5,12 +5,14 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
 	authpkg "go.feluqa.numerimondes.com/auth"
 	"go.feluqa.numerimondes.com/forms"
 	panelpkg "go.feluqa.numerimondes.com/panel"
+	"go.laravel.com/rate"
 	"go.laravel.com/urls"
 	"go.laravel.com/web"
 	"go.laravel.com/webtest"
@@ -170,5 +172,187 @@ func TestForgotFlowUsesOneResponseForAccountStates(t *testing.T) {
 	}
 	if len(delivered) != 1 || delivered[0] != "existing@example.test" {
 		t.Fatalf("reset notifications sent to %#v", delivered)
+	}
+}
+
+func TestLoginRateLimitCoversIPAndTarget(t *testing.T) {
+	cases := []struct {
+		name  string
+		ip    func(int) string
+		email func(int) string
+	}{
+		{name: "IP", ip: func(int) string { return "192.0.2.10" }, email: func(i int) string { return fmt.Sprintf("person-%d@example.test", i) }},
+		{name: "target", ip: func(i int) string { return fmt.Sprintf("192.0.2.%d", i+10) }, email: func(int) string { return "same@example.test" }},
+	}
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			client := install(t, (&panelpkg.Panel{Prefix: "/panel", AllowGuests: true}).Auth(authpkg.New())).WithoutRedirects()
+			for i := 0; i < 5; i++ {
+				response := client.WithIP(test.ip(i)).WithHeader("X-Inertia", "true").PostJSON("/panel/login", map[string]string{
+					"email": test.email(i), "password": "not-a-real-password",
+				})
+				if response.Status == 429 {
+					t.Fatalf("request %d was unexpectedly rate-limited", i+1)
+				}
+			}
+			response := client.WithIP(test.ip(6)).WithHeader("X-Inertia", "true").PostJSON("/panel/login", map[string]string{
+				"email": test.email(6), "password": "not-a-real-password",
+			})
+			if response.Status != 429 {
+				t.Fatalf("sixth request status = %d, want 429; body: %s", response.Status, response.Body)
+			}
+		})
+	}
+}
+
+func TestForgotPasswordRateLimitCoversIPAndTarget(t *testing.T) {
+	cases := []struct {
+		name  string
+		ip    func(int) string
+		email func(int) string
+	}{
+		{name: "IP", ip: func(int) string { return "192.0.2.20" }, email: func(i int) string { return fmt.Sprintf("person-%d@example.test", i) }},
+		{name: "target", ip: func(i int) string { return fmt.Sprintf("192.0.2.%d", i+20) }, email: func(int) string { return "same@example.test" }},
+	}
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			config := authpkg.New().UseAdapters(authpkg.Adapters{
+				ForgotMinimumDuration: time.Millisecond,
+				SendResetLink:         func(*web.Request, string) error { return nil },
+			})
+			client := install(t, (&panelpkg.Panel{Prefix: "/panel", AllowGuests: true}).Auth(config)).WithoutRedirects()
+			for i := 0; i < 3; i++ {
+				response := client.WithIP(test.ip(i)).WithHeader("X-Inertia", "true").PostJSON("/panel/forgot-password", map[string]string{"email": test.email(i)})
+				if response.Status == 429 {
+					t.Fatalf("request %d was unexpectedly rate-limited", i+1)
+				}
+			}
+			response := client.WithIP(test.ip(4)).WithHeader("X-Inertia", "true").PostJSON("/panel/forgot-password", map[string]string{"email": test.email(4)})
+			if response.Status != 429 {
+				t.Fatalf("fourth request status = %d, want 429; body: %s", response.Status, response.Body)
+			}
+		})
+	}
+}
+
+type routeOTPLimiter struct {
+	mu     sync.Mutex
+	counts map[string]int
+}
+
+func (l *routeOTPLimiter) Allow(_ context.Context, key string) error {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.counts == nil {
+		l.counts = map[string]int{}
+	}
+	l.counts[key]++
+	if l.counts[key] > 5 {
+		return &rate.TooManyAttemptsError{Limit: 5, RetryAfter: time.Minute}
+	}
+	return nil
+}
+
+type routeOTPCheckLimiter struct {
+	mu     sync.Mutex
+	counts map[string]int
+}
+
+func (l *routeOTPCheckLimiter) Allow(_ context.Context, key string) error {
+	if !strings.HasPrefix(key, "otp-check:") {
+		return nil
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.counts == nil {
+		l.counts = map[string]int{}
+	}
+	l.counts[key]++
+	if l.counts[key] > 5 {
+		return &rate.TooManyAttemptsError{Limit: 5, RetryAfter: time.Minute}
+	}
+	return nil
+}
+
+type routeOTPSender struct{}
+
+func (routeOTPSender) Send(context.Context, string, string) error { return nil }
+
+func TestPhoneOTPStartRateLimitCoversIPAndTarget(t *testing.T) {
+	for _, bucket := range []string{"IP", "target"} {
+		t.Run(bucket, func(t *testing.T) {
+			limiter := &routeOTPLimiter{}
+			now := time.Now()
+			store := &authpkg.MemoryChallengeStore{Now: func() time.Time { return now }}
+			verifier := &authpkg.OTPVerifier{
+				Store: store, Sender: routeOTPSender{}, Limiter: limiter,
+				Secret: []byte(strings.Repeat("s", 32)),
+			}
+			for i := 0; i < 6; i++ {
+				// The target bucket is isolated from the store's resend cooldown.
+				now = now.Add(authpkg.ResendCooldown + time.Second)
+				ip := fmt.Sprintf("192.0.2.%d", i+1)
+				phone := "+15555550123"
+				if bucket == "IP" {
+					ip = "192.0.2.80"
+					phone = fmt.Sprintf("+15555550%03d", i+1)
+				}
+				config := authpkg.New().Phone(authpkg.Phone().Required().Verify(verifier)).UseAdapters(authpkg.Adapters{
+					Register: func(*web.Request, forms.Data) error { return nil },
+				})
+				client := install(t, (&panelpkg.Panel{Prefix: "/panel", AllowGuests: true}).Auth(config)).WithoutRedirects()
+				response := client.WithIP(ip).WithHeader("X-Inertia", "true").PostJSON("/panel/register", map[string]string{
+					"name": "Ada", "email": fmt.Sprintf("ada-%d@example.test", i), "phone": phone,
+					"password": "very-long-password", "password_confirmation": "very-long-password",
+				})
+				if i < 5 && response.Status != 302 {
+					t.Fatalf("request %d status = %d, want redirect; body: %s", i+1, response.Status, response.Body)
+				}
+				if i == 5 && response.Status != 429 {
+					t.Fatalf("sixth request status = %d, want 429; body: %s", response.Status, response.Body)
+				}
+			}
+		})
+	}
+}
+
+func TestPhoneOTPCheckRateLimitCoversIPAndTarget(t *testing.T) {
+	for _, bucket := range []string{"IP", "target"} {
+		t.Run(bucket, func(t *testing.T) {
+			limiter := &routeOTPCheckLimiter{}
+			now := time.Now()
+			store := &authpkg.MemoryChallengeStore{Now: func() time.Time { return now }}
+			verifier := &authpkg.OTPVerifier{
+				Store: store, Sender: routeOTPSender{}, Limiter: limiter,
+				Secret: []byte(strings.Repeat("c", 32)),
+			}
+			config := authpkg.New().Phone(authpkg.Phone().Required().Verify(verifier)).UseAdapters(authpkg.Adapters{
+				Register: func(*web.Request, forms.Data) error { return nil },
+			})
+			for i := 0; i < 6; i++ {
+				now = now.Add(authpkg.ResendCooldown + time.Second)
+				ip := fmt.Sprintf("192.0.2.%d", i+1)
+				phone := "+15555550123"
+				if bucket == "IP" {
+					ip = "192.0.2.90"
+					phone = fmt.Sprintf("+15555551%03d", i+1)
+				}
+				client := install(t, (&panelpkg.Panel{Prefix: "/panel", AllowGuests: true}).Auth(config)).WithoutRedirects()
+				started := client.WithIP(ip).WithHeader("X-Inertia", "true").PostJSON("/panel/register", map[string]string{
+					"name": "Ada", "email": fmt.Sprintf("ada-check-%d@example.test", i), "phone": phone,
+					"password": "very-long-password", "password_confirmation": "very-long-password",
+				})
+				if started.Status != 302 {
+					t.Fatalf("request %d challenge start status = %d, want redirect; body: %s", i+1, started.Status, started.Body)
+				}
+				checked := client.WithIP(ip).WithHeader("X-Inertia", "true").PostJSON("/panel/verify-phone", map[string]string{"code": "000000"})
+				if i < 5 && checked.Status != 302 {
+					t.Fatalf("request %d check status = %d, want redirect; body: %s", i+1, checked.Status, checked.Body)
+				}
+				if i == 5 && checked.Status != 429 {
+					t.Fatalf("sixth check status = %d, want 429; body: %s", checked.Status, checked.Body)
+				}
+			}
+		})
 	}
 }

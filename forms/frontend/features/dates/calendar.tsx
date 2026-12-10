@@ -5,7 +5,7 @@ import {
   ChevronRightIcon,
 } from 'lucide-react'
 import { DayButton, DayPicker, getDefaultClassNames } from 'react-day-picker'
-import { cn } from '@feluqa/frontend/ui/lib/utils'
+import { cn } from '@feluqa/frontend/ui/lib/class_names'
 import { Button, buttonVariants } from '@feluqa/frontend/ui/primitives/button'
 
 function Calendar({

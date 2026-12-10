@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { cn } from './utils'
+import { cn } from './class_names'
 
 type Props = React.HTMLAttributes<HTMLElement> & { children?: React.ReactNode }
 

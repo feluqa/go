@@ -1,6 +1,11 @@
 package auth
 
-import "testing"
+import (
+	"strings"
+	"testing"
+
+	"go.feluqa.numerimondes.com/forms"
+)
 
 type testStep struct{ ran bool }
 
@@ -59,5 +64,29 @@ func TestDefaultsAndUnknownFlowMutations(t *testing.T) {
 	out, handled, err := c.RunSteps(&Request{FlowID: "register"}, &State{Values: map[string]any{"email": "e"}})
 	if err != nil || !handled || out.Redirect != "/verify-phone" || !step.ran {
 		t.Fatalf("step pipeline = %#v, %v, %v", out, handled, err)
+	}
+}
+
+func TestRegisterValidationOnlyReturnsFieldErrorsWithoutEchoingInput(t *testing.T) {
+	input := forms.Data{
+		"name":                  "Sensitive Person",
+		"email":                 "private-account@example.test",
+		"password":              "short",
+		"password_confirmation": "different",
+		"account_exists":        "true",
+	}
+	errors := validateRegister(&Request{Locale: "en"}, input, Phone())
+	if len(errors) == 0 {
+		t.Fatal("invalid registration input produced no validation errors")
+	}
+	for field, message := range errors {
+		if field != "email" && field != "password" {
+			t.Errorf("unexpected validation field %q", field)
+		}
+		for _, secret := range []string{"Sensitive Person", "private-account@example.test", "true"} {
+			if strings.Contains(message, secret) {
+				t.Errorf("validation for %s echoed submitted value %q: %q", field, secret, message)
+			}
+		}
 	}
 }

@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 import { ScrollArea as SDKScrollArea, ScrollAreaViewport, ScrollAreaContent, ScrollAreaScrollbar, ScrollAreaThumb, ScrollAreaCorner } from '@ui-sdk/react/scroll-area'
-import { cn } from '../lib/utils'
+import { cn } from '../lib/class_names'
 
 type Props = React.ComponentProps<typeof SDKScrollArea> & { orientation?: 'vertical' | 'horizontal' }
 function ScrollArea({ className, children, orientation = 'vertical', ...props }: Props) {

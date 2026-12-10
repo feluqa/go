@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { Radio as SDKRadio, RadioGroup as SDKRadioGroup, RadioIndicator } from '@ui-sdk/react/radio'
 import { CircleIcon } from 'lucide-react'
-import { cn } from '../lib/utils'
+import { cn } from '../lib/class_names'
 
 function RadioGroup({ className, ...props }: React.ComponentProps<typeof SDKRadioGroup>) {
   return <SDKRadioGroup data-slot='radio-group' className={cn('grid gap-3', className)} {...props} />

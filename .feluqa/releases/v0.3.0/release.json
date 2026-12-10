@@ -11,7 +11,7 @@
   ],
   "breaking": [
     "All Go import paths changed as packages moved into a single module.",
-    "The panels module and admin package were replaced by the single root module and panel package.",
+    "The former multi-module layout was replaced by the single root module and panel package.",
     "The frontend package is now @feluqa/frontend and uses the Vite plugin build contract.",
     "Client, ClientPlugins, ExposeViews, and frontend:build were removed.",
     "Authentication is configured through the auth package and Panel.Auth(...)."

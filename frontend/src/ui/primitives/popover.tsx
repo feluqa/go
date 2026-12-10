@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 import { Popover as SDKPopover, PopoverTrigger as SDKPopoverTrigger, PopoverContent as SDKPopoverContent } from '@ui-sdk/react/popover'
-import { cn } from '../lib/utils'
+import { cn } from '../lib/class_names'
 
 function Popover(props: React.ComponentProps<typeof SDKPopover>) { return <SDKPopover data-slot='popover' {...props} /> }
 function PopoverTrigger({ asChild, children, ...props }: React.ComponentProps<typeof SDKPopoverTrigger> & { asChild?: boolean }) { return <SDKPopoverTrigger data-slot='popover-trigger' render={asChild && React.isValidElement(children) ? children : undefined} {...props}>{asChild ? undefined : children}</SDKPopoverTrigger> }

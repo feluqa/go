@@ -358,7 +358,9 @@ async function loadRoot() {
 function packContents(root) {
   if (root.kind !== "local" || !env.PACK_MANIFEST) return null;
   const packs = JSON.parse(fs.readFileSync(env.PACK_MANIFEST, "utf8"));
-  const pack = packs[0];
+  // npm 12 returns a name-keyed object for local package paths while older
+  // npm releases return the historical one-element array.
+  const pack = Array.isArray(packs) ? packs[0] : Object.values(packs)[0];
   if (!pack || !Array.isArray(pack.files)) throw new Error("npm pack returned no file manifest.");
   return {
     method: "npm pack --dry-run --ignore-scripts --offline",
@@ -394,11 +396,19 @@ function runNpmCheck(root, args) {
   }
   if (args[1] === "signatures") {
     const output = `${result.stdout || ""}\n${result.stderr || ""}`;
-    const signatures = Number(/(\d+) packages have verified registry signatures/.exec(output)?.[1]);
-    const attestations = Number(/(\d+) packages have verified attestations/.exec(output)?.[1]);
-    return result.status === 0
-      ? { status: "checked", verifiedRegistrySignatures: signatures, verifiedAttestations: attestations }
-      : { status: "unavailable", reason: output.trim().slice(0, 500) || `npm exited ${result.status}` };
+    const signatureMatch = /(\d+) packages have verified registry signatures/.exec(output);
+    const attestationMatch = /(\d+) packages have verified attestations/.exec(output);
+    if (result.status !== 0) {
+      return { status: "unavailable", reason: output.trim().slice(0, 500) || `npm exited ${result.status}` };
+    }
+    if (!signatureMatch || !attestationMatch) {
+      return { status: "unverified", reason: "npm audit signatures output did not include verifiable signature and attestation counts" };
+    }
+    return {
+      status: "checked",
+      verifiedRegistrySignatures: Number(signatureMatch[1]),
+      verifiedAttestations: Number(attestationMatch[1]),
+    };
   }
   let report;
   try { report = JSON.parse(result.stdout || ""); }
@@ -809,8 +819,8 @@ async function main() {
     console.error(`Warning: ${unresolved.length} dependencies could not be resolved (see "unresolved").`);
     process.exitCode = 3;
   }
-  if (env.STRICT === "1" && securityAudit.status !== "clear") {
-    console.error(`Strict security check failed: npm audit status is ${securityAudit.status}.`);
+  if (env.STRICT === "1" && (securityAudit.status !== "clear" || signatureAudit.status !== "checked")) {
+    console.error(`Strict security check failed: npm audit status is ${securityAudit.status}; signature status is ${signatureAudit.status}.`);
     process.exitCode = 4;
   }
 }

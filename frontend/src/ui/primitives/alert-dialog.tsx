@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 import { AlertDialog as SDKAlertDialog, AlertDialogBackdrop, AlertDialogClose as SDKAlertDialogClose, AlertDialogContent as SDKAlertDialogContent, AlertDialogDescription as SDKAlertDialogDescription, AlertDialogTitle as SDKAlertDialogTitle, AlertDialogTrigger as SDKAlertDialogTrigger } from '@ui-sdk/react/alert-dialog'
-import { cn } from '../lib/utils'
+import { cn } from '../lib/class_names'
 import { buttonVariants } from './button'
 
 function AlertDialog(props: React.ComponentProps<typeof SDKAlertDialog>) { return <SDKAlertDialog data-slot='alert-dialog' {...props} /> }

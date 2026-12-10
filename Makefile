@@ -20,8 +20,9 @@ sync:
 	node frontend/scripts/sync-package-versions.mjs "$$(jq -r .version feluqa.json)"
 
 security:
-	node frontend/npm-report.mjs --no-enrich --strict
+	node frontend/npm-report.mjs --no-enrich --strict --source frontend
 
 check: sync security test web
 	git diff --exit-code panel/dist
+	go run ./sdk/cmd/feluqa-gen -dir . -output zz_feluqa_extensions_gen.go -check
 	./build-manifest.sh

@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { Menu as SDKMenu, MenuCheckboxItem as SDKMenuCheckboxItem, MenuContent as SDKMenuContent, MenuGroup as SDKMenuGroup, MenuGroupLabel, MenuItem as SDKMenuItem, MenuItemIndicator, MenuRadioGroup as SDKMenuRadioGroup, MenuRadioItem as SDKMenuRadioItem, MenuSeparator as SDKMenuSeparator, MenuSub as SDKMenuSub, MenuSubContent as SDKMenuSubContent, MenuSubTrigger as SDKMenuSubTrigger, MenuTrigger as SDKMenuTrigger } from '@ui-sdk/react/menu'
 import { CheckIcon, ChevronRightIcon, CircleIcon } from 'lucide-react'
-import { cn } from '../lib/utils'
+import { cn } from '../lib/class_names'
 
 function DropdownMenu(props: React.ComponentProps<typeof SDKMenu>) { return <SDKMenu data-slot='dropdown-menu' {...props} /> }
 function DropdownMenuPortal({ children }: { children?: React.ReactNode }) { return <>{children}</> }

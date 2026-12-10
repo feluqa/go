@@ -3,8 +3,8 @@
   "feluqa": {
     "module": "go.feluqa.numerimondes.com",
     "version": "0.3.0",
-    "commit": "38b8505ee30e8a165f42d4da4ccbcd86c9450c66",
-    "committedAt": "2026-12-10T01:52:18Z",
+    "commit": "9e6bd076bc072ae23a28de3e5cc7eb1013db4556",
+    "committedAt": "2026-12-10T02:13:58Z",
     "dirty": true
   },
   "laravelGo": {
@@ -308,6 +308,23 @@
       "dir": "schemas",
       "goName": "schemas",
       "doc": "Package schemas contains declarative conditions and shared page schema values.",
+      "dependsOn": []
+    },
+    {
+      "id": "sdk",
+      "name": "Extension SDK",
+      "npmName": "@feluqa/sdk",
+      "description": "Contracts for Feluqa package extensions.",
+      "license": "EPL-2.0",
+      "version": "0.3.0",
+      "icon": "lucide:plug-zap",
+      "status": "beta",
+      "layer": 0,
+      "since": "0.3.0",
+      "importPath": "go.feluqa.numerimondes.com/sdk",
+      "dir": "sdk",
+      "goName": "sdk",
+      "doc": "Package sdk defines the contracts used by Feluqa extensions.",
       "dependsOn": []
     },
     {

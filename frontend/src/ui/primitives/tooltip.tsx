@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 import { Tooltip as SDKTooltip, TooltipContent as SDKTooltipContent, TooltipTrigger as SDKTooltipTrigger } from '@ui-sdk/react/tooltip'
-import { cn } from '../lib/utils'
+import { cn } from '../lib/class_names'
 
 function TooltipProvider({ children }: { children?: React.ReactNode; delayDuration?: number }) { return <>{children}</> }
 function Tooltip(props: React.ComponentProps<typeof SDKTooltip>) { return <SDKTooltip data-slot='tooltip' {...props} /> }

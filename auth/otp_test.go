@@ -7,6 +7,8 @@ import (
 	"log/slog"
 	"net/http/httptest"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -142,6 +144,43 @@ func TestOTPVerifierLimitsByIPAndTarget(t *testing.T) {
 		if limiter.keys[i] != key {
 			t.Errorf("limiter key %d = %q, want %q", i, limiter.keys[i], key)
 		}
+	}
+}
+
+func TestOTPVerifierConsumesChallengeOnceUnderConcurrentChecks(t *testing.T) {
+	ctx := context.Background()
+	store := &MemoryChallengeStore{}
+	sender := &capturedSender{}
+	verifier := &OTPVerifier{
+		Store: store, Sender: sender, Limiter: allowAll{},
+		Secret: []byte(strings.Repeat("q", 32)),
+	}
+	id, err := verifier.Start(ctx, "person@example.test")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	const checks = 32
+	start := make(chan struct{})
+	var successes atomic.Int32
+	var wait sync.WaitGroup
+	for range checks {
+		wait.Add(1)
+		go func() {
+			defer wait.Done()
+			<-start
+			if err := verifier.Check(ctx, id, sender.code); err == nil {
+				successes.Add(1)
+			}
+		}()
+	}
+	close(start)
+	wait.Wait()
+	if got := successes.Load(); got != 1 {
+		t.Fatalf("successful checks = %d, want exactly one", got)
+	}
+	if err := verifier.Check(ctx, id, sender.code); !errors.Is(err, ErrChallengeNotFound) {
+		t.Fatalf("check after concurrent consumption = %v", err)
 	}
 }
 

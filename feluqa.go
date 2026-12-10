@@ -12,6 +12,8 @@ import (
 	"go.feluqa.numerimondes.com/config"
 	mediapkg "go.feluqa.numerimondes.com/media"
 	"go.feluqa.numerimondes.com/permissions"
+	"go.feluqa.numerimondes.com/sdk"
+	testkitcommands "go.feluqa.numerimondes.com/testkit/commands"
 	laravel "go.laravel.com"
 )
 
@@ -42,6 +44,9 @@ func Run(options laravel.Options) {
 	// First-party packages register their Laravel lifecycle through the same
 	// package contract as application packages. Their migrations, commands,
 	// routes, services, and other registrations are collected by the host.
-	options.Packages = append(options.Packages, authpkg.Provider(), mediapkg.Provider(), permissions.New())
+	options.Packages = append(options.Packages, authpkg.Provider(), mediapkg.Provider(), permissions.New(), testkitcommands.Provider())
+	for _, extension := range sdk.Extensions() {
+		options.Packages = append(options.Packages, extension)
+	}
 	laravel.Run(options)
 }

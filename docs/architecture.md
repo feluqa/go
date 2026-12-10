@@ -9,7 +9,7 @@ Simple content sites can use their language's HTML template engine. The Go `site
 ## Go package layers
 
 ```text
-L0  support, config, i18n, icons, permissions
+L0  support, sdk, config, i18n, icons, permissions, frontend
 L1  schemas, data
 L2  forms, tables, actions, notifications, widgets, media, auth
 L3  mcp
@@ -36,6 +36,12 @@ migration into its own migration directory or list it by hand. `auth` registers 
 and cleanup schedule; `media` registers its library tables. An app that calls `laravel.Run` directly
 can add those providers to `Options.Packages` itself.
 
+Generated extensions register through `sdk` and are appended to the same host package list. The
+`testkit/commands` provider exposes `feluqa:build`; it invokes npm-specific checks owned by
+`frontend/commands`, runs the host's frontend build when configured, and builds the Go packages.
+Strict release mode is enabled with `FELUQA_STRICT_RELEASE=1`. Missing advisory data remains
+unknown and blocks that mode.
+
 `internal/e2e/architecture_test.go` checks import direction, package documentation and metadata,
 directory names, package file counts, test placement, and forbidden identifiers. The default
 source limit is 30 files per Go package. `panel` has a deliberate fixed ceiling of 61: its fluent
@@ -53,6 +59,8 @@ Independent contracts and Vite middleware already live in their owner packages. 
 - `actions` owns outcomes, effects and action input requirements.
 - `notifications`, `widgets`, and `media` own their data contracts and feature logic.
 - `auth` owns flows, steps, verification and reset helpers; `panel` supplies HTTP integration.
+- `sdk` owns the extension contract and generated static registry; `frontend/commands` owns npm
+  advisory, signature, peer, license and lifecycle-script checks.
 - `panel` assembles package APIs, panels, routes, request context and Inertia integration.
 - Each catalog owner package may own its frontend beside its Go source in `<package>/frontend/`: pages,
   components, blocks, templates, feature renderers, hooks, and styles belong to the concept that

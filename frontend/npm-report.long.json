@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T01:35:33.624Z",
+  "generatedAt": "2026-12-10T03:21:51.240Z",
   "package": {
     "name": "@feluqa/frontend",
     "version": "0.3.0",
@@ -64,11 +64,11 @@
     "packing": {
       "method": "npm pack --dry-run --ignore-scripts --offline",
       "tarball": "feluqa-frontend-0.3.0.tgz",
-      "size": 57905,
-      "unpackedSize": 220366,
-      "shasum": "81348e6f834b6548b989dd74ed22b64272ccaba9",
-      "integrity": "sha512-CeFxzfOdAQYCHJyAUzMHDZH9QUB+jMKvDCMMeQziCrkckz37bA6oNW65dEYohMz95f5wG+1BksH82/6Tm76Ztg==",
-      "fileCount": 145,
+      "size": 58171,
+      "unpackedSize": 221075,
+      "shasum": "4ecdadf10e6787fd028f69e3ec28cb841b7814c1",
+      "integrity": "sha512-RUJMn/6YPr5rGMLRjLutWyjvAMUMygfkkKejsTlSSOpy2/60JVF0Z01X5+Txmnb5UIUW3FWH7hv5QKRLAjQyvg==",
+      "fileCount": 146,
       "files": [
         {
           "path": "LICENSE",
@@ -477,7 +477,7 @@
         },
         {
           "path": "package.json",
-          "size": 2681,
+          "size": 3160,
           "mode": 420
         },
         {
@@ -557,22 +557,22 @@
         },
         {
           "path": "src/ui/composites/confirm-dialog.tsx",
-          "size": 1870,
+          "size": 1876,
           "mode": 420
         },
         {
           "path": "src/ui/composites/long-text.tsx",
-          "size": 2112,
+          "size": 2118,
           "mode": 420
         },
         {
           "path": "src/ui/composites/password-input.tsx",
-          "size": 1497,
+          "size": 1503,
           "mode": 420
         },
         {
           "path": "src/ui/composites/select-dropdown.tsx",
-          "size": 1606,
+          "size": 1612,
           "mode": 420
         },
         {
@@ -587,7 +587,7 @@
         },
         {
           "path": "src/ui/index.ts",
-          "size": 1356,
+          "size": 1395,
           "mode": 420
         },
         {
@@ -596,48 +596,53 @@
           "mode": 420
         },
         {
-          "path": "src/ui/lib/slot.tsx",
-          "size": 515,
+          "path": "src/ui/lib/class_names.ts",
+          "size": 166,
           "mode": 420
         },
         {
-          "path": "src/ui/lib/utils.ts",
-          "size": 639,
+          "path": "src/ui/lib/pagination.ts",
+          "size": 472,
+          "mode": 420
+        },
+        {
+          "path": "src/ui/lib/slot.tsx",
+          "size": 521,
           "mode": 420
         },
         {
           "path": "src/ui/primitives/alert-dialog.tsx",
-          "size": 3548,
+          "size": 3554,
           "mode": 420
         },
         {
           "path": "src/ui/primitives/alert.tsx",
-          "size": 1614,
+          "size": 1620,
           "mode": 420
         },
         {
           "path": "src/ui/primitives/avatar.tsx",
-          "size": 958,
+          "size": 964,
           "mode": 420
         },
         {
           "path": "src/ui/primitives/badge.tsx",
-          "size": 1622,
+          "size": 1628,
           "mode": 420
         },
         {
           "path": "src/ui/primitives/button.tsx",
-          "size": 2114,
+          "size": 2120,
           "mode": 420
         },
         {
           "path": "src/ui/primitives/card.tsx",
-          "size": 1989,
+          "size": 1995,
           "mode": 420
         },
         {
           "path": "src/ui/primitives/checkbox.tsx",
-          "size": 1088,
+          "size": 1094,
           "mode": 420
         },
         {
@@ -647,77 +652,77 @@
         },
         {
           "path": "src/ui/primitives/command.tsx",
-          "size": 4692,
+          "size": 4698,
           "mode": 420
         },
         {
           "path": "src/ui/primitives/dialog.tsx",
-          "size": 3458,
+          "size": 3464,
           "mode": 420
         },
         {
           "path": "src/ui/primitives/dropdown-menu.tsx",
-          "size": 5954,
+          "size": 5960,
           "mode": 420
         },
         {
           "path": "src/ui/primitives/form.tsx",
-          "size": 3652,
+          "size": 3658,
           "mode": 420
         },
         {
           "path": "src/ui/primitives/input-otp.tsx",
-          "size": 2240,
+          "size": 2246,
           "mode": 420
         },
         {
           "path": "src/ui/primitives/input.tsx",
-          "size": 967,
+          "size": 973,
           "mode": 420
         },
         {
           "path": "src/ui/primitives/label.tsx",
-          "size": 529,
+          "size": 535,
           "mode": 420
         },
         {
           "path": "src/ui/primitives/popover.tsx",
-          "size": 1208,
+          "size": 1214,
           "mode": 420
         },
         {
           "path": "src/ui/primitives/radio-group.tsx",
-          "size": 1245,
+          "size": 1251,
           "mode": 420
         },
         {
           "path": "src/ui/primitives/scroll-area.tsx",
-          "size": 1454,
+          "size": 1460,
           "mode": 420
         },
         {
           "path": "src/ui/primitives/select.tsx",
-          "size": 4382,
+          "size": 4388,
           "mode": 420
         },
         {
           "path": "src/ui/primitives/separator.tsx",
-          "size": 513,
+          "size": 519,
           "mode": 420
         },
         {
           "path": "src/ui/primitives/sheet.tsx",
-          "size": 2992,
+          "size": 2998,
           "mode": 420
         },
         {
           "path": "src/ui/primitives/sidebar.tsx",
-          "size": 21819,
+          "size": 21825,
           "mode": 420
         },
         {
           "path": "src/ui/primitives/skeleton.tsx",
-          "size": 277,
+          "size": 283,
           "mode": 420
         },
         {
@@ -727,27 +732,27 @@
         },
         {
           "path": "src/ui/primitives/switch.tsx",
-          "size": 1059,
+          "size": 1065,
           "mode": 420
         },
         {
           "path": "src/ui/primitives/table.tsx",
-          "size": 2371,
+          "size": 2377,
           "mode": 420
         },
         {
           "path": "src/ui/primitives/tabs.tsx",
-          "size": 1701,
+          "size": 1707,
           "mode": 420
         },
         {
           "path": "src/ui/primitives/textarea.tsx",
-          "size": 759,
+          "size": 765,
           "mode": 420
         },
         {
           "path": "src/ui/primitives/tooltip.tsx",
-          "size": 1232,
+          "size": 1238,
           "mode": 420
         },
         {
@@ -813,20 +818,18 @@
   },
   "environment": {
     "node": {
-      "current": "20.19.2",
-      "latestInMajor": null,
-      "latestLts": null,
-      "endOfLife": null,
-      "declaredByRoot": null,
-      "verdict": "unknown",
-      "reasons": [
-        "Release data could not be fully fetched: freshness or end of life not checked."
-      ],
+      "current": "26.15.0",
+      "latestInMajor": "26.15.0",
+      "latestLts": "26.15.0",
+      "endOfLife": "2029-04-30",
+      "declaredByRoot": ">=26.15.0 <27",
+      "verdict": "ok",
+      "reasons": [],
       "engineConflicts": []
     },
     "npm": {
-      "current": "9.2.0",
-      "latest": null
+      "current": "12.2.3",
+      "latest": "12.2.3"
     }
   },
   "notice": "Shareable report without the graph",
@@ -982,12 +985,23 @@
     "unknownRegistryPackages": 58
   },
   "securityAudit": {
-    "status": "unavailable",
-    "reason": "spawnSync /usr/bin/npm EPERM"
+    "status": "clear",
+    "checkedAt": "2026-12-10T03:21:46.611Z",
+    "source": "npm registry audit API via npm audit",
+    "summary": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "findings": []
   },
   "signatureAudit": {
-    "status": "unavailable",
-    "reason": "spawnSync /usr/bin/npm ETIMEDOUT"
+    "status": "checked",
+    "verifiedRegistrySignatures": 69,
+    "verifiedAttestations": 41
   },
   "installLifecycleScripts": [],
   "modules": [
@@ -2285,6 +2299,16 @@
     },
     "@feluqa/frontend@0.3.0": {
       "name": "@feluqa/frontend",
+      "feluqa": {
+        "id": "frontend",
+        "name": "Frontend",
+        "description": "Shared React, Inertia, UI SDK, and Vite tooling.",
+        "icon": "lucide:panels-top-left",
+        "status": "stable",
+        "layer": 0,
+        "since": "0.3.0",
+        "dependsOn": []
+      },
       "version": "0.3.0",
       "description": "Shared React and Inertia frontend for Feluqa implementations across Go, Rust, and other languages.",
       "license": "EPL-2.0",
@@ -2330,9 +2354,7 @@
         "prepack": "npm run build:plugin && node ./scripts/package-extensions.mjs",
         "typecheck": "tsc --noEmit",
         "test:smoke": "node ./scripts/smoke.mjs",
-        "test:renderers": "node ./scripts/check-renderers.mjs",
-        "security:report": "./npm-report.sh --no-enrich",
-        "security:check": "./npm-report.sh --no-enrich --strict"
+        "test:renderers": "node ./scripts/check-renderers.mjs"
       },
       "dependencies": {
         "@tailwindcss/vite": "^4.2.2",
@@ -2381,6 +2403,23 @@
         "tailwindcss": "^4.2.2",
         "typescript": "~6.0.3",
         "vite": "^8.1.6"
+      },
+      "packageManager": "npm@12.2.3",
+      "engines": {
+        "node": ">=26.15.0 <27",
+        "npm": "^12.2.3"
+      },
+      "devEngines": {
+        "runtime": {
+          "name": "node",
+          "version": ">=26.15.0 <27",
+          "onFail": "error"
+        },
+        "packageManager": {
+          "name": "npm",
+          "version": ">=12.2.3 <13",
+          "onFail": "error"
+        }
       }
     },
     "@jridgewell/gen-mapping@0.3.13": {

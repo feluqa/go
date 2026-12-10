@@ -31,7 +31,9 @@ func TestRepositoryHasNoRetiredSurfaceTerms(t *testing.T) {
 		if err != nil {
 			return err
 		}
-		if rel == "REFACTOR.md" || rel == "RULES.md" || rel == filepath.Join("internal", "e2e", "forbidden_terms_test.go") || rel == filepath.Join("internal", "e2e", "architecture_test.go") {
+		// The prompt copy is task input, and the generated timeline necessarily
+		// preserves the exact wording of historical release notes.
+		if rel == "REFACTOR.md" || rel == "RULES.md" || rel == "NEXT_PROMPT.en.md" || rel == filepath.Join(".feluqa", "timeline.json") || rel == filepath.Join("internal", "e2e", "forbidden_terms_test.go") || rel == filepath.Join("internal", "e2e", "architecture_test.go") {
 			return nil
 		}
 		if entry.IsDir() {

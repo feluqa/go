@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { Dialog as SDKDialog, DialogBackdrop, DialogClose as SDKDialogClose, DialogContent as SDKDialogContent, DialogDescription as SDKDialogDescription, DialogTitle as SDKDialogTitle, DialogTrigger as SDKDialogTrigger } from '@ui-sdk/react/dialog'
 import { XIcon } from 'lucide-react'
-import { cn } from '../lib/utils'
+import { cn } from '../lib/class_names'
 
 function Sheet(props: React.ComponentProps<typeof SDKDialog>) { return <SDKDialog data-slot='sheet' {...props} /> }
 function SheetTrigger(props: React.ComponentProps<typeof SDKDialogTrigger>) { return <SDKDialogTrigger data-slot='sheet-trigger' {...props} /> }

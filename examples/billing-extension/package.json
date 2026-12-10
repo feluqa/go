@@ -1,0 +1,9 @@
+{
+  "name": "@example/feluqa-billing",
+  "description": "Example billing extension for Feluqa CRM.",
+  "private": true,
+  "feluqa": {
+    "id": "billing",
+    "provides": ["crm"]
+  }
+}

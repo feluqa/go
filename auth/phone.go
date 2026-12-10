@@ -90,7 +90,7 @@ func (s *phoneVerificationStep) Run(req *Request, state *State) (Outcome, error)
 	if code == "" {
 		return Outcome{Errors: map[string]string{"phone_code": message(req.Locale, "invalid_code", "That verification code is invalid.")}}, nil
 	}
-	if err := s.verifier.Check(ctx, challengeID, code); err != nil {
+	if err := checkPhoneChallenge(s.verifier, ctx, challengeID, code, req.IP, phone); err != nil {
 		switch {
 		case errors.Is(err, ErrChallengeExpired):
 			return Outcome{Errors: map[string]string{"phone_code": message(req.Locale, "expired_code", "That verification code has expired.")}}, nil
@@ -113,6 +113,15 @@ func startPhoneChallenge(verifier Verifier, ctx context.Context, target, ip stri
 		return from.StartFrom(ctx, target, ip)
 	}
 	return verifier.Start(ctx, target)
+}
+
+func checkPhoneChallenge(verifier Verifier, ctx context.Context, challengeID, code, ip, target string) error {
+	if from, ok := verifier.(interface {
+		CheckFrom(context.Context, string, string, string, string) error
+	}); ok {
+		return from.CheckFrom(ctx, challengeID, code, ip, target)
+	}
+	return verifier.Check(ctx, challengeID, code)
 }
 
 func stringValue(value any) string {

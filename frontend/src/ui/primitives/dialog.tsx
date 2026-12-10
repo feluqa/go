@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { Dialog as SDKDialog, DialogBackdrop, DialogClose as SDKDialogClose, DialogContent as SDKDialogContent, DialogDescription as SDKDialogDescription, DialogTitle as SDKDialogTitle, DialogTrigger as SDKDialogTrigger } from '@ui-sdk/react/dialog'
 import { XIcon } from 'lucide-react'
-import { cn } from '../lib/utils'
+import { cn } from '../lib/class_names'
 
 function Dialog(props: React.ComponentProps<typeof SDKDialog>) { return <SDKDialog data-slot='dialog' {...props} /> }
 function DialogTrigger({ asChild, children, ...props }: React.ComponentProps<typeof SDKDialogTrigger> & { asChild?: boolean }) { return <SDKDialogTrigger data-slot='dialog-trigger' render={asChild && React.isValidElement(children) ? children : undefined} {...props}>{asChild ? undefined : children}</SDKDialogTrigger> }

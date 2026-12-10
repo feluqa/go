@@ -1,5 +1,15 @@
 {
   "name": "@feluqa/frontend",
+  "feluqa": {
+    "id": "frontend",
+    "name": "Frontend",
+    "description": "Shared React, Inertia, UI SDK, and Vite tooling.",
+    "icon": "lucide:panels-top-left",
+    "status": "stable",
+    "layer": 0,
+    "since": "0.3.0",
+    "dependsOn": []
+  },
   "version": "0.3.0",
   "description": "Shared React and Inertia frontend for Feluqa implementations across Go, Rust, and other languages.",
   "license": "EPL-2.0",

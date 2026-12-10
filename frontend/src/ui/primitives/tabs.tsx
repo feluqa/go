@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 import { Tabs as SDKTabs, TabsList as SDKTabsList, TabsPanel, TabsTab } from '@ui-sdk/react/tabs'
-import { cn } from '../lib/utils'
+import { cn } from '../lib/class_names'
 
 function Tabs({ className, ...props }: React.ComponentProps<typeof SDKTabs>) { return <SDKTabs data-slot='tabs' className={cn('flex flex-col gap-2', className)} {...props} /> }
 function TabsList({ className, ...props }: React.ComponentProps<typeof SDKTabsList>) { return <SDKTabsList data-slot='tabs-list' className={cn('inline-flex h-9 w-fit items-center justify-center rounded-lg bg-muted p-0.75 text-muted-foreground', className)} {...props} /> }

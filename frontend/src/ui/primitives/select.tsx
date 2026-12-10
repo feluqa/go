@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { Select as SDKSelect, SelectGroup as SDKSelectGroup, SelectValue as SDKSelectValue, SelectTrigger as SDKSelectTrigger, SelectContent as SDKSelectContent, SelectGroupLabel, SelectItem as SDKSelectItem, SelectItemIndicator, SelectSeparator as SDKSelectSeparator, SelectScrollUpArrow, SelectScrollDownArrow } from '@ui-sdk/react/select'
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from 'lucide-react'
-import { cn } from '../lib/utils'
+import { cn } from '../lib/class_names'
 
 type SelectProps = { value?: string; defaultValue?: string; onValueChange?: (value: string) => void; children?: React.ReactNode; disabled?: boolean; required?: boolean; name?: string; placeholder?: string }
 function Select({ onValueChange, ...props }: SelectProps) { return React.createElement(SDKSelect as React.ComponentType<any>, { 'data-slot': 'select', ...props, onValueChange: (value: string | null) => onValueChange?.(value ?? '') }) }

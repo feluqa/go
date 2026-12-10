@@ -9,7 +9,7 @@ import {
   type FieldValues,
 } from 'react-hook-form'
 import { Slot } from '../lib/slot'
-import { cn } from '../lib/utils'
+import { cn } from '../lib/class_names'
 import { Label } from './label'
 
 const Form = FormProvider

@@ -10,7 +10,7 @@ import {
   CommandSeparator as SDKCommandSeparator,
 } from '@ui-sdk/react/command'
 import { SearchIcon } from 'lucide-react'
-import { cn } from '../lib/utils'
+import { cn } from '../lib/class_names'
 import {
   Dialog,
   DialogContent,

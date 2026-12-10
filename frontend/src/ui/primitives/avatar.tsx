@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 import { Avatar as SDKAvatar, AvatarFallback as SDKAvatarFallback, AvatarImage as SDKAvatarImage } from '@ui-sdk/react/avatar'
-import { cn } from '../lib/utils'
+import { cn } from '../lib/class_names'
 
 function Avatar({ className, ...props }: React.ComponentProps<typeof SDKAvatar>) {
   return <SDKAvatar data-slot='avatar' className={cn('relative flex size-8 shrink-0 overflow-hidden rounded-full', className)} {...props} />
