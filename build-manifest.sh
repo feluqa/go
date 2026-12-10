@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
-# Generate .feluqa/manifest.json and .feluqa/timeline.json.
+# Generate .feluqa/manifest.json, timeline.json, and the live architecture scan.
 # Environment: OUT_DIR, WITH_GRAPH=1, PREVIOUS_TIMELINE=/path/to/published-timeline.json
 set -euo pipefail
 shopt -s nullglob
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
+export GOCACHE="${GOCACHE:-/home/yassine/Projects/Go/.cache/feluqa}"
+export TMPDIR="${TMPDIR:-/home/yassine/Projects/Go/.tmp}"
+mkdir -p "$GOCACHE" "$TMPDIR"
 OUT="${OUT_DIR:-.feluqa}"
 WITH_GRAPH="${WITH_GRAPH:-0}"
 PREVIOUS_TIMELINE="${PREVIOUS_TIMELINE:-}"
@@ -47,6 +50,8 @@ DIRTY=0
 if [[ -n "$(git status --porcelain)" ]]; then DIRTY=1; fi
 
 go list -json ./... > "$TMP/go-packages.json"
+go run ./internal/architecture/cmd/feluqa-scan --format json > "$TMP/architecture.json"
+cp "$TMP/architecture.json" "$OUT/architecture.json"
 : > "$TMP/meta.ndjson"
 while IFS= read -r -d '' metadata; do
   jq -e . "$metadata" >/dev/null || fail "invalid JSON in $metadata"
@@ -131,4 +136,4 @@ jq -n --slurpfile packages "$TMP/packages.json" --slurpfile deps "$TMP/deps.json
    dependencies: $deps[0], dependencyGraph: $graph[0], frontend: $frontend[0],
    timeline: {file: "timeline.json", count: ($timeline[0] | length), latest: ($timeline[0][0].version // null)}}' > "$OUT/manifest.json"
 
-printf 'wrote %s/manifest.json and %s/timeline.json\n' "$OUT" "$OUT"
+printf 'wrote %s/manifest.json, %s/timeline.json, and %s/architecture.json\n' "$OUT" "$OUT" "$OUT"
