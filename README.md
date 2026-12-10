@@ -60,8 +60,9 @@ package uses `html/template` and does not require React or the shared frontend p
 ## Packages
 
 The Go implementation is organized by concept: `panel`, `auth`, `forms`, `tables`, `actions`,
-`schemas`, `data`, `notifications`, `widgets`, `media`, `mcp`, and `support` packages. CRM and ERP
-are optional plugin skeletons under `modules/`.
+`schemas`, `data`, `notifications`, `widgets`, `media`, `mcp`, `platform`, and `support` packages.
+`platform` detects the runtime OS and architecture for server and desktop apps. CRM and ERP are
+optional plugin skeletons under `modules/`.
 
 ## License
 
@@ -83,13 +84,16 @@ Use the single repository command for checks and release work:
 
 ```sh
 ./feluqa-tools.sh
-./feluqa-tools.sh recipe:verify
-./feluqa-tools.sh recipe:release-check
-./feluqa-tools.sh recipe:publish --dry-run
+./feluqa-tools.sh recipe
+./feluqa-tools.sh recipe verify
+./feluqa-tools.sh recipe release:check
+./feluqa-tools.sh recipe release:publish --dry-run
 ```
 
-`recipe:release-check` validates the Go and frontend code, checks the npm security report and
-toolchain, builds the frontend into a scratch directory, and regenerates the release timeline.
-`recipe:publish` repeats those checks, inspects the npm tarball, then publishes
-`@feluqa/frontend`. Use `recipe:publish --dry-run` to stop before publication. Generated timeline
+`recipe release:check` validates the Go and frontend code, checks the npm security report,
+checks the active Node/npm versions against the project pins, builds the frontend into a scratch
+directory, and regenerates the release timeline. If versions differ, it reports the required and
+active versions and exits; select the required versions with your Node version manager, then rerun.
+`recipe release:publish` repeats those checks, inspects the npm tarball, then publishes
+`@feluqa/frontend`. Use `recipe release:publish --dry-run` to stop before publication. Generated timeline
 files are written to `.feluqa/`; this repository has no website deployment command.

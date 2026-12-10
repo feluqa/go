@@ -93,10 +93,10 @@ the release recipe:
 
 ```sh
 npm login
-./feluqa-tools.sh recipe:release-check
+./feluqa-tools.sh recipe release:check
 git tag vX.Y.Z
-./feluqa-tools.sh recipe:publish --dry-run
-./feluqa-tools.sh recipe:publish
+./feluqa-tools.sh recipe release:publish --dry-run
+./feluqa-tools.sh recipe release:publish
 ```
 
 The npm account must own or be a member of the `@feluqa` scope. npm requires public access

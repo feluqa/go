@@ -1,0 +1,6844 @@
+{
+  "module": "go.feluqa.numerimondes.com",
+  "packages": [
+    {
+      "importPath": "go.feluqa.numerimondes.com",
+      "name": "feluqa",
+      "sourceFiles": 3,
+      "sourceLines": 60,
+      "inbound": 0,
+      "testInbound": 0,
+      "productionImports": [
+        "context",
+        "go.feluqa.numerimondes.com/auth",
+        "go.feluqa.numerimondes.com/config",
+        "go.feluqa.numerimondes.com/media",
+        "go.feluqa.numerimondes.com/permissions",
+        "go.feluqa.numerimondes.com/sdk",
+        "go.feluqa.numerimondes.com/testkit/commands",
+        "go.laravel.com",
+        "html/template",
+        "log",
+        "maps",
+        "path/filepath"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/auth",
+        "go.feluqa.numerimondes.com/config",
+        "go.feluqa.numerimondes.com/media",
+        "go.feluqa.numerimondes.com/permissions",
+        "go.feluqa.numerimondes.com/sdk",
+        "go.feluqa.numerimondes.com/testkit/commands"
+      ],
+      "externalImports": [
+        "context",
+        "go.laravel.com",
+        "html/template",
+        "log",
+        "maps",
+        "path/filepath"
+      ],
+      "testOnlyImports": null,
+      "exportedAPIItems": 1,
+      "unreferencedAPICandidates": 1
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/actions",
+      "name": "actions",
+      "sourceFiles": 8,
+      "sourceLines": 169,
+      "inbound": 6,
+      "testInbound": 2,
+      "productionImports": [
+        "context",
+        "slices"
+      ],
+      "internalImports": null,
+      "externalImports": [
+        "context",
+        "slices"
+      ],
+      "testOnlyImports": [
+        "encoding/json",
+        "testing"
+      ],
+      "exportedAPIItems": 34,
+      "unreferencedAPICandidates": 3
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/agents/skills",
+      "name": "skills",
+      "sourceFiles": 6,
+      "sourceLines": 494,
+      "inbound": 1,
+      "testInbound": 0,
+      "productionImports": [
+        "bytes",
+        "context",
+        "embed",
+        "errors",
+        "flag",
+        "fmt",
+        "go.laravel.com",
+        "go.laravel.com/console",
+        "io/fs",
+        "maps",
+        "os",
+        "path",
+        "path/filepath",
+        "runtime",
+        "slices",
+        "strings"
+      ],
+      "internalImports": null,
+      "externalImports": [
+        "bytes",
+        "context",
+        "embed",
+        "errors",
+        "flag",
+        "fmt",
+        "go.laravel.com",
+        "go.laravel.com/console",
+        "io/fs",
+        "maps",
+        "os",
+        "path",
+        "path/filepath",
+        "runtime",
+        "slices",
+        "strings"
+      ],
+      "testOnlyImports": [
+        "go.feluqa.numerimondes.com/panel",
+        "go.laravel.com/laraveltest",
+        "testing",
+        "testing/fstest"
+      ],
+      "exportedAPIItems": 13,
+      "unreferencedAPICandidates": 6
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/auth",
+      "name": "auth",
+      "sourceFiles": 20,
+      "sourceLines": 2619,
+      "inbound": 4,
+      "testInbound": 1,
+      "productionImports": [
+        "context",
+        "crypto/hmac",
+        "crypto/rand",
+        "crypto/sha256",
+        "crypto/subtle",
+        "embed",
+        "encoding/hex",
+        "errors",
+        "fmt",
+        "go.feluqa.numerimondes.com/auth/database/migrations",
+        "go.feluqa.numerimondes.com/forms",
+        "go.feluqa.numerimondes.com/i18n",
+        "go.laravel.com",
+        "go.laravel.com/auth",
+        "go.laravel.com/db",
+        "go.laravel.com/hash",
+        "go.laravel.com/mail",
+        "go.laravel.com/model",
+        "go.laravel.com/rate",
+        "go.laravel.com/schedule",
+        "go.laravel.com/web",
+        "io",
+        "io/fs",
+        "log/slog",
+        "math/big",
+        "net",
+        "net/mail",
+        "reflect",
+        "slices",
+        "strings",
+        "sync",
+        "time"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/auth/database/migrations",
+        "go.feluqa.numerimondes.com/forms",
+        "go.feluqa.numerimondes.com/i18n"
+      ],
+      "externalImports": [
+        "context",
+        "crypto/hmac",
+        "crypto/rand",
+        "crypto/sha256",
+        "crypto/subtle",
+        "embed",
+        "encoding/hex",
+        "errors",
+        "fmt",
+        "go.laravel.com",
+        "go.laravel.com/auth",
+        "go.laravel.com/db",
+        "go.laravel.com/hash",
+        "go.laravel.com/mail",
+        "go.laravel.com/model",
+        "go.laravel.com/rate",
+        "go.laravel.com/schedule",
+        "go.laravel.com/web",
+        "io",
+        "io/fs",
+        "log/slog",
+        "math/big",
+        "net",
+        "net/mail",
+        "reflect",
+        "slices",
+        "strings",
+        "sync",
+        "time"
+      ],
+      "testOnlyImports": [
+        "go.laravel.com/cache",
+        "go.laravel.com/config",
+        "go.laravel.com/db/sqlite",
+        "go.laravel.com/laraveltest",
+        "go.laravel.com/mailtest",
+        "go.laravel.com/routing",
+        "net/http/httptest",
+        "net/url",
+        "strconv",
+        "sync/atomic",
+        "testing"
+      ],
+      "exportedAPIItems": 127,
+      "unreferencedAPICandidates": 46
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/auth/database/migrations",
+      "name": "migrations",
+      "sourceFiles": 3,
+      "sourceLines": 54,
+      "inbound": 1,
+      "testInbound": 0,
+      "productionImports": [
+        "context",
+        "go.laravel.com/db",
+        "go.laravel.com/schema"
+      ],
+      "internalImports": null,
+      "externalImports": [
+        "context",
+        "go.laravel.com/db",
+        "go.laravel.com/schema"
+      ],
+      "testOnlyImports": null,
+      "exportedAPIItems": 3,
+      "unreferencedAPICandidates": 0
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/config",
+      "name": "config",
+      "sourceFiles": 4,
+      "sourceLines": 234,
+      "inbound": 1,
+      "testInbound": 0,
+      "productionImports": [
+        "bytes",
+        "context",
+        "encoding/json",
+        "errors",
+        "fmt",
+        "html/template",
+        "io/fs",
+        "os",
+        "path/filepath",
+        "strings"
+      ],
+      "internalImports": null,
+      "externalImports": [
+        "bytes",
+        "context",
+        "encoding/json",
+        "errors",
+        "fmt",
+        "html/template",
+        "io/fs",
+        "os",
+        "path/filepath",
+        "strings"
+      ],
+      "testOnlyImports": [
+        "testing"
+      ],
+      "exportedAPIItems": 12,
+      "unreferencedAPICandidates": 4
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/data",
+      "name": "data",
+      "sourceFiles": 11,
+      "sourceLines": 715,
+      "inbound": 10,
+      "testInbound": 1,
+      "productionImports": [
+        "context",
+        "database/sql",
+        "fmt",
+        "go.feluqa.numerimondes.com/support",
+        "go.feluqa.numerimondes.com/support/format",
+        "go.laravel.com/db",
+        "slices",
+        "strconv",
+        "strings"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/support",
+        "go.feluqa.numerimondes.com/support/format"
+      ],
+      "externalImports": [
+        "context",
+        "database/sql",
+        "fmt",
+        "go.laravel.com/db",
+        "slices",
+        "strconv",
+        "strings"
+      ],
+      "testOnlyImports": [
+        "reflect",
+        "testing"
+      ],
+      "exportedAPIItems": 57,
+      "unreferencedAPICandidates": 2
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/forms",
+      "name": "forms",
+      "sourceFiles": 35,
+      "sourceLines": 3422,
+      "inbound": 14,
+      "testInbound": 2,
+      "productionImports": [
+        "context",
+        "encoding",
+        "encoding/json",
+        "fmt",
+        "github.com/dlclark/regexp2",
+        "go.feluqa.numerimondes.com/data",
+        "go.feluqa.numerimondes.com/schemas",
+        "go.feluqa.numerimondes.com/support",
+        "go.feluqa.numerimondes.com/support/enum",
+        "go.feluqa.numerimondes.com/support/format",
+        "go.laravel.com/validation",
+        "maps",
+        "math",
+        "net/url",
+        "reflect",
+        "regexp",
+        "slices",
+        "sort",
+        "strconv",
+        "strings",
+        "time",
+        "unicode/utf8"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/data",
+        "go.feluqa.numerimondes.com/schemas",
+        "go.feluqa.numerimondes.com/support",
+        "go.feluqa.numerimondes.com/support/enum",
+        "go.feluqa.numerimondes.com/support/format"
+      ],
+      "externalImports": [
+        "context",
+        "encoding",
+        "encoding/json",
+        "fmt",
+        "github.com/dlclark/regexp2",
+        "go.laravel.com/validation",
+        "maps",
+        "math",
+        "net/url",
+        "reflect",
+        "regexp",
+        "slices",
+        "sort",
+        "strconv",
+        "strings",
+        "time",
+        "unicode/utf8"
+      ],
+      "testOnlyImports": [
+        "go.feluqa.numerimondes.com/forms",
+        "go.laravel.com/validation/rule",
+        "testing"
+      ],
+      "exportedAPIItems": 208,
+      "unreferencedAPICandidates": 60
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/frontend/commands",
+      "name": "commands",
+      "sourceFiles": 3,
+      "sourceLines": 168,
+      "inbound": 1,
+      "testInbound": 0,
+      "productionImports": [
+        "context",
+        "encoding/json",
+        "errors",
+        "fmt",
+        "os",
+        "os/exec",
+        "path/filepath",
+        "runtime"
+      ],
+      "internalImports": null,
+      "externalImports": [
+        "context",
+        "encoding/json",
+        "errors",
+        "fmt",
+        "os",
+        "os/exec",
+        "path/filepath",
+        "runtime"
+      ],
+      "testOnlyImports": [
+        "testing"
+      ],
+      "exportedAPIItems": 8,
+      "unreferencedAPICandidates": 2
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/frontend/dist/packages/panel/frontend",
+      "name": "frontend",
+      "sourceFiles": 3,
+      "sourceLines": 196,
+      "inbound": 0,
+      "testInbound": 0,
+      "productionImports": [
+        "encoding/json",
+        "errors",
+        "fmt",
+        "go.laravel.com/inertia",
+        "go.laravel.com/view",
+        "go.laravel.com/vite",
+        "go.laravel.com/web",
+        "hash/fnv",
+        "html",
+        "html/template",
+        "io/fs",
+        "strings"
+      ],
+      "internalImports": null,
+      "externalImports": [
+        "encoding/json",
+        "errors",
+        "fmt",
+        "go.laravel.com/inertia",
+        "go.laravel.com/view",
+        "go.laravel.com/vite",
+        "go.laravel.com/web",
+        "hash/fnv",
+        "html",
+        "html/template",
+        "io/fs",
+        "strings"
+      ],
+      "testOnlyImports": null,
+      "exportedAPIItems": 17,
+      "unreferencedAPICandidates": 7
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/i18n",
+      "name": "i18n",
+      "sourceFiles": 4,
+      "sourceLines": 334,
+      "inbound": 1,
+      "testInbound": 0,
+      "productionImports": [
+        "context",
+        "encoding/json",
+        "fmt",
+        "html/template",
+        "io/fs",
+        "path",
+        "slices",
+        "strconv",
+        "strings",
+        "unicode"
+      ],
+      "internalImports": null,
+      "externalImports": [
+        "context",
+        "encoding/json",
+        "fmt",
+        "html/template",
+        "io/fs",
+        "path",
+        "slices",
+        "strconv",
+        "strings",
+        "unicode"
+      ],
+      "testOnlyImports": [
+        "testing"
+      ],
+      "exportedAPIItems": 13,
+      "unreferencedAPICandidates": 9
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/internal/commands",
+      "name": "commands",
+      "sourceFiles": 7,
+      "sourceLines": 751,
+      "inbound": 1,
+      "testInbound": 0,
+      "productionImports": [
+        "bytes",
+        "context",
+        "encoding/json",
+        "errors",
+        "flag",
+        "fmt",
+        "go.feluqa.numerimondes.com/internal/commands/architecture",
+        "go.feluqa.numerimondes.com/internal/commands/manifest",
+        "io",
+        "os",
+        "os/exec",
+        "path/filepath",
+        "strings"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/internal/commands/architecture",
+        "go.feluqa.numerimondes.com/internal/commands/manifest"
+      ],
+      "externalImports": [
+        "bytes",
+        "context",
+        "encoding/json",
+        "errors",
+        "flag",
+        "fmt",
+        "io",
+        "os",
+        "os/exec",
+        "path/filepath",
+        "strings"
+      ],
+      "testOnlyImports": [
+        "testing"
+      ],
+      "exportedAPIItems": 8,
+      "unreferencedAPICandidates": 5
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/internal/commands/architecture",
+      "name": "architecture",
+      "sourceFiles": 5,
+      "sourceLines": 690,
+      "inbound": 2,
+      "testInbound": 0,
+      "productionImports": [
+        "bytes",
+        "context",
+        "encoding/json",
+        "fmt",
+        "go/ast",
+        "go/parser",
+        "go/token",
+        "io",
+        "os",
+        "os/exec",
+        "path/filepath",
+        "sort",
+        "strconv",
+        "strings"
+      ],
+      "internalImports": null,
+      "externalImports": [
+        "bytes",
+        "context",
+        "encoding/json",
+        "fmt",
+        "go/ast",
+        "go/parser",
+        "go/token",
+        "io",
+        "os",
+        "os/exec",
+        "path/filepath",
+        "sort",
+        "strconv",
+        "strings"
+      ],
+      "testOnlyImports": [
+        "testing"
+      ],
+      "exportedAPIItems": 34,
+      "unreferencedAPICandidates": 21
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/internal/commands/cmd/feluqa-tools",
+      "name": "main",
+      "sourceFiles": 2,
+      "sourceLines": 20,
+      "inbound": 0,
+      "testInbound": 0,
+      "productionImports": [
+        "context",
+        "fmt",
+        "go.feluqa.numerimondes.com/internal/commands",
+        "os"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/internal/commands"
+      ],
+      "externalImports": [
+        "context",
+        "fmt",
+        "os"
+      ],
+      "testOnlyImports": null,
+      "exportedAPIItems": 0,
+      "unreferencedAPICandidates": 0
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/internal/commands/manifest",
+      "name": "manifest",
+      "sourceFiles": 6,
+      "sourceLines": 745,
+      "inbound": 1,
+      "testInbound": 0,
+      "productionImports": [
+        "bytes",
+        "context",
+        "crypto/sha256",
+        "encoding/hex",
+        "encoding/json",
+        "fmt",
+        "go.feluqa.numerimondes.com/internal/commands/architecture",
+        "io",
+        "io/fs",
+        "os",
+        "os/exec",
+        "path/filepath",
+        "sort",
+        "strings"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/internal/commands/architecture"
+      ],
+      "externalImports": [
+        "bytes",
+        "context",
+        "crypto/sha256",
+        "encoding/hex",
+        "encoding/json",
+        "fmt",
+        "io",
+        "io/fs",
+        "os",
+        "os/exec",
+        "path/filepath",
+        "sort",
+        "strings"
+      ],
+      "testOnlyImports": [
+        "testing"
+      ],
+      "exportedAPIItems": 7,
+      "unreferencedAPICandidates": 0
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/internal/e2e",
+      "name": "e2e",
+      "sourceFiles": 3,
+      "sourceLines": 533,
+      "inbound": 0,
+      "testInbound": 0,
+      "productionImports": [],
+      "internalImports": null,
+      "externalImports": null,
+      "testOnlyImports": [
+        "bytes",
+        "encoding/json",
+        "fmt",
+        "go/ast",
+        "go/parser",
+        "go/token",
+        "io/fs",
+        "os",
+        "os/exec",
+        "path/filepath",
+        "sort",
+        "strconv",
+        "strings",
+        "testing"
+      ],
+      "exportedAPIItems": 0,
+      "unreferencedAPICandidates": 0
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/internal/e2e/panel",
+      "name": "panel",
+      "sourceFiles": 21,
+      "sourceLines": 2883,
+      "inbound": 0,
+      "testInbound": 0,
+      "productionImports": [],
+      "internalImports": null,
+      "externalImports": null,
+      "testOnlyImports": [
+        "context",
+        "database/sql",
+        "encoding/json",
+        "errors",
+        "fmt",
+        "github.com/santhosh-tekuri/jsonschema/v6",
+        "go.feluqa.numerimondes.com/actions",
+        "go.feluqa.numerimondes.com/auth",
+        "go.feluqa.numerimondes.com/data",
+        "go.feluqa.numerimondes.com/forms",
+        "go.feluqa.numerimondes.com/panel",
+        "go.feluqa.numerimondes.com/panel/dsl/actions",
+        "go.feluqa.numerimondes.com/panel/dsl/forms",
+        "go.feluqa.numerimondes.com/panel/dsl/tables",
+        "go.feluqa.numerimondes.com/panel/dsl/widgets",
+        "go.feluqa.numerimondes.com/panel/dsl/wire",
+        "go.feluqa.numerimondes.com/panel/frontend",
+        "go.feluqa.numerimondes.com/panel/page",
+        "go.feluqa.numerimondes.com/panel/request",
+        "go.feluqa.numerimondes.com/schemas",
+        "go.feluqa.numerimondes.com/support/format",
+        "go.feluqa.numerimondes.com/tables",
+        "go.feluqa.numerimondes.com/testkit",
+        "go.feluqa.numerimondes.com/widgets",
+        "go.laravel.com",
+        "go.laravel.com/auth",
+        "go.laravel.com/config",
+        "go.laravel.com/db",
+        "go.laravel.com/db/sqlite",
+        "go.laravel.com/inertia",
+        "go.laravel.com/laraveltest",
+        "go.laravel.com/rate",
+        "go.laravel.com/routing",
+        "go.laravel.com/urls",
+        "go.laravel.com/validation",
+        "go.laravel.com/web",
+        "go.laravel.com/webtest",
+        "net/http",
+        "net/http/httptest",
+        "net/url",
+        "os",
+        "path/filepath",
+        "reflect",
+        "slices",
+        "sort",
+        "strings",
+        "sync",
+        "testing",
+        "testing/fstest",
+        "time"
+      ],
+      "exportedAPIItems": 0,
+      "unreferencedAPICandidates": 0
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/mcp",
+      "name": "mcp",
+      "sourceFiles": 19,
+      "sourceLines": 1736,
+      "inbound": 3,
+      "testInbound": 1,
+      "productionImports": [
+        "bytes",
+        "context",
+        "encoding/json",
+        "errors",
+        "fmt",
+        "go.feluqa.numerimondes.com/actions",
+        "go.feluqa.numerimondes.com/data",
+        "go.feluqa.numerimondes.com/forms",
+        "go.feluqa.numerimondes.com/support/format",
+        "go.feluqa.numerimondes.com/support/mime",
+        "go.feluqa.numerimondes.com/support/netguard",
+        "go.laravel.com",
+        "go.laravel.com/auth",
+        "go.laravel.com/config",
+        "go.laravel.com/routing",
+        "go.laravel.com/web",
+        "io",
+        "log/slog",
+        "mime/multipart",
+        "net/http",
+        "net/textproto",
+        "net/url",
+        "path",
+        "reflect",
+        "regexp",
+        "slices",
+        "sort",
+        "strconv",
+        "strings",
+        "time"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/actions",
+        "go.feluqa.numerimondes.com/data",
+        "go.feluqa.numerimondes.com/forms",
+        "go.feluqa.numerimondes.com/support/format",
+        "go.feluqa.numerimondes.com/support/mime",
+        "go.feluqa.numerimondes.com/support/netguard"
+      ],
+      "externalImports": [
+        "bytes",
+        "context",
+        "encoding/json",
+        "errors",
+        "fmt",
+        "go.laravel.com",
+        "go.laravel.com/auth",
+        "go.laravel.com/config",
+        "go.laravel.com/routing",
+        "go.laravel.com/web",
+        "io",
+        "log/slog",
+        "mime/multipart",
+        "net/http",
+        "net/textproto",
+        "net/url",
+        "path",
+        "reflect",
+        "regexp",
+        "slices",
+        "sort",
+        "strconv",
+        "strings",
+        "time"
+      ],
+      "testOnlyImports": [
+        "go.feluqa.numerimondes.com/mcp",
+        "go.feluqa.numerimondes.com/panel",
+        "go.feluqa.numerimondes.com/panel/page",
+        "go.feluqa.numerimondes.com/panel/request",
+        "go.laravel.com/laraveltest",
+        "testing"
+      ],
+      "exportedAPIItems": 96,
+      "unreferencedAPICandidates": 20
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/media",
+      "name": "media",
+      "sourceFiles": 12,
+      "sourceLines": 896,
+      "inbound": 5,
+      "testInbound": 1,
+      "productionImports": [
+        "context",
+        "crypto/rand",
+        "errors",
+        "fmt",
+        "go.feluqa.numerimondes.com/media/images",
+        "go.feluqa.numerimondes.com/media/library",
+        "go.feluqa.numerimondes.com/media/uploads",
+        "go.feluqa.numerimondes.com/support/mime",
+        "go.feluqa.numerimondes.com/support/netguard",
+        "go.laravel.com",
+        "go.laravel.com/db",
+        "go.laravel.com/storage",
+        "io",
+        "log/slog",
+        "net/http",
+        "net/netip",
+        "net/url",
+        "path",
+        "regexp",
+        "slices",
+        "strconv",
+        "strings",
+        "time"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/media/images",
+        "go.feluqa.numerimondes.com/media/library",
+        "go.feluqa.numerimondes.com/media/uploads",
+        "go.feluqa.numerimondes.com/support/mime",
+        "go.feluqa.numerimondes.com/support/netguard"
+      ],
+      "externalImports": [
+        "context",
+        "crypto/rand",
+        "errors",
+        "fmt",
+        "go.laravel.com",
+        "go.laravel.com/db",
+        "go.laravel.com/storage",
+        "io",
+        "log/slog",
+        "net/http",
+        "net/netip",
+        "net/url",
+        "path",
+        "regexp",
+        "slices",
+        "strconv",
+        "strings",
+        "time"
+      ],
+      "testOnlyImports": [
+        "reflect",
+        "testing"
+      ],
+      "exportedAPIItems": 61,
+      "unreferencedAPICandidates": 22
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/media/images",
+      "name": "images",
+      "sourceFiles": 6,
+      "sourceLines": 267,
+      "inbound": 3,
+      "testInbound": 0,
+      "productionImports": [
+        "bytes",
+        "context",
+        "github.com/HugoSmits86/nativewebp",
+        "go.laravel.com/storage",
+        "golang.org/x/image/bmp",
+        "golang.org/x/image/draw",
+        "golang.org/x/image/webp",
+        "image",
+        "image/gif",
+        "image/jpeg",
+        "image/png",
+        "maps",
+        "path",
+        "strings"
+      ],
+      "internalImports": null,
+      "externalImports": [
+        "bytes",
+        "context",
+        "github.com/HugoSmits86/nativewebp",
+        "go.laravel.com/storage",
+        "golang.org/x/image/bmp",
+        "golang.org/x/image/draw",
+        "golang.org/x/image/webp",
+        "image",
+        "image/gif",
+        "image/jpeg",
+        "image/png",
+        "maps",
+        "path",
+        "strings"
+      ],
+      "testOnlyImports": [
+        "image/color",
+        "testing"
+      ],
+      "exportedAPIItems": 26,
+      "unreferencedAPICandidates": 2
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/media/library",
+      "name": "library",
+      "sourceFiles": 6,
+      "sourceLines": 471,
+      "inbound": 3,
+      "testInbound": 1,
+      "productionImports": [
+        "context",
+        "encoding/json",
+        "errors",
+        "go.feluqa.numerimondes.com/data",
+        "go.feluqa.numerimondes.com/media/images",
+        "go.laravel.com/db",
+        "go.laravel.com/schema",
+        "strconv",
+        "time"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/data",
+        "go.feluqa.numerimondes.com/media/images"
+      ],
+      "externalImports": [
+        "context",
+        "encoding/json",
+        "errors",
+        "go.laravel.com/db",
+        "go.laravel.com/schema",
+        "strconv",
+        "time"
+      ],
+      "testOnlyImports": [
+        "go.feluqa.numerimondes.com/media",
+        "go.feluqa.numerimondes.com/media/library",
+        "go.laravel.com",
+        "go.laravel.com/db/sqlite",
+        "go.laravel.com/laraveltest",
+        "testing"
+      ],
+      "exportedAPIItems": 60,
+      "unreferencedAPICandidates": 8
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/media/uploads",
+      "name": "uploads",
+      "sourceFiles": 9,
+      "sourceLines": 264,
+      "inbound": 4,
+      "testInbound": 0,
+      "productionImports": [
+        "bytes",
+        "errors",
+        "fmt",
+        "go.feluqa.numerimondes.com/media/images",
+        "go.feluqa.numerimondes.com/support/mime",
+        "go.feluqa.numerimondes.com/support/svg",
+        "io",
+        "mime",
+        "os",
+        "path",
+        "path/filepath",
+        "slices",
+        "strings"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/media/images",
+        "go.feluqa.numerimondes.com/support/mime",
+        "go.feluqa.numerimondes.com/support/svg"
+      ],
+      "externalImports": [
+        "bytes",
+        "errors",
+        "fmt",
+        "io",
+        "mime",
+        "os",
+        "path",
+        "path/filepath",
+        "slices",
+        "strings"
+      ],
+      "testOnlyImports": [
+        "testing"
+      ],
+      "exportedAPIItems": 37,
+      "unreferencedAPICandidates": 6
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/modules/common",
+      "name": "common",
+      "sourceFiles": 1,
+      "sourceLines": 3,
+      "inbound": 0,
+      "testInbound": 0,
+      "productionImports": [],
+      "internalImports": null,
+      "externalImports": null,
+      "testOnlyImports": null,
+      "exportedAPIItems": 0,
+      "unreferencedAPICandidates": 0
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/modules/crm",
+      "name": "crm",
+      "sourceFiles": 2,
+      "sourceLines": 16,
+      "inbound": 0,
+      "testInbound": 0,
+      "productionImports": [
+        "go.feluqa.numerimondes.com/panel"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/panel"
+      ],
+      "externalImports": null,
+      "testOnlyImports": null,
+      "exportedAPIItems": 1,
+      "unreferencedAPICandidates": 1
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/modules/erp",
+      "name": "erp",
+      "sourceFiles": 2,
+      "sourceLines": 16,
+      "inbound": 0,
+      "testInbound": 0,
+      "productionImports": [
+        "go.feluqa.numerimondes.com/panel"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/panel"
+      ],
+      "externalImports": null,
+      "testOnlyImports": null,
+      "exportedAPIItems": 1,
+      "unreferencedAPICandidates": 1
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/notifications",
+      "name": "notifications",
+      "sourceFiles": 10,
+      "sourceLines": 548,
+      "inbound": 3,
+      "testInbound": 0,
+      "productionImports": [
+        "context",
+        "crypto/rand",
+        "encoding/json",
+        "fmt",
+        "go.feluqa.numerimondes.com/support",
+        "go.feluqa.numerimondes.com/support/format",
+        "go.laravel.com/db",
+        "slices",
+        "sync",
+        "time"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/support",
+        "go.feluqa.numerimondes.com/support/format"
+      ],
+      "externalImports": [
+        "context",
+        "crypto/rand",
+        "encoding/json",
+        "fmt",
+        "go.laravel.com/db",
+        "slices",
+        "sync",
+        "time"
+      ],
+      "testOnlyImports": [
+        "reflect",
+        "testing"
+      ],
+      "exportedAPIItems": 57,
+      "unreferencedAPICandidates": 15
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/panel",
+      "name": "panel",
+      "sourceFiles": 14,
+      "sourceLines": 1595,
+      "inbound": 3,
+      "testInbound": 4,
+      "productionImports": [
+        "context",
+        "embed",
+        "errors",
+        "fmt",
+        "go.feluqa.numerimondes.com/agents/skills",
+        "go.feluqa.numerimondes.com/auth",
+        "go.feluqa.numerimondes.com/data",
+        "go.feluqa.numerimondes.com/forms",
+        "go.feluqa.numerimondes.com/mcp",
+        "go.feluqa.numerimondes.com/media",
+        "go.feluqa.numerimondes.com/media/library",
+        "go.feluqa.numerimondes.com/media/uploads",
+        "go.feluqa.numerimondes.com/notifications",
+        "go.feluqa.numerimondes.com/panel/dsl/forms",
+        "go.feluqa.numerimondes.com/panel/dsl/widgets",
+        "go.feluqa.numerimondes.com/panel/dsl/wire",
+        "go.feluqa.numerimondes.com/panel/frontend",
+        "go.feluqa.numerimondes.com/panel/internal/delivery",
+        "go.feluqa.numerimondes.com/panel/internal/httpkit",
+        "go.feluqa.numerimondes.com/panel/page",
+        "go.feluqa.numerimondes.com/panel/request",
+        "go.feluqa.numerimondes.com/schemas",
+        "go.feluqa.numerimondes.com/support",
+        "go.feluqa.numerimondes.com/support/format",
+        "go.laravel.com",
+        "go.laravel.com/auth",
+        "go.laravel.com/config",
+        "go.laravel.com/inertia",
+        "go.laravel.com/routing",
+        "go.laravel.com/web",
+        "io/fs",
+        "net/http",
+        "net/url",
+        "os",
+        "path/filepath",
+        "reflect",
+        "regexp",
+        "slices",
+        "sort",
+        "strings",
+        "time"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/agents/skills",
+        "go.feluqa.numerimondes.com/auth",
+        "go.feluqa.numerimondes.com/data",
+        "go.feluqa.numerimondes.com/forms",
+        "go.feluqa.numerimondes.com/mcp",
+        "go.feluqa.numerimondes.com/media",
+        "go.feluqa.numerimondes.com/media/library",
+        "go.feluqa.numerimondes.com/media/uploads",
+        "go.feluqa.numerimondes.com/notifications",
+        "go.feluqa.numerimondes.com/panel/dsl/forms",
+        "go.feluqa.numerimondes.com/panel/dsl/widgets",
+        "go.feluqa.numerimondes.com/panel/dsl/wire",
+        "go.feluqa.numerimondes.com/panel/frontend",
+        "go.feluqa.numerimondes.com/panel/internal/delivery",
+        "go.feluqa.numerimondes.com/panel/internal/httpkit",
+        "go.feluqa.numerimondes.com/panel/page",
+        "go.feluqa.numerimondes.com/panel/request",
+        "go.feluqa.numerimondes.com/schemas",
+        "go.feluqa.numerimondes.com/support",
+        "go.feluqa.numerimondes.com/support/format"
+      ],
+      "externalImports": [
+        "context",
+        "embed",
+        "errors",
+        "fmt",
+        "go.laravel.com",
+        "go.laravel.com/auth",
+        "go.laravel.com/config",
+        "go.laravel.com/inertia",
+        "go.laravel.com/routing",
+        "go.laravel.com/web",
+        "io/fs",
+        "net/http",
+        "net/url",
+        "os",
+        "path/filepath",
+        "reflect",
+        "regexp",
+        "slices",
+        "sort",
+        "strings",
+        "time"
+      ],
+      "testOnlyImports": [
+        "encoding/json",
+        "go.feluqa.numerimondes.com/actions",
+        "go.feluqa.numerimondes.com/panel",
+        "go.feluqa.numerimondes.com/panel/dsl/actions",
+        "go/ast",
+        "go/parser",
+        "go/token",
+        "testing"
+      ],
+      "exportedAPIItems": 79,
+      "unreferencedAPICandidates": 16
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/panel/dsl/actions",
+      "name": "actions",
+      "sourceFiles": 5,
+      "sourceLines": 474,
+      "inbound": 4,
+      "testInbound": 2,
+      "productionImports": [
+        "errors",
+        "fmt",
+        "go.feluqa.numerimondes.com/actions",
+        "go.feluqa.numerimondes.com/panel/dsl/layout",
+        "go.feluqa.numerimondes.com/panel/dsl/node",
+        "go.feluqa.numerimondes.com/panel/dsl/wire",
+        "go.feluqa.numerimondes.com/panel/request",
+        "go.feluqa.numerimondes.com/schemas",
+        "go.feluqa.numerimondes.com/support",
+        "go.feluqa.numerimondes.com/support/format",
+        "go.feluqa.numerimondes.com/tables",
+        "go.laravel.com/web"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/actions",
+        "go.feluqa.numerimondes.com/panel/dsl/layout",
+        "go.feluqa.numerimondes.com/panel/dsl/node",
+        "go.feluqa.numerimondes.com/panel/dsl/wire",
+        "go.feluqa.numerimondes.com/panel/request",
+        "go.feluqa.numerimondes.com/schemas",
+        "go.feluqa.numerimondes.com/support",
+        "go.feluqa.numerimondes.com/support/format",
+        "go.feluqa.numerimondes.com/tables"
+      ],
+      "externalImports": [
+        "errors",
+        "fmt",
+        "go.laravel.com/web"
+      ],
+      "testOnlyImports": null,
+      "exportedAPIItems": 56,
+      "unreferencedAPICandidates": 5
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/panel/dsl/display",
+      "name": "display",
+      "sourceFiles": 6,
+      "sourceLines": 400,
+      "inbound": 2,
+      "testInbound": 1,
+      "productionImports": [
+        "fmt",
+        "go.feluqa.numerimondes.com/panel/dsl/node",
+        "go.feluqa.numerimondes.com/schemas",
+        "go.feluqa.numerimondes.com/support",
+        "go.feluqa.numerimondes.com/support/format",
+        "go.feluqa.numerimondes.com/support/markup",
+        "time"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/panel/dsl/node",
+        "go.feluqa.numerimondes.com/schemas",
+        "go.feluqa.numerimondes.com/support",
+        "go.feluqa.numerimondes.com/support/format",
+        "go.feluqa.numerimondes.com/support/markup"
+      ],
+      "externalImports": [
+        "fmt",
+        "time"
+      ],
+      "testOnlyImports": [
+        "go.feluqa.numerimondes.com/panel/dsl/display",
+        "testing"
+      ],
+      "exportedAPIItems": 38,
+      "unreferencedAPICandidates": 2
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "forms",
+      "sourceFiles": 22,
+      "sourceLines": 2907,
+      "inbound": 4,
+      "testInbound": 1,
+      "productionImports": [
+        "encoding/json",
+        "fmt",
+        "go.feluqa.numerimondes.com/actions",
+        "go.feluqa.numerimondes.com/data",
+        "go.feluqa.numerimondes.com/forms",
+        "go.feluqa.numerimondes.com/media",
+        "go.feluqa.numerimondes.com/panel/dsl/actions",
+        "go.feluqa.numerimondes.com/panel/dsl/display",
+        "go.feluqa.numerimondes.com/panel/dsl/node",
+        "go.feluqa.numerimondes.com/panel/dsl/wire",
+        "go.feluqa.numerimondes.com/panel/request",
+        "go.feluqa.numerimondes.com/schemas",
+        "go.feluqa.numerimondes.com/support",
+        "go.feluqa.numerimondes.com/support/enum",
+        "go.feluqa.numerimondes.com/support/format",
+        "go.feluqa.numerimondes.com/tables",
+        "go.laravel.com/model",
+        "maps",
+        "mime/multipart",
+        "reflect",
+        "regexp",
+        "slices",
+        "strconv",
+        "strings",
+        "time"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/actions",
+        "go.feluqa.numerimondes.com/data",
+        "go.feluqa.numerimondes.com/forms",
+        "go.feluqa.numerimondes.com/media",
+        "go.feluqa.numerimondes.com/panel/dsl/actions",
+        "go.feluqa.numerimondes.com/panel/dsl/display",
+        "go.feluqa.numerimondes.com/panel/dsl/node",
+        "go.feluqa.numerimondes.com/panel/dsl/wire",
+        "go.feluqa.numerimondes.com/panel/request",
+        "go.feluqa.numerimondes.com/schemas",
+        "go.feluqa.numerimondes.com/support",
+        "go.feluqa.numerimondes.com/support/enum",
+        "go.feluqa.numerimondes.com/support/format",
+        "go.feluqa.numerimondes.com/tables"
+      ],
+      "externalImports": [
+        "encoding/json",
+        "fmt",
+        "go.laravel.com/model",
+        "maps",
+        "mime/multipart",
+        "reflect",
+        "regexp",
+        "slices",
+        "strconv",
+        "strings",
+        "time"
+      ],
+      "testOnlyImports": [
+        "context",
+        "testing"
+      ],
+      "exportedAPIItems": 245,
+      "unreferencedAPICandidates": 38
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/panel/dsl/layout",
+      "name": "layout",
+      "sourceFiles": 8,
+      "sourceLines": 647,
+      "inbound": 3,
+      "testInbound": 1,
+      "productionImports": [
+        "fmt",
+        "go.feluqa.numerimondes.com/panel/dsl/node",
+        "go.feluqa.numerimondes.com/schemas",
+        "go.feluqa.numerimondes.com/support",
+        "maps",
+        "slices"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/panel/dsl/node",
+        "go.feluqa.numerimondes.com/schemas",
+        "go.feluqa.numerimondes.com/support"
+      ],
+      "externalImports": [
+        "fmt",
+        "maps",
+        "slices"
+      ],
+      "testOnlyImports": [
+        "go.feluqa.numerimondes.com/panel/dsl/layout",
+        "testing"
+      ],
+      "exportedAPIItems": 79,
+      "unreferencedAPICandidates": 3
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/panel/dsl/node",
+      "name": "node",
+      "sourceFiles": 5,
+      "sourceLines": 166,
+      "inbound": 9,
+      "testInbound": 0,
+      "productionImports": [
+        "go.feluqa.numerimondes.com/schemas",
+        "go.feluqa.numerimondes.com/support"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/schemas",
+        "go.feluqa.numerimondes.com/support"
+      ],
+      "externalImports": null,
+      "testOnlyImports": null,
+      "exportedAPIItems": 25,
+      "unreferencedAPICandidates": 0
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/panel/dsl/tables",
+      "name": "tables",
+      "sourceFiles": 7,
+      "sourceLines": 1046,
+      "inbound": 2,
+      "testInbound": 2,
+      "productionImports": [
+        "context",
+        "errors",
+        "fmt",
+        "go.feluqa.numerimondes.com/actions",
+        "go.feluqa.numerimondes.com/data",
+        "go.feluqa.numerimondes.com/forms",
+        "go.feluqa.numerimondes.com/panel/dsl/actions",
+        "go.feluqa.numerimondes.com/panel/dsl/forms",
+        "go.feluqa.numerimondes.com/panel/dsl/node",
+        "go.feluqa.numerimondes.com/panel/dsl/wire",
+        "go.feluqa.numerimondes.com/panel/request",
+        "go.feluqa.numerimondes.com/schemas",
+        "go.feluqa.numerimondes.com/support",
+        "go.feluqa.numerimondes.com/support/enum",
+        "go.feluqa.numerimondes.com/support/format",
+        "go.feluqa.numerimondes.com/tables",
+        "go.laravel.com/db",
+        "go.laravel.com/model",
+        "reflect",
+        "slices",
+        "strings"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/actions",
+        "go.feluqa.numerimondes.com/data",
+        "go.feluqa.numerimondes.com/forms",
+        "go.feluqa.numerimondes.com/panel/dsl/actions",
+        "go.feluqa.numerimondes.com/panel/dsl/forms",
+        "go.feluqa.numerimondes.com/panel/dsl/node",
+        "go.feluqa.numerimondes.com/panel/dsl/wire",
+        "go.feluqa.numerimondes.com/panel/request",
+        "go.feluqa.numerimondes.com/schemas",
+        "go.feluqa.numerimondes.com/support",
+        "go.feluqa.numerimondes.com/support/enum",
+        "go.feluqa.numerimondes.com/support/format",
+        "go.feluqa.numerimondes.com/tables"
+      ],
+      "externalImports": [
+        "context",
+        "errors",
+        "fmt",
+        "go.laravel.com/db",
+        "go.laravel.com/model",
+        "reflect",
+        "slices",
+        "strings"
+      ],
+      "testOnlyImports": [
+        "encoding/json",
+        "go.feluqa.numerimondes.com/panel/dsl/tables",
+        "go.feluqa.numerimondes.com/panel/page",
+        "testing"
+      ],
+      "exportedAPIItems": 72,
+      "unreferencedAPICandidates": 13
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/panel/dsl/widgets",
+      "name": "widgets",
+      "sourceFiles": 5,
+      "sourceLines": 430,
+      "inbound": 2,
+      "testInbound": 1,
+      "productionImports": [
+        "fmt",
+        "go.feluqa.numerimondes.com/panel/dsl/node",
+        "go.feluqa.numerimondes.com/panel/dsl/wire",
+        "go.feluqa.numerimondes.com/panel/request",
+        "go.feluqa.numerimondes.com/schemas",
+        "go.feluqa.numerimondes.com/support",
+        "go.feluqa.numerimondes.com/widgets"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/panel/dsl/node",
+        "go.feluqa.numerimondes.com/panel/dsl/wire",
+        "go.feluqa.numerimondes.com/panel/request",
+        "go.feluqa.numerimondes.com/schemas",
+        "go.feluqa.numerimondes.com/support",
+        "go.feluqa.numerimondes.com/widgets"
+      ],
+      "externalImports": [
+        "fmt"
+      ],
+      "testOnlyImports": null,
+      "exportedAPIItems": 49,
+      "unreferencedAPICandidates": 6
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/panel/dsl/wire",
+      "name": "wire",
+      "sourceFiles": 6,
+      "sourceLines": 351,
+      "inbound": 7,
+      "testInbound": 1,
+      "productionImports": [
+        "encoding/json",
+        "fmt",
+        "go.feluqa.numerimondes.com/panel/dsl/layout",
+        "go.feluqa.numerimondes.com/panel/dsl/node",
+        "go.feluqa.numerimondes.com/panel/request",
+        "go.feluqa.numerimondes.com/schemas",
+        "go.feluqa.numerimondes.com/support",
+        "go.feluqa.numerimondes.com/support/text",
+        "reflect"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/panel/dsl/layout",
+        "go.feluqa.numerimondes.com/panel/dsl/node",
+        "go.feluqa.numerimondes.com/panel/request",
+        "go.feluqa.numerimondes.com/schemas",
+        "go.feluqa.numerimondes.com/support",
+        "go.feluqa.numerimondes.com/support/text"
+      ],
+      "externalImports": [
+        "encoding/json",
+        "fmt",
+        "reflect"
+      ],
+      "testOnlyImports": null,
+      "exportedAPIItems": 32,
+      "unreferencedAPICandidates": 3
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/panel/frontend",
+      "name": "frontend",
+      "sourceFiles": 3,
+      "sourceLines": 196,
+      "inbound": 1,
+      "testInbound": 1,
+      "productionImports": [
+        "encoding/json",
+        "errors",
+        "fmt",
+        "go.laravel.com/inertia",
+        "go.laravel.com/view",
+        "go.laravel.com/vite",
+        "go.laravel.com/web",
+        "hash/fnv",
+        "html",
+        "html/template",
+        "io/fs",
+        "strings"
+      ],
+      "internalImports": null,
+      "externalImports": [
+        "encoding/json",
+        "errors",
+        "fmt",
+        "go.laravel.com/inertia",
+        "go.laravel.com/view",
+        "go.laravel.com/vite",
+        "go.laravel.com/web",
+        "hash/fnv",
+        "html",
+        "html/template",
+        "io/fs",
+        "strings"
+      ],
+      "testOnlyImports": null,
+      "exportedAPIItems": 17,
+      "unreferencedAPICandidates": 2
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/panel/internal/authroutes",
+      "name": "authroutes",
+      "sourceFiles": 3,
+      "sourceLines": 359,
+      "inbound": 1,
+      "testInbound": 0,
+      "productionImports": [
+        "errors",
+        "fmt",
+        "go.feluqa.numerimondes.com/auth",
+        "go.feluqa.numerimondes.com/forms",
+        "go.feluqa.numerimondes.com/panel/internal/httpkit",
+        "go.laravel.com/auth",
+        "go.laravel.com/crypt",
+        "go.laravel.com/inertia",
+        "go.laravel.com/web",
+        "math",
+        "net/http",
+        "net/url",
+        "strconv",
+        "strings",
+        "time"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/auth",
+        "go.feluqa.numerimondes.com/forms",
+        "go.feluqa.numerimondes.com/panel/internal/httpkit"
+      ],
+      "externalImports": [
+        "errors",
+        "fmt",
+        "go.laravel.com/auth",
+        "go.laravel.com/crypt",
+        "go.laravel.com/inertia",
+        "go.laravel.com/web",
+        "math",
+        "net/http",
+        "net/url",
+        "strconv",
+        "strings",
+        "time"
+      ],
+      "testOnlyImports": null,
+      "exportedAPIItems": 9,
+      "unreferencedAPICandidates": 0
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/panel/internal/delivery",
+      "name": "delivery",
+      "sourceFiles": 21,
+      "sourceLines": 5123,
+      "inbound": 1,
+      "testInbound": 0,
+      "productionImports": [
+        "bytes",
+        "cmp",
+        "context",
+        "crypto/rand",
+        "encoding/json",
+        "errors",
+        "fmt",
+        "go.feluqa.numerimondes.com/actions",
+        "go.feluqa.numerimondes.com/auth",
+        "go.feluqa.numerimondes.com/data",
+        "go.feluqa.numerimondes.com/forms",
+        "go.feluqa.numerimondes.com/mcp",
+        "go.feluqa.numerimondes.com/media",
+        "go.feluqa.numerimondes.com/media/uploads",
+        "go.feluqa.numerimondes.com/notifications",
+        "go.feluqa.numerimondes.com/panel/dsl/actions",
+        "go.feluqa.numerimondes.com/panel/dsl/forms",
+        "go.feluqa.numerimondes.com/panel/dsl/node",
+        "go.feluqa.numerimondes.com/panel/dsl/tables",
+        "go.feluqa.numerimondes.com/panel/dsl/wire",
+        "go.feluqa.numerimondes.com/panel/internal/authroutes",
+        "go.feluqa.numerimondes.com/panel/internal/httpkit",
+        "go.feluqa.numerimondes.com/panel/internal/mcpsurface",
+        "go.feluqa.numerimondes.com/panel/internal/mediaroutes",
+        "go.feluqa.numerimondes.com/panel/internal/notificationroutes",
+        "go.feluqa.numerimondes.com/panel/internal/sessionroutes",
+        "go.feluqa.numerimondes.com/panel/page",
+        "go.feluqa.numerimondes.com/panel/request",
+        "go.feluqa.numerimondes.com/schemas",
+        "go.feluqa.numerimondes.com/support",
+        "go.feluqa.numerimondes.com/support/format",
+        "go.feluqa.numerimondes.com/support/mime",
+        "go.feluqa.numerimondes.com/tables",
+        "go.laravel.com/auth",
+        "go.laravel.com/date",
+        "go.laravel.com/db",
+        "go.laravel.com/inertia",
+        "go.laravel.com/storage",
+        "go.laravel.com/urls",
+        "go.laravel.com/web",
+        "io",
+        "math",
+        "mime",
+        "net/http",
+        "net/url",
+        "path",
+        "regexp",
+        "slices",
+        "sort",
+        "strconv",
+        "strings",
+        "time"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/actions",
+        "go.feluqa.numerimondes.com/auth",
+        "go.feluqa.numerimondes.com/data",
+        "go.feluqa.numerimondes.com/forms",
+        "go.feluqa.numerimondes.com/mcp",
+        "go.feluqa.numerimondes.com/media",
+        "go.feluqa.numerimondes.com/media/uploads",
+        "go.feluqa.numerimondes.com/notifications",
+        "go.feluqa.numerimondes.com/panel/dsl/actions",
+        "go.feluqa.numerimondes.com/panel/dsl/forms",
+        "go.feluqa.numerimondes.com/panel/dsl/node",
+        "go.feluqa.numerimondes.com/panel/dsl/tables",
+        "go.feluqa.numerimondes.com/panel/dsl/wire",
+        "go.feluqa.numerimondes.com/panel/internal/authroutes",
+        "go.feluqa.numerimondes.com/panel/internal/httpkit",
+        "go.feluqa.numerimondes.com/panel/internal/mcpsurface",
+        "go.feluqa.numerimondes.com/panel/internal/mediaroutes",
+        "go.feluqa.numerimondes.com/panel/internal/notificationroutes",
+        "go.feluqa.numerimondes.com/panel/internal/sessionroutes",
+        "go.feluqa.numerimondes.com/panel/page",
+        "go.feluqa.numerimondes.com/panel/request",
+        "go.feluqa.numerimondes.com/schemas",
+        "go.feluqa.numerimondes.com/support",
+        "go.feluqa.numerimondes.com/support/format",
+        "go.feluqa.numerimondes.com/support/mime",
+        "go.feluqa.numerimondes.com/tables"
+      ],
+      "externalImports": [
+        "bytes",
+        "cmp",
+        "context",
+        "crypto/rand",
+        "encoding/json",
+        "errors",
+        "fmt",
+        "go.laravel.com/auth",
+        "go.laravel.com/date",
+        "go.laravel.com/db",
+        "go.laravel.com/inertia",
+        "go.laravel.com/storage",
+        "go.laravel.com/urls",
+        "go.laravel.com/web",
+        "io",
+        "math",
+        "mime",
+        "net/http",
+        "net/url",
+        "path",
+        "regexp",
+        "slices",
+        "sort",
+        "strconv",
+        "strings",
+        "time"
+      ],
+      "testOnlyImports": [
+        "testing"
+      ],
+      "exportedAPIItems": 19,
+      "unreferencedAPICandidates": 3
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/panel/internal/httpkit",
+      "name": "httpkit",
+      "sourceFiles": 4,
+      "sourceLines": 225,
+      "inbound": 7,
+      "testInbound": 0,
+      "productionImports": [
+        "encoding/json",
+        "go.feluqa.numerimondes.com/forms",
+        "go.laravel.com/inertia",
+        "go.laravel.com/session",
+        "go.laravel.com/validation",
+        "go.laravel.com/web",
+        "io",
+        "net/http",
+        "net/url",
+        "regexp",
+        "sort",
+        "strings"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/forms"
+      ],
+      "externalImports": [
+        "encoding/json",
+        "go.laravel.com/inertia",
+        "go.laravel.com/session",
+        "go.laravel.com/validation",
+        "go.laravel.com/web",
+        "io",
+        "net/http",
+        "net/url",
+        "regexp",
+        "sort",
+        "strings"
+      ],
+      "testOnlyImports": null,
+      "exportedAPIItems": 22,
+      "unreferencedAPICandidates": 1
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/panel/internal/mcpsurface",
+      "name": "mcpsurface",
+      "sourceFiles": 2,
+      "sourceLines": 49,
+      "inbound": 1,
+      "testInbound": 0,
+      "productionImports": [
+        "context",
+        "go.feluqa.numerimondes.com/mcp",
+        "go.laravel.com/web",
+        "log/slog"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/mcp"
+      ],
+      "externalImports": [
+        "context",
+        "go.laravel.com/web",
+        "log/slog"
+      ],
+      "testOnlyImports": null,
+      "exportedAPIItems": 9,
+      "unreferencedAPICandidates": 0
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/panel/internal/mediaroutes",
+      "name": "mediaroutes",
+      "sourceFiles": 4,
+      "sourceLines": 515,
+      "inbound": 1,
+      "testInbound": 0,
+      "productionImports": [
+        "bytes",
+        "encoding/json",
+        "errors",
+        "go.feluqa.numerimondes.com/forms",
+        "go.feluqa.numerimondes.com/media",
+        "go.feluqa.numerimondes.com/media/library",
+        "go.feluqa.numerimondes.com/media/uploads",
+        "go.feluqa.numerimondes.com/panel/internal/httpkit",
+        "go.laravel.com/db",
+        "go.laravel.com/storage",
+        "go.laravel.com/web",
+        "io",
+        "mime",
+        "net/http",
+        "path",
+        "strconv",
+        "strings",
+        "time"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/forms",
+        "go.feluqa.numerimondes.com/media",
+        "go.feluqa.numerimondes.com/media/library",
+        "go.feluqa.numerimondes.com/media/uploads",
+        "go.feluqa.numerimondes.com/panel/internal/httpkit"
+      ],
+      "externalImports": [
+        "bytes",
+        "encoding/json",
+        "errors",
+        "go.laravel.com/db",
+        "go.laravel.com/storage",
+        "go.laravel.com/web",
+        "io",
+        "mime",
+        "net/http",
+        "path",
+        "strconv",
+        "strings",
+        "time"
+      ],
+      "testOnlyImports": null,
+      "exportedAPIItems": 10,
+      "unreferencedAPICandidates": 0
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/panel/internal/modify",
+      "name": "modify",
+      "sourceFiles": 2,
+      "sourceLines": 73,
+      "inbound": 1,
+      "testInbound": 0,
+      "productionImports": [],
+      "internalImports": null,
+      "externalImports": null,
+      "testOnlyImports": null,
+      "exportedAPIItems": 9,
+      "unreferencedAPICandidates": 0
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/panel/internal/notificationroutes",
+      "name": "notificationroutes",
+      "sourceFiles": 2,
+      "sourceLines": 95,
+      "inbound": 1,
+      "testInbound": 0,
+      "productionImports": [
+        "go.feluqa.numerimondes.com/notifications",
+        "go.feluqa.numerimondes.com/panel/internal/httpkit",
+        "go.laravel.com/web",
+        "net/http",
+        "strconv",
+        "strings"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/notifications",
+        "go.feluqa.numerimondes.com/panel/internal/httpkit"
+      ],
+      "externalImports": [
+        "go.laravel.com/web",
+        "net/http",
+        "strconv",
+        "strings"
+      ],
+      "testOnlyImports": null,
+      "exportedAPIItems": 1,
+      "unreferencedAPICandidates": 0
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/panel/internal/sessionroutes",
+      "name": "sessionroutes",
+      "sourceFiles": 2,
+      "sourceLines": 83,
+      "inbound": 1,
+      "testInbound": 0,
+      "productionImports": [
+        "go.feluqa.numerimondes.com/forms",
+        "go.feluqa.numerimondes.com/panel/internal/httpkit",
+        "go.laravel.com/auth",
+        "go.laravel.com/web",
+        "net/http",
+        "slices",
+        "strings"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/forms",
+        "go.feluqa.numerimondes.com/panel/internal/httpkit"
+      ],
+      "externalImports": [
+        "go.laravel.com/auth",
+        "go.laravel.com/web",
+        "net/http",
+        "slices",
+        "strings"
+      ],
+      "testOnlyImports": null,
+      "exportedAPIItems": 10,
+      "unreferencedAPICandidates": 0
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/panel/page",
+      "name": "page",
+      "sourceFiles": 36,
+      "sourceLines": 3120,
+      "inbound": 3,
+      "testInbound": 3,
+      "productionImports": [
+        "context",
+        "errors",
+        "fmt",
+        "go.feluqa.numerimondes.com/actions",
+        "go.feluqa.numerimondes.com/data",
+        "go.feluqa.numerimondes.com/forms",
+        "go.feluqa.numerimondes.com/panel/dsl/actions",
+        "go.feluqa.numerimondes.com/panel/dsl/display",
+        "go.feluqa.numerimondes.com/panel/dsl/forms",
+        "go.feluqa.numerimondes.com/panel/dsl/layout",
+        "go.feluqa.numerimondes.com/panel/dsl/node",
+        "go.feluqa.numerimondes.com/panel/dsl/tables",
+        "go.feluqa.numerimondes.com/panel/dsl/widgets",
+        "go.feluqa.numerimondes.com/panel/dsl/wire",
+        "go.feluqa.numerimondes.com/panel/internal/httpkit",
+        "go.feluqa.numerimondes.com/panel/internal/modify",
+        "go.feluqa.numerimondes.com/panel/request",
+        "go.feluqa.numerimondes.com/schemas",
+        "go.feluqa.numerimondes.com/support",
+        "go.feluqa.numerimondes.com/support/format",
+        "go.feluqa.numerimondes.com/support/names",
+        "go.feluqa.numerimondes.com/tables",
+        "go.laravel.com/config",
+        "go.laravel.com/db",
+        "go.laravel.com/model",
+        "go.laravel.com/web",
+        "maps",
+        "reflect",
+        "slices",
+        "strings"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/actions",
+        "go.feluqa.numerimondes.com/data",
+        "go.feluqa.numerimondes.com/forms",
+        "go.feluqa.numerimondes.com/panel/dsl/actions",
+        "go.feluqa.numerimondes.com/panel/dsl/display",
+        "go.feluqa.numerimondes.com/panel/dsl/forms",
+        "go.feluqa.numerimondes.com/panel/dsl/layout",
+        "go.feluqa.numerimondes.com/panel/dsl/node",
+        "go.feluqa.numerimondes.com/panel/dsl/tables",
+        "go.feluqa.numerimondes.com/panel/dsl/widgets",
+        "go.feluqa.numerimondes.com/panel/dsl/wire",
+        "go.feluqa.numerimondes.com/panel/internal/httpkit",
+        "go.feluqa.numerimondes.com/panel/internal/modify",
+        "go.feluqa.numerimondes.com/panel/request",
+        "go.feluqa.numerimondes.com/schemas",
+        "go.feluqa.numerimondes.com/support",
+        "go.feluqa.numerimondes.com/support/format",
+        "go.feluqa.numerimondes.com/support/names",
+        "go.feluqa.numerimondes.com/tables"
+      ],
+      "externalImports": [
+        "context",
+        "errors",
+        "fmt",
+        "go.laravel.com/config",
+        "go.laravel.com/db",
+        "go.laravel.com/model",
+        "go.laravel.com/web",
+        "maps",
+        "reflect",
+        "slices",
+        "strings"
+      ],
+      "testOnlyImports": [
+        "encoding/json",
+        "testing",
+        "time"
+      ],
+      "exportedAPIItems": 311,
+      "unreferencedAPICandidates": 55
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/panel/request",
+      "name": "request",
+      "sourceFiles": 4,
+      "sourceLines": 239,
+      "inbound": 8,
+      "testInbound": 2,
+      "productionImports": [
+        "context",
+        "embed",
+        "encoding/json",
+        "go.feluqa.numerimondes.com/forms",
+        "go.feluqa.numerimondes.com/support/format",
+        "net/http",
+        "strings",
+        "sync",
+        "time"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/forms",
+        "go.feluqa.numerimondes.com/support/format"
+      ],
+      "externalImports": [
+        "context",
+        "embed",
+        "encoding/json",
+        "net/http",
+        "strings",
+        "sync",
+        "time"
+      ],
+      "testOnlyImports": null,
+      "exportedAPIItems": 39,
+      "unreferencedAPICandidates": 0
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/permissions",
+      "name": "permissions",
+      "sourceFiles": 2,
+      "sourceLines": 62,
+      "inbound": 1,
+      "testInbound": 0,
+      "productionImports": [
+        "context",
+        "github.com/spatie/laravel-permission-go"
+      ],
+      "internalImports": null,
+      "externalImports": [
+        "context",
+        "github.com/spatie/laravel-permission-go"
+      ],
+      "testOnlyImports": null,
+      "exportedAPIItems": 22,
+      "unreferencedAPICandidates": 21
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/schemas",
+      "name": "schemas",
+      "sourceFiles": 13,
+      "sourceLines": 684,
+      "inbound": 13,
+      "testInbound": 1,
+      "productionImports": [
+        "bytes",
+        "encoding/json",
+        "fmt",
+        "go.feluqa.numerimondes.com/support",
+        "go.feluqa.numerimondes.com/support/format",
+        "reflect",
+        "regexp",
+        "slices",
+        "strconv",
+        "strings"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/support",
+        "go.feluqa.numerimondes.com/support/format"
+      ],
+      "externalImports": [
+        "bytes",
+        "encoding/json",
+        "fmt",
+        "reflect",
+        "regexp",
+        "slices",
+        "strconv",
+        "strings"
+      ],
+      "testOnlyImports": [
+        "testing"
+      ],
+      "exportedAPIItems": 72,
+      "unreferencedAPICandidates": 18
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/sdk",
+      "name": "sdk",
+      "sourceFiles": 4,
+      "sourceLines": 116,
+      "inbound": 1,
+      "testInbound": 0,
+      "productionImports": [
+        "fmt",
+        "go.laravel.com",
+        "sync"
+      ],
+      "internalImports": null,
+      "externalImports": [
+        "fmt",
+        "go.laravel.com",
+        "sync"
+      ],
+      "testOnlyImports": [
+        "context",
+        "go.laravel.com/console",
+        "go.laravel.com/laraveltest",
+        "testing"
+      ],
+      "exportedAPIItems": 4,
+      "unreferencedAPICandidates": 2
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/sdk/cmd/feluqa-gen",
+      "name": "main",
+      "sourceFiles": 4,
+      "sourceLines": 501,
+      "inbound": 0,
+      "testInbound": 0,
+      "productionImports": [
+        "bytes",
+        "encoding/json",
+        "errors",
+        "flag",
+        "fmt",
+        "go/format",
+        "io",
+        "os",
+        "os/exec",
+        "path/filepath",
+        "sort",
+        "strings"
+      ],
+      "internalImports": null,
+      "externalImports": [
+        "bytes",
+        "encoding/json",
+        "errors",
+        "flag",
+        "fmt",
+        "go/format",
+        "io",
+        "os",
+        "os/exec",
+        "path/filepath",
+        "sort",
+        "strings"
+      ],
+      "testOnlyImports": [
+        "testing"
+      ],
+      "exportedAPIItems": 0,
+      "unreferencedAPICandidates": 0
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/site",
+      "name": "site",
+      "sourceFiles": 2,
+      "sourceLines": 122,
+      "inbound": 0,
+      "testInbound": 0,
+      "productionImports": [
+        "go.laravel.com",
+        "go.laravel.com/config",
+        "go.laravel.com/routing",
+        "go.laravel.com/web",
+        "io/fs",
+        "mime",
+        "path",
+        "slices",
+        "strings"
+      ],
+      "internalImports": null,
+      "externalImports": [
+        "go.laravel.com",
+        "go.laravel.com/config",
+        "go.laravel.com/routing",
+        "go.laravel.com/web",
+        "io/fs",
+        "mime",
+        "path",
+        "slices",
+        "strings"
+      ],
+      "testOnlyImports": null,
+      "exportedAPIItems": 4,
+      "unreferencedAPICandidates": 2
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/support",
+      "name": "support",
+      "sourceFiles": 7,
+      "sourceLines": 194,
+      "inbound": 16,
+      "testInbound": 0,
+      "productionImports": [
+        "reflect",
+        "sort"
+      ],
+      "internalImports": null,
+      "externalImports": [
+        "reflect",
+        "sort"
+      ],
+      "testOnlyImports": [
+        "testing"
+      ],
+      "exportedAPIItems": 51,
+      "unreferencedAPICandidates": 26
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/support/enum",
+      "name": "enum",
+      "sourceFiles": 2,
+      "sourceLines": 111,
+      "inbound": 3,
+      "testInbound": 0,
+      "productionImports": [
+        "fmt",
+        "reflect",
+        "slices",
+        "strconv"
+      ],
+      "internalImports": null,
+      "externalImports": [
+        "fmt",
+        "reflect",
+        "slices",
+        "strconv"
+      ],
+      "testOnlyImports": null,
+      "exportedAPIItems": 15,
+      "unreferencedAPICandidates": 5
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/support/format",
+      "name": "format",
+      "sourceFiles": 5,
+      "sourceLines": 348,
+      "inbound": 15,
+      "testInbound": 1,
+      "productionImports": [
+        "encoding/json",
+        "fmt",
+        "math",
+        "strconv",
+        "strings",
+        "time"
+      ],
+      "internalImports": null,
+      "externalImports": [
+        "encoding/json",
+        "fmt",
+        "math",
+        "strconv",
+        "strings",
+        "time"
+      ],
+      "testOnlyImports": [
+        "testing"
+      ],
+      "exportedAPIItems": 7,
+      "unreferencedAPICandidates": 1
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/support/markup",
+      "name": "markup",
+      "sourceFiles": 3,
+      "sourceLines": 87,
+      "inbound": 1,
+      "testInbound": 0,
+      "productionImports": [
+        "bytes",
+        "github.com/microcosm-cc/bluemonday",
+        "github.com/yuin/goldmark",
+        "github.com/yuin/goldmark/renderer/html",
+        "unicode/utf8"
+      ],
+      "internalImports": null,
+      "externalImports": [
+        "bytes",
+        "github.com/microcosm-cc/bluemonday",
+        "github.com/yuin/goldmark",
+        "github.com/yuin/goldmark/renderer/html",
+        "unicode/utf8"
+      ],
+      "testOnlyImports": [
+        "strings",
+        "testing"
+      ],
+      "exportedAPIItems": 2,
+      "unreferencedAPICandidates": 0
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/support/mime",
+      "name": "mime",
+      "sourceFiles": 3,
+      "sourceLines": 171,
+      "inbound": 4,
+      "testInbound": 0,
+      "productionImports": [
+        "bytes",
+        "regexp",
+        "slices",
+        "strings",
+        "unicode/utf8"
+      ],
+      "internalImports": null,
+      "externalImports": [
+        "bytes",
+        "regexp",
+        "slices",
+        "strings",
+        "unicode/utf8"
+      ],
+      "testOnlyImports": [
+        "testing"
+      ],
+      "exportedAPIItems": 3,
+      "unreferencedAPICandidates": 0
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/support/names",
+      "name": "names",
+      "sourceFiles": 3,
+      "sourceLines": 30,
+      "inbound": 1,
+      "testInbound": 0,
+      "productionImports": [
+        "sort"
+      ],
+      "internalImports": null,
+      "externalImports": [
+        "sort"
+      ],
+      "testOnlyImports": [
+        "testing"
+      ],
+      "exportedAPIItems": 1,
+      "unreferencedAPICandidates": 0
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/support/netguard",
+      "name": "netguard",
+      "sourceFiles": 3,
+      "sourceLines": 99,
+      "inbound": 2,
+      "testInbound": 0,
+      "productionImports": [
+        "errors",
+        "net",
+        "net/http",
+        "net/netip",
+        "syscall",
+        "time"
+      ],
+      "internalImports": null,
+      "externalImports": [
+        "errors",
+        "net",
+        "net/http",
+        "net/netip",
+        "syscall",
+        "time"
+      ],
+      "testOnlyImports": [
+        "testing"
+      ],
+      "exportedAPIItems": 3,
+      "unreferencedAPICandidates": 0
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/support/svg",
+      "name": "svg",
+      "sourceFiles": 3,
+      "sourceLines": 329,
+      "inbound": 1,
+      "testInbound": 0,
+      "productionImports": [
+        "bytes",
+        "encoding/xml",
+        "errors",
+        "io",
+        "path",
+        "regexp",
+        "strconv",
+        "strings"
+      ],
+      "internalImports": null,
+      "externalImports": [
+        "bytes",
+        "encoding/xml",
+        "errors",
+        "io",
+        "path",
+        "regexp",
+        "strconv",
+        "strings"
+      ],
+      "testOnlyImports": [
+        "testing"
+      ],
+      "exportedAPIItems": 3,
+      "unreferencedAPICandidates": 1
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/support/text",
+      "name": "text",
+      "sourceFiles": 3,
+      "sourceLines": 61,
+      "inbound": 1,
+      "testInbound": 0,
+      "productionImports": [],
+      "internalImports": null,
+      "externalImports": null,
+      "testOnlyImports": [
+        "testing"
+      ],
+      "exportedAPIItems": 1,
+      "unreferencedAPICandidates": 0
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/tables",
+      "name": "tables",
+      "sourceFiles": 18,
+      "sourceLines": 2051,
+      "inbound": 5,
+      "testInbound": 1,
+      "productionImports": [
+        "archive/zip",
+        "bufio",
+        "cmp",
+        "fmt",
+        "go.feluqa.numerimondes.com/data",
+        "go.feluqa.numerimondes.com/forms",
+        "go.feluqa.numerimondes.com/schemas",
+        "go.feluqa.numerimondes.com/support",
+        "go.feluqa.numerimondes.com/support/format",
+        "go.laravel.com/db",
+        "go.laravel.com/model",
+        "io",
+        "math",
+        "reflect",
+        "slices",
+        "strconv",
+        "strings",
+        "sync",
+        "time",
+        "unicode/utf8"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/data",
+        "go.feluqa.numerimondes.com/forms",
+        "go.feluqa.numerimondes.com/schemas",
+        "go.feluqa.numerimondes.com/support",
+        "go.feluqa.numerimondes.com/support/format"
+      ],
+      "externalImports": [
+        "archive/zip",
+        "bufio",
+        "cmp",
+        "fmt",
+        "go.laravel.com/db",
+        "go.laravel.com/model",
+        "io",
+        "math",
+        "reflect",
+        "slices",
+        "strconv",
+        "strings",
+        "sync",
+        "time",
+        "unicode/utf8"
+      ],
+      "testOnlyImports": [
+        "testing"
+      ],
+      "exportedAPIItems": 237,
+      "unreferencedAPICandidates": 39
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/testkit",
+      "name": "testkit",
+      "sourceFiles": 13,
+      "sourceLines": 1956,
+      "inbound": 0,
+      "testInbound": 1,
+      "productionImports": [
+        "bytes",
+        "encoding/json",
+        "fmt",
+        "go.feluqa.numerimondes.com/data",
+        "go.feluqa.numerimondes.com/forms",
+        "go.feluqa.numerimondes.com/panel",
+        "go.feluqa.numerimondes.com/panel/page",
+        "go.feluqa.numerimondes.com/support/format",
+        "go.laravel.com/webtest",
+        "html",
+        "net/http",
+        "net/http/httptest",
+        "net/url",
+        "reflect",
+        "regexp",
+        "slices",
+        "sort",
+        "strconv",
+        "strings",
+        "testing"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/data",
+        "go.feluqa.numerimondes.com/forms",
+        "go.feluqa.numerimondes.com/panel",
+        "go.feluqa.numerimondes.com/panel/page",
+        "go.feluqa.numerimondes.com/support/format"
+      ],
+      "externalImports": [
+        "bytes",
+        "encoding/json",
+        "fmt",
+        "go.laravel.com/webtest",
+        "html",
+        "net/http",
+        "net/http/httptest",
+        "net/url",
+        "reflect",
+        "regexp",
+        "slices",
+        "sort",
+        "strconv",
+        "strings",
+        "testing"
+      ],
+      "testOnlyImports": null,
+      "exportedAPIItems": 88,
+      "unreferencedAPICandidates": 30
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/testkit/commands",
+      "name": "commands",
+      "sourceFiles": 2,
+      "sourceLines": 69,
+      "inbound": 1,
+      "testInbound": 0,
+      "productionImports": [
+        "context",
+        "fmt",
+        "go.feluqa.numerimondes.com/frontend/commands",
+        "go.laravel.com",
+        "go.laravel.com/console",
+        "os",
+        "os/exec",
+        "path/filepath"
+      ],
+      "internalImports": [
+        "go.feluqa.numerimondes.com/frontend/commands"
+      ],
+      "externalImports": [
+        "context",
+        "fmt",
+        "go.laravel.com",
+        "go.laravel.com/console",
+        "os",
+        "os/exec",
+        "path/filepath"
+      ],
+      "testOnlyImports": null,
+      "exportedAPIItems": 5,
+      "unreferencedAPICandidates": 1
+    },
+    {
+      "importPath": "go.feluqa.numerimondes.com/widgets",
+      "name": "widgets",
+      "sourceFiles": 3,
+      "sourceLines": 155,
+      "inbound": 1,
+      "testInbound": 1,
+      "productionImports": [
+        "fmt"
+      ],
+      "internalImports": null,
+      "externalImports": [
+        "fmt"
+      ],
+      "testOnlyImports": null,
+      "exportedAPIItems": 23,
+      "unreferencedAPICandidates": 1
+    }
+  ],
+  "requirements": [
+    {
+      "path": "cel.dev/expr",
+      "version": "v0.25.2",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "cloud.google.com/go/auth",
+      "version": "v0.18.2",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "cloud.google.com/go/compute/metadata",
+      "version": "v0.9.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "filippo.io/edwards25519",
+      "version": "v1.2.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/GoogleCloudPlatform/opentelemetry-operations-go/detectors/gcp",
+      "version": "v1.33.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/HugoSmits86/nativewebp",
+      "version": "v1.3.0",
+      "direct": true,
+      "importedPackages": 1,
+      "importers": [
+        "go.feluqa.numerimondes.com/media/images"
+      ]
+    },
+    {
+      "path": "github.com/apapsch/go-jsonmerge/v2",
+      "version": "v2.0.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/aymerick/douceur",
+      "version": "v0.2.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/bsm/ginkgo/v2",
+      "version": "v2.12.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/bsm/gomega",
+      "version": "v1.27.10",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/cenkalti/backoff/v5",
+      "version": "v5.0.3",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/cespare/xxhash/v2",
+      "version": "v2.3.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/cncf/xds/go",
+      "version": "v0.0.0-20260202195803-dba9d589def2",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/davecgh/go-spew",
+      "version": "v1.1.1",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/dlclark/regexp2",
+      "version": "v1.12.0",
+      "direct": true,
+      "importedPackages": 1,
+      "importers": [
+        "go.feluqa.numerimondes.com/forms"
+      ]
+    },
+    {
+      "path": "github.com/dustin/go-humanize",
+      "version": "v1.1.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/envoyproxy/go-control-plane",
+      "version": "v0.14.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/envoyproxy/go-control-plane/envoy",
+      "version": "v1.37.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/envoyproxy/go-control-plane/ratelimit",
+      "version": "v0.1.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/envoyproxy/protoc-gen-validate",
+      "version": "v1.3.3",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/felixge/httpsnoop",
+      "version": "v1.1.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/gabriel-vasile/mimetype",
+      "version": "v1.4.16",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/gertd/go-pluralize",
+      "version": "v0.2.1",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/go-jose/go-jose/v4",
+      "version": "v4.1.4",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/go-logr/logr",
+      "version": "v1.4.4",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/go-logr/stdr",
+      "version": "v1.2.2",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/go-openapi/analysis",
+      "version": "v0.25.5",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/go-openapi/errors",
+      "version": "v0.22.8",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/go-openapi/jsonpointer",
+      "version": "v1.0.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/go-openapi/jsonreference",
+      "version": "v1.0.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/go-openapi/loads",
+      "version": "v0.25.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/go-openapi/runtime",
+      "version": "v0.33.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/go-openapi/runtime/server-middleware",
+      "version": "v0.30.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/go-openapi/spec",
+      "version": "v0.22.9",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/go-openapi/strfmt",
+      "version": "v0.27.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/go-openapi/swag",
+      "version": "v0.28.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/go-openapi/swag/cmdutils",
+      "version": "v0.28.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/go-openapi/swag/conv",
+      "version": "v0.28.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/go-openapi/swag/fileutils",
+      "version": "v0.28.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/go-openapi/swag/jsonutils",
+      "version": "v0.28.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/go-openapi/swag/loading",
+      "version": "v0.28.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/go-openapi/swag/mangling",
+      "version": "v0.28.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/go-openapi/swag/netutils",
+      "version": "v0.28.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/go-openapi/swag/pools",
+      "version": "v0.28.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/go-openapi/swag/stringutils",
+      "version": "v0.28.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/go-openapi/swag/typeutils",
+      "version": "v0.28.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/go-openapi/swag/yamlutils",
+      "version": "v0.28.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/go-openapi/validate",
+      "version": "v0.26.1",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/go-sql-driver/mysql",
+      "version": "v1.10.1",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/go-viper/mapstructure/v2",
+      "version": "v2.5.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/golang/glog",
+      "version": "v1.2.5",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/golang/protobuf",
+      "version": "v1.5.4",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/google/go-cmp",
+      "version": "v0.7.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/google/pprof",
+      "version": "v0.0.0-20261016150608-1facf8f91b50",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/google/s2a-go",
+      "version": "v0.1.9",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/google/uuid",
+      "version": "v1.6.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/googleapis/enterprise-certificate-proxy",
+      "version": "v0.3.11",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/googleapis/gax-go/v2",
+      "version": "v2.17.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/gorilla/css",
+      "version": "v1.0.1",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/grpc-ecosystem/grpc-gateway/v2",
+      "version": "v2.30.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/hashicorp/golang-lru/v2",
+      "version": "v2.0.7",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/jackc/pgpassfile",
+      "version": "v1.0.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/jackc/pgservicefile",
+      "version": "v0.0.0-20240606120523-5a60cdf6a761",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/jackc/pgx/v5",
+      "version": "v5.12.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/jackc/puddle/v2",
+      "version": "v2.2.3",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/joho/godotenv",
+      "version": "v1.5.1",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/klauspost/cpuid/v2",
+      "version": "v2.4.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/kr/pretty",
+      "version": "v0.3.1",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/mattn/go-isatty",
+      "version": "v0.0.24",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/microcosm-cc/bluemonday",
+      "version": "v1.0.27",
+      "direct": true,
+      "importedPackages": 1,
+      "importers": [
+        "go.feluqa.numerimondes.com/support/markup"
+      ]
+    },
+    {
+      "path": "github.com/ncruces/go-strftime",
+      "version": "v1.1.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/oapi-codegen/runtime",
+      "version": "v1.6.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/oklog/ulid/v2",
+      "version": "v2.1.1",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/planetscale/vtprotobuf",
+      "version": "v0.6.1-0.20240319094008-0393e58bdf10",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/pmezard/go-difflib",
+      "version": "v1.0.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/redis/go-redis/v9",
+      "version": "v9.23.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/remyoudompheng/bigfft",
+      "version": "v0.0.0-20230129092748-24d4a6f8daec",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/rogpeppe/fastuuid",
+      "version": "v1.2.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/rogpeppe/go-internal",
+      "version": "v1.14.1",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/rs/cors",
+      "version": "v1.11.1",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/santhosh-tekuri/jsonschema/v6",
+      "version": "v6.0.3",
+      "direct": true,
+      "importedPackages": 1,
+      "importers": [
+        "go.feluqa.numerimondes.com/internal/e2e/panel"
+      ]
+    },
+    {
+      "path": "github.com/spatie/laravel-permission-go",
+      "version": "v0.1.3",
+      "direct": true,
+      "importedPackages": 1,
+      "importers": [
+        "go.feluqa.numerimondes.com/permissions"
+      ]
+    },
+    {
+      "path": "github.com/spiffe/go-spiffe/v2",
+      "version": "v2.7.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/stretchr/testify",
+      "version": "v1.12.1",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "github.com/yuin/goldmark",
+      "version": "v1.8.7",
+      "direct": true,
+      "importedPackages": 2,
+      "importers": [
+        "go.feluqa.numerimondes.com/support/markup"
+      ]
+    },
+    {
+      "path": "github.com/zeebo/xxh3",
+      "version": "v1.1.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "go.laravel.com",
+      "version": "v0.3.0",
+      "direct": true,
+      "importedPackages": 28,
+      "importers": [
+        "go.feluqa.numerimondes.com",
+        "go.feluqa.numerimondes.com/agents/skills",
+        "go.feluqa.numerimondes.com/auth",
+        "go.feluqa.numerimondes.com/auth/database/migrations",
+        "go.feluqa.numerimondes.com/data",
+        "go.feluqa.numerimondes.com/forms",
+        "go.feluqa.numerimondes.com/frontend/dist/packages/panel/frontend",
+        "go.feluqa.numerimondes.com/internal/e2e/panel",
+        "go.feluqa.numerimondes.com/mcp",
+        "go.feluqa.numerimondes.com/media",
+        "go.feluqa.numerimondes.com/media/images",
+        "go.feluqa.numerimondes.com/media/library",
+        "go.feluqa.numerimondes.com/notifications",
+        "go.feluqa.numerimondes.com/panel",
+        "go.feluqa.numerimondes.com/panel/dsl/actions",
+        "go.feluqa.numerimondes.com/panel/dsl/forms",
+        "go.feluqa.numerimondes.com/panel/dsl/tables",
+        "go.feluqa.numerimondes.com/panel/frontend",
+        "go.feluqa.numerimondes.com/panel/internal/authroutes",
+        "go.feluqa.numerimondes.com/panel/internal/delivery",
+        "go.feluqa.numerimondes.com/panel/internal/httpkit",
+        "go.feluqa.numerimondes.com/panel/internal/mcpsurface",
+        "go.feluqa.numerimondes.com/panel/internal/mediaroutes",
+        "go.feluqa.numerimondes.com/panel/internal/notificationroutes",
+        "go.feluqa.numerimondes.com/panel/internal/sessionroutes",
+        "go.feluqa.numerimondes.com/panel/page",
+        "go.feluqa.numerimondes.com/sdk",
+        "go.feluqa.numerimondes.com/site",
+        "go.feluqa.numerimondes.com/tables",
+        "go.feluqa.numerimondes.com/testkit",
+        "go.feluqa.numerimondes.com/testkit/commands"
+      ]
+    },
+    {
+      "path": "go.opentelemetry.io/auto/sdk",
+      "version": "v1.2.1",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "go.opentelemetry.io/contrib/detectors/gcp",
+      "version": "v1.44.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc",
+      "version": "v0.70.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp",
+      "version": "v0.70.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "go.opentelemetry.io/otel",
+      "version": "v1.47.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "go.opentelemetry.io/otel/exporters/otlp/otlptrace",
+      "version": "v1.47.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp",
+      "version": "v1.47.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "go.opentelemetry.io/otel/exporters/stdout/stdouttrace",
+      "version": "v1.45.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "go.opentelemetry.io/otel/log",
+      "version": "v1.47.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "go.opentelemetry.io/otel/metric",
+      "version": "v1.47.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "go.opentelemetry.io/otel/sdk",
+      "version": "v1.47.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "go.opentelemetry.io/otel/sdk/metric",
+      "version": "v1.47.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "go.opentelemetry.io/otel/trace",
+      "version": "v1.47.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "go.opentelemetry.io/proto/otlp",
+      "version": "v1.11.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "go.uber.org/atomic",
+      "version": "v1.12.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "go.uber.org/goleak",
+      "version": "v1.3.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "go.yaml.in/yaml/v3",
+      "version": "v3.0.5",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "golang.org/x/crypto",
+      "version": "v0.59.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "golang.org/x/image",
+      "version": "v0.48.0",
+      "direct": true,
+      "importedPackages": 3,
+      "importers": [
+        "go.feluqa.numerimondes.com/media/images"
+      ]
+    },
+    {
+      "path": "golang.org/x/mod",
+      "version": "v0.42.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "golang.org/x/net",
+      "version": "v0.62.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "golang.org/x/oauth2",
+      "version": "v0.36.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "golang.org/x/sync",
+      "version": "v0.25.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "golang.org/x/sys",
+      "version": "v0.50.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "golang.org/x/term",
+      "version": "v0.48.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "golang.org/x/text",
+      "version": "v0.44.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "golang.org/x/tools",
+      "version": "v0.52.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "gonum.org/v1/gonum",
+      "version": "v0.17.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "google.golang.org/genproto/googleapis/api",
+      "version": "v0.0.0-20260928230214-8a89bd6388cc",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "google.golang.org/genproto/googleapis/rpc",
+      "version": "v0.0.0-20260928230214-8a89bd6388cc",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "google.golang.org/grpc",
+      "version": "v1.83.2",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "google.golang.org/protobuf",
+      "version": "v1.36.12",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "gopkg.in/check.v1",
+      "version": "v1.0.0-20201130134442-10cb98267c6c",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "gopkg.in/yaml.v3",
+      "version": "v3.0.1",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "modernc.org/cc/v4",
+      "version": "v4.30.6-0.20261101114202-1b9d1a076f6b",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "modernc.org/ccgo/v4",
+      "version": "v4.38.1",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "modernc.org/fileutil",
+      "version": "v1.4.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "modernc.org/gc/v2",
+      "version": "v2.6.5",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "modernc.org/gc/v3",
+      "version": "v3.2.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "modernc.org/goabi0",
+      "version": "v0.2.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "modernc.org/libc",
+      "version": "v1.80.1",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "modernc.org/mathutil",
+      "version": "v1.7.1",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "modernc.org/memory",
+      "version": "v1.12.1",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "modernc.org/opt",
+      "version": "v0.2.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "modernc.org/sortutil",
+      "version": "v1.2.1",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "modernc.org/sqlite",
+      "version": "v1.62.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "modernc.org/strutil",
+      "version": "v1.2.1",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    },
+    {
+      "path": "modernc.org/token",
+      "version": "v1.1.0",
+      "direct": false,
+      "importedPackages": 0,
+      "importers": []
+    }
+  ],
+  "apiCandidates": [
+    {
+      "package": "go.feluqa.numerimondes.com",
+      "name": "Run",
+      "kind": "function",
+      "file": "feluqa.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/actions",
+      "name": "Effects.CopyToClipboard",
+      "kind": "method",
+      "file": "actions/effects.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/actions",
+      "name": "Effects.ResetForm",
+      "kind": "method",
+      "file": "actions/effects.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/actions",
+      "name": "Effects.SetFormData",
+      "kind": "method",
+      "file": "actions/effects.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/agents/skills",
+      "name": "Change",
+      "kind": "type",
+      "file": "agents/skills/install.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/agents/skills",
+      "name": "FS",
+      "kind": "var",
+      "file": "agents/skills/skills.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/agents/skills",
+      "name": "Install",
+      "kind": "function",
+      "file": "agents/skills/install.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/agents/skills",
+      "name": "SourceProvider",
+      "kind": "type",
+      "file": "agents/skills/package_sources.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/agents/skills",
+      "name": "SourceProvider.Skills",
+      "kind": "method",
+      "file": "agents/skills/package_sources.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/agents/skills",
+      "name": "Sources",
+      "kind": "function",
+      "file": "agents/skills/install.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "Adapters.ResetPassword",
+      "kind": "field",
+      "file": "auth/flow.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "Challenge",
+      "kind": "type",
+      "file": "auth/otp.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "Challenge.Attempts",
+      "kind": "field",
+      "file": "auth/otp.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "Challenge.Consumed",
+      "kind": "field",
+      "file": "auth/otp.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "Challenge.Digest",
+      "kind": "field",
+      "file": "auth/otp.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "Challenge.TargetKey",
+      "kind": "field",
+      "file": "auth/otp.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "ChallengeMaxAttempts",
+      "kind": "const",
+      "file": "auth/otp.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "ChallengeStore",
+      "kind": "type",
+      "file": "auth/otp.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "CodeSender",
+      "kind": "type",
+      "file": "auth/otp.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "Config.Disable",
+      "kind": "method",
+      "file": "auth/flow.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "Config.LoginWith",
+      "kind": "method",
+      "file": "auth/flow.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "Defaults",
+      "kind": "function",
+      "file": "auth/flow.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "ErrChallengeAttempts",
+      "kind": "var",
+      "file": "auth/otp.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "ErrChallengeExpired",
+      "kind": "var",
+      "file": "auth/otp.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "ErrChallengeNotFound",
+      "kind": "var",
+      "file": "auth/otp.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "ErrResendCooldown",
+      "kind": "var",
+      "file": "auth/otp.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "LaravelRateLimiter",
+      "kind": "type",
+      "file": "auth/otp.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "LaravelRateLimiter.Allow",
+      "kind": "method",
+      "file": "auth/otp.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "LaravelResetLink",
+      "kind": "function",
+      "file": "auth/flow_laravel.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "LaravelResetPassword",
+      "kind": "function",
+      "file": "auth/flow_laravel.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "LaravelVerifyEmail",
+      "kind": "function",
+      "file": "auth/flow_laravel.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "LogVerifier",
+      "kind": "type",
+      "file": "auth/log_verifier.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "LogVerifier.Limiter",
+      "kind": "field",
+      "file": "auth/log_verifier.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "LogVerifier.Logger",
+      "kind": "field",
+      "file": "auth/log_verifier.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "LogVerifier.Random",
+      "kind": "field",
+      "file": "auth/log_verifier.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "LogVerifier.Secret",
+      "kind": "field",
+      "file": "auth/log_verifier.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "LogVerifier.Start",
+      "kind": "method",
+      "file": "auth/log_verifier.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "Migrations",
+      "kind": "function",
+      "file": "auth/migrations.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "NewForModel",
+      "kind": "function",
+      "file": "auth/model_defaults.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "OTPVerifier.CheckFrom",
+      "kind": "method",
+      "file": "auth/otp.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "OTPVerifier.Random",
+      "kind": "field",
+      "file": "auth/otp.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "OTPVerifier.Start",
+      "kind": "method",
+      "file": "auth/otp.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "OTPVerifier.StartFrom",
+      "kind": "method",
+      "file": "auth/otp.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "Outcome",
+      "kind": "type",
+      "file": "auth/flow.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "PhoneOption",
+      "kind": "type",
+      "file": "auth/phone.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "RateLimiter",
+      "kind": "type",
+      "file": "auth/otp.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "RateLimiter.Allow",
+      "kind": "method",
+      "file": "auth/otp.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "RegisterWith",
+      "kind": "function",
+      "file": "auth/flow_laravel.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "SQLChallengeStore",
+      "kind": "type",
+      "file": "auth/sql_challenges.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "SQLChallengeStore.Cleanup",
+      "kind": "method",
+      "file": "auth/sql_challenges.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "Step",
+      "kind": "type",
+      "file": "auth/flow.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "Step.Needed",
+      "kind": "method",
+      "file": "auth/flow.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "UserStore",
+      "kind": "type",
+      "file": "auth/flow_laravel.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "Verification.Channel",
+      "kind": "field",
+      "file": "auth/phone.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "Verifier",
+      "kind": "type",
+      "file": "auth/flow.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/auth",
+      "name": "Verifier.Start",
+      "kind": "method",
+      "file": "auth/flow.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/config",
+      "name": "Build",
+      "kind": "function",
+      "file": "config/config.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/config",
+      "name": "Config",
+      "kind": "type",
+      "file": "config/config.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/config",
+      "name": "Config.MustGet",
+      "kind": "method",
+      "file": "config/config.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/config",
+      "name": "Source",
+      "kind": "type",
+      "file": "config/config.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/data",
+      "name": "ContainsOn",
+      "kind": "function",
+      "file": "data/contains.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/data",
+      "name": "SQLSoftDeletes",
+      "kind": "type",
+      "file": "data/sql_soft_deletes.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "Base.Confirmed",
+      "kind": "method",
+      "file": "forms/field_base.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "Base.Copyable",
+      "kind": "method",
+      "file": "forms/field_base.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "Base.Different",
+      "kind": "method",
+      "file": "forms/field_base.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "Base.MarkAsRequired",
+      "kind": "method",
+      "file": "forms/field_base.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "Base.NotIn",
+      "kind": "method",
+      "file": "forms/field_base.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "Base.RequiredWith",
+      "kind": "method",
+      "file": "forms/field_base.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "Base.RequiredWithout",
+      "kind": "method",
+      "file": "forms/field_base.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "Base.Same",
+      "kind": "method",
+      "file": "forms/field_base.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "Context.FormContentLocales",
+      "kind": "method",
+      "file": "forms/context.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "Context.FormLocation",
+      "kind": "method",
+      "file": "forms/context.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "Context.FormValidationMessages",
+      "kind": "method",
+      "file": "forms/context.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "Core.AllowsAnyValue",
+      "kind": "method",
+      "file": "forms/field_core.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "Core.Copyable",
+      "kind": "field",
+      "file": "forms/field_core.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "Core.InputChildren",
+      "kind": "method",
+      "file": "forms/field_core.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "Core.InputKind",
+      "kind": "method",
+      "file": "forms/field_core.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "Core.InputMultiple",
+      "kind": "method",
+      "file": "forms/field_core.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "Core.InputName",
+      "kind": "method",
+      "file": "forms/field_core.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "Core.InputTranslatable",
+      "kind": "method",
+      "file": "forms/field_core.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "Core.InputValueType",
+      "kind": "method",
+      "file": "forms/field_core.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "DatabaseRules.Ignore",
+      "kind": "method",
+      "file": "forms/field_base.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "Dependencies.KeepValueOnParentChange",
+      "kind": "method",
+      "file": "forms/field_base.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "Dependencies.WhenParentEmpty",
+      "kind": "method",
+      "file": "forms/field_base.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "Field",
+      "kind": "type",
+      "file": "forms/field_core.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "Field.InputChildren",
+      "kind": "method",
+      "file": "forms/field_core.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "Field.InputKind",
+      "kind": "method",
+      "file": "forms/field_core.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "Field.InputMultiple",
+      "kind": "method",
+      "file": "forms/field_core.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "Field.InputName",
+      "kind": "method",
+      "file": "forms/field_core.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "Field.InputTranslatable",
+      "kind": "method",
+      "file": "forms/field_core.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "Field.InputValueType",
+      "kind": "method",
+      "file": "forms/field_core.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "Invalid",
+      "kind": "function",
+      "file": "forms/errors.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "Join",
+      "kind": "function",
+      "file": "forms/decode.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "NumericRules.Between",
+      "kind": "method",
+      "file": "forms/field_base.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "NumericRules.MaxValue",
+      "kind": "method",
+      "file": "forms/field_base.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "NumericRules.MinValue",
+      "kind": "method",
+      "file": "forms/field_base.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "NumericRules.MultipleOf",
+      "kind": "method",
+      "file": "forms/field_base.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "NumericRules.Numeric",
+      "kind": "method",
+      "file": "forms/field_base.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "RuleContext",
+      "kind": "type",
+      "file": "forms/rulewalk.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "RuleContext.FormDefaultLocale",
+      "kind": "method",
+      "file": "forms/rulewalk.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "RuleContext.FormText",
+      "kind": "method",
+      "file": "forms/rulewalk.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "RuleField",
+      "kind": "type",
+      "file": "forms/rulewalk.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "RuleField.AllowsAnyValue",
+      "kind": "method",
+      "file": "forms/rulewalk.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "RuleField.InputMultiple",
+      "kind": "method",
+      "file": "forms/rulewalk.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "RuleName",
+      "kind": "function",
+      "file": "forms/list_rules.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "SplitRules",
+      "kind": "function",
+      "file": "forms/list_rules.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "StringRules.Alpha",
+      "kind": "method",
+      "file": "forms/field_base.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "StringRules.AlphaDash",
+      "kind": "method",
+      "file": "forms/field_base.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "StringRules.AlphaNum",
+      "kind": "method",
+      "file": "forms/field_base.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "StringRules.EndsWith",
+      "kind": "method",
+      "file": "forms/field_base.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "StringRules.MaxLength",
+      "kind": "method",
+      "file": "forms/field_base.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "StringRules.MinLength",
+      "kind": "method",
+      "file": "forms/field_base.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "StringRules.Regex",
+      "kind": "method",
+      "file": "forms/field_base.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "StringRules.StartsWith",
+      "kind": "method",
+      "file": "forms/field_base.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "ToWire",
+      "kind": "function",
+      "file": "forms/options.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "TypedField.InputChildren",
+      "kind": "method",
+      "file": "forms/typed_input.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "TypedField.InputKind",
+      "kind": "method",
+      "file": "forms/typed_input.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "TypedField.InputMultiple",
+      "kind": "method",
+      "file": "forms/typed_input.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "TypedField.InputName",
+      "kind": "method",
+      "file": "forms/typed_input.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "TypedField.InputTranslatable",
+      "kind": "method",
+      "file": "forms/typed_input.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "TypedField.InputValueType",
+      "kind": "method",
+      "file": "forms/typed_input.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/forms",
+      "name": "UploadRules",
+      "kind": "function",
+      "file": "forms/field_rules.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/frontend/commands",
+      "name": "CheckResult",
+      "kind": "type",
+      "file": "frontend/commands/frontend_checks.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/frontend/commands",
+      "name": "CheckResult.Sunset",
+      "kind": "field",
+      "file": "frontend/commands/frontend_checks.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/frontend/dist/packages/panel/frontend",
+      "name": "Assets",
+      "kind": "type",
+      "file": "frontend/dist/packages/panel/frontend/build.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/frontend/dist/packages/panel/frontend",
+      "name": "Build",
+      "kind": "type",
+      "file": "frontend/dist/packages/panel/frontend/build.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/frontend/dist/packages/panel/frontend",
+      "name": "NewRoot",
+      "kind": "function",
+      "file": "frontend/dist/packages/panel/frontend/root.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/frontend/dist/packages/panel/frontend",
+      "name": "Read",
+      "kind": "function",
+      "file": "frontend/dist/packages/panel/frontend/build.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/frontend/dist/packages/panel/frontend",
+      "name": "Register",
+      "kind": "function",
+      "file": "frontend/dist/packages/panel/frontend/build.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/frontend/dist/packages/panel/frontend",
+      "name": "Root",
+      "kind": "type",
+      "file": "frontend/dist/packages/panel/frontend/root.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/frontend/dist/packages/panel/frontend",
+      "name": "ViewNamespace",
+      "kind": "const",
+      "file": "frontend/dist/packages/panel/frontend/root.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/i18n",
+      "name": "Catalog.TN",
+      "kind": "method",
+      "file": "i18n/catalog.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/i18n",
+      "name": "LocaleFromPath",
+      "kind": "function",
+      "file": "i18n/i18n.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/i18n",
+      "name": "PluralCategory",
+      "kind": "function",
+      "file": "i18n/catalog.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/i18n",
+      "name": "Translate",
+      "kind": "function",
+      "file": "i18n/i18n.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/i18n",
+      "name": "TranslateJSON",
+      "kind": "function",
+      "file": "i18n/i18n.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/i18n",
+      "name": "TranslatePlural",
+      "kind": "function",
+      "file": "i18n/i18n.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/i18n",
+      "name": "TranslatePluralJSON",
+      "kind": "function",
+      "file": "i18n/i18n.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/i18n",
+      "name": "ViewFuncs",
+      "kind": "function",
+      "file": "i18n/i18n.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/i18n",
+      "name": "WithLocale",
+      "kind": "function",
+      "file": "i18n/i18n.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/internal/commands",
+      "name": "Command",
+      "kind": "type",
+      "file": "internal/commands/command.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/internal/commands",
+      "name": "Command.Signature",
+      "kind": "method",
+      "file": "internal/commands/command.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/internal/commands",
+      "name": "Registered",
+      "kind": "function",
+      "file": "internal/commands/command.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/internal/commands",
+      "name": "WriteRecipes",
+      "kind": "function",
+      "file": "internal/commands/command.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/internal/commands",
+      "name": "WriteUsage",
+      "kind": "function",
+      "file": "internal/commands/command.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/internal/commands/architecture",
+      "name": "APICandidate",
+      "kind": "type",
+      "file": "internal/commands/architecture/scan.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/internal/commands/architecture",
+      "name": "Package",
+      "kind": "type",
+      "file": "internal/commands/architecture/scan.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/internal/commands/architecture",
+      "name": "Package.Exported",
+      "kind": "field",
+      "file": "internal/commands/architecture/scan.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/internal/commands/architecture",
+      "name": "Package.ExternalImports",
+      "kind": "field",
+      "file": "internal/commands/architecture/scan.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/internal/commands/architecture",
+      "name": "Package.Inbound",
+      "kind": "field",
+      "file": "internal/commands/architecture/scan.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/internal/commands/architecture",
+      "name": "Package.InternalImports",
+      "kind": "field",
+      "file": "internal/commands/architecture/scan.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/internal/commands/architecture",
+      "name": "Package.Production",
+      "kind": "field",
+      "file": "internal/commands/architecture/scan.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/internal/commands/architecture",
+      "name": "Package.SourceFiles",
+      "kind": "field",
+      "file": "internal/commands/architecture/scan.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/internal/commands/architecture",
+      "name": "Package.SourceLines",
+      "kind": "field",
+      "file": "internal/commands/architecture/scan.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/internal/commands/architecture",
+      "name": "Package.TestInbound",
+      "kind": "field",
+      "file": "internal/commands/architecture/scan.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/internal/commands/architecture",
+      "name": "Package.TestOnly",
+      "kind": "field",
+      "file": "internal/commands/architecture/scan.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/internal/commands/architecture",
+      "name": "Package.UnreferencedAPI",
+      "kind": "field",
+      "file": "internal/commands/architecture/scan.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/internal/commands/architecture",
+      "name": "Report",
+      "kind": "type",
+      "file": "internal/commands/architecture/scan.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/internal/commands/architecture",
+      "name": "Report.APICandidates",
+      "kind": "field",
+      "file": "internal/commands/architecture/scan.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/internal/commands/architecture",
+      "name": "Report.DependencyCandidates",
+      "kind": "field",
+      "file": "internal/commands/architecture/scan.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/internal/commands/architecture",
+      "name": "Report.InterpretationBoundary",
+      "kind": "field",
+      "file": "internal/commands/architecture/scan.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/internal/commands/architecture",
+      "name": "Report.Requirements",
+      "kind": "field",
+      "file": "internal/commands/architecture/scan.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/internal/commands/architecture",
+      "name": "Requirement",
+      "kind": "type",
+      "file": "internal/commands/architecture/scan.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/internal/commands/architecture",
+      "name": "Requirement.Direct",
+      "kind": "field",
+      "file": "internal/commands/architecture/scan.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/internal/commands/architecture",
+      "name": "Requirement.ImportedPackages",
+      "kind": "field",
+      "file": "internal/commands/architecture/scan.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/internal/commands/architecture",
+      "name": "Requirement.Importers",
+      "kind": "field",
+      "file": "internal/commands/architecture/scan.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/mcp",
+      "name": "Config.AllowedOrigins",
+      "kind": "field",
+      "file": "mcp/mcp.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/mcp",
+      "name": "Config.WithUser",
+      "kind": "field",
+      "file": "mcp/mcp.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/mcp",
+      "name": "DownloadName",
+      "kind": "function",
+      "file": "mcp/uploads.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/mcp",
+      "name": "FetchRemote",
+      "kind": "type",
+      "file": "mcp/mcp.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/mcp",
+      "name": "HTTPFailure",
+      "kind": "type",
+      "file": "mcp/contracts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/mcp",
+      "name": "HTTPFailure.MCPBody",
+      "kind": "method",
+      "file": "mcp/contracts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/mcp",
+      "name": "HTTPFailure.MCPMessage",
+      "kind": "method",
+      "file": "mcp/contracts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/mcp",
+      "name": "HTTPFailure.MCPStatus",
+      "kind": "method",
+      "file": "mcp/contracts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/mcp",
+      "name": "IsRowKey",
+      "kind": "function",
+      "file": "mcp/execution.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/mcp",
+      "name": "Message",
+      "kind": "type",
+      "file": "mcp/contracts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/mcp",
+      "name": "Message.AgentMessage",
+      "kind": "method",
+      "file": "mcp/contracts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/mcp",
+      "name": "PublicOnlyFetch",
+      "kind": "function",
+      "file": "mcp/fetch.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/mcp",
+      "name": "RemoteFile",
+      "kind": "type",
+      "file": "mcp/uploads.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/mcp",
+      "name": "RemoteFileError.Unwrap",
+      "kind": "method",
+      "file": "mcp/uploads.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/mcp",
+      "name": "Settings",
+      "kind": "type",
+      "file": "mcp/contracts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/mcp",
+      "name": "Tool.InputSchema",
+      "kind": "field",
+      "file": "mcp/mcp.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/mcp",
+      "name": "ToolProvider",
+      "kind": "type",
+      "file": "mcp/contracts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/mcp",
+      "name": "Tools.Paths",
+      "kind": "method",
+      "file": "mcp/contracts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/mcp",
+      "name": "ValueAt",
+      "kind": "type",
+      "file": "mcp/uploads.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/mcp",
+      "name": "WithCall",
+      "kind": "function",
+      "file": "mcp/contracts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media",
+      "name": "Config.AllowedHosts",
+      "kind": "field",
+      "file": "media/config.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media",
+      "name": "Config.DiskName",
+      "kind": "method",
+      "file": "media/config.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media",
+      "name": "Config.ImportTimeout",
+      "kind": "field",
+      "file": "media/config.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media",
+      "name": "Config.ImportTimeoutValue",
+      "kind": "method",
+      "file": "media/config.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media",
+      "name": "Config.Profiles",
+      "kind": "field",
+      "file": "media/config.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media",
+      "name": "Config.ProfilesWithDefaults",
+      "kind": "method",
+      "file": "media/config.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media",
+      "name": "Config.SelectProfiles",
+      "kind": "method",
+      "file": "media/config.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media",
+      "name": "DefaultAccept",
+      "kind": "var",
+      "file": "media/config.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media",
+      "name": "DefaultMaxSize",
+      "kind": "const",
+      "file": "media/config.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media",
+      "name": "DefaultProfiles",
+      "kind": "var",
+      "file": "media/config.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media",
+      "name": "DirectoryName",
+      "kind": "const",
+      "file": "media/config.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media",
+      "name": "Download",
+      "kind": "function",
+      "file": "media/import.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media",
+      "name": "Downloaded",
+      "kind": "type",
+      "file": "media/import.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media",
+      "name": "Formats",
+      "kind": "var",
+      "file": "media/config.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media",
+      "name": "ImportError.Unwrap",
+      "kind": "method",
+      "file": "media/import.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media",
+      "name": "IngestError.Unwrap",
+      "kind": "method",
+      "file": "media/ingest.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media",
+      "name": "Item",
+      "kind": "function",
+      "file": "media/item.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media",
+      "name": "Migrations",
+      "kind": "function",
+      "file": "media/migrations.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media",
+      "name": "NewImportError",
+      "kind": "function",
+      "file": "media/import.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media",
+      "name": "ReasonBlockedURL",
+      "kind": "const",
+      "file": "media/import.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media",
+      "name": "ReasonDownload",
+      "kind": "const",
+      "file": "media/import.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media",
+      "name": "Regenerate",
+      "kind": "function",
+      "file": "media/regenerate.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media/images",
+      "name": "EncodeVariant",
+      "kind": "function",
+      "file": "media/images/codec.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media/images",
+      "name": "FitInside",
+      "kind": "function",
+      "file": "media/images/codec.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media/library",
+      "name": "FindFolder",
+      "kind": "function",
+      "file": "media/library/store.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media/library",
+      "name": "FolderExists",
+      "kind": "function",
+      "file": "media/library/store.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media/library",
+      "name": "Listing",
+      "kind": "type",
+      "file": "media/library/store.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media/library",
+      "name": "MediaColumnNames",
+      "kind": "function",
+      "file": "media/library/store.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media/library",
+      "name": "Row.Sizes",
+      "kind": "field",
+      "file": "media/library/store.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media/library",
+      "name": "Row.TagsValue",
+      "kind": "field",
+      "file": "media/library/store.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media/library",
+      "name": "Row.UpdatedAt",
+      "kind": "field",
+      "file": "media/library/store.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media/library",
+      "name": "TableName",
+      "kind": "const",
+      "file": "media/library/migration.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media/uploads",
+      "name": "Config.SanitizeSVG",
+      "kind": "field",
+      "file": "media/uploads/config.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media/uploads",
+      "name": "Config.SanitizeSVGBytes",
+      "kind": "method",
+      "file": "media/uploads/config.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media/uploads",
+      "name": "Policy",
+      "kind": "type",
+      "file": "media/uploads/validate.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media/uploads",
+      "name": "Refusal.Unwrap",
+      "kind": "method",
+      "file": "media/uploads/refusal.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media/uploads",
+      "name": "SVGSanitizer",
+      "kind": "type",
+      "file": "media/uploads/validate.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/media/uploads",
+      "name": "SVGSanitizer.SanitizeSVGBytes",
+      "kind": "method",
+      "file": "media/uploads/validate.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/modules/crm",
+      "name": "Plugin",
+      "kind": "function",
+      "file": "modules/crm/plugin.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/modules/erp",
+      "name": "Plugin",
+      "kind": "function",
+      "file": "modules/erp/plugin.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/notifications",
+      "name": "Config.PollInterval",
+      "kind": "field",
+      "file": "notifications/config.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/notifications",
+      "name": "Data",
+      "kind": "type",
+      "file": "notifications/contract.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/notifications",
+      "name": "Link",
+      "kind": "type",
+      "file": "notifications/contract.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/notifications",
+      "name": "MemoryNotifications",
+      "kind": "type",
+      "file": "notifications/memory.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/notifications",
+      "name": "MemoryNotifications.KeyOf",
+      "kind": "field",
+      "file": "notifications/memory.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/notifications",
+      "name": "NewNotification",
+      "kind": "function",
+      "file": "notifications/notification.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/notifications",
+      "name": "Notification",
+      "kind": "type",
+      "file": "notifications/notification.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/notifications",
+      "name": "Notification.Danger",
+      "kind": "method",
+      "file": "notifications/notification.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/notifications",
+      "name": "Notification.SendTo",
+      "kind": "method",
+      "file": "notifications/notification.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/notifications",
+      "name": "Notification.Warning",
+      "kind": "method",
+      "file": "notifications/notification.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/notifications",
+      "name": "SQLNotifications",
+      "kind": "type",
+      "file": "notifications/sql.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/notifications",
+      "name": "SQLNotifications.KeyOf",
+      "kind": "field",
+      "file": "notifications/sql.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/notifications",
+      "name": "SQLNotifications.NotifiableType",
+      "kind": "field",
+      "file": "notifications/sql.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/notifications",
+      "name": "Stored",
+      "kind": "type",
+      "file": "notifications/contract.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/notifications",
+      "name": "Stored.ReadAt",
+      "kind": "field",
+      "file": "notifications/contract.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel",
+      "name": "EmbeddedBuild",
+      "kind": "function",
+      "file": "panel/frontend.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel",
+      "name": "From",
+      "kind": "function",
+      "file": "panel/package.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel",
+      "name": "Host",
+      "kind": "type",
+      "file": "panel/package.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel",
+      "name": "Host.Panels",
+      "kind": "method",
+      "file": "panel/package.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel",
+      "name": "Navigations",
+      "kind": "function",
+      "file": "panel/shell_request.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel",
+      "name": "Package.ExtendPanel",
+      "kind": "method",
+      "file": "panel/extend.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel",
+      "name": "Panel.AddMedia",
+      "kind": "method",
+      "file": "panel/media.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel",
+      "name": "Panel.Dashboard",
+      "kind": "field",
+      "file": "panel/panel.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel",
+      "name": "Panel.ImportMedia",
+      "kind": "method",
+      "file": "panel/media.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel",
+      "name": "Panel.Navigation",
+      "kind": "field",
+      "file": "panel/panel.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel",
+      "name": "Panel.Plugins",
+      "kind": "field",
+      "file": "panel/panel.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel",
+      "name": "Plugin.Boot",
+      "kind": "method",
+      "file": "panel/plugin.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel",
+      "name": "StylePresets",
+      "kind": "function",
+      "file": "panel/shell_request.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel",
+      "name": "Timezone",
+      "kind": "function",
+      "file": "panel/package.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel",
+      "name": "WithAppearance",
+      "kind": "function",
+      "file": "panel/shell_request.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel",
+      "name": "WithNavigation",
+      "kind": "function",
+      "file": "panel/shell_request.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/actions",
+      "name": "ActionBuilder.AuthorizeRecord",
+      "kind": "method",
+      "file": "panel/dsl/actions/actions_typed.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/actions",
+      "name": "ActionBuilder.Button",
+      "kind": "method",
+      "file": "panel/dsl/actions/action.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/actions",
+      "name": "ActionBuilder.MCP",
+      "kind": "method",
+      "file": "panel/dsl/actions/action.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/actions",
+      "name": "ErrNoRecords",
+      "kind": "var",
+      "file": "panel/dsl/actions/action.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/actions",
+      "name": "RecordCheck",
+      "kind": "type",
+      "file": "panel/dsl/actions/action.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/display",
+      "name": "HTML.Trusted",
+      "kind": "method",
+      "file": "panel/dsl/display/content.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/display",
+      "name": "Markdown.AllowHTML",
+      "kind": "method",
+      "file": "panel/dsl/display/content.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "Affixes",
+      "kind": "type",
+      "file": "panel/dsl/forms/field.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "Affixes.BindTo",
+      "kind": "method",
+      "file": "panel/dsl/forms/field.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "CheckRules",
+      "kind": "function",
+      "file": "panel/dsl/forms/form_contracts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "CreateOption",
+      "kind": "type",
+      "file": "panel/dsl/forms/field_choices.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "CustomField",
+      "kind": "type",
+      "file": "panel/dsl/forms/field.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "DateField.MaxDate",
+      "kind": "method",
+      "file": "panel/dsl/forms/field_dates.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "DateField.MinDate",
+      "kind": "method",
+      "file": "panel/dsl/forms/field_dates.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "DateField.YearPicker",
+      "kind": "method",
+      "file": "panel/dsl/forms/field_dates.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "DaterangeField.HasDisabledRanges",
+      "kind": "method",
+      "file": "panel/dsl/forms/field_dates.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "DaterangeField.SeedRecord",
+      "kind": "method",
+      "file": "panel/dsl/forms/field_dates.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "FieldBase.FilterUsing",
+      "kind": "method",
+      "file": "panel/dsl/forms/field.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "FieldCore.ReplaceChildren",
+      "kind": "method",
+      "file": "panel/dsl/forms/replace.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "FilterFunc",
+      "kind": "type",
+      "file": "panel/dsl/forms/field.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "FormBuilder.GuardUnsaved",
+      "kind": "method",
+      "file": "panel/dsl/forms/form.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "FormBuilder.ReplaceChildren",
+      "kind": "method",
+      "file": "panel/dsl/forms/replace.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "LocalePlaceholder",
+      "kind": "type",
+      "file": "panel/dsl/forms/fields_text.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "PasswordField.Clearable",
+      "kind": "method",
+      "file": "panel/dsl/forms/fields_text.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "PasswordField.HasStoredValue",
+      "kind": "method",
+      "file": "panel/dsl/forms/fields_text.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "PasswordField.IsClearable",
+      "kind": "method",
+      "file": "panel/dsl/forms/fields_text.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "PasswordField.Preview",
+      "kind": "method",
+      "file": "panel/dsl/forms/fields_text.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "RadioField.Ternary",
+      "kind": "method",
+      "file": "panel/dsl/forms/field_choices.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "RangesFunc",
+      "kind": "type",
+      "file": "panel/dsl/forms/field_dates.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "RelationCreate",
+      "kind": "type",
+      "file": "panel/dsl/forms/field_relation.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "RelationField.FromUsing",
+      "kind": "method",
+      "file": "panel/dsl/forms/options_source.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "RelationField.SearchLimit",
+      "kind": "method",
+      "file": "panel/dsl/forms/field_relation.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "RelationQuery",
+      "kind": "type",
+      "file": "panel/dsl/forms/field_relation.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "Rename",
+      "kind": "function",
+      "file": "panel/dsl/forms/field.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "RepeaterField.DefaultItemCount",
+      "kind": "method",
+      "file": "panel/dsl/forms/field_repeater.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "RepeaterField.MaxItems",
+      "kind": "method",
+      "file": "panel/dsl/forms/field_repeater.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "RichtextField.MaxEmbeds",
+      "kind": "method",
+      "file": "panel/dsl/forms/field_richtext.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "SaveUpload",
+      "kind": "type",
+      "file": "panel/dsl/forms/field_upload.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "SelectField.FromUsing",
+      "kind": "method",
+      "file": "panel/dsl/forms/options_source.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "SelectField.SearchLimit",
+      "kind": "method",
+      "file": "panel/dsl/forms/options_source.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "SelectField.StaticOptions",
+      "kind": "method",
+      "file": "panel/dsl/forms/field_choices.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "SlugField.FromField",
+      "kind": "method",
+      "file": "panel/dsl/forms/fields_text.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "SubmittedFields",
+      "kind": "function",
+      "file": "panel/dsl/forms/rulewalk.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "UploadField.Crop",
+      "kind": "method",
+      "file": "panel/dsl/forms/field_upload.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/forms",
+      "name": "UploadField.SaveUsing",
+      "kind": "method",
+      "file": "panel/dsl/forms/field_upload.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/layout",
+      "name": "Container.ColStart",
+      "kind": "method",
+      "file": "panel/dsl/layout/container.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/layout",
+      "name": "Flex.Card",
+      "kind": "method",
+      "file": "panel/dsl/layout/flex.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/layout",
+      "name": "Section.ColStart",
+      "kind": "method",
+      "file": "panel/dsl/layout/section.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/tables",
+      "name": "CellValue",
+      "kind": "function",
+      "file": "panel/dsl/tables/projection.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/tables",
+      "name": "Column.IsVisible",
+      "kind": "method",
+      "file": "panel/dsl/tables/column.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/tables",
+      "name": "Column.SortUsing",
+      "kind": "method",
+      "file": "panel/dsl/tables/column.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/tables",
+      "name": "Column.Visible",
+      "kind": "method",
+      "file": "panel/dsl/tables/column.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/tables",
+      "name": "ReorderUsing",
+      "kind": "type",
+      "file": "panel/dsl/tables/table.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/tables",
+      "name": "SaveCell",
+      "kind": "type",
+      "file": "panel/dsl/tables/column.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/tables",
+      "name": "SortUsing",
+      "kind": "type",
+      "file": "panel/dsl/tables/column.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/tables",
+      "name": "TableBuilder.RecordURLResolver",
+      "kind": "method",
+      "file": "panel/dsl/tables/table.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/tables",
+      "name": "TableBuilder.RowClick",
+      "kind": "method",
+      "file": "panel/dsl/tables/table.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/tables",
+      "name": "TableBuilder.TextColumns",
+      "kind": "method",
+      "file": "panel/dsl/tables/table.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/tables",
+      "name": "TableModelQuery",
+      "kind": "function",
+      "file": "panel/dsl/tables/table_model.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/tables",
+      "name": "TableQuery",
+      "kind": "type",
+      "file": "panel/dsl/tables/table.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/tables",
+      "name": "TableSource",
+      "kind": "type",
+      "file": "panel/dsl/tables/table.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/widgets",
+      "name": "ChartQuery",
+      "kind": "type",
+      "file": "panel/dsl/widgets/chart.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/widgets",
+      "name": "ParamField",
+      "kind": "type",
+      "file": "panel/dsl/widgets/parameters.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/widgets",
+      "name": "StatBuilder.DefaultParams",
+      "kind": "method",
+      "file": "panel/dsl/widgets/stat.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/widgets",
+      "name": "StatBuilder.SparklineColor",
+      "kind": "method",
+      "file": "panel/dsl/widgets/stat.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/widgets",
+      "name": "StatBuilder.Trend",
+      "kind": "method",
+      "file": "panel/dsl/widgets/stat.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/widgets",
+      "name": "StatValue",
+      "kind": "type",
+      "file": "panel/dsl/widgets/stat.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/wire",
+      "name": "ActionListKeys",
+      "kind": "var",
+      "file": "panel/dsl/wire/modify_walk.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/wire",
+      "name": "ChildKeys",
+      "kind": "var",
+      "file": "panel/dsl/wire/wire.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/dsl/wire",
+      "name": "NewNode",
+      "kind": "function",
+      "file": "panel/dsl/wire/wire.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/frontend",
+      "name": "Read",
+      "kind": "function",
+      "file": "panel/frontend/build.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/frontend",
+      "name": "Root",
+      "kind": "type",
+      "file": "panel/frontend/root.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/internal/delivery",
+      "name": "FormOutcome",
+      "kind": "type",
+      "file": "panel/internal/delivery/server_forms.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/internal/delivery",
+      "name": "Server.StringsFor",
+      "kind": "method",
+      "file": "panel/internal/delivery/request_context.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/internal/delivery",
+      "name": "ShowEnvironment",
+      "kind": "function",
+      "file": "panel/internal/delivery/shell_props.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/internal/httpkit",
+      "name": "Endpoint.Pattern",
+      "kind": "field",
+      "file": "panel/internal/httpkit/endpoints.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "AuthPageLayout.ImageAlt",
+      "kind": "field",
+      "file": "panel/page/shell.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "CreateFor",
+      "kind": "type",
+      "file": "panel/page/actions_typed.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "CreateFor.DefaultRecord",
+      "kind": "field",
+      "file": "panel/page/actions_typed.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "EditFor",
+      "kind": "type",
+      "file": "panel/page/actions_typed.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "EditFor.SaveName",
+      "kind": "field",
+      "file": "panel/page/actions_typed.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "EditOpts.SaveName",
+      "kind": "field",
+      "file": "panel/page/actions_prebuilt.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "FormEdit",
+      "kind": "type",
+      "file": "panel/page/edit_form.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "FormFieldNames",
+      "kind": "function",
+      "file": "panel/page/edit_form.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "List",
+      "kind": "type",
+      "file": "panel/page/edit_lists.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "LiveRegion",
+      "kind": "type",
+      "file": "panel/page/widgets.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "MarkAddedFields",
+      "kind": "function",
+      "file": "panel/page/edit_form.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "MediaLibraryPage",
+      "kind": "function",
+      "file": "panel/page/media_page.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "Page.SubtitleFn",
+      "kind": "field",
+      "file": "panel/page/page.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "Page.TitleFn",
+      "kind": "field",
+      "file": "panel/page/page.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "PageBuilder.ActionsGrid",
+      "kind": "method",
+      "file": "panel/page/action_group.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "PageBuilder.BulkAction",
+      "kind": "method",
+      "file": "panel/page/actions_typed.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "PageBuilder.BulkDeleteAction",
+      "kind": "method",
+      "file": "panel/page/actions_prebuilt.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "PageBuilder.BulkForceDeleteAction",
+      "kind": "method",
+      "file": "panel/page/actions_soft_delete.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "PageBuilder.BulkRecordAction",
+      "kind": "method",
+      "file": "panel/page/actions_prebuilt.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "PageBuilder.BulkRestoreAction",
+      "kind": "method",
+      "file": "panel/page/actions_soft_delete.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "PageBuilder.Checkbox",
+      "kind": "method",
+      "file": "panel/page/forms_compose.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "PageBuilder.CloseButton",
+      "kind": "method",
+      "file": "panel/page/actions_compose.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "PageBuilder.Colorpicker",
+      "kind": "method",
+      "file": "panel/page/forms_compose.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "PageBuilder.CreateActionFor",
+      "kind": "method",
+      "file": "panel/page/actions_typed.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "PageBuilder.DeleteAction",
+      "kind": "method",
+      "file": "panel/page/actions_prebuilt.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "PageBuilder.DisplayAlert",
+      "kind": "method",
+      "file": "panel/page/page_display.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "PageBuilder.DisplayHtml",
+      "kind": "method",
+      "file": "panel/page/page_display.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "PageBuilder.Dropdown",
+      "kind": "method",
+      "file": "panel/page/action_group.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "PageBuilder.EditActionFor",
+      "kind": "method",
+      "file": "panel/page/actions_typed.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "PageBuilder.ForceDeleteAction",
+      "kind": "method",
+      "file": "panel/page/actions_soft_delete.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "PageBuilder.Keyvalue",
+      "kind": "method",
+      "file": "panel/page/forms_compose.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "PageBuilder.Markdown",
+      "kind": "method",
+      "file": "panel/page/page_display.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "PageBuilder.MediaLibrary",
+      "kind": "method",
+      "file": "panel/page/media.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "PageBuilder.RecordAction",
+      "kind": "method",
+      "file": "panel/page/actions_prebuilt.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "PageBuilder.ReplicateAction",
+      "kind": "method",
+      "file": "panel/page/actions_prebuilt.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "PageBuilder.RestoreAction",
+      "kind": "method",
+      "file": "panel/page/actions_soft_delete.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "PageBuilder.RowAction",
+      "kind": "method",
+      "file": "panel/page/actions_typed.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "PageBuilder.SaveAction",
+      "kind": "method",
+      "file": "panel/page/actions_prebuilt.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "PageBuilder.SaveCancel",
+      "kind": "method",
+      "file": "panel/page/actions_prebuilt.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "PageBuilder.SoftDeletes",
+      "kind": "method",
+      "file": "panel/page/actions_soft_delete.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "PageBuilder.TableFor",
+      "kind": "method",
+      "file": "panel/page/tables_compose.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "PageBuilder.ThemeToggle",
+      "kind": "method",
+      "file": "panel/page/shell_nodes.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "PageBuilder.UserMenuWithoutLocales",
+      "kind": "method",
+      "file": "panel/page/shell_nodes.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "PageBuilder.ViewActionFor",
+      "kind": "method",
+      "file": "panel/page/actions_typed.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "PaletteCommand",
+      "kind": "type",
+      "file": "panel/page/shell.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "RecordFunc",
+      "kind": "type",
+      "file": "panel/page/actions_prebuilt.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "RegionRender",
+      "kind": "type",
+      "file": "panel/page/widgets.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "Scope",
+      "kind": "type",
+      "file": "panel/page/edit_spot.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "Spot",
+      "kind": "type",
+      "file": "panel/page/edit_spot.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "SubmitHook",
+      "kind": "type",
+      "file": "panel/page/edit_form.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "TabEdit",
+      "kind": "type",
+      "file": "panel/page/edit_tabs.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "TableEdit",
+      "kind": "type",
+      "file": "panel/page/edit_table.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "TableEdit.ModifyQuery",
+      "kind": "method",
+      "file": "panel/page/edit_table.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "View.HeaderNodes",
+      "kind": "field",
+      "file": "panel/page/modify_view.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/panel/page",
+      "name": "ViewFor",
+      "kind": "type",
+      "file": "panel/page/actions_typed.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/permissions",
+      "name": "AssignRole",
+      "kind": "function",
+      "file": "permissions/permissions.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/permissions",
+      "name": "Authorization",
+      "kind": "type",
+      "file": "permissions/permissions.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/permissions",
+      "name": "Authorize",
+      "kind": "function",
+      "file": "permissions/permissions.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/permissions",
+      "name": "Can",
+      "kind": "function",
+      "file": "permissions/permissions.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/permissions",
+      "name": "CheckPermissionTo",
+      "kind": "function",
+      "file": "permissions/permissions.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/permissions",
+      "name": "Config",
+      "kind": "type",
+      "file": "permissions/permissions.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/permissions",
+      "name": "For",
+      "kind": "function",
+      "file": "permissions/permissions.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/permissions",
+      "name": "From",
+      "kind": "function",
+      "file": "permissions/permissions.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/permissions",
+      "name": "FromModel",
+      "kind": "function",
+      "file": "permissions/permissions.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/permissions",
+      "name": "HasPermissionTo",
+      "kind": "function",
+      "file": "permissions/permissions.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/permissions",
+      "name": "HasRole",
+      "kind": "function",
+      "file": "permissions/permissions.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/permissions",
+      "name": "ID",
+      "kind": "function",
+      "file": "permissions/permissions.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/permissions",
+      "name": "Name",
+      "kind": "function",
+      "file": "permissions/permissions.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/permissions",
+      "name": "Package",
+      "kind": "type",
+      "file": "permissions/permissions.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/permissions",
+      "name": "Permission",
+      "kind": "type",
+      "file": "permissions/permissions.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/permissions",
+      "name": "Ref",
+      "kind": "type",
+      "file": "permissions/permissions.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/permissions",
+      "name": "Registrar",
+      "kind": "type",
+      "file": "permissions/permissions.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/permissions",
+      "name": "ResolveSubject",
+      "kind": "type",
+      "file": "permissions/permissions.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/permissions",
+      "name": "Role",
+      "kind": "type",
+      "file": "permissions/permissions.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/permissions",
+      "name": "Subject",
+      "kind": "type",
+      "file": "permissions/permissions.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/permissions",
+      "name": "User",
+      "kind": "type",
+      "file": "permissions/permissions.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/schemas",
+      "name": "BooleanStyle.FalseColor",
+      "kind": "field",
+      "file": "schemas/display_values.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/schemas",
+      "name": "BooleanStyle.FalseIcon",
+      "kind": "field",
+      "file": "schemas/display_values.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/schemas",
+      "name": "BooleanStyle.TrueIcon",
+      "kind": "field",
+      "file": "schemas/display_values.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/schemas",
+      "name": "Breakpoints.XL",
+      "kind": "field",
+      "file": "schemas/columns.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/schemas",
+      "name": "Cond.Operator",
+      "kind": "method",
+      "file": "schemas/condition.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/schemas",
+      "name": "CondAny",
+      "kind": "function",
+      "file": "schemas/condition.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/schemas",
+      "name": "CondGt",
+      "kind": "function",
+      "file": "schemas/condition.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/schemas",
+      "name": "CondGte",
+      "kind": "function",
+      "file": "schemas/condition.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/schemas",
+      "name": "CondIn",
+      "kind": "function",
+      "file": "schemas/condition.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/schemas",
+      "name": "CondLt",
+      "kind": "function",
+      "file": "schemas/condition.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/schemas",
+      "name": "CondLte",
+      "kind": "function",
+      "file": "schemas/condition.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/schemas",
+      "name": "CondNot",
+      "kind": "function",
+      "file": "schemas/condition.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/schemas",
+      "name": "CondNotEmpty",
+      "kind": "function",
+      "file": "schemas/condition.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/schemas",
+      "name": "CondNotIn",
+      "kind": "function",
+      "file": "schemas/condition.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/schemas",
+      "name": "CondServer",
+      "kind": "function",
+      "file": "schemas/condition.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/schemas",
+      "name": "CondTruthy",
+      "kind": "function",
+      "file": "schemas/condition.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/schemas",
+      "name": "Entries.MarshalJSON",
+      "kind": "method",
+      "file": "schemas/entries.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/schemas",
+      "name": "IconSpec",
+      "kind": "type",
+      "file": "schemas/display_values.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/sdk",
+      "name": "Extension",
+      "kind": "type",
+      "file": "sdk/extension.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/sdk",
+      "name": "Register",
+      "kind": "function",
+      "file": "sdk/extension.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/site",
+      "name": "New",
+      "kind": "function",
+      "file": "site/site.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/site",
+      "name": "Site",
+      "kind": "type",
+      "file": "site/site.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support",
+      "name": "Asc",
+      "kind": "const",
+      "file": "support/consts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support",
+      "name": "ColorDanger",
+      "kind": "const",
+      "file": "support/consts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support",
+      "name": "ColorGray",
+      "kind": "const",
+      "file": "support/consts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support",
+      "name": "ColorInfo",
+      "kind": "const",
+      "file": "support/consts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support",
+      "name": "ColorMuted",
+      "kind": "const",
+      "file": "support/consts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support",
+      "name": "ColorPrimary",
+      "kind": "const",
+      "file": "support/consts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support",
+      "name": "ColorSuccess",
+      "kind": "const",
+      "file": "support/consts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support",
+      "name": "ColorWarning",
+      "kind": "const",
+      "file": "support/consts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support",
+      "name": "DensityCompact",
+      "kind": "const",
+      "file": "support/consts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support",
+      "name": "DensityDefault",
+      "kind": "const",
+      "file": "support/consts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support",
+      "name": "Desc",
+      "kind": "const",
+      "file": "support/consts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support",
+      "name": "Size2xl",
+      "kind": "const",
+      "file": "support/consts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support",
+      "name": "Size3xl",
+      "kind": "const",
+      "file": "support/consts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support",
+      "name": "Size4xl",
+      "kind": "const",
+      "file": "support/consts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support",
+      "name": "Size5xl",
+      "kind": "const",
+      "file": "support/consts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support",
+      "name": "Size6xl",
+      "kind": "const",
+      "file": "support/consts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support",
+      "name": "Size7xl",
+      "kind": "const",
+      "file": "support/consts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support",
+      "name": "SizeFull",
+      "kind": "const",
+      "file": "support/consts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support",
+      "name": "SizeLg",
+      "kind": "const",
+      "file": "support/consts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support",
+      "name": "SizeMd",
+      "kind": "const",
+      "file": "support/consts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support",
+      "name": "SizeProse",
+      "kind": "const",
+      "file": "support/consts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support",
+      "name": "SizeSm",
+      "kind": "const",
+      "file": "support/consts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support",
+      "name": "SizeXl",
+      "kind": "const",
+      "file": "support/consts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support",
+      "name": "ThemeDark",
+      "kind": "const",
+      "file": "support/consts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support",
+      "name": "ThemeLight",
+      "kind": "const",
+      "file": "support/consts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support",
+      "name": "ThemeSystem",
+      "kind": "const",
+      "file": "support/consts.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support/enum",
+      "name": "Colored",
+      "kind": "type",
+      "file": "support/enum/enum.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support/enum",
+      "name": "Described",
+      "kind": "type",
+      "file": "support/enum/enum.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support/enum",
+      "name": "Labeled",
+      "kind": "type",
+      "file": "support/enum/enum.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support/enum",
+      "name": "Parse",
+      "kind": "function",
+      "file": "support/enum/enum.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support/enum",
+      "name": "Valid",
+      "kind": "function",
+      "file": "support/enum/enum.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support/format",
+      "name": "NumberFormat",
+      "kind": "function",
+      "file": "support/format/format.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/support/svg",
+      "name": "ErrInvalidSVG",
+      "kind": "var",
+      "file": "support/svg/svg.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "ColumnCore.AlignValue",
+      "kind": "method",
+      "file": "tables/column.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "ColumnCore.ColumnSearchOption",
+      "kind": "method",
+      "file": "tables/column.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "ColumnCore.DescriptionText",
+      "kind": "method",
+      "file": "tables/column.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "ColumnCore.Hidden",
+      "kind": "method",
+      "file": "tables/column.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "ColumnCore.IsEmphasized",
+      "kind": "method",
+      "file": "tables/column.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "ColumnCore.IsMuted",
+      "kind": "method",
+      "file": "tables/column.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "ColumnCore.IsUppercase",
+      "kind": "method",
+      "file": "tables/column.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "ColumnCore.LineClampCount",
+      "kind": "method",
+      "file": "tables/column.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "ColumnCore.NoWrapOption",
+      "kind": "method",
+      "file": "tables/column.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "ColumnCore.SearchableOption",
+      "kind": "method",
+      "file": "tables/column.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "ColumnCore.SortBy",
+      "kind": "method",
+      "file": "tables/column.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "ColumnCore.Sortable",
+      "kind": "method",
+      "file": "tables/column.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "ColumnCore.SortableOption",
+      "kind": "method",
+      "file": "tables/column.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "ColumnCore.ToggleOption",
+      "kind": "method",
+      "file": "tables/column.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "ColumnCore.Toggleable",
+      "kind": "method",
+      "file": "tables/column.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "ColumnCore.TooltipText",
+      "kind": "method",
+      "file": "tables/column.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "ColumnCore.Truncate",
+      "kind": "method",
+      "file": "tables/column.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "ColumnCore.Uppercase",
+      "kind": "method",
+      "file": "tables/column.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "ColumnCore.WidthValue",
+      "kind": "method",
+      "file": "tables/column.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "ColumnCore.WrapOption",
+      "kind": "method",
+      "file": "tables/column.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "Context",
+      "kind": "type",
+      "file": "tables/tab.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "IsNumber",
+      "kind": "function",
+      "file": "tables/export.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "ModelMeta.Hidden",
+      "kind": "field",
+      "file": "tables/model_meta.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "ModelMeta.Relations",
+      "kind": "field",
+      "file": "tables/model_meta.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "ModelRelation",
+      "kind": "type",
+      "file": "tables/model_meta.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "RowFunc",
+      "kind": "type",
+      "file": "tables/row.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "RowStream",
+      "kind": "type",
+      "file": "tables/export.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "SummaryAvg",
+      "kind": "function",
+      "file": "tables/summary.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "SummaryMax",
+      "kind": "function",
+      "file": "tables/summary.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "SummaryMin",
+      "kind": "function",
+      "file": "tables/summary.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "SummaryUsing",
+      "kind": "type",
+      "file": "tables/summary.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "TabQuery",
+      "kind": "type",
+      "file": "tables/tab.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "TableBase.Embedded",
+      "kind": "method",
+      "file": "tables/table.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "TableBase.FiltersCollapsed",
+      "kind": "method",
+      "file": "tables/table.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "TableBase.FiltersFormWidth",
+      "kind": "method",
+      "file": "tables/table.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "TableBase.Paginate",
+      "kind": "method",
+      "file": "tables/table.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "TableBase.SearchInput",
+      "kind": "method",
+      "file": "tables/table.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "TableBase.Selects",
+      "kind": "method",
+      "file": "tables/table.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/tables",
+      "name": "TableBase.Toolbar",
+      "kind": "method",
+      "file": "tables/table.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/testkit",
+      "name": "Call",
+      "kind": "type",
+      "file": "testkit/page.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/testkit",
+      "name": "Form",
+      "kind": "type",
+      "file": "testkit/form.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/testkit",
+      "name": "Modal",
+      "kind": "type",
+      "file": "testkit/modal.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/testkit",
+      "name": "Modal.AssertFormData",
+      "kind": "method",
+      "file": "testkit/modal.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/testkit",
+      "name": "Page.AssertActionVisible",
+      "kind": "method",
+      "file": "testkit/page.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/testkit",
+      "name": "Page.AssertFieldDisabled",
+      "kind": "method",
+      "file": "testkit/page.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/testkit",
+      "name": "Page.AssertFieldEnabled",
+      "kind": "method",
+      "file": "testkit/page.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/testkit",
+      "name": "Page.AssertFieldHidden",
+      "kind": "method",
+      "file": "testkit/page.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/testkit",
+      "name": "Panel",
+      "kind": "type",
+      "file": "testkit/panel.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/testkit",
+      "name": "Response",
+      "kind": "type",
+      "file": "testkit/client.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/testkit",
+      "name": "Result.AssertEffect",
+      "kind": "method",
+      "file": "testkit/result.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/testkit",
+      "name": "Result.AssertHalted",
+      "kind": "method",
+      "file": "testkit/result.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/testkit",
+      "name": "Result.AssertModalClosed",
+      "kind": "method",
+      "file": "testkit/result.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/testkit",
+      "name": "Result.AssertNoEffects",
+      "kind": "method",
+      "file": "testkit/result.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/testkit",
+      "name": "Result.AssertTableRefreshed",
+      "kind": "method",
+      "file": "testkit/result.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/testkit",
+      "name": "Table",
+      "kind": "type",
+      "file": "testkit/table.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/testkit",
+      "name": "Table.AssertCanNotSeeRecords",
+      "kind": "method",
+      "file": "testkit/table.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/testkit",
+      "name": "Table.AssertCanSeeRecords",
+      "kind": "method",
+      "file": "testkit/table.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/testkit",
+      "name": "Table.AssertCanSeeRecordsInOrder",
+      "kind": "method",
+      "file": "testkit/table.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/testkit",
+      "name": "Table.AssertCell",
+      "kind": "method",
+      "file": "testkit/table.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/testkit",
+      "name": "Table.AssertColumnHidden",
+      "kind": "method",
+      "file": "testkit/table.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/testkit",
+      "name": "Table.AssertColumnVisible",
+      "kind": "method",
+      "file": "testkit/table.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/testkit",
+      "name": "Table.AssertCountRecords",
+      "kind": "method",
+      "file": "testkit/table.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/testkit",
+      "name": "Table.AssertTabCount",
+      "kind": "method",
+      "file": "testkit/table.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/testkit",
+      "name": "Table.AssertTotal",
+      "kind": "method",
+      "file": "testkit/table.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/testkit",
+      "name": "Table.CallBulkAction",
+      "kind": "method",
+      "file": "testkit/table.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/testkit",
+      "name": "Table.CallRowAction",
+      "kind": "method",
+      "file": "testkit/table.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/testkit",
+      "name": "Table.OpenRowAction",
+      "kind": "method",
+      "file": "testkit/table.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/testkit",
+      "name": "Table.SearchColumn",
+      "kind": "method",
+      "file": "testkit/table.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/testkit",
+      "name": "Table.SetCell",
+      "kind": "method",
+      "file": "testkit/table.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/testkit/commands",
+      "name": "Build",
+      "kind": "type",
+      "file": "testkit/commands/build.go"
+    },
+    {
+      "package": "go.feluqa.numerimondes.com/widgets",
+      "name": "ValidateChartRows",
+      "kind": "function",
+      "file": "widgets/chart.go"
+    }
+  ],
+  "dependencyCandidates": [],
+  "interpretationBoundary": "Imports and top-level package references are resolved from the current go list selection. Exported method/field references are matched by member name because the scan does not type-check selectors; reflection, dot imports, generated consumers, non-default build tags, and downstream applications may change results. Unreferenced declarations and direct requirements are review candidates, never automatic removals."
+}

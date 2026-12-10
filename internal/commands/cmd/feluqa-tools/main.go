@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"os"
 
 	"go.feluqa.numerimondes.com/internal/commands"
@@ -10,7 +9,7 @@ import (
 
 func main() {
 	if err := commands.Run(context.Background(), os.Args[1:], os.Stdout, os.Stderr); err != nil {
-		fmt.Fprintln(os.Stderr, "feluqa-tools:", err)
+		commands.WriteError(os.Stderr, err)
 		os.Exit(1)
 	}
 }

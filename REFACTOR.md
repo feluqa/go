@@ -732,20 +732,23 @@ identity, layer, icon, status, dependency edges, and optional frontend sources a
 All repository maintenance commands use one portable launcher. Command signatures and help are
 registered in Go under `internal/commands`; the launcher only resolves the repository root and
 starts the dispatcher. The manifest generator and architecture scanner are Go packages, and
-`recipe:verify` composes the standard Go gate (build, vet, full tests) as an ordered recipe.
+`recipe verify` composes the standard Go gate (build, vet, full tests) as an ordered recipe.
 
 ```sh
 ./feluqa-tools.sh                         # dynamically listed commands and recipes
+./feluqa-tools.sh recipe                  # list recipes when needed
 ./feluqa-tools.sh manifest:build          # write manifests under .feluqa/
 ./feluqa-tools.sh manifest:build --help
-./feluqa-tools.sh recipe:verify           # go build ./... -> go vet ./... -> go test ./...
-./feluqa-tools.sh recipe:release-check    # full Go, frontend, security, and release checks
-./feluqa-tools.sh recipe:publish --dry-run
-./feluqa-tools.sh recipe:publish          # publish @feluqa/frontend after all checks
+./feluqa-tools.sh recipe verify           # go build ./... -> go vet ./... -> go test ./...
+./feluqa-tools.sh recipe release:check    # full Go, frontend, security, and release checks
+./feluqa-tools.sh recipe release:publish --dry-run
+./feluqa-tools.sh recipe release:publish  # publish @feluqa/frontend after all checks
 ```
 
-The release recipes require Node.js and npm versions pinned by `.nvmrc` and `frontend/package.json`.
-They build the frontend bundle in a temporary directory, leaving `panel/dist/` untouched, then
+The release recipes resolve Node.js and npm versions from `.nvmrc` and `frontend/package.json`.
+They require the active Node.js and npm versions to match the project pins and report a mismatch
+without installing or switching runtimes. They build the
+frontend bundle in a scratch directory, leaving `panel/dist/` untouched, then
 generate the timeline from `.feluqa/releases/`. The repository has no website deployment command.
 The launcher honors `OUT_DIR`, `WITH_GRAPH=1`, and `PUBLISHED_TIMELINE` for manifest generation.
 It derives its root from its own location, so callers may invoke it from any working directory.
@@ -755,7 +758,7 @@ The website (`https://go.feluqa.numerimondes.com/`) consumes `manifest.json` (pa
 
 `Makefile` targets: `web` (build `panel/dist`), `package` (build the Vite plugin), `manifest` (`./feluqa-tools.sh manifest:build`), `test` (`go build/vet/test` + frontend type/renderer checks), `sync` (copy the `feluqa.json` version into `frontend/package.json` and its lockfile only), `security` (`node frontend/npm-report.mjs --strict`), and `check` (`sync`, `security`, `test`, `web`, `git diff --exit-code panel/dist`, `manifest`). Strict security validation fails closed if registry advisory data cannot be verified or any advisory is reported. `WARNINGS.md` contains general contributor warnings and supply-chain rules; generated report data belongs in `frontend/npm-report.short.json`, not in that guidance document.
 
-`docs/releasing.md`: edit `feluqa.json` -> write `.feluqa/releases/vX.Y.0/` with matching `release.json.version` and `schemaVersion: 1` -> run `recipe:release-check` -> tag `vX.Y.Z` -> run `recipe:publish`. The release recipe checks Go, frontend, SDK, npm security, and the generated timeline; website deployment remains a separate hosting step. `@feluqa/frontend@0.3.0` is already published.
+`docs/releasing.md`: edit `feluqa.json` -> write `.feluqa/releases/vX.Y.0/` with matching `release.json.version` and `schemaVersion: 1` -> run `recipe release:check` -> tag `vX.Y.Z` -> run `recipe release:publish`. The release recipe checks Go, frontend, SDK, npm security, and the generated timeline; website deployment remains a separate hosting step. `@feluqa/frontend@0.3.0` is already published.
 
 ---
 

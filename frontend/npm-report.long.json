@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T06:48:04.499Z",
+  "generatedAt": "2026-12-10T17:24:14.221Z",
   "package": {
     "name": "@feluqa/frontend",
     "version": "0.3.0",
@@ -64,11 +64,11 @@
     "packing": {
       "method": "npm pack --dry-run --ignore-scripts --offline",
       "tarball": "feluqa-frontend-0.3.0.tgz",
-      "size": 58171,
-      "unpackedSize": 221075,
-      "shasum": "4ecdadf10e6787fd028f69e3ec28cb841b7814c1",
-      "integrity": "sha512-RUJMn/6YPr5rGMLRjLutWyjvAMUMygfkkKejsTlSSOpy2/60JVF0Z01X5+Txmnb5UIUW3FWH7hv5QKRLAjQyvg==",
-      "fileCount": 146,
+      "size": 60440,
+      "unpackedSize": 226070,
+      "shasum": "2498be613f575ac7a4774a6f07760b110bcb82a5",
+      "integrity": "sha512-E0h/e7XjlnCwoYNLQ+w/xA2sJXTigkopR2scxR9ulCAEAwOrq2GLXC/veDku2HOvfmVOu6fqa14Lm92Pi+2IwA==",
+      "fileCount": 143,
       "files": [
         {
           "path": "LICENSE",
@@ -132,12 +132,12 @@
         },
         {
           "path": "dist/packages/actions/package.json",
-          "size": 339,
+          "size": 293,
           "mode": 420
         },
         {
           "path": "dist/packages/agent-skills/package.json",
-          "size": 367,
+          "size": 321,
           "mode": 420
         },
         {
@@ -162,7 +162,7 @@
         },
         {
           "path": "dist/packages/auth/frontend/pages/messages.ts",
-          "size": 1492,
+          "size": 1780,
           "mode": 420
         },
         {
@@ -192,32 +192,32 @@
         },
         {
           "path": "dist/packages/auth/frontend/pages/VerifyPhone.tsx",
-          "size": 4070,
+          "size": 4233,
           "mode": 420
         },
         {
           "path": "dist/packages/auth/package.json",
-          "size": 361,
+          "size": 315,
+          "mode": 420
+        },
+        {
+          "path": "dist/packages/billing/package.json",
+          "size": 197,
           "mode": 420
         },
         {
           "path": "dist/packages/config/package.json",
-          "size": 347,
+          "size": 301,
           "mode": 420
         },
         {
           "path": "dist/packages/data/package.json",
-          "size": 340,
-          "mode": 420
-        },
-        {
-          "path": "dist/packages/format/package.json",
-          "size": 353,
+          "size": 294,
           "mode": 420
         },
         {
           "path": "dist/packages/forms/frontend/features/dates/calendar.tsx",
-          "size": 7676,
+          "size": 7682,
           "mode": 420
         },
         {
@@ -252,17 +252,17 @@
         },
         {
           "path": "dist/packages/forms/package.json",
-          "size": 353,
+          "size": 307,
           "mode": 420
         },
         {
           "path": "dist/packages/i18n/package.json",
-          "size": 341,
+          "size": 295,
           "mode": 420
         },
         {
           "path": "dist/packages/mcp/package.json",
-          "size": 340,
+          "size": 294,
           "mode": 420
         },
         {
@@ -282,17 +282,12 @@
         },
         {
           "path": "dist/packages/media/package.json",
-          "size": 337,
-          "mode": 420
-        },
-        {
-          "path": "dist/packages/mime/package.json",
-          "size": 355,
+          "size": 291,
           "mode": 420
         },
         {
           "path": "dist/packages/modules/common/package.json",
-          "size": 370,
+          "size": 324,
           "mode": 420
         },
         {
@@ -322,7 +317,7 @@
         },
         {
           "path": "dist/packages/modules/crm/package.json",
-          "size": 387,
+          "size": 341,
           "mode": 420
         },
         {
@@ -352,17 +347,22 @@
         },
         {
           "path": "dist/packages/modules/erp/package.json",
-          "size": 388,
-          "mode": 420
-        },
-        {
-          "path": "dist/packages/names/package.json",
-          "size": 339,
+          "size": 342,
           "mode": 420
         },
         {
           "path": "dist/packages/notifications/package.json",
-          "size": 350,
+          "size": 304,
+          "mode": 420
+        },
+        {
+          "path": "dist/packages/panel/frontend/build.go",
+          "size": 3110,
+          "mode": 420
+        },
+        {
+          "path": "dist/packages/panel/frontend/doc.go",
+          "size": 242,
           "mode": 420
         },
         {
@@ -376,48 +376,38 @@
           "mode": 420
         },
         {
+          "path": "dist/packages/panel/frontend/root.go",
+          "size": 2423,
+          "mode": 420
+        },
+        {
           "path": "dist/packages/panel/package.json",
-          "size": 356,
+          "size": 310,
           "mode": 420
         },
         {
           "path": "dist/packages/permissions/package.json",
-          "size": 352,
+          "size": 306,
           "mode": 420
         },
         {
           "path": "dist/packages/schemas/package.json",
-          "size": 345,
+          "size": 299,
+          "mode": 420
+        },
+        {
+          "path": "dist/packages/sdk/package.json",
+          "size": 284,
           "mode": 420
         },
         {
           "path": "dist/packages/site/package.json",
-          "size": 353,
-          "mode": 420
-        },
-        {
-          "path": "dist/packages/support/enum/package.json",
-          "size": 350,
-          "mode": 420
-        },
-        {
-          "path": "dist/packages/support/markup/package.json",
-          "size": 353,
-          "mode": 420
-        },
-        {
-          "path": "dist/packages/support/netguard/package.json",
-          "size": 369,
+          "size": 307,
           "mode": 420
         },
         {
           "path": "dist/packages/support/package.json",
-          "size": 337,
-          "mode": 420
-        },
-        {
-          "path": "dist/packages/svg/package.json",
-          "size": 337,
+          "size": 291,
           "mode": 420
         },
         {
@@ -427,17 +417,12 @@
         },
         {
           "path": "dist/packages/tables/package.json",
-          "size": 337,
+          "size": 291,
           "mode": 420
         },
         {
           "path": "dist/packages/testkit/package.json",
-          "size": 370,
-          "mode": 420
-        },
-        {
-          "path": "dist/packages/text/package.json",
-          "size": 342,
+          "size": 324,
           "mode": 420
         },
         {
@@ -452,7 +437,7 @@
         },
         {
           "path": "dist/packages/widgets/package.json",
-          "size": 355,
+          "size": 309,
           "mode": 420
         },
         {
@@ -472,7 +457,7 @@
         },
         {
           "path": "dist/vite/standalone.config.js",
-          "size": 354,
+          "size": 421,
           "mode": 420
         },
         {
@@ -512,12 +497,12 @@
         },
         {
           "path": "src/runtime/NodeRenderer.tsx",
-          "size": 2556,
+          "size": 2597,
           "mode": 420
         },
         {
           "path": "src/runtime/Renderer.tsx",
-          "size": 1368,
+          "size": 1409,
           "mode": 420
         },
         {
@@ -542,7 +527,7 @@
         },
         {
           "path": "src/runtime/renderers/LayoutRenderer.tsx",
-          "size": 796,
+          "size": 2079,
           "mode": 420
         },
         {
@@ -792,7 +777,7 @@
         },
         {
           "path": "src/ui/styles/theme.css",
-          "size": 4827,
+          "size": 5441,
           "mode": 420
         },
         {
@@ -986,7 +971,7 @@
   },
   "securityAudit": {
     "status": "clear",
-    "checkedAt": "2026-12-10T06:47:58.916Z",
+    "checkedAt": "2026-12-10T17:24:06.510Z",
     "source": "npm registry audit API via npm audit",
     "summary": {
       "info": 0,

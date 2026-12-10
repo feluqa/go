@@ -1,0 +1,14 @@
+{
+  "name": "@feluqa/platform",
+  "description": "Cross-platform operating system and architecture detection.",
+  "private": true,
+  "feluqa": {
+    "id": "platform",
+    "icon": "lucide:monitor-cog",
+    "status": "beta",
+    "layer": 0,
+    "since": "0.3.0",
+    "dependsOn": [],
+    "name": "Platform"
+  }
+}

@@ -1,7 +1,8 @@
 # Releasing Feluqa
 
-Use the pinned toolchain: install Node.js `26.15.0` from `.nvmrc`, then install npm
-`12.2.3` with `npm install --global npm@12.2.3`. The `engines` and `devEngines` fields enforce it.
+Use the pinned toolchain declared by `.nvmrc` and `frontend/package.json`. The release preflight
+checks the active versions and prints a mismatch with the required values; select/install them with
+your Node version manager, then rerun the recipe. The repository does not install or switch runtimes.
 
 The Go implementation and shared npm frontend package use the same Feluqa release version, while
 Laravel for Go is versioned independently. The npm package is language-neutral and can be consumed
@@ -13,15 +14,15 @@ exact Laravel for Go version and `feluqa.json` declares its supported series.
 3. For each `x.y.0`, write `.feluqa/releases/vX.Y.0/release.json` and `notes.md`. Set
    `release.json.version` to `X.Y.0` and `release.json.schemaVersion` to `1`; the version must match
    the directory name.
-4. Run `./feluqa-tools.sh recipe:release-check`. It validates the pinned Node/npm versions, syncs
+4. Run `./feluqa-tools.sh recipe release:check`. It checks Node/npm against the project pins, syncs
    the frontend package version, runs the strict npm advisory audit, Go build/vet/tests, frontend
    typecheck/smoke/renderer checks, builds the frontend bundle in a scratch directory, verifies
    SDK output, and creates `.feluqa/manifest.json` and `.feluqa/timeline.json` from the newest
    release notes. It leaves `panel/dist/` untouched. The timeline's top-level `version` identifies
    its format.
 5. Commit and tag the Go release as `vX.Y.Z`, then publish the Go module.
-6. Run `./feluqa-tools.sh recipe:publish --dry-run` to repeat the checks and inspect the npm
-   tarball. Log in with `npm login` if needed, then run `./feluqa-tools.sh recipe:publish` to
+6. Run `./feluqa-tools.sh recipe release:publish --dry-run` to repeat the checks and inspect the npm
+   tarball. Log in with `npm login` if needed, then run `./feluqa-tools.sh recipe release:publish` to
    publish the scoped package.
 
 The recipe checks `npm whoami` and publishes with public access. Publishing may require browser

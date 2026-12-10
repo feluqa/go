@@ -9,7 +9,7 @@ Simple content sites can use their language's HTML template engine. The Go `site
 ## Go package layers
 
 ```text
-L0  support, sdk, config, i18n, icons, permissions, frontend
+L0  support, platform, sdk, config, i18n, icons, permissions, frontend
 L1  schemas, data
 L2  forms, tables, actions, notifications, widgets, media, auth
 L3  mcp
@@ -53,6 +53,7 @@ serialization, and library listing behavior sit in their media owner packages.
 ## Package ownership
 
 - `schemas` owns layout, condition, rule, entry and shared serialization contracts.
+- `platform` reports the running OS and architecture on every supported Go target, plus Linux distribution metadata when available. Desktop and server apps can use the same API.
 - `data` owns query drivers, query plans and record path operations.
 - `forms` owns field data shapes, schema, validation, field-rule construction, decoding, and generic datetime input normalization.
 - `tables` owns table wire data, export formats and model metadata.

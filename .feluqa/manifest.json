@@ -1,1097 +1,691 @@
 {
-  "schemaVersion": 1,
-  "feluqa": {
-    "module": "go.feluqa.numerimondes.com",
-    "version": "0.3.0",
-    "commit": "573e58c2d61db9e65500e7d25f144b5d9e35cd64",
-    "committedAt": "2026-12-10T06:25:40Z",
-    "dirty": true
-  },
-  "laravelGo": {
-    "module": "go.laravel.com",
-    "version": "v0.3.0",
-    "series": "v0.3",
-    "resolvedFrom": "go.mod"
-  },
-  "npm": {
-    "name": "@feluqa/frontend",
-    "version": "0.3.0"
-  },
-  "toolchain": {
-    "go": "go1.27.1"
-  },
-  "packages": [
-    {
-      "id": "feluqa",
-      "name": "Feluqa",
-      "npmName": "@feluqa/go",
-      "description": "Application entry point and framework wiring.",
-      "license": "EPL-2.0",
-      "version": "0.3.0",
-      "icon": "lucide:layers-3",
-      "status": "beta",
-      "layer": 6,
-      "since": "0.3.0",
-      "importPath": "go.feluqa.numerimondes.com",
-      "dir": ".",
-      "goName": "feluqa",
-      "doc": "Package feluqa starts Feluqa applications and installs its foundation packages.",
-      "dependsOn": []
-    },
-    {
-      "id": "actions",
-      "name": "Actions",
-      "npmName": "@feluqa/actions",
-      "description": "Server action outcomes, handlers and client effects.",
-      "license": "EPL-2.0",
-      "version": "0.3.0",
-      "icon": "lucide:zap",
-      "status": "beta",
-      "layer": 2,
-      "since": "0.3.0",
-      "importPath": "go.feluqa.numerimondes.com/actions",
-      "dir": "actions",
-      "goName": "actions",
-      "doc": "Package actions defines action outcomes and client effects.",
-      "dependsOn": []
-    },
-    {
-      "id": "agent-skills",
-      "name": "Agent Skills",
-      "npmName": "@feluqa/agent-skills",
-      "description": "Embedded skill files and safe application installation.",
-      "license": "EPL-2.0",
-      "version": "0.3.0",
-      "icon": "lucide:brain-circuit",
-      "status": "beta",
-      "layer": 0,
-      "since": "0.3.0",
-      "importPath": "go.feluqa.numerimondes.com/agents/skills",
-      "dir": "agents/skills",
-      "goName": "skills",
-      "doc": "Package skills installs embedded agent skills into an application directory.",
-      "dependsOn": []
-    },
-    {
-      "id": "auth",
-      "name": "Authentication",
-      "npmName": "@feluqa/auth",
-      "description": "Authentication flows, verification steps, and secure challenges.",
-      "license": "EPL-2.0",
-      "version": "0.3.0",
-      "icon": "lucide:shield-check",
-      "status": "beta",
-      "layer": 2,
-      "since": "0.3.0",
-      "importPath": "go.feluqa.numerimondes.com/auth",
-      "dir": "auth",
-      "goName": "auth",
-      "doc": "Package auth defines replaceable authentication flows and verification services.",
-      "dependsOn": []
-    },
-    {
-      "id": "config",
-      "name": "Configuration",
-      "npmName": "@feluqa/config",
-      "description": "Application configuration loading and validation.",
-      "license": "EPL-2.0",
-      "version": "0.3.0",
-      "icon": "lucide:settings-2",
-      "status": "beta",
-      "layer": 0,
-      "since": "0.3.0",
-      "importPath": "go.feluqa.numerimondes.com/config",
-      "dir": "config",
-      "goName": "config",
-      "doc": "Package config holds immutable, typed application configuration.",
-      "dependsOn": []
-    },
-    {
-      "id": "data",
-      "name": "Data",
-      "npmName": "@feluqa/data",
-      "description": "Database query operations and record persistence drivers.",
-      "license": "EPL-2.0",
-      "version": "0.3.0",
-      "icon": "lucide:database",
-      "status": "beta",
-      "layer": 1,
-      "since": "0.3.0",
-      "importPath": "go.feluqa.numerimondes.com/data",
-      "dir": "data",
-      "goName": "data",
-      "doc": "Package data contains database query operations shared by Feluqa features.",
-      "dependsOn": []
-    },
-    {
-      "id": "forms",
-      "name": "Forms",
-      "npmName": "@feluqa/forms",
-      "description": "Field options, validation, form schemas and data decoding.",
-      "license": "EPL-2.0",
-      "version": "0.3.0",
-      "icon": "lucide:text-cursor-input",
-      "status": "beta",
-      "layer": 2,
-      "since": "0.3.0",
-      "importPath": "go.feluqa.numerimondes.com/forms",
-      "dir": "forms",
-      "goName": "forms",
-      "doc": "Package forms defines field rules, options, validation, and form data decoding.",
-      "dependsOn": []
-    },
-    {
-      "id": "i18n",
-      "name": "Internationalization",
-      "npmName": "@feluqa/i18n",
-      "description": "Localized messages and language catalogs.",
-      "license": "EPL-2.0",
-      "version": "0.3.0",
-      "icon": "lucide:languages",
-      "status": "beta",
-      "layer": 0,
-      "since": "0.3.0",
-      "importPath": "go.feluqa.numerimondes.com/i18n",
-      "dir": "i18n",
-      "goName": "i18n",
-      "doc": "Package i18n provides localized messages and catalogs.",
-      "dependsOn": []
-    },
-    {
-      "id": "mcp",
-      "name": "Model Context Protocol",
-      "npmName": "@feluqa/mcp",
-      "description": "MCP access to Feluqa resources and operations.",
-      "license": "EPL-2.0",
-      "version": "0.3.0",
-      "icon": "lucide:bot",
-      "status": "beta",
-      "layer": 3,
-      "since": "0.3.0",
-      "importPath": "go.feluqa.numerimondes.com/mcp",
-      "dir": "mcp",
-      "goName": "mcp",
-      "doc": "Package mcp exposes Feluqa resources and operations through MCP.",
-      "dependsOn": []
-    },
-    {
-      "id": "media",
-      "name": "Media",
-      "npmName": "@feluqa/media",
-      "description": "Uploads, image conversion, and media library storage.",
-      "license": "EPL-2.0",
-      "version": "0.3.0",
-      "icon": "lucide:images",
-      "status": "beta",
-      "layer": 2,
-      "since": "0.3.0",
-      "importPath": "go.feluqa.numerimondes.com/media",
-      "dir": "media",
-      "goName": "media",
-      "doc": "Package media defines media-library configuration, crop-option validation, remote URL import, ingestion and image-variant regeneration.",
-      "dependsOn": []
-    },
-    {
-      "id": "modules/common",
-      "name": "Module foundations",
-      "npmName": "@feluqa/modules-common",
-      "description": "Shared value types for optional Feluqa modules.",
-      "license": "EPL-2.0",
-      "version": "0.3.0",
-      "icon": "lucide:shapes",
-      "status": "experimental",
-      "layer": 5,
-      "since": "0.3.0",
-      "importPath": "go.feluqa.numerimondes.com/modules/common",
-      "dir": "modules/common",
-      "goName": "common",
-      "doc": "Package common is reserved for domain primitives shared by optional modules.",
-      "dependsOn": []
-    },
-    {
-      "id": "modules/crm",
-      "name": "CRM module",
-      "npmName": "@feluqa/modules-crm",
-      "description": "Optional customer relationship module plugin.",
-      "license": "EPL-2.0",
-      "version": "0.3.0",
-      "icon": "lucide:users-round",
-      "status": "experimental",
-      "layer": 5,
-      "since": "0.3.0",
-      "importPath": "go.feluqa.numerimondes.com/modules/crm",
-      "dir": "modules/crm",
-      "goName": "crm",
-      "doc": "Package crm is the empty plugin boundary for future CRM features.",
-      "dependsOn": []
-    },
-    {
-      "id": "modules/erp",
-      "name": "ERP module",
-      "npmName": "@feluqa/modules-erp",
-      "description": "Optional enterprise resource planning module plugin.",
-      "license": "EPL-2.0",
-      "version": "0.3.0",
-      "icon": "lucide:boxes",
-      "status": "experimental",
-      "layer": 5,
-      "since": "0.3.0",
-      "importPath": "go.feluqa.numerimondes.com/modules/erp",
-      "dir": "modules/erp",
-      "goName": "erp",
-      "doc": "Package erp is the empty plugin boundary for future ERP features.",
-      "dependsOn": []
-    },
-    {
-      "id": "notifications",
-      "name": "Notifications",
-      "npmName": "@feluqa/notifications",
-      "description": "Notification payloads and storage contracts.",
-      "license": "EPL-2.0",
-      "version": "0.3.0",
-      "icon": "lucide:bell",
-      "status": "beta",
-      "layer": 2,
-      "since": "0.3.0",
-      "importPath": "go.feluqa.numerimondes.com/notifications",
-      "dir": "notifications",
-      "goName": "notifications",
-      "doc": "Package notifications defines notification payloads and storage contracts.",
-      "dependsOn": []
-    },
-    {
-      "id": "panel",
-      "name": "Panel",
-      "npmName": "@feluqa/panel",
-      "description": "Panel assembly, routing, HTTP handlers and Inertia integration.",
-      "license": "EPL-2.0",
-      "version": "0.3.0",
-      "icon": "lucide:panels-top-left",
-      "status": "beta",
-      "layer": 4,
-      "since": "0.3.0",
-      "importPath": "go.feluqa.numerimondes.com/panel",
-      "dir": "panel",
-      "goName": "panel",
-      "doc": "Package panel is the Go port of feluqa/panel: panel pages written in a Go DSL serialize to the StructureNode JSON that the shared React client renders.",
-      "dependsOn": []
-    },
-    {
-      "id": "permissions",
-      "name": "Permissions",
-      "npmName": "@feluqa/permissions",
-      "description": "Permission services for Feluqa applications.",
-      "license": "EPL-2.0",
-      "version": "0.3.0",
-      "icon": "lucide:shield-check",
-      "status": "beta",
-      "layer": 0,
-      "since": "0.3.0",
-      "importPath": "go.feluqa.numerimondes.com/permissions",
-      "dir": "permissions",
-      "goName": "permissions",
-      "doc": "Package permissions registers Feluqa's permission services.",
-      "dependsOn": []
-    },
-    {
-      "id": "schemas",
-      "name": "Schemas",
-      "npmName": "@feluqa/schemas",
-      "description": "Declarative conditions and shared page schema values.",
-      "license": "EPL-2.0",
-      "version": "0.3.0",
-      "icon": "lucide:workflow",
-      "status": "beta",
-      "layer": 1,
-      "since": "0.3.0",
-      "importPath": "go.feluqa.numerimondes.com/schemas",
-      "dir": "schemas",
-      "goName": "schemas",
-      "doc": "Package schemas contains declarative conditions and shared page schema values.",
-      "dependsOn": []
-    },
-    {
-      "id": "sdk",
-      "name": "Extension SDK",
-      "npmName": "@feluqa/sdk",
-      "description": "Contracts for Feluqa package extensions.",
-      "license": "EPL-2.0",
-      "version": "0.3.0",
-      "icon": "lucide:plug-zap",
-      "status": "beta",
-      "layer": 0,
-      "since": "0.3.0",
-      "importPath": "go.feluqa.numerimondes.com/sdk",
-      "dir": "sdk",
-      "goName": "sdk",
-      "doc": "Package sdk defines the contracts used by Feluqa extensions.",
-      "dependsOn": []
-    },
-    {
-      "id": "site",
-      "name": "Site",
-      "npmName": "@feluqa/site",
-      "description": "HTML templates and static pages served by a Feluqa application.",
-      "license": "EPL-2.0",
-      "version": "0.3.0",
-      "icon": "lucide:panels-top-left",
-      "status": "beta",
-      "layer": 0,
-      "since": "0.3.0",
-      "importPath": "go.feluqa.numerimondes.com/site",
-      "dir": "site",
-      "goName": "site",
-      "doc": "Package site serves static files and HTML templates from an application site.",
-      "dependsOn": []
-    },
-    {
-      "id": "support",
-      "name": "Support",
-      "npmName": "@feluqa/support",
-      "description": "Low-level shared types and security policies.",
-      "license": "EPL-2.0",
-      "version": "0.3.0",
-      "icon": "lucide:layers-3",
-      "status": "beta",
-      "layer": 0,
-      "since": "0.3.0",
-      "importPath": "go.feluqa.numerimondes.com/support",
-      "dir": "support",
-      "goName": "support",
-      "doc": "Package support contains low-level shared policies and primitive types.",
-      "dependsOn": []
-    },
-    {
-      "id": "tables",
-      "name": "Tables",
-      "npmName": "@feluqa/tables",
-      "description": "Table columns, query behavior and export contracts.",
-      "license": "EPL-2.0",
-      "version": "0.3.0",
-      "icon": "lucide:table",
-      "status": "beta",
-      "layer": 2,
-      "since": "0.3.0",
-      "importPath": "go.feluqa.numerimondes.com/tables",
-      "dir": "tables",
-      "goName": "tables",
-      "doc": "Package tables defines table schemas, query-window contracts, and projection of driver rows into the allowlisted data returned to table clients, and conversion of those values to export cells.",
-      "dependsOn": []
-    },
-    {
-      "id": "testkit",
-      "name": "Test Kit",
-      "npmName": "@feluqa/testkit",
-      "description": "Helpers for testing pages, forms, actions and tables.",
-      "license": "EPL-2.0",
-      "version": "0.3.0",
-      "icon": "lucide:flask-conical",
-      "status": "beta",
-      "layer": 4,
-      "since": "0.3.0",
-      "importPath": "go.feluqa.numerimondes.com/testkit",
-      "dir": "testkit",
-      "goName": "testkit",
-      "doc": "Package testkit provides helpers for exercising Feluqa panels.",
-      "dependsOn": []
-    },
-    {
-      "id": "widgets",
-      "name": "Widgets",
-      "npmName": "@feluqa/widgets",
-      "description": "Dashboard widget value contracts and serialized models.",
-      "license": "EPL-2.0",
-      "version": "0.3.0",
-      "icon": "lucide:layout-dashboard",
-      "status": "beta",
-      "layer": 2,
-      "since": "0.3.0",
-      "importPath": "go.feluqa.numerimondes.com/widgets",
-      "dir": "widgets",
-      "goName": "widgets",
-      "doc": "Package widgets defines reusable dashboard widget value contracts.",
-      "dependsOn": []
-    }
-  ],
   "dependencies": [
     {
+      "indirect": true,
       "path": "cel.dev/expr",
-      "version": "v0.25.2",
-      "indirect": true
+      "version": "v0.25.2"
     },
     {
+      "indirect": true,
       "path": "cloud.google.com/go/auth",
-      "version": "v0.18.2",
-      "indirect": true
+      "version": "v0.18.2"
     },
     {
+      "indirect": true,
       "path": "cloud.google.com/go/compute/metadata",
-      "version": "v0.9.0",
-      "indirect": true
+      "version": "v0.9.0"
     },
     {
+      "indirect": true,
       "path": "filippo.io/edwards25519",
-      "version": "v1.2.0",
-      "indirect": true
+      "version": "v1.2.0"
     },
     {
+      "indirect": true,
       "path": "github.com/GoogleCloudPlatform/opentelemetry-operations-go/detectors/gcp",
-      "version": "v1.33.0",
-      "indirect": true
+      "version": "v1.33.0"
     },
     {
+      "indirect": false,
       "path": "github.com/HugoSmits86/nativewebp",
-      "version": "v1.3.0",
-      "indirect": false
+      "version": "v1.3.0"
     },
     {
+      "indirect": true,
       "path": "github.com/apapsch/go-jsonmerge/v2",
-      "version": "v2.0.0",
-      "indirect": true
+      "version": "v2.0.0"
     },
     {
+      "indirect": true,
       "path": "github.com/aymerick/douceur",
-      "version": "v0.2.0",
-      "indirect": true
+      "version": "v0.2.0"
     },
     {
+      "indirect": true,
       "path": "github.com/bsm/ginkgo/v2",
-      "version": "v2.12.0",
-      "indirect": true
+      "version": "v2.12.0"
     },
     {
+      "indirect": true,
       "path": "github.com/bsm/gomega",
-      "version": "v1.27.10",
-      "indirect": true
+      "version": "v1.27.10"
     },
     {
+      "indirect": true,
       "path": "github.com/cenkalti/backoff/v5",
-      "version": "v5.0.3",
-      "indirect": true
+      "version": "v5.0.3"
     },
     {
+      "indirect": true,
       "path": "github.com/cespare/xxhash/v2",
-      "version": "v2.3.0",
-      "indirect": true
+      "version": "v2.3.0"
     },
     {
+      "indirect": true,
       "path": "github.com/cncf/xds/go",
-      "version": "v0.0.0-20260202195803-dba9d589def2",
-      "indirect": true
+      "version": "v0.0.0-20260202195803-dba9d589def2"
     },
     {
+      "indirect": true,
       "path": "github.com/davecgh/go-spew",
-      "version": "v1.1.1",
-      "indirect": true
+      "version": "v1.1.1"
     },
     {
+      "indirect": false,
       "path": "github.com/dlclark/regexp2",
-      "version": "v1.12.0",
-      "indirect": false
+      "version": "v1.12.0"
     },
     {
+      "indirect": true,
       "path": "github.com/dustin/go-humanize",
-      "version": "v1.1.0",
-      "indirect": true
+      "version": "v1.1.0"
     },
     {
+      "indirect": true,
       "path": "github.com/envoyproxy/go-control-plane",
-      "version": "v0.14.0",
-      "indirect": true
+      "version": "v0.14.0"
     },
     {
+      "indirect": true,
       "path": "github.com/envoyproxy/go-control-plane/envoy",
-      "version": "v1.37.0",
-      "indirect": true
+      "version": "v1.37.0"
     },
     {
+      "indirect": true,
       "path": "github.com/envoyproxy/go-control-plane/ratelimit",
-      "version": "v0.1.0",
-      "indirect": true
+      "version": "v0.1.0"
     },
     {
+      "indirect": true,
       "path": "github.com/envoyproxy/protoc-gen-validate",
-      "version": "v1.3.3",
-      "indirect": true
+      "version": "v1.3.3"
     },
     {
+      "indirect": true,
       "path": "github.com/felixge/httpsnoop",
-      "version": "v1.1.0",
-      "indirect": true
+      "version": "v1.1.0"
     },
     {
+      "indirect": true,
       "path": "github.com/gabriel-vasile/mimetype",
-      "version": "v1.4.16",
-      "indirect": true
+      "version": "v1.4.16"
     },
     {
+      "indirect": true,
       "path": "github.com/gertd/go-pluralize",
-      "version": "v0.2.1",
-      "indirect": true
+      "version": "v0.2.1"
     },
     {
+      "indirect": true,
       "path": "github.com/go-jose/go-jose/v4",
-      "version": "v4.1.4",
-      "indirect": true
+      "version": "v4.1.4"
     },
     {
+      "indirect": true,
       "path": "github.com/go-logr/logr",
-      "version": "v1.4.4",
-      "indirect": true
+      "version": "v1.4.4"
     },
     {
+      "indirect": true,
       "path": "github.com/go-logr/stdr",
-      "version": "v1.2.2",
-      "indirect": true
+      "version": "v1.2.2"
     },
     {
+      "indirect": true,
       "path": "github.com/go-openapi/analysis",
-      "version": "v0.25.5",
-      "indirect": true
+      "version": "v0.25.5"
     },
     {
+      "indirect": true,
       "path": "github.com/go-openapi/errors",
-      "version": "v0.22.8",
-      "indirect": true
+      "version": "v0.22.8"
     },
     {
+      "indirect": true,
       "path": "github.com/go-openapi/jsonpointer",
-      "version": "v1.0.0",
-      "indirect": true
+      "version": "v1.0.0"
     },
     {
+      "indirect": true,
       "path": "github.com/go-openapi/jsonreference",
-      "version": "v1.0.0",
-      "indirect": true
+      "version": "v1.0.0"
     },
     {
+      "indirect": true,
       "path": "github.com/go-openapi/loads",
-      "version": "v0.25.0",
-      "indirect": true
+      "version": "v0.25.0"
     },
     {
+      "indirect": true,
       "path": "github.com/go-openapi/runtime",
-      "version": "v0.33.0",
-      "indirect": true
+      "version": "v0.33.0"
     },
     {
+      "indirect": true,
       "path": "github.com/go-openapi/runtime/server-middleware",
-      "version": "v0.30.0",
-      "indirect": true
+      "version": "v0.30.0"
     },
     {
+      "indirect": true,
       "path": "github.com/go-openapi/spec",
-      "version": "v0.22.9",
-      "indirect": true
+      "version": "v0.22.9"
     },
     {
+      "indirect": true,
       "path": "github.com/go-openapi/strfmt",
-      "version": "v0.27.0",
-      "indirect": true
+      "version": "v0.27.0"
     },
     {
+      "indirect": true,
       "path": "github.com/go-openapi/swag",
-      "version": "v0.28.0",
-      "indirect": true
+      "version": "v0.28.0"
     },
     {
+      "indirect": true,
       "path": "github.com/go-openapi/swag/cmdutils",
-      "version": "v0.28.0",
-      "indirect": true
+      "version": "v0.28.0"
     },
     {
+      "indirect": true,
       "path": "github.com/go-openapi/swag/conv",
-      "version": "v0.28.0",
-      "indirect": true
+      "version": "v0.28.0"
     },
     {
+      "indirect": true,
       "path": "github.com/go-openapi/swag/fileutils",
-      "version": "v0.28.0",
-      "indirect": true
+      "version": "v0.28.0"
     },
     {
+      "indirect": true,
       "path": "github.com/go-openapi/swag/jsonutils",
-      "version": "v0.28.0",
-      "indirect": true
+      "version": "v0.28.0"
     },
     {
+      "indirect": true,
       "path": "github.com/go-openapi/swag/loading",
-      "version": "v0.28.0",
-      "indirect": true
+      "version": "v0.28.0"
     },
     {
+      "indirect": true,
       "path": "github.com/go-openapi/swag/mangling",
-      "version": "v0.28.0",
-      "indirect": true
+      "version": "v0.28.0"
     },
     {
+      "indirect": true,
       "path": "github.com/go-openapi/swag/netutils",
-      "version": "v0.28.0",
-      "indirect": true
+      "version": "v0.28.0"
     },
     {
+      "indirect": true,
       "path": "github.com/go-openapi/swag/pools",
-      "version": "v0.28.0",
-      "indirect": true
+      "version": "v0.28.0"
     },
     {
+      "indirect": true,
       "path": "github.com/go-openapi/swag/stringutils",
-      "version": "v0.28.0",
-      "indirect": true
+      "version": "v0.28.0"
     },
     {
+      "indirect": true,
       "path": "github.com/go-openapi/swag/typeutils",
-      "version": "v0.28.0",
-      "indirect": true
+      "version": "v0.28.0"
     },
     {
+      "indirect": true,
       "path": "github.com/go-openapi/swag/yamlutils",
-      "version": "v0.28.0",
-      "indirect": true
+      "version": "v0.28.0"
     },
     {
+      "indirect": true,
       "path": "github.com/go-openapi/validate",
-      "version": "v0.26.1",
-      "indirect": true
+      "version": "v0.26.1"
     },
     {
+      "indirect": true,
       "path": "github.com/go-sql-driver/mysql",
-      "version": "v1.10.1",
-      "indirect": true
+      "version": "v1.10.1"
     },
     {
+      "indirect": true,
       "path": "github.com/go-viper/mapstructure/v2",
-      "version": "v2.5.0",
-      "indirect": true
+      "version": "v2.5.0"
     },
     {
+      "indirect": true,
       "path": "github.com/golang/glog",
-      "version": "v1.2.5",
-      "indirect": true
+      "version": "v1.2.5"
     },
     {
+      "indirect": true,
       "path": "github.com/golang/protobuf",
-      "version": "v1.5.4",
-      "indirect": true
+      "version": "v1.5.4"
     },
     {
+      "indirect": true,
       "path": "github.com/google/go-cmp",
-      "version": "v0.7.0",
-      "indirect": true
+      "version": "v0.7.0"
     },
     {
+      "indirect": true,
       "path": "github.com/google/pprof",
-      "version": "v0.0.0-20261016150608-1facf8f91b50",
-      "indirect": true
+      "version": "v0.0.0-20261016150608-1facf8f91b50"
     },
     {
+      "indirect": true,
       "path": "github.com/google/s2a-go",
-      "version": "v0.1.9",
-      "indirect": true
+      "version": "v0.1.9"
     },
     {
+      "indirect": true,
       "path": "github.com/google/uuid",
-      "version": "v1.6.0",
-      "indirect": true
+      "version": "v1.6.0"
     },
     {
+      "indirect": true,
       "path": "github.com/googleapis/enterprise-certificate-proxy",
-      "version": "v0.3.11",
-      "indirect": true
+      "version": "v0.3.11"
     },
     {
+      "indirect": true,
       "path": "github.com/googleapis/gax-go/v2",
-      "version": "v2.17.0",
-      "indirect": true
+      "version": "v2.17.0"
     },
     {
+      "indirect": true,
       "path": "github.com/gorilla/css",
-      "version": "v1.0.1",
-      "indirect": true
+      "version": "v1.0.1"
     },
     {
+      "indirect": true,
       "path": "github.com/grpc-ecosystem/grpc-gateway/v2",
-      "version": "v2.30.0",
-      "indirect": true
+      "version": "v2.30.0"
     },
     {
+      "indirect": true,
       "path": "github.com/hashicorp/golang-lru/v2",
-      "version": "v2.0.7",
-      "indirect": true
+      "version": "v2.0.7"
     },
     {
+      "indirect": true,
       "path": "github.com/jackc/pgpassfile",
-      "version": "v1.0.0",
-      "indirect": true
+      "version": "v1.0.0"
     },
     {
+      "indirect": true,
       "path": "github.com/jackc/pgservicefile",
-      "version": "v0.0.0-20240606120523-5a60cdf6a761",
-      "indirect": true
+      "version": "v0.0.0-20240606120523-5a60cdf6a761"
     },
     {
+      "indirect": true,
       "path": "github.com/jackc/pgx/v5",
-      "version": "v5.12.0",
-      "indirect": true
+      "version": "v5.12.0"
     },
     {
+      "indirect": true,
       "path": "github.com/jackc/puddle/v2",
-      "version": "v2.2.3",
-      "indirect": true
+      "version": "v2.2.3"
     },
     {
+      "indirect": true,
       "path": "github.com/joho/godotenv",
-      "version": "v1.5.1",
-      "indirect": true
+      "version": "v1.5.1"
     },
     {
+      "indirect": true,
       "path": "github.com/klauspost/cpuid/v2",
-      "version": "v2.4.0",
-      "indirect": true
+      "version": "v2.4.0"
     },
     {
+      "indirect": true,
       "path": "github.com/kr/pretty",
-      "version": "v0.3.1",
-      "indirect": true
+      "version": "v0.3.1"
     },
     {
+      "indirect": true,
       "path": "github.com/mattn/go-isatty",
-      "version": "v0.0.24",
-      "indirect": true
+      "version": "v0.0.24"
     },
     {
+      "indirect": false,
       "path": "github.com/microcosm-cc/bluemonday",
-      "version": "v1.0.27",
-      "indirect": false
+      "version": "v1.0.27"
     },
     {
+      "indirect": true,
       "path": "github.com/ncruces/go-strftime",
-      "version": "v1.1.0",
-      "indirect": true
+      "version": "v1.1.0"
     },
     {
+      "indirect": true,
       "path": "github.com/oapi-codegen/runtime",
-      "version": "v1.6.0",
-      "indirect": true
+      "version": "v1.6.0"
     },
     {
+      "indirect": true,
       "path": "github.com/oklog/ulid/v2",
-      "version": "v2.1.1",
-      "indirect": true
+      "version": "v2.1.1"
     },
     {
+      "indirect": true,
       "path": "github.com/planetscale/vtprotobuf",
-      "version": "v0.6.1-0.20240319094008-0393e58bdf10",
-      "indirect": true
+      "version": "v0.6.1-0.20240319094008-0393e58bdf10"
     },
     {
+      "indirect": true,
       "path": "github.com/pmezard/go-difflib",
-      "version": "v1.0.0",
-      "indirect": true
+      "version": "v1.0.0"
     },
     {
+      "indirect": true,
       "path": "github.com/redis/go-redis/v9",
-      "version": "v9.23.0",
-      "indirect": true
+      "version": "v9.23.0"
     },
     {
+      "indirect": true,
       "path": "github.com/remyoudompheng/bigfft",
-      "version": "v0.0.0-20230129092748-24d4a6f8daec",
-      "indirect": true
+      "version": "v0.0.0-20230129092748-24d4a6f8daec"
     },
     {
+      "indirect": true,
       "path": "github.com/rogpeppe/fastuuid",
-      "version": "v1.2.0",
-      "indirect": true
+      "version": "v1.2.0"
     },
     {
+      "indirect": true,
       "path": "github.com/rogpeppe/go-internal",
-      "version": "v1.14.1",
-      "indirect": true
+      "version": "v1.14.1"
     },
     {
+      "indirect": true,
       "path": "github.com/rs/cors",
-      "version": "v1.11.1",
-      "indirect": true
+      "version": "v1.11.1"
     },
     {
+      "indirect": false,
       "path": "github.com/santhosh-tekuri/jsonschema/v6",
-      "version": "v6.0.3",
-      "indirect": false
+      "version": "v6.0.3"
     },
     {
+      "indirect": false,
       "path": "github.com/spatie/laravel-permission-go",
-      "version": "v0.1.3",
-      "indirect": false
+      "version": "v0.1.3"
     },
     {
+      "indirect": true,
       "path": "github.com/spiffe/go-spiffe/v2",
-      "version": "v2.7.0",
-      "indirect": true
+      "version": "v2.7.0"
     },
     {
+      "indirect": true,
       "path": "github.com/stretchr/testify",
-      "version": "v1.12.1",
-      "indirect": true
+      "version": "v1.12.1"
     },
     {
+      "indirect": false,
       "path": "github.com/yuin/goldmark",
-      "version": "v1.8.7",
-      "indirect": false
+      "version": "v1.8.7"
     },
     {
+      "indirect": true,
       "path": "github.com/zeebo/xxh3",
-      "version": "v1.1.0",
-      "indirect": true
+      "version": "v1.1.0"
     },
     {
+      "indirect": false,
       "path": "go.laravel.com",
-      "version": "v0.3.0",
-      "indirect": false
+      "version": "v0.3.0"
     },
     {
+      "indirect": true,
       "path": "go.opentelemetry.io/auto/sdk",
-      "version": "v1.2.1",
-      "indirect": true
+      "version": "v1.2.1"
     },
     {
+      "indirect": true,
       "path": "go.opentelemetry.io/contrib/detectors/gcp",
-      "version": "v1.44.0",
-      "indirect": true
+      "version": "v1.44.0"
     },
     {
+      "indirect": true,
       "path": "go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc",
-      "version": "v0.70.0",
-      "indirect": true
+      "version": "v0.70.0"
     },
     {
+      "indirect": true,
       "path": "go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp",
-      "version": "v0.70.0",
-      "indirect": true
+      "version": "v0.70.0"
     },
     {
+      "indirect": true,
       "path": "go.opentelemetry.io/otel",
-      "version": "v1.47.0",
-      "indirect": true
+      "version": "v1.47.0"
     },
     {
+      "indirect": true,
       "path": "go.opentelemetry.io/otel/exporters/otlp/otlptrace",
-      "version": "v1.47.0",
-      "indirect": true
+      "version": "v1.47.0"
     },
     {
+      "indirect": true,
       "path": "go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp",
-      "version": "v1.47.0",
-      "indirect": true
+      "version": "v1.47.0"
     },
     {
+      "indirect": true,
       "path": "go.opentelemetry.io/otel/exporters/stdout/stdouttrace",
-      "version": "v1.45.0",
-      "indirect": true
+      "version": "v1.45.0"
     },
     {
+      "indirect": true,
       "path": "go.opentelemetry.io/otel/log",
-      "version": "v1.47.0",
-      "indirect": true
+      "version": "v1.47.0"
     },
     {
+      "indirect": true,
       "path": "go.opentelemetry.io/otel/metric",
-      "version": "v1.47.0",
-      "indirect": true
+      "version": "v1.47.0"
     },
     {
+      "indirect": true,
       "path": "go.opentelemetry.io/otel/sdk",
-      "version": "v1.47.0",
-      "indirect": true
+      "version": "v1.47.0"
     },
     {
+      "indirect": true,
       "path": "go.opentelemetry.io/otel/sdk/metric",
-      "version": "v1.47.0",
-      "indirect": true
+      "version": "v1.47.0"
     },
     {
+      "indirect": true,
       "path": "go.opentelemetry.io/otel/trace",
-      "version": "v1.47.0",
-      "indirect": true
+      "version": "v1.47.0"
     },
     {
+      "indirect": true,
       "path": "go.opentelemetry.io/proto/otlp",
-      "version": "v1.11.0",
-      "indirect": true
+      "version": "v1.11.0"
     },
     {
+      "indirect": true,
       "path": "go.uber.org/atomic",
-      "version": "v1.12.0",
-      "indirect": true
+      "version": "v1.12.0"
     },
     {
+      "indirect": true,
       "path": "go.uber.org/goleak",
-      "version": "v1.3.0",
-      "indirect": true
+      "version": "v1.3.0"
     },
     {
+      "indirect": true,
       "path": "go.yaml.in/yaml/v3",
-      "version": "v3.0.5",
-      "indirect": true
+      "version": "v3.0.5"
     },
     {
+      "indirect": true,
       "path": "golang.org/x/crypto",
-      "version": "v0.59.0",
-      "indirect": true
+      "version": "v0.59.0"
     },
     {
+      "indirect": false,
       "path": "golang.org/x/image",
-      "version": "v0.48.0",
-      "indirect": false
+      "version": "v0.48.0"
     },
     {
+      "indirect": true,
       "path": "golang.org/x/mod",
-      "version": "v0.42.0",
-      "indirect": true
+      "version": "v0.42.0"
     },
     {
+      "indirect": true,
       "path": "golang.org/x/net",
-      "version": "v0.62.0",
-      "indirect": true
+      "version": "v0.62.0"
     },
     {
+      "indirect": true,
       "path": "golang.org/x/oauth2",
-      "version": "v0.36.0",
-      "indirect": true
+      "version": "v0.36.0"
     },
     {
+      "indirect": true,
       "path": "golang.org/x/sync",
-      "version": "v0.25.0",
-      "indirect": true
+      "version": "v0.25.0"
     },
     {
+      "indirect": true,
       "path": "golang.org/x/sys",
-      "version": "v0.50.0",
-      "indirect": true
+      "version": "v0.50.0"
     },
     {
+      "indirect": true,
       "path": "golang.org/x/term",
-      "version": "v0.48.0",
-      "indirect": true
+      "version": "v0.48.0"
     },
     {
+      "indirect": true,
       "path": "golang.org/x/text",
-      "version": "v0.44.0",
-      "indirect": true
+      "version": "v0.44.0"
     },
     {
+      "indirect": true,
       "path": "golang.org/x/tools",
-      "version": "v0.52.0",
-      "indirect": true
+      "version": "v0.52.0"
     },
     {
+      "indirect": true,
       "path": "gonum.org/v1/gonum",
-      "version": "v0.17.0",
-      "indirect": true
+      "version": "v0.17.0"
     },
     {
+      "indirect": true,
       "path": "google.golang.org/genproto/googleapis/api",
-      "version": "v0.0.0-20260928230214-8a89bd6388cc",
-      "indirect": true
+      "version": "v0.0.0-20260928230214-8a89bd6388cc"
     },
     {
+      "indirect": true,
       "path": "google.golang.org/genproto/googleapis/rpc",
-      "version": "v0.0.0-20260928230214-8a89bd6388cc",
-      "indirect": true
+      "version": "v0.0.0-20260928230214-8a89bd6388cc"
     },
     {
+      "indirect": true,
       "path": "google.golang.org/grpc",
-      "version": "v1.83.2",
-      "indirect": true
+      "version": "v1.83.2"
     },
     {
+      "indirect": true,
       "path": "google.golang.org/protobuf",
-      "version": "v1.36.12",
-      "indirect": true
+      "version": "v1.36.12"
     },
     {
+      "indirect": true,
       "path": "gopkg.in/check.v1",
-      "version": "v1.0.0-20201130134442-10cb98267c6c",
-      "indirect": true
+      "version": "v1.0.0-20201130134442-10cb98267c6c"
     },
     {
+      "indirect": true,
       "path": "gopkg.in/yaml.v3",
-      "version": "v3.0.1",
-      "indirect": true
+      "version": "v3.0.1"
     },
     {
+      "indirect": true,
       "path": "modernc.org/cc/v4",
-      "version": "v4.30.6-0.20261101114202-1b9d1a076f6b",
-      "indirect": true
+      "version": "v4.30.6-0.20261101114202-1b9d1a076f6b"
     },
     {
+      "indirect": true,
       "path": "modernc.org/ccgo/v4",
-      "version": "v4.38.1",
-      "indirect": true
+      "version": "v4.38.1"
     },
     {
+      "indirect": true,
       "path": "modernc.org/fileutil",
-      "version": "v1.4.0",
-      "indirect": true
+      "version": "v1.4.0"
     },
     {
+      "indirect": true,
       "path": "modernc.org/gc/v2",
-      "version": "v2.6.5",
-      "indirect": true
+      "version": "v2.6.5"
     },
     {
+      "indirect": true,
       "path": "modernc.org/gc/v3",
-      "version": "v3.2.0",
-      "indirect": true
+      "version": "v3.2.0"
     },
     {
+      "indirect": true,
       "path": "modernc.org/goabi0",
-      "version": "v0.2.0",
-      "indirect": true
+      "version": "v0.2.0"
     },
     {
+      "indirect": true,
       "path": "modernc.org/libc",
-      "version": "v1.80.1",
-      "indirect": true
+      "version": "v1.80.1"
     },
     {
+      "indirect": true,
       "path": "modernc.org/mathutil",
-      "version": "v1.7.1",
-      "indirect": true
+      "version": "v1.7.1"
     },
     {
+      "indirect": true,
       "path": "modernc.org/memory",
-      "version": "v1.12.1",
-      "indirect": true
+      "version": "v1.12.1"
     },
     {
+      "indirect": true,
       "path": "modernc.org/opt",
-      "version": "v0.2.0",
-      "indirect": true
+      "version": "v0.2.0"
     },
     {
+      "indirect": true,
       "path": "modernc.org/sortutil",
-      "version": "v1.2.1",
-      "indirect": true
+      "version": "v1.2.1"
     },
     {
+      "indirect": true,
       "path": "modernc.org/sqlite",
-      "version": "v1.62.0",
-      "indirect": true
+      "version": "v1.62.0"
     },
     {
+      "indirect": true,
       "path": "modernc.org/strutil",
-      "version": "v1.2.1",
-      "indirect": true
+      "version": "v1.2.1"
     },
     {
+      "indirect": true,
       "path": "modernc.org/token",
-      "version": "v1.1.0",
-      "indirect": true
+      "version": "v1.1.0"
     }
   ],
   "dependencyGraph": null,
+  "feluqa": {
+    "commit": "15d5c39a4c4ee9069500aef74632d2b5c6415417",
+    "committedAt": "2026-12-10T16:57:21Z",
+    "dirty": true,
+    "module": "go.feluqa.numerimondes.com",
+    "version": "0.3.0"
+  },
   "frontend": {
+    "bundleSha256": "2b1077f7c21d43d0023b01daf2544a5aad9a4cdfb013de92d3a209e171f49a8d",
     "dependencies": {
       "@tailwindcss/vite": "^4.2.2",
       "@ui-sdk/core": "^0.1.0-beta.24",
@@ -1106,27 +700,6 @@
       "tailwind-merge": "^3.5.0",
       "tw-animate-css": "^1.4.0"
     },
-    "peerDependencies": {
-      "@inertiajs/react": "^3.3.1",
-      "@types/react": ">=19.2.10",
-      "date-fns": "^4.1.0",
-      "react": "^19.2.5",
-      "react-day-picker": "^9.14.0",
-      "react-dom": "^19.2.5",
-      "tailwindcss": "^4.2.2",
-      "vite": "^8.1.6"
-    },
-    "peerDependenciesMeta": {
-      "@types/react": {
-        "optional": true
-      },
-      "react-day-picker": {
-        "optional": true
-      },
-      "date-fns": {
-        "optional": true
-      }
-    },
     "devDependencies": {
       "@inertiajs/react": "^3.3.1",
       "@types/node": "^25.6.0",
@@ -1140,11 +713,444 @@
       "typescript": "~6.0.3",
       "vite": "^8.1.6"
     },
-    "bundleSha256": "34a6f19b94f4620a6cc561eb9ab946669d625b956f798878a067b6b0ff0ddb07"
+    "peerDependencies": {
+      "@inertiajs/react": "^3.3.1",
+      "@types/react": "\u003e=19.2.10",
+      "date-fns": "^4.1.0",
+      "react": "^19.2.5",
+      "react-day-picker": "^9.14.0",
+      "react-dom": "^19.2.5",
+      "tailwindcss": "^4.2.2",
+      "vite": "^8.1.6"
+    },
+    "peerDependenciesMeta": {
+      "@types/react": {
+        "optional": true
+      },
+      "date-fns": {
+        "optional": true
+      },
+      "react-day-picker": {
+        "optional": true
+      }
+    }
   },
+  "laravelGo": {
+    "module": "go.laravel.com",
+    "resolvedFrom": "go.mod",
+    "series": "v0.3",
+    "version": "v0.3.0"
+  },
+  "npm": {
+    "name": "@feluqa/frontend",
+    "version": "0.3.0"
+  },
+  "packages": [
+    {
+      "dependsOn": [],
+      "description": "Application entry point and framework wiring.",
+      "dir": ".",
+      "doc": "Package feluqa starts Feluqa applications and installs its foundation packages.",
+      "goName": "feluqa",
+      "icon": "lucide:layers-3",
+      "id": "feluqa",
+      "importPath": "go.feluqa.numerimondes.com",
+      "layer": 6,
+      "license": "EPL-2.0",
+      "name": "Feluqa",
+      "npmName": "@feluqa/go",
+      "since": "0.3.0",
+      "status": "beta",
+      "version": "0.3.0"
+    },
+    {
+      "dependsOn": [],
+      "description": "Server action outcomes, handlers and client effects.",
+      "dir": "actions",
+      "doc": "Package actions defines action outcomes and client effects.",
+      "goName": "actions",
+      "icon": "lucide:zap",
+      "id": "actions",
+      "importPath": "go.feluqa.numerimondes.com/actions",
+      "layer": 2,
+      "license": "EPL-2.0",
+      "name": "Actions",
+      "npmName": "@feluqa/actions",
+      "since": "0.3.0",
+      "status": "beta",
+      "version": "0.3.0"
+    },
+    {
+      "dependsOn": [],
+      "description": "Embedded skill files and safe application installation.",
+      "dir": "agents/skills",
+      "doc": "Package skills installs embedded agent skills into an application directory.",
+      "goName": "skills",
+      "icon": "lucide:brain-circuit",
+      "id": "agent-skills",
+      "importPath": "go.feluqa.numerimondes.com/agents/skills",
+      "layer": 0,
+      "license": "EPL-2.0",
+      "name": "Agent Skills",
+      "npmName": "@feluqa/agent-skills",
+      "since": "0.3.0",
+      "status": "beta",
+      "version": "0.3.0"
+    },
+    {
+      "dependsOn": [],
+      "description": "Authentication flows, verification steps, and secure challenges.",
+      "dir": "auth",
+      "doc": "Package auth defines replaceable authentication flows and verification services.",
+      "goName": "auth",
+      "icon": "lucide:shield-check",
+      "id": "auth",
+      "importPath": "go.feluqa.numerimondes.com/auth",
+      "layer": 2,
+      "license": "EPL-2.0",
+      "name": "Authentication",
+      "npmName": "@feluqa/auth",
+      "since": "0.3.0",
+      "status": "beta",
+      "version": "0.3.0"
+    },
+    {
+      "dependsOn": [],
+      "description": "Application configuration loading and validation.",
+      "dir": "config",
+      "doc": "Package config holds immutable, typed application configuration.",
+      "goName": "config",
+      "icon": "lucide:settings-2",
+      "id": "config",
+      "importPath": "go.feluqa.numerimondes.com/config",
+      "layer": 0,
+      "license": "EPL-2.0",
+      "name": "Configuration",
+      "npmName": "@feluqa/config",
+      "since": "0.3.0",
+      "status": "beta",
+      "version": "0.3.0"
+    },
+    {
+      "dependsOn": [],
+      "description": "Database query operations and record persistence drivers.",
+      "dir": "data",
+      "doc": "Package data contains database query operations shared by Feluqa features.",
+      "goName": "data",
+      "icon": "lucide:database",
+      "id": "data",
+      "importPath": "go.feluqa.numerimondes.com/data",
+      "layer": 1,
+      "license": "EPL-2.0",
+      "name": "Data",
+      "npmName": "@feluqa/data",
+      "since": "0.3.0",
+      "status": "beta",
+      "version": "0.3.0"
+    },
+    {
+      "dependsOn": [],
+      "description": "Field options, validation, form schemas and data decoding.",
+      "dir": "forms",
+      "doc": "Package forms defines field rules, options, validation, and form data decoding.",
+      "goName": "forms",
+      "icon": "lucide:text-cursor-input",
+      "id": "forms",
+      "importPath": "go.feluqa.numerimondes.com/forms",
+      "layer": 2,
+      "license": "EPL-2.0",
+      "name": "Forms",
+      "npmName": "@feluqa/forms",
+      "since": "0.3.0",
+      "status": "beta",
+      "version": "0.3.0"
+    },
+    {
+      "dependsOn": [],
+      "description": "Localized messages and language catalogs.",
+      "dir": "i18n",
+      "doc": "Package i18n provides localized messages and catalogs.",
+      "goName": "i18n",
+      "icon": "lucide:languages",
+      "id": "i18n",
+      "importPath": "go.feluqa.numerimondes.com/i18n",
+      "layer": 0,
+      "license": "EPL-2.0",
+      "name": "Internationalization",
+      "npmName": "@feluqa/i18n",
+      "since": "0.3.0",
+      "status": "beta",
+      "version": "0.3.0"
+    },
+    {
+      "dependsOn": [],
+      "description": "MCP access to Feluqa resources and operations.",
+      "dir": "mcp",
+      "doc": "Package mcp exposes Feluqa resources and operations through MCP.",
+      "goName": "mcp",
+      "icon": "lucide:bot",
+      "id": "mcp",
+      "importPath": "go.feluqa.numerimondes.com/mcp",
+      "layer": 3,
+      "license": "EPL-2.0",
+      "name": "Model Context Protocol",
+      "npmName": "@feluqa/mcp",
+      "since": "0.3.0",
+      "status": "beta",
+      "version": "0.3.0"
+    },
+    {
+      "dependsOn": [],
+      "description": "Uploads, image conversion, and media library storage.",
+      "dir": "media",
+      "doc": "Package media defines media-library configuration, crop-option validation, remote URL import, ingestion and image-variant regeneration.",
+      "goName": "media",
+      "icon": "lucide:images",
+      "id": "media",
+      "importPath": "go.feluqa.numerimondes.com/media",
+      "layer": 2,
+      "license": "EPL-2.0",
+      "name": "Media",
+      "npmName": "@feluqa/media",
+      "since": "0.3.0",
+      "status": "beta",
+      "version": "0.3.0"
+    },
+    {
+      "dependsOn": [],
+      "description": "Shared value types for optional Feluqa modules.",
+      "dir": "modules/common",
+      "doc": "Package common is reserved for domain primitives shared by optional modules.",
+      "goName": "common",
+      "icon": "lucide:shapes",
+      "id": "modules/common",
+      "importPath": "go.feluqa.numerimondes.com/modules/common",
+      "layer": 5,
+      "license": "EPL-2.0",
+      "name": "Module foundations",
+      "npmName": "@feluqa/modules-common",
+      "since": "0.3.0",
+      "status": "experimental",
+      "version": "0.3.0"
+    },
+    {
+      "dependsOn": [
+        "modules/common"
+      ],
+      "description": "Optional customer relationship module plugin.",
+      "dir": "modules/crm",
+      "doc": "Package crm is the empty plugin boundary for future CRM features.",
+      "goName": "crm",
+      "icon": "lucide:users-round",
+      "id": "modules/crm",
+      "importPath": "go.feluqa.numerimondes.com/modules/crm",
+      "layer": 5,
+      "license": "EPL-2.0",
+      "name": "CRM module",
+      "npmName": "@feluqa/modules-crm",
+      "since": "0.3.0",
+      "status": "experimental",
+      "version": "0.3.0"
+    },
+    {
+      "dependsOn": [
+        "modules/common"
+      ],
+      "description": "Optional enterprise resource planning module plugin.",
+      "dir": "modules/erp",
+      "doc": "Package erp is the empty plugin boundary for future ERP features.",
+      "goName": "erp",
+      "icon": "lucide:boxes",
+      "id": "modules/erp",
+      "importPath": "go.feluqa.numerimondes.com/modules/erp",
+      "layer": 5,
+      "license": "EPL-2.0",
+      "name": "ERP module",
+      "npmName": "@feluqa/modules-erp",
+      "since": "0.3.0",
+      "status": "experimental",
+      "version": "0.3.0"
+    },
+    {
+      "dependsOn": [],
+      "description": "Notification payloads and storage contracts.",
+      "dir": "notifications",
+      "doc": "Package notifications defines notification payloads and storage contracts.",
+      "goName": "notifications",
+      "icon": "lucide:bell",
+      "id": "notifications",
+      "importPath": "go.feluqa.numerimondes.com/notifications",
+      "layer": 2,
+      "license": "EPL-2.0",
+      "name": "Notifications",
+      "npmName": "@feluqa/notifications",
+      "since": "0.3.0",
+      "status": "beta",
+      "version": "0.3.0"
+    },
+    {
+      "dependsOn": [],
+      "description": "Panel assembly, routing, HTTP handlers and Inertia integration.",
+      "dir": "panel",
+      "doc": "Package panel installs and configures panels in a Laravel for Go host.",
+      "goName": "panel",
+      "icon": "lucide:panels-top-left",
+      "id": "panel",
+      "importPath": "go.feluqa.numerimondes.com/panel",
+      "layer": 4,
+      "license": "EPL-2.0",
+      "name": "Panel",
+      "npmName": "@feluqa/panel",
+      "since": "0.3.0",
+      "status": "beta",
+      "version": "0.3.0"
+    },
+    {
+      "dependsOn": [],
+      "description": "Permission services for Feluqa applications.",
+      "dir": "permissions",
+      "doc": "Package permissions registers Feluqa's permission services.",
+      "goName": "permissions",
+      "icon": "lucide:shield-check",
+      "id": "permissions",
+      "importPath": "go.feluqa.numerimondes.com/permissions",
+      "layer": 0,
+      "license": "EPL-2.0",
+      "name": "Permissions",
+      "npmName": "@feluqa/permissions",
+      "since": "0.3.0",
+      "status": "beta",
+      "version": "0.3.0"
+    },
+    {
+      "dependsOn": [],
+      "description": "Declarative conditions and shared page schema values.",
+      "dir": "schemas",
+      "doc": "Package schemas contains declarative conditions and shared page schema values.",
+      "goName": "schemas",
+      "icon": "lucide:workflow",
+      "id": "schemas",
+      "importPath": "go.feluqa.numerimondes.com/schemas",
+      "layer": 1,
+      "license": "EPL-2.0",
+      "name": "Schemas",
+      "npmName": "@feluqa/schemas",
+      "since": "0.3.0",
+      "status": "beta",
+      "version": "0.3.0"
+    },
+    {
+      "dependsOn": [],
+      "description": "Contracts for Feluqa package extensions.",
+      "dir": "sdk",
+      "doc": "Package sdk defines the contracts used by Feluqa extensions.",
+      "goName": "sdk",
+      "icon": "lucide:plug-zap",
+      "id": "sdk",
+      "importPath": "go.feluqa.numerimondes.com/sdk",
+      "layer": 0,
+      "license": "EPL-2.0",
+      "name": "Extension SDK",
+      "npmName": "@feluqa/sdk",
+      "since": "0.3.0",
+      "status": "beta",
+      "version": "0.3.0"
+    },
+    {
+      "dependsOn": [],
+      "description": "HTML templates and static pages served by a Feluqa application.",
+      "dir": "site",
+      "doc": "Package site serves static files and HTML templates from an application site.",
+      "goName": "site",
+      "icon": "lucide:panels-top-left",
+      "id": "site",
+      "importPath": "go.feluqa.numerimondes.com/site",
+      "layer": 0,
+      "license": "EPL-2.0",
+      "name": "Site",
+      "npmName": "@feluqa/site",
+      "since": "0.3.0",
+      "status": "beta",
+      "version": "0.3.0"
+    },
+    {
+      "dependsOn": [],
+      "description": "Low-level shared types and security policies.",
+      "dir": "support",
+      "doc": "Package support contains low-level shared policies and primitive types.",
+      "goName": "support",
+      "icon": "lucide:layers-3",
+      "id": "support",
+      "importPath": "go.feluqa.numerimondes.com/support",
+      "layer": 0,
+      "license": "EPL-2.0",
+      "name": "Support",
+      "npmName": "@feluqa/support",
+      "since": "0.3.0",
+      "status": "beta",
+      "version": "0.3.0"
+    },
+    {
+      "dependsOn": [],
+      "description": "Table columns, query behavior and export contracts.",
+      "dir": "tables",
+      "doc": "Package tables defines table schemas, query-window contracts, and projection of driver rows into the allowlisted data returned to table clients, and conversion of those values to export cells.",
+      "goName": "tables",
+      "icon": "lucide:table",
+      "id": "tables",
+      "importPath": "go.feluqa.numerimondes.com/tables",
+      "layer": 2,
+      "license": "EPL-2.0",
+      "name": "Tables",
+      "npmName": "@feluqa/tables",
+      "since": "0.3.0",
+      "status": "beta",
+      "version": "0.3.0"
+    },
+    {
+      "dependsOn": [
+        "panel"
+      ],
+      "description": "Helpers for testing pages, forms, actions and tables.",
+      "dir": "testkit",
+      "doc": "Package testkit provides helpers for exercising Feluqa panels.",
+      "goName": "testkit",
+      "icon": "lucide:flask-conical",
+      "id": "testkit",
+      "importPath": "go.feluqa.numerimondes.com/testkit",
+      "layer": 4,
+      "license": "EPL-2.0",
+      "name": "Test Kit",
+      "npmName": "@feluqa/testkit",
+      "since": "0.3.0",
+      "status": "beta",
+      "version": "0.3.0"
+    },
+    {
+      "dependsOn": [],
+      "description": "Dashboard widget value contracts and serialized models.",
+      "dir": "widgets",
+      "doc": "Package widgets defines reusable dashboard widget value contracts.",
+      "goName": "widgets",
+      "icon": "lucide:layout-dashboard",
+      "id": "widgets",
+      "importPath": "go.feluqa.numerimondes.com/widgets",
+      "layer": 2,
+      "license": "EPL-2.0",
+      "name": "Widgets",
+      "npmName": "@feluqa/widgets",
+      "since": "0.3.0",
+      "status": "beta",
+      "version": "0.3.0"
+    }
+  ],
+  "schemaVersion": 1,
   "timeline": {
-    "file": "timeline.json",
     "count": 1,
+    "file": "timeline.json",
     "latest": "0.3.0"
+  },
+  "toolchain": {
+    "go": "go1.27.1"
   }
 }

@@ -1,18 +1,7 @@
 {
-  "version": 1,
-  "committedAt": "2026-12-10T06:25:40Z",
+  "committedAt": "2026-12-10T16:57:21Z",
   "releases": [
     {
-      "version": "0.3.0",
-      "schemaVersion": 1,
-      "date": "2026-12-09",
-      "title": "Feluqa Go 0.3",
-      "summary": "A breaking restructuring of Feluqa Go around focused packages and a shared frontend for Feluqa language implementations.",
-      "highlights": [
-        "Introduces the shared @feluqa/frontend package for Go, Rust, and future Feluqa implementations.",
-        "Organizes Go capabilities into concept-focused packages and adds panel authentication flows.",
-        "Adds optional CRM and ERP plugin extension points."
-      ],
       "breaking": [
         "All Go import paths changed as packages moved into a single module.",
         "The former multi-module layout was replaced by the single root module and panel package.",
@@ -20,13 +9,24 @@
         "Client, ClientPlugins, ExposeViews, and frontend:build were removed.",
         "Authentication is configured through the auth package and Panel.Auth(...)."
       ],
+      "date": "2026-12-09",
+      "digest": "d0713ae5df428a8eb374e3fe7082f57fdeb6d37b3e7273745ce15795351d88b0",
+      "highlights": [
+        "Introduces the shared @feluqa/frontend package for Go, Rust, and future Feluqa implementations.",
+        "Organizes Go capabilities into concept-focused packages and adds panel authentication flows.",
+        "Adds optional CRM and ERP plugin extension points."
+      ],
+      "id": "v0.3.0",
       "images": [],
       "laravelGo": {
         "series": "v0.3"
       },
-      "id": "v0.3.0",
       "notes": "# Feluqa Go 0.3.0\n\nFeluqa Go 0.3.0 is a breaking restructuring release built against Laravel for Go series\n`v0.3`. The exact Laravel for Go version remains independently controlled by `go.mod`.\n\nThe Go code is organized into focused packages for schemas, data, forms, tables, actions,\nnotifications, widgets, media, authentication, and panel assembly. The former multi-module\nlayout is consolidated into `go.feluqa.numerimondes.com`; applications import the\n`go.feluqa.numerimondes.com/panel` package.\n\nThe shared frontend is published as [`@feluqa/frontend`](https://www.npmjs.com/package/@feluqa/frontend).\nIts Vite plugin resolves app pages before module pages and Feluqa pages. Apps can use the same\nfrontend contract from Go, Rust, and future language implementations. Simple Go content sites\ncontinue to use the `site` package and native `html/template` rendering.\n\nAuthentication pages are schema-driven and configured through the `auth` package and\n`Panel.Auth(...)`. The old client plugin and frontend build APIs (`Client`, `ClientPlugins`,\n`ExposeViews`, and `frontend:build`) have been removed without compatibility wrappers.\n\nCRM and ERP are plugin extension points only; this release adds no business logic for either.\n",
-      "digest": "d0713ae5df428a8eb374e3fe7082f57fdeb6d37b3e7273745ce15795351d88b0"
+      "schemaVersion": 1,
+      "summary": "A breaking restructuring of Feluqa Go around focused packages and a shared frontend for Feluqa language implementations.",
+      "title": "Feluqa Go 0.3",
+      "version": "0.3.0"
     }
-  ]
+  ],
+  "version": 1
 }
