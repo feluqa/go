@@ -295,8 +295,8 @@ func TestTheOptionsRuleStaysOffTheWire(t *testing.T) {
 
 func TestAnEnumColumnIsABadge(t *testing.T) {
 	col := Col("status").Enum[status]()
-	if col.kind != "badge" {
-		t.Fatalf("kind = %q", col.kind)
+	if col.KindName() != "badge" {
+		t.Fatalf("kind = %q", col.KindName())
 	}
 	if got := EnumBadges[status]()["live"]; got.Label != "Live" || got.Color != "success" {
 		t.Fatalf("badge = %+v", got)

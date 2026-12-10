@@ -40,7 +40,7 @@ func (t *TableEdit) Columns() *List[*Column] {
 			return nil, nil, false
 		}
 
-		return table.columns, func(columns []*Column) { table.columns = columns }, true
+		return table.AllColumns(), func(columns []*Column) { table.SetColumns(columns) }, true
 	}}
 }
 
@@ -72,7 +72,7 @@ func (t *TableEdit) actions(key, what string) *List[Node] {
 			return nil, nil, false
 		}
 
-		return asList(table.opts[key]), func(items []any) { table.opts[key] = items }, true
+		return asList(table.Option(key)), func(items []any) { table.Set(key, items) }, true
 	})
 }
 
@@ -87,7 +87,7 @@ func (t *TableEdit) ModifyQuery(fn func(ctx *Ctx, query any) (any, error)) {
 	}
 	base := table.queryFn
 	if base == nil {
-		t.v.fail("table %q has no Query to modify", table.name)
+		t.v.fail("table %q has no Query to modify", table.Name())
 
 		return
 	}

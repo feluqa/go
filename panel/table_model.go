@@ -105,10 +105,10 @@ func loadRecords[T any](ctx context.Context, src *modelSource, keys []any) (map[
 // assertModel panics unless the table is a TableFor over typ.
 func (t *TableBuilder) assertModel(typ reflect.Type, method string) {
 	if t.model == nil {
-		panic(fmt.Sprintf("panel: table %q: %s takes %s, but the table is not S.TableFor[%[3]s]", t.name, method, typ))
+		panic(fmt.Sprintf("panel: table %q: %s takes %s, but the table is not S.TableFor[%[3]s]", t.Name(), method, typ))
 	}
 	if t.model.meta.Type != typ {
-		panic(fmt.Sprintf("panel: table %q reads %s, but %s takes %s", t.name, t.model.meta.Type, method, typ))
+		panic(fmt.Sprintf("panel: table %q reads %s, but %s takes %s", t.Name(), t.model.meta.Type, method, typ))
 	}
 }
 

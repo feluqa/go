@@ -226,8 +226,8 @@ func exportCell(ctx *Ctx, col *Column, value any) any {
 	if raw, ok := bag(col.KindMeta()["badge"])["labels"].(map[string]any); ok {
 		labels = raw
 	}
-	choices := make([]tables.ExportChoice, 0, len(col.editOptions))
-	for _, raw := range col.editOptions {
+	choices := make([]tables.ExportChoice, 0, len(col.EditOptions()))
+	for _, raw := range col.EditOptions() {
 		option := bag(raw)
 		choices = append(choices, tables.ExportChoice{Value: option["value"], Label: option["label"]})
 	}

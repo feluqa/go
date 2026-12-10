@@ -58,7 +58,7 @@ func (sel selector) name(item any) string {
 		}
 	case kindTable:
 		if t, ok := item.(*TableBuilder); ok {
-			return t.name
+			return t.Name()
 		}
 	}
 
@@ -244,9 +244,10 @@ func (c *fieldCore) editLists(fn func([]any) []any) {
 func (c *fieldCore) closeGate() { c.gate.set(false) }
 
 func (t *TableBuilder) editLists(fn func([]any) []any) {
+	opts := t.Options()
 	for _, key := range []string{"headerActions", "rowActions", "bulkActions"} {
-		if _, ok := t.opts[key]; ok {
-			t.opts[key] = fn(asList(t.opts[key]))
+		if _, ok := opts[key]; ok {
+			opts[key] = fn(asList(opts[key]))
 		}
 	}
 }

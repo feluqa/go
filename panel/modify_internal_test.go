@@ -75,7 +75,7 @@ func TestATableEditAddsColumnsAndWrapsTheQuery(t *testing.T) {
 		t.Fatal(err)
 	}
 	names := []string{}
-	for _, c := range table.columns {
+	for _, c := range table.AllColumns() {
 		names = append(names, c.Name())
 	}
 	if strings.Join(names, ",") != "number,crm" {
@@ -84,7 +84,7 @@ func TestATableEditAddsColumnsAndWrapsTheQuery(t *testing.T) {
 	if q, _ := table.queryFn(&Ctx{}); q != "orders join crm" {
 		t.Errorf("query = %v", q)
 	}
-	if got := asList(table.opts["rowActions"]); len(got) != 1 {
+	if got := asList(table.Option("rowActions")); len(got) != 1 {
 		t.Errorf("row actions = %v", got)
 	}
 }
