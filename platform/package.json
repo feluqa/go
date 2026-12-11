@@ -1,14 +1,26 @@
 {
+  "$schema": "https://feluqa.com/schema/package.json",
   "name": "@feluqa/platform",
   "description": "Cross-platform system, hardware, memory, and standard directory inspection.",
   "private": true,
   "feluqa": {
     "id": "platform",
+    "type": {
+      "kind": "package",
+      "target": "server",
+      "category": "core"
+    },
     "icon": "lucide:monitor-cog",
     "status": "beta",
     "layer": 0,
     "since": "0.3.0",
     "dependsOn": [],
     "name": "Platform"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/feluqa/framework.git",
+    "directory": "platform"
+  },
+  "homepage": "https://feluqa.com/platform/docs"
 }

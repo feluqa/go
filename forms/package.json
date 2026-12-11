@@ -1,14 +1,26 @@
 {
+  "$schema": "https://feluqa.com/schema/package.json",
   "name": "@feluqa/forms",
   "description": "Field options, validation, form schemas and data decoding.",
   "private": true,
   "feluqa": {
     "id": "forms",
+    "type": {
+      "kind": "package",
+      "target": "server",
+      "category": "core"
+    },
     "icon": "lucide:text-cursor-input",
     "status": "beta",
     "layer": 2,
     "since": "0.3.0",
     "dependsOn": [],
     "name": "Forms"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/feluqa/framework.git",
+    "directory": "forms"
+  },
+  "homepage": "https://feluqa.com/forms/docs"
 }

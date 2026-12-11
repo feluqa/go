@@ -1,9 +1,17 @@
 {
+  "$schema": "https://feluqa.com/schema/package.json",
   "name": "@feluqa/go",
   "description": "Application entry point and framework wiring.",
   "private": true,
+  "license": "EPL-2.0",
+  "homepage": "https://feluqa.com/framework/docs",
   "feluqa": {
     "id": "feluqa",
+    "type": {
+      "kind": "framework",
+      "target": "server",
+      "category": "core"
+    },
     "icon": "lucide:layers-3",
     "status": "beta",
     "layer": 6,
@@ -27,5 +35,9 @@
       "version": ">=12.2.3 <13",
       "onFail": "error"
     }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/feluqa/framework.git"
   }
 }

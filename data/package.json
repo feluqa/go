@@ -1,14 +1,26 @@
 {
+  "$schema": "https://feluqa.com/schema/package.json",
   "name": "@feluqa/data",
   "description": "Database query operations and record persistence drivers.",
   "private": true,
   "feluqa": {
     "id": "data",
+    "type": {
+      "kind": "package",
+      "target": "server",
+      "category": "core"
+    },
     "icon": "lucide:database",
     "status": "beta",
     "layer": 1,
     "since": "0.3.0",
     "dependsOn": [],
     "name": "Data"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/feluqa/framework.git",
+    "directory": "data"
+  },
+  "homepage": "https://feluqa.com/data/docs"
 }

@@ -1,14 +1,26 @@
 {
+  "$schema": "https://feluqa.com/schema/package.json",
   "name": "@feluqa/site",
   "description": "HTML templates and static pages served by a Feluqa application.",
   "private": true,
   "feluqa": {
     "id": "site",
+    "type": {
+      "kind": "package",
+      "target": "server",
+      "category": "core"
+    },
     "icon": "lucide:panels-top-left",
     "status": "beta",
     "layer": 0,
     "since": "0.3.0",
     "dependsOn": [],
     "name": "Site"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/feluqa/framework.git",
+    "directory": "site"
+  },
+  "homepage": "https://feluqa.com/site/docs"
 }

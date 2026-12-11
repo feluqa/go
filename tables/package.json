@@ -1,14 +1,26 @@
 {
+  "$schema": "https://feluqa.com/schema/package.json",
   "name": "@feluqa/tables",
   "description": "Table columns, query behavior and export contracts.",
   "private": true,
   "feluqa": {
     "id": "tables",
+    "type": {
+      "kind": "package",
+      "target": "server",
+      "category": "core"
+    },
     "icon": "lucide:table",
     "status": "beta",
     "layer": 2,
     "since": "0.3.0",
     "dependsOn": [],
     "name": "Tables"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/feluqa/framework.git",
+    "directory": "tables"
+  },
+  "homepage": "https://feluqa.com/tables/docs"
 }

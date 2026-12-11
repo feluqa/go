@@ -1,9 +1,15 @@
 {
+  "$schema": "https://feluqa.com/schema/package.json",
   "name": "@feluqa/testkit",
   "description": "Helpers for testing pages, forms, actions and tables.",
   "private": true,
   "feluqa": {
     "id": "testkit",
+    "type": {
+      "kind": "package",
+      "target": "server",
+      "category": "core"
+    },
     "icon": "lucide:flask-conical",
     "status": "beta",
     "layer": 4,
@@ -12,5 +18,11 @@
       "panel"
     ],
     "name": "Test Kit"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/feluqa/framework.git",
+    "directory": "testkit"
+  },
+  "homepage": "https://feluqa.com/testkit/docs"
 }

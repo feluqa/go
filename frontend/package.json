@@ -1,7 +1,13 @@
 {
+  "$schema": "https://feluqa.com/schema/package.json",
   "name": "@feluqa/frontend",
   "feluqa": {
     "id": "frontend",
+    "type": {
+      "kind": "package",
+      "target": "web",
+      "category": "core"
+    },
     "name": "Frontend",
     "description": "Shared React, Inertia, UI SDK, and Vite tooling.",
     "icon": "lucide:panels-top-left",

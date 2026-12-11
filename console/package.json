@@ -1,14 +1,26 @@
 {
+  "$schema": "https://feluqa.com/schema/package.json",
   "name": "@feluqa/console",
   "description": "Feluqa import path for the Laravel Go console API.",
   "private": true,
   "feluqa": {
     "id": "console",
+    "type": {
+      "kind": "package",
+      "target": "server",
+      "category": "core"
+    },
     "icon": "lucide:terminal",
     "status": "beta",
     "layer": 0,
     "since": "0.4.0",
     "dependsOn": [],
     "name": "Console"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/feluqa/framework.git",
+    "directory": "console"
+  },
+  "homepage": "https://feluqa.com/console/docs"
 }

@@ -1,14 +1,26 @@
 {
+  "$schema": "https://feluqa.com/schema/package.json",
   "name": "@feluqa/config",
   "description": "Application configuration loading and validation.",
   "private": true,
   "feluqa": {
     "id": "config",
+    "type": {
+      "kind": "package",
+      "target": "server",
+      "category": "core"
+    },
     "icon": "lucide:settings-2",
     "status": "beta",
     "layer": 0,
     "since": "0.3.0",
     "dependsOn": [],
     "name": "Configuration"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/feluqa/framework.git",
+    "directory": "config"
+  },
+  "homepage": "https://feluqa.com/config/docs"
 }

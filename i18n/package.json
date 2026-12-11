@@ -1,14 +1,26 @@
 {
+  "$schema": "https://feluqa.com/schema/package.json",
   "name": "@feluqa/i18n",
   "description": "Localized messages and language catalogs.",
   "private": true,
   "feluqa": {
     "id": "i18n",
+    "type": {
+      "kind": "package",
+      "target": "server",
+      "category": "core"
+    },
     "icon": "lucide:languages",
     "status": "beta",
     "layer": 0,
     "since": "0.3.0",
     "dependsOn": [],
     "name": "Internationalization"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/feluqa/framework.git",
+    "directory": "i18n"
+  },
+  "homepage": "https://feluqa.com/i18n/docs"
 }

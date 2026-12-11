@@ -1,14 +1,26 @@
 {
+  "$schema": "https://feluqa.com/schema/package.json",
   "name": "@feluqa/auth",
   "description": "Authentication flows, verification steps, and secure challenges.",
   "private": true,
   "feluqa": {
     "id": "auth",
+    "type": {
+      "kind": "package",
+      "target": "server",
+      "category": "core"
+    },
     "icon": "lucide:shield-check",
     "status": "beta",
     "layer": 2,
     "since": "0.3.0",
     "dependsOn": [],
     "name": "Authentication"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/feluqa/framework.git",
+    "directory": "auth"
+  },
+  "homepage": "https://feluqa.com/auth/docs"
 }

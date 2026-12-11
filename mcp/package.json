@@ -1,14 +1,26 @@
 {
+  "$schema": "https://feluqa.com/schema/package.json",
   "name": "@feluqa/mcp",
   "description": "MCP access to Feluqa resources and operations.",
   "private": true,
   "feluqa": {
     "id": "mcp",
+    "type": {
+      "kind": "package",
+      "target": "server",
+      "category": "core"
+    },
     "icon": "lucide:bot",
     "status": "beta",
     "layer": 3,
     "since": "0.3.0",
     "dependsOn": [],
     "name": "Model Context Protocol"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/feluqa/framework.git",
+    "directory": "mcp"
+  },
+  "homepage": "https://feluqa.com/mcp/docs"
 }

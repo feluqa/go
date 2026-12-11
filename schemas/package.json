@@ -1,14 +1,26 @@
 {
+  "$schema": "https://feluqa.com/schema/package.json",
   "name": "@feluqa/schemas",
   "description": "Declarative conditions and shared page schema values.",
   "private": true,
   "feluqa": {
     "id": "schemas",
+    "type": {
+      "kind": "package",
+      "target": "server",
+      "category": "core"
+    },
     "icon": "lucide:workflow",
     "status": "beta",
     "layer": 1,
     "since": "0.3.0",
     "dependsOn": [],
     "name": "Schemas"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/feluqa/framework.git",
+    "directory": "schemas"
+  },
+  "homepage": "https://feluqa.com/schemas/docs"
 }

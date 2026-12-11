@@ -1,14 +1,26 @@
 {
+  "$schema": "https://feluqa.com/schema/package.json",
   "name": "@feluqa/media",
   "description": "Uploads, image conversion, and media library storage.",
   "private": true,
   "feluqa": {
     "id": "media",
+    "type": {
+      "kind": "package",
+      "target": "server",
+      "category": "core"
+    },
     "icon": "lucide:images",
     "status": "beta",
     "layer": 2,
     "since": "0.3.0",
     "dependsOn": [],
     "name": "Media"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/feluqa/framework.git",
+    "directory": "media"
+  },
+  "homepage": "https://feluqa.com/media/docs"
 }

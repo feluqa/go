@@ -1,14 +1,26 @@
 {
+  "$schema": "https://feluqa.com/schema/package.json",
   "name": "@feluqa/agent-skills",
   "description": "Embedded skill files and safe application installation.",
   "private": true,
   "feluqa": {
     "id": "agent-skills",
+    "type": {
+      "kind": "package",
+      "target": "server",
+      "category": "core"
+    },
     "icon": "lucide:brain-circuit",
     "status": "beta",
     "layer": 0,
     "since": "0.3.0",
     "dependsOn": [],
     "name": "Agent Skills"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/feluqa/framework.git",
+    "directory": "agents/skills"
+  },
+  "homepage": "https://feluqa.com/agents/skills/docs"
 }
