@@ -32,11 +32,11 @@ Module-to-module imports require the imported module ID in `feluqa.dependsOn`.
 
 ## Lifecycle resources
 
-A Go package that contributes Laravel resources exposes a `Provider() laravel.Package`. Its
-`Register(*laravel.Registrar)` method registers only the resources that package owns, such as
+A Go package that contributes application resources exposes a `Provider() feluqa.Package`. Its
+`Register(*feluqa.Registrar)` method registers only the resources that package owns, such as
 commands, migrations, routes, services, events, handlers, or schedules. Feluqa's host includes
-first-party providers automatically. Apps using Laravel directly add providers to
-`laravel.Options.Packages`.
+first-party providers automatically. Feluqa applications use `feluqa.Options.Packages`. Applications that start Laravel directly use
+Laravel options instead.
 
 ## Go extensions
 
@@ -53,7 +53,7 @@ the relevant nested Feluqa key:
 ```
 
 The extension root exports the conventional `New() sdk.Extension`. The extension implements
-`ID()` and Laravel's `Package` registration contract. Its provider can then add package-owned
+`ID()` and `Register(*feluqa.Registrar)` to satisfy Feluqa's `Package` contract. Its provider can then add package-owned
 commands, migrations, routes, services, and other lifecycle contributions.
 
 Adding a Go requirement alone does not compile the extension into an application. Add the module
@@ -74,3 +74,8 @@ Do not use dynamic Go plugins or extension-owned `init` functions for discovery.
 
 `make check` verifies the generated registry with the generator's `-check` mode. Run
 `go generate ./...` after changing the selected extension set.
+
+
+## Reference extension
+
+The standalone [Feluqa Extension Demo](https://github.com/feluqa/extension-demo) shows a complete module manifest, static SDK registration, and a Feluqa console command. It is maintained outside this framework repository so application authors can consume it as a normal Go module.

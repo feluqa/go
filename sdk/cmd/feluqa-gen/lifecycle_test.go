@@ -9,33 +9,80 @@ import (
 )
 
 // TestGeneratedExtensionRunsThroughHost exercises discovery, generated imports,
-// static registration, and Feluqa's actual Laravel package lifecycle together.
+// static registration, and Feluqa's package lifecycle with a temporary module.
 func TestGeneratedExtensionRunsThroughHost(t *testing.T) {
 	repo, err := filepath.Abs(filepath.Join("..", "..", ".."))
 	if err != nil {
 		t.Fatal(err)
 	}
 	root := t.TempDir()
-	mod, err := os.ReadFile(filepath.Join(repo, "go.mod"))
-	if err != nil {
+	extensionRoot := filepath.Join(root, "extensions", "billing")
+	if err := os.MkdirAll(extensionRoot, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	mod = []byte(strings.Replace(string(mod), "module feluqa.com", "module example.test/host", 1))
-	mod = append(mod, []byte("\nrequire (\n feluqa.com v0.3.0\n example.com/feluqa/billing v0.0.0\n)\nreplace feluqa.com => "+repo+"\nreplace example.com/feluqa/billing => "+filepath.Join(repo, "examples/billing-extension")+"\n")...)
-	files := map[string][]byte{
-		"go.mod":       mod,
-		"package.json": []byte(`{"feluqa":{"crm":["billing"]}}`),
-		"main.go":      []byte("package main\nimport (\"feluqa.com\"; laravel \"go.laravel.com\")\nfunc main() { feluqa.Run(laravel.Options{}) }\n"),
+	write := func(dir, name, contents string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(contents), 0o644); err != nil {
+			t.Fatal(err)
+		}
 	}
+	write(root, "go.mod", `module example.test/host
+
+go 1.27.5
+
+require (
+    feluqa.com v0.4.0
+    example.com/feluqa/billing v0.0.0
+)
+
+replace feluqa.com => `+repo+`
+replace example.com/feluqa/billing => `+extensionRoot+"\n")
+	write(root, "package.json", `{"feluqa":{"crm":["billing"]}}`)
+	write(root, "main.go", `package main
+
+import "feluqa.com"
+
+func main() { feluqa.Run(feluqa.Options{}) }
+`)
+	write(extensionRoot, "go.mod", `module example.com/feluqa/billing
+
+go 1.27.5
+
+require feluqa.com v0.4.0
+
+replace feluqa.com => `+repo+"\n")
+	write(extensionRoot, "package.json", `{"feluqa":{"id":"billing","provides":["crm"]}}`)
+	write(extensionRoot, "extension.go", `package billing
+
+import (
+    "context"
+    "feluqa.com"
+    "feluqa.com/console"
+    "feluqa.com/sdk"
+)
+
+type extension struct{}
+func New() sdk.Extension { return extension{} }
+func (extension) ID() string { return "billing" }
+func (extension) Register(app *feluqa.Registrar) error {
+    app.Commands(statusCommand{})
+    return nil
+}
+type statusCommand struct{}
+func (statusCommand) Name() string { return "billing:status" }
+func (statusCommand) Description() string { return "Check extension registration." }
+func (statusCommand) Run(_ context.Context, out *console.Console) error {
+    out.Success("Billing extension is registered.")
+    return nil
+}
+`)
+
 	sum, err := os.ReadFile(filepath.Join(repo, "go.sum"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	files["go.sum"] = sum
-	for name, contents := range files {
-		if err := os.WriteFile(filepath.Join(root, name), contents, 0o644); err != nil {
-			t.Fatal(err)
-		}
+	if err := os.WriteFile(filepath.Join(root, "go.sum"), sum, 0o644); err != nil {
+		t.Fatal(err)
 	}
 	if err := generate(root, "zz_feluqa_extensions_gen.go"); err != nil {
 		t.Fatal(err)

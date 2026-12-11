@@ -5,7 +5,7 @@
       "importPath": "feluqa.com",
       "name": "feluqa",
       "sourceFiles": 3,
-      "sourceLines": 59,
+      "sourceLines": 80,
       "inbound": 0,
       "testInbound": 0,
       "productionImports": [
@@ -37,8 +37,8 @@
         "path/filepath"
       ],
       "testOnlyImports": null,
-      "exportedAPIItems": 1,
-      "unreferencedAPICandidates": 1
+      "exportedAPIItems": 7,
+      "unreferencedAPICandidates": 7
     },
     {
       "importPath": "feluqa.com/actions",
@@ -75,10 +75,10 @@
         "context",
         "embed",
         "errors",
+        "feluqa.com/console",
         "flag",
         "fmt",
         "go.laravel.com",
-        "go.laravel.com/console",
         "io/fs",
         "maps",
         "os",
@@ -88,7 +88,9 @@
         "slices",
         "strings"
       ],
-      "internalImports": null,
+      "internalImports": [
+        "feluqa.com/console"
+      ],
       "externalImports": [
         "bytes",
         "context",
@@ -97,7 +99,6 @@
         "flag",
         "fmt",
         "go.laravel.com",
-        "go.laravel.com/console",
         "io/fs",
         "maps",
         "os",
@@ -268,6 +269,24 @@
       ],
       "exportedAPIItems": 12,
       "unreferencedAPICandidates": 4
+    },
+    {
+      "importPath": "feluqa.com/console",
+      "name": "console",
+      "sourceFiles": 2,
+      "sourceLines": 87,
+      "inbound": 1,
+      "testInbound": 1,
+      "productionImports": [
+        "go.laravel.com/console"
+      ],
+      "internalImports": null,
+      "externalImports": [
+        "go.laravel.com/console"
+      ],
+      "testOnlyImports": null,
+      "exportedAPIItems": 35,
+      "unreferencedAPICandidates": 34
     },
     {
       "importPath": "feluqa.com/data",
@@ -866,7 +885,7 @@
         "testing"
       ],
       "exportedAPIItems": 57,
-      "unreferencedAPICandidates": 15
+      "unreferencedAPICandidates": 14
     },
     {
       "importPath": "feluqa.com/panel",
@@ -1947,7 +1966,7 @@
       ],
       "testOnlyImports": [
         "context",
-        "go.laravel.com/console",
+        "feluqa.com/console",
         "go.laravel.com/laraveltest",
         "testing"
       ],
@@ -1958,7 +1977,7 @@
       "importPath": "feluqa.com/sdk/cmd/feluqa-gen",
       "name": "main",
       "sourceFiles": 4,
-      "sourceLines": 501,
+      "sourceLines": 548,
       "inbound": 0,
       "testInbound": 0,
       "productionImports": [
@@ -3023,6 +3042,7 @@
         "feluqa.com/agents/skills",
         "feluqa.com/auth",
         "feluqa.com/auth/database/migrations",
+        "feluqa.com/console",
         "feluqa.com/data",
         "feluqa.com/forms",
         "feluqa.com/frontend/dist/packages/panel/frontend",
@@ -3393,6 +3413,42 @@
   "apiCandidates": [
     {
       "package": "feluqa.com",
+      "name": "Argument",
+      "kind": "type",
+      "file": "feluqa.go"
+    },
+    {
+      "package": "feluqa.com",
+      "name": "Command",
+      "kind": "type",
+      "file": "feluqa.go"
+    },
+    {
+      "package": "feluqa.com",
+      "name": "Options",
+      "kind": "type",
+      "file": "feluqa.go"
+    },
+    {
+      "package": "feluqa.com",
+      "name": "Package",
+      "kind": "type",
+      "file": "feluqa.go"
+    },
+    {
+      "package": "feluqa.com",
+      "name": "Registrar",
+      "kind": "type",
+      "file": "feluqa.go"
+    },
+    {
+      "package": "feluqa.com",
+      "name": "Routes",
+      "kind": "type",
+      "file": "feluqa.go"
+    },
+    {
+      "package": "feluqa.com",
       "name": "Run",
       "kind": "function",
       "file": "feluqa.go"
@@ -3750,6 +3806,210 @@
       "name": "Source",
       "kind": "type",
       "file": "config/config.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "Accent",
+      "kind": "const",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "Debug",
+      "kind": "const",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "Default",
+      "kind": "var",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "Defaults",
+      "kind": "var",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "Error",
+      "kind": "const",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "Escape",
+      "kind": "var",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "Exit",
+      "kind": "var",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "ExitError",
+      "kind": "type",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "Hint",
+      "kind": "var",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "Info",
+      "kind": "const",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "Item",
+      "kind": "type",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "Multiline",
+      "kind": "var",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "Muted",
+      "kind": "const",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "New",
+      "kind": "var",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "Normal",
+      "kind": "const",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "Option",
+      "kind": "type",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "Placeholder",
+      "kind": "var",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "Progress",
+      "kind": "type",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "ProgressGroup",
+      "kind": "type",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "Quiet",
+      "kind": "const",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "Required",
+      "kind": "var",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "Searchable",
+      "kind": "var",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "ShutdownSignals",
+      "kind": "var",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "Success",
+      "kind": "const",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "Suggest",
+      "kind": "var",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "SuggestFunc",
+      "kind": "var",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "Tone",
+      "kind": "type",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "UsageError",
+      "kind": "type",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "Usagef",
+      "kind": "var",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "Validate",
+      "kind": "function",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "Verbose",
+      "kind": "const",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "Verbosity",
+      "kind": "type",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "VeryVerbose",
+      "kind": "const",
+      "file": "console/console.go"
+    },
+    {
+      "package": "feluqa.com/console",
+      "name": "Warning",
+      "kind": "const",
+      "file": "console/console.go"
     },
     {
       "package": "feluqa.com/data",
@@ -4618,12 +4878,6 @@
     {
       "package": "feluqa.com/notifications",
       "name": "Notification.SendTo",
-      "kind": "method",
-      "file": "notifications/notification.go"
-    },
-    {
-      "package": "feluqa.com/notifications",
-      "name": "Notification.Warning",
       "kind": "method",
       "file": "notifications/notification.go"
     },

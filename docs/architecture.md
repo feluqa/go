@@ -25,11 +25,11 @@ dependencies are declared in each module's `package.json` under `feluqa.dependsO
 
 ## Host lifecycle
 
-Feluqa packages own their persistence and runtime contributions. A package that needs Laravel
-resources exposes a `Provider() laravel.Package`; its `Register(*laravel.Registrar)` adds owned
+Feluqa packages own their persistence and runtime contributions. A package that needs host
+resources exposes a `Provider() feluqa.Package`; its `Register(*feluqa.Registrar)` adds owned
 migrations, seeders, commands, routes, services, event listeners, handlers, or schedules through
-Laravel's registrar. `feluqa.Run` assembles first-party providers with the host's
-`laravel.Options.Packages`, so `migrate`, `db:seed`, command discovery, and the application runtime
+Feluqa's public lifecycle contract. `feluqa.Run` assembles first-party providers with the host's
+`feluqa.Options.Packages`, so `migrate`, `db:seed`, command discovery, and the application runtime
 collect package contributions through Laravel's normal lifecycle. The app does not copy a package's
 migration into its own migration directory or list it by hand. `auth` registers its challenge tables
 and cleanup schedule; `media` registers its library tables. An app that calls `laravel.Run` directly

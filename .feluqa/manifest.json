@@ -678,11 +678,11 @@
   ],
   "dependencyGraph": null,
   "feluqa": {
-    "commit": "a75e6e9bae627012301dd5cab979070a271dad30",
-    "committedAt": "2026-12-11T13:17:55Z",
+    "commit": "8d323c0d68b4509ada34faaacfa194c62ed219e7",
+    "committedAt": "2026-12-11T15:37:14Z",
     "dirty": true,
     "module": "feluqa.com",
-    "version": "0.3.0"
+    "version": "0.4.0"
   },
   "frontend": {
     "bundleSha256": "2b1077f7c21d43d0023b01daf2544a5aad9a4cdfb013de92d3a209e171f49a8d",
@@ -743,14 +743,14 @@
   },
   "npm": {
     "name": "@feluqa/frontend",
-    "version": "0.3.0"
+    "version": "0.4.0"
   },
   "packages": [
     {
       "dependsOn": [],
       "description": "Application entry point and framework wiring.",
       "dir": ".",
-      "doc": "Package feluqa starts Feluqa applications and installs its foundation packages.",
+      "doc": "Package feluqa starts Feluqa applications and installs their foundation packages.",
       "goName": "feluqa",
       "icon": "lucide:layers-3",
       "id": "feluqa",
@@ -761,7 +761,7 @@
       "npmName": "@feluqa/go",
       "since": "0.3.0",
       "status": "beta",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "dependsOn": [],
@@ -778,7 +778,7 @@
       "npmName": "@feluqa/actions",
       "since": "0.3.0",
       "status": "beta",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "dependsOn": [],
@@ -795,7 +795,7 @@
       "npmName": "@feluqa/agent-skills",
       "since": "0.3.0",
       "status": "beta",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "dependsOn": [],
@@ -812,7 +812,7 @@
       "npmName": "@feluqa/auth",
       "since": "0.3.0",
       "status": "beta",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "dependsOn": [],
@@ -829,7 +829,24 @@
       "npmName": "@feluqa/config",
       "since": "0.3.0",
       "status": "beta",
-      "version": "0.3.0"
+      "version": "0.4.0"
+    },
+    {
+      "dependsOn": [],
+      "description": "Feluqa import path for the Laravel Go console API.",
+      "dir": "console",
+      "doc": "Package console exposes Laravel Go's console API through Feluqa's public import path.",
+      "goName": "console",
+      "icon": "lucide:terminal",
+      "id": "console",
+      "importPath": "feluqa.com/console",
+      "layer": 0,
+      "license": "EPL-2.0",
+      "name": "Console",
+      "npmName": "@feluqa/console",
+      "since": "0.4.0",
+      "status": "beta",
+      "version": "0.4.0"
     },
     {
       "dependsOn": [],
@@ -846,7 +863,7 @@
       "npmName": "@feluqa/data",
       "since": "0.3.0",
       "status": "beta",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "dependsOn": [],
@@ -863,7 +880,7 @@
       "npmName": "@feluqa/forms",
       "since": "0.3.0",
       "status": "beta",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "dependsOn": [],
@@ -880,7 +897,7 @@
       "npmName": "@feluqa/i18n",
       "since": "0.3.0",
       "status": "beta",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "dependsOn": [],
@@ -897,7 +914,7 @@
       "npmName": "@feluqa/mcp",
       "since": "0.3.0",
       "status": "beta",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "dependsOn": [],
@@ -914,7 +931,7 @@
       "npmName": "@feluqa/media",
       "since": "0.3.0",
       "status": "beta",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "dependsOn": [],
@@ -931,7 +948,7 @@
       "npmName": "@feluqa/notifications",
       "since": "0.3.0",
       "status": "beta",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "dependsOn": [],
@@ -948,7 +965,7 @@
       "npmName": "@feluqa/panel",
       "since": "0.3.0",
       "status": "beta",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "dependsOn": [],
@@ -965,7 +982,7 @@
       "npmName": "@feluqa/permissions",
       "since": "0.3.0",
       "status": "beta",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "dependsOn": [],
@@ -982,7 +999,7 @@
       "npmName": "@feluqa/platform",
       "since": "0.3.0",
       "status": "beta",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "dependsOn": [],
@@ -999,7 +1016,7 @@
       "npmName": "@feluqa/schemas",
       "since": "0.3.0",
       "status": "beta",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "dependsOn": [],
@@ -1016,7 +1033,7 @@
       "npmName": "@feluqa/sdk",
       "since": "0.3.0",
       "status": "beta",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "dependsOn": [],
@@ -1033,7 +1050,7 @@
       "npmName": "@feluqa/site",
       "since": "0.3.0",
       "status": "beta",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "dependsOn": [],
@@ -1050,7 +1067,7 @@
       "npmName": "@feluqa/support",
       "since": "0.3.0",
       "status": "beta",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "dependsOn": [],
@@ -1067,7 +1084,7 @@
       "npmName": "@feluqa/tables",
       "since": "0.3.0",
       "status": "beta",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "dependsOn": [
@@ -1086,7 +1103,7 @@
       "npmName": "@feluqa/testkit",
       "since": "0.3.0",
       "status": "beta",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     {
       "dependsOn": [],
@@ -1103,14 +1120,14 @@
       "npmName": "@feluqa/widgets",
       "since": "0.3.0",
       "status": "beta",
-      "version": "0.3.0"
+      "version": "0.4.0"
     }
   ],
   "schemaVersion": 1,
   "timeline": {
-    "count": 1,
+    "count": 2,
     "file": "timeline.json",
-    "latest": "0.3.0"
+    "latest": "0.4.0"
   },
   "toolchain": {
     "go": "go1.27.5"

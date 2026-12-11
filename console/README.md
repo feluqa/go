@@ -20,6 +20,6 @@ func (Greet) Run(ctx context.Context, c *console.Console) error {
 }
 ```
 
-Register the command with Laravel Go as a `laravel.Command`. The `*console.Console`
+Register the command with Feluqa as a `feluqa.Command`. The `*console.Console`
 argument is the same type used by Laravel Go, so the command can use its
 standard flags, output, prompts, progress displays, and exit errors directly.

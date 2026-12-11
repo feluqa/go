@@ -1,6 +1,29 @@
 {
-  "committedAt": "2026-12-11T13:17:55Z",
+  "committedAt": "2026-12-11T15:37:14Z",
   "releases": [
+    {
+      "breaking": [
+        "Application boot and command registration examples now use Feluqa public API names.",
+        "The framework module version advances to v0.4.0; dependent Feluqa modules must update their framework pin."
+      ],
+      "date": "2026-12-11",
+      "digest": "cfcb0f32f9d6ae6794226e989dabc70414515160cf1d04468fb0c756fc8cb4c4",
+      "highlights": [
+        "Adds Feluqa aliases for application options, commands, arguments, packages, registrars, and routes.",
+        "Adds the feluqa.com/console package as the public Feluqa path for Laravel Go console facilities.",
+        "Updates the web and console starter kits and extension examples to use Feluqa APIs."
+      ],
+      "id": "v0.4.0",
+      "images": [],
+      "laravelGo": {
+        "series": "v0.3"
+      },
+      "notes": "# Feluqa Go 0.4.0\n\nFeluqa Go 0.4.0 makes Feluqa the application-facing API for host options,\ncommands, arguments, package registration, routes, and console facilities.\nThe public names preserve Laravel Go type identity, while the framework keeps\nLaravel Go as its runtime foundation.\n\nThe web and console starter kits, framework CLI, application CLI, and billing\nextension example use `feluqa.Options`, `feluqa.Command`, and\n`feluqa.com/console`. Applications should update framework dependencies to\n`feluqa.com v0.4.0` before adopting these names.\n\nThis is a breaking release for application code that referred directly to\nLaravel Go types for Feluqa boot and command registration. The compatible\nLaravel Go series remains `v0.3`.\n",
+      "schemaVersion": 1,
+      "summary": "Moves application boot and command registration onto Feluqa-owned public APIs and prepares the standalone Feluqa repositories.",
+      "title": "Feluqa Go 0.4",
+      "version": "0.4.0"
+    },
     {
       "breaking": [
         "All Go import paths changed as packages moved into a single module.",

@@ -1,6 +1,6 @@
 // Package console exposes Laravel Go's console API through Feluqa's public
 // import path. Its aliases preserve type identity, so Feluqa commands can
-// implement go.laravel.com.Command directly without adapters.
+// implement feluqa.Command directly without adapters.
 package console
 
 import (

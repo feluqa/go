@@ -15,7 +15,7 @@ published separately as [`@feluqa/frontend`](https://www.npmjs.com/package/@felu
 provides the shared Inertia page and component contract; Rust and other backend implementations
 remain future or exploratory work until they are integrated.
 
-Feluqa Go `v0.3.x` targets Laravel for Go `v0.3.x`. Their exact versions are tracked independently
+Feluqa Go `v0.4.x` targets Laravel for Go `v0.3.x`. Their exact versions are tracked independently
 in Go modules; `feluqa.json` declares the supported Laravel for Go series.
 
 Package documentation is published at `feluqa.com/<package>/docs`, such as
@@ -24,7 +24,7 @@ Package documentation is published at `feluqa.com/<package>/docs`, such as
 ## Install the Go implementation
 
 ```sh
-go get feluqa.com@v0.3.0
+go get feluqa.com@v0.4.0
 ```
 
 ```go
@@ -60,6 +60,8 @@ export default defineConfig({
 
 See [the frontend build guide](docs/frontend-build.md) for Vite, module page discovery, and
 backend asset serving.
+
+For an independently versioned extension example, see the [Feluqa Extension Demo](https://github.com/feluqa/extension-demo).
 
 ## Simple sites
 

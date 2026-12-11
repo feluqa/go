@@ -19,7 +19,7 @@ import (
 //
 // and installs the panel as usual, beside the package's own application part:
 //
-//	laravel.Options{Packages: []laravel.Package{site, panel.New(panel)}}
+//	feluqa.Options{Packages: []laravel.Package{site, panel.New(panel)}}
 //
 // panel.New calls ExtendPanel once per panel, in the order of Panel.Packages and
 // before the panel's start checks, so a page a package adds is checked like

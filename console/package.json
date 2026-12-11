@@ -7,7 +7,7 @@
     "icon": "lucide:terminal",
     "status": "beta",
     "layer": 0,
-    "since": "0.3.0",
+    "since": "0.4.0",
     "dependsOn": [],
     "name": "Console"
   }

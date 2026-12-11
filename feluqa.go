@@ -22,6 +22,15 @@ type Command = laravel.Command
 // Argument describes a positional Feluqa console command argument.
 type Argument = laravel.Argument
 
+// Package contributes resources to a Feluqa application lifecycle.
+type Package = laravel.Package
+
+// Registrar registers application resources owned by a package.
+type Registrar = laravel.Registrar
+
+// Routes configures the application's route groups.
+type Routes = laravel.Routes
+
 // Options configures a Feluqa application using Laravel Go's application options.
 type Options = laravel.Options
 

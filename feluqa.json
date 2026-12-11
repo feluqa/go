@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0",
   "laravelGo": {
     "module": "go.laravel.com",
     "series": "v0.3"

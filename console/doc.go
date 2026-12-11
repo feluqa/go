@@ -1,8 +1,7 @@
-// Package console provides Feluqa's public path for the Laravel Go console
-// API. Its types are aliases of go.laravel.com/console, so they work directly
-// with Laravel Go commands and preserve type identity.
+// Package console provides Feluqa's public path for Laravel Go's console API.
+// Its types are aliases, so they preserve type identity and work directly with
+// feluqa.Command implementations.
 //
-// Commands should implement go.laravel.com.Command and accept
-// *console.Console in Run. Use Console methods for output, prompts, progress,
+// Use *console.Console in a command's Run method for output, prompts, progress,
 // and exit status handling.
 package console

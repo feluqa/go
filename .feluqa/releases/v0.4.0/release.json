@@ -1,0 +1,20 @@
+{
+  "version": "0.4.0",
+  "schemaVersion": 1,
+  "date": "2026-12-11",
+  "title": "Feluqa Go 0.4",
+  "summary": "Moves application boot and command registration onto Feluqa-owned public APIs and prepares the standalone Feluqa repositories.",
+  "highlights": [
+    "Adds Feluqa aliases for application options, commands, arguments, packages, registrars, and routes.",
+    "Adds the feluqa.com/console package as the public Feluqa path for Laravel Go console facilities.",
+    "Updates the web and console starter kits and extension examples to use Feluqa APIs."
+  ],
+  "breaking": [
+    "Application boot and command registration examples now use Feluqa public API names.",
+    "The framework module version advances to v0.4.0; dependent Feluqa modules must update their framework pin."
+  ],
+  "images": [],
+  "laravelGo": {
+    "series": "v0.3"
+  }
+}
