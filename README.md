@@ -87,7 +87,8 @@ strict check. A clean advisory audit does not prove that third-party code is ben
 
 ## Contributor recipes
 
-Use the single repository command for checks and release work:
+Until the unified `feluqa` CLI takes over repository maintenance, use the current
+temporary launcher for checks and release work:
 
 ```sh
 ./feluqa-tools.sh
