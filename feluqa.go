@@ -19,6 +19,9 @@ import (
 // Command is a Laravel Go console command accepted by Feluqa applications.
 type Command = laravel.Command
 
+// Argument describes a positional Feluqa console command argument.
+type Argument = laravel.Argument
+
 // Options configures a Feluqa application using Laravel Go's application options.
 type Options = laravel.Options
 
