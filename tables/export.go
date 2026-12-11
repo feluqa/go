@@ -11,7 +11,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"go.feluqa.numerimondes.com/support/format"
+	"feluqa.com/support/format"
 )
 
 // ColumnExport configures how a table column appears in an exported file.

@@ -4,7 +4,7 @@ import (
 	"context"
 	"strings"
 
-	"go.feluqa.numerimondes.com/support/format"
+	"feluqa.com/support/format"
 	"go.laravel.com/db"
 )
 

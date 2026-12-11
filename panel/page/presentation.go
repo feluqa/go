@@ -2,7 +2,7 @@ package page
 
 import (
 	"fmt"
-	formspkg "go.feluqa.numerimondes.com/forms"
+	formspkg "feluqa.com/forms"
 	"strings"
 )
 

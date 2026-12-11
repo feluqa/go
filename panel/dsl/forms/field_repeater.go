@@ -1,8 +1,8 @@
 package forms
 
 import (
-	"go.feluqa.numerimondes.com/panel/dsl/node"
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
+	"feluqa.com/panel/dsl/node"
+	"feluqa.com/panel/dsl/wire"
 )
 
 // RepeaterField is rows of sub-fields; it may nest another repeater.

@@ -5,10 +5,10 @@ import (
 	"reflect"
 	"strconv"
 
-	querydata "go.feluqa.numerimondes.com/data"
-	formspkg "go.feluqa.numerimondes.com/forms"
-	"go.feluqa.numerimondes.com/schemas"
-	supportformat "go.feluqa.numerimondes.com/support/format"
+	querydata "feluqa.com/data"
+	formspkg "feluqa.com/forms"
+	"feluqa.com/schemas"
+	supportformat "feluqa.com/support/format"
 )
 
 // ColumnCore is the pure state of one table column plus its fluent methods:

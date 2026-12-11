@@ -13,10 +13,10 @@ import (
 	"strings"
 	"time"
 
-	"go.feluqa.numerimondes.com/media/uploads"
-	librarypkg "go.feluqa.numerimondes.com/media/library"
-	filemime "go.feluqa.numerimondes.com/support/mime"
-	"go.feluqa.numerimondes.com/support/netguard"
+	"feluqa.com/media/uploads"
+	librarypkg "feluqa.com/media/library"
+	filemime "feluqa.com/support/mime"
+	"feluqa.com/support/netguard"
 )
 
 const (

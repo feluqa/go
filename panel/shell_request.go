@@ -3,9 +3,9 @@ package panel
 import (
 	"context"
 	"fmt"
-	"go.feluqa.numerimondes.com/panel/internal/delivery"
-	pagebuilder "go.feluqa.numerimondes.com/panel/page"
-	"go.feluqa.numerimondes.com/support"
+	"feluqa.com/panel/internal/delivery"
+	pagebuilder "feluqa.com/panel/page"
+	"feluqa.com/support"
 	"go.laravel.com/web"
 	"slices"
 	"strings"

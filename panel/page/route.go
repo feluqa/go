@@ -1,7 +1,7 @@
 package page
 
 import (
-	"go.feluqa.numerimondes.com/panel/internal/httpkit"
+	"feluqa.com/panel/internal/httpkit"
 	"strings"
 )
 

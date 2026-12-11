@@ -1,7 +1,7 @@
 package schemas
 
 import (
-	"go.feluqa.numerimondes.com/support"
+	"feluqa.com/support"
 )
 
 // BooleanStyle overrides the icons and colors used to display a boolean value.

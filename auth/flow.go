@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"go.feluqa.numerimondes.com/forms"
-	"go.feluqa.numerimondes.com/i18n"
+	"feluqa.com/forms"
+	"feluqa.com/i18n"
 	"go.laravel.com/web"
 )
 

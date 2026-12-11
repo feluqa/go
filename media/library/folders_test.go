@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"go.feluqa.numerimondes.com/media"
-	"go.feluqa.numerimondes.com/media/library"
+	"feluqa.com/media"
+	"feluqa.com/media/library"
 	laravel "go.laravel.com"
 	"go.laravel.com/db"
 	"go.laravel.com/db/sqlite"

@@ -3,14 +3,14 @@ package actions
 import (
 	"errors"
 	"fmt"
-	actionspkg "go.feluqa.numerimondes.com/actions"
-	"go.feluqa.numerimondes.com/panel/dsl/node"
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
-	"go.feluqa.numerimondes.com/panel/request"
-	"go.feluqa.numerimondes.com/schemas"
-	"go.feluqa.numerimondes.com/support"
-	supportformat "go.feluqa.numerimondes.com/support/format"
-	tablepkg "go.feluqa.numerimondes.com/tables"
+	actionspkg "feluqa.com/actions"
+	"feluqa.com/panel/dsl/node"
+	"feluqa.com/panel/dsl/wire"
+	"feluqa.com/panel/request"
+	"feluqa.com/schemas"
+	"feluqa.com/support"
+	supportformat "feluqa.com/support/format"
+	tablepkg "feluqa.com/tables"
 	"go.laravel.com/web"
 )
 

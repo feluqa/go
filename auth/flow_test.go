@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.feluqa.numerimondes.com/forms"
+	"feluqa.com/forms"
 )
 
 type testStep struct{ ran bool }

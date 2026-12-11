@@ -13,14 +13,14 @@
   "version": "0.3.0",
   "description": "Shared React and Inertia frontend for Feluqa implementations across Go, Rust, and other languages.",
   "license": "EPL-2.0",
-  "homepage": "https://go.feluqa.numerimondes.com/",
+  "homepage": "https://feluqa.com/",
   "repository": {
     "type": "git",
-    "url": "https://github.com/feluqa/go.git",
+    "url": "https://github.com/feluqa/framework.git",
     "directory": "frontend"
   },
   "bugs": {
-    "url": "https://github.com/feluqa/go/issues"
+    "url": "https://github.com/feluqa/framework/issues"
   },
   "keywords": [
     "feluqa",
@@ -35,7 +35,8 @@
   },
   "files": [
     "src",
-    "dist"
+    "dist",
+    "WARNING.md"
   ],
   "exports": {
     ".": "./src/runtime/index.ts",

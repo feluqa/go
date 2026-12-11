@@ -1,7 +1,7 @@
 package node
 
 import (
-	"go.feluqa.numerimondes.com/schemas"
+	"feluqa.com/schemas"
 )
 
 // metaBag is node meta plus the client-side visibility ops every node builder shares.

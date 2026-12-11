@@ -2,11 +2,11 @@ package forms
 
 import (
 	"fmt"
-	formspkg "go.feluqa.numerimondes.com/forms"
+	formspkg "feluqa.com/forms"
 
-	"go.feluqa.numerimondes.com/panel/dsl/node"
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
-	"go.feluqa.numerimondes.com/panel/request"
+	"feluqa.com/panel/dsl/node"
+	"feluqa.com/panel/dsl/wire"
+	"feluqa.com/panel/request"
 )
 
 // RelationQuery is the records a relation picks from: (deps) → a query the panel's driver runs.

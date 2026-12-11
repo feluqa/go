@@ -1,13 +1,13 @@
 package page
 
 import (
-	actionspkg "go.feluqa.numerimondes.com/actions"
-	actionview "go.feluqa.numerimondes.com/panel/dsl/actions"
-	formsview "go.feluqa.numerimondes.com/panel/dsl/forms"
+	actionspkg "feluqa.com/actions"
+	actionview "feluqa.com/panel/dsl/actions"
+	formsview "feluqa.com/panel/dsl/forms"
 
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
+	"feluqa.com/panel/dsl/wire"
 
-	"go.feluqa.numerimondes.com/support"
+	"feluqa.com/support"
 )
 
 // RecordFunc is the body of a record action: nil effects fall back to the action's default tail.

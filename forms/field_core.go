@@ -1,11 +1,11 @@
 package forms
 
 import (
-	"go.feluqa.numerimondes.com/schemas"
+	"feluqa.com/schemas"
 	"reflect"
 	"slices"
 
-	"go.feluqa.numerimondes.com/support"
+	"feluqa.com/support"
 )
 
 // metaBag is the pure meta storage of a field: its entries go on the node's

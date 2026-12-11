@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"go.laravel.com"
-	"go.laravel.com/console"
+	"feluqa.com/console"
 	"go.laravel.com/laraveltest"
 )
 

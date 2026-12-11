@@ -2,7 +2,7 @@ package notifications
 
 import (
 	"context"
-	"go.feluqa.numerimondes.com/support"
+	"feluqa.com/support"
 )
 
 // Notification builds a database notification for the header bell:

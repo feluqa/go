@@ -1,9 +1,9 @@
 package page
 
 import (
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
+	"feluqa.com/panel/dsl/wire"
 
-	"go.feluqa.numerimondes.com/panel/request"
+	"feluqa.com/panel/request"
 )
 
 // MediaLibraryPage is the package's media library page at media-library, in

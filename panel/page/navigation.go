@@ -1,8 +1,8 @@
 package page
 
 import (
-	"go.feluqa.numerimondes.com/panel/request"
-	"go.feluqa.numerimondes.com/support"
+	"feluqa.com/panel/request"
+	"feluqa.com/support"
 )
 
 // NavEntry is a page's sidebar entry.

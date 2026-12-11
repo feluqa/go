@@ -2,7 +2,7 @@ package forms
 
 import (
 	"encoding/json"
-	querydata "go.feluqa.numerimondes.com/data"
+	querydata "feluqa.com/data"
 	"math"
 	"net/url"
 	"regexp"
@@ -11,8 +11,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"go.feluqa.numerimondes.com/schemas"
-	supportformat "go.feluqa.numerimondes.com/support/format"
+	"feluqa.com/schemas"
+	supportformat "feluqa.com/support/format"
 )
 
 func Contains(list []string, item string) bool {

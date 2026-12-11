@@ -2,10 +2,10 @@ package delivery
 
 import (
 	"errors"
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
-	"go.feluqa.numerimondes.com/panel/internal/httpkit"
-	pagebuilder "go.feluqa.numerimondes.com/panel/page"
-	"go.feluqa.numerimondes.com/panel/request"
+	"feluqa.com/panel/dsl/wire"
+	"feluqa.com/panel/internal/httpkit"
+	pagebuilder "feluqa.com/panel/page"
+	"feluqa.com/panel/request"
 	"go.laravel.com/web"
 	"net/http"
 )

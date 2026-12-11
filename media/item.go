@@ -3,7 +3,7 @@ package media
 import (
 	"context"
 
-	librarypkg "go.feluqa.numerimondes.com/media/library"
+	librarypkg "feluqa.com/media/library"
 )
 
 // ItemData adapts a stored media row to the API representation using its disk.

@@ -1,12 +1,12 @@
 package panel_test
 
-import tableview "go.feluqa.numerimondes.com/panel/dsl/tables"
-import pagebuilder "go.feluqa.numerimondes.com/panel/page"
-import "go.feluqa.numerimondes.com/panel/dsl/wire"
-import "go.feluqa.numerimondes.com/panel/request"
+import tableview "feluqa.com/panel/dsl/tables"
+import pagebuilder "feluqa.com/panel/page"
+import "feluqa.com/panel/dsl/wire"
+import "feluqa.com/panel/request"
 import (
 	"context"
-	actionspkg "go.feluqa.numerimondes.com/actions"
+	actionspkg "feluqa.com/actions"
 	"strings"
 	"testing"
 	"time"
@@ -16,10 +16,10 @@ import (
 	"go.laravel.com/inertia"
 	"go.laravel.com/laraveltest"
 
-	querydata "go.feluqa.numerimondes.com/data"
-	panelpkg "go.feluqa.numerimondes.com/panel"
-	tables "go.feluqa.numerimondes.com/tables"
-	testkit "go.feluqa.numerimondes.com/testkit"
+	querydata "feluqa.com/data"
+	panelpkg "feluqa.com/panel"
+	tables "feluqa.com/tables"
+	testkit "feluqa.com/testkit"
 )
 
 func zonedPanel() *panelpkg.Panel {

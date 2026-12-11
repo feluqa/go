@@ -1,10 +1,10 @@
 package page
 
 import (
-	"go.feluqa.numerimondes.com/panel/dsl/layout"
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
-	"go.feluqa.numerimondes.com/panel/internal/modify"
-	"go.feluqa.numerimondes.com/panel/request"
+	"feluqa.com/panel/dsl/layout"
+	"feluqa.com/panel/dsl/wire"
+	"feluqa.com/panel/internal/modify"
+	"feluqa.com/panel/request"
 	"slices"
 )
 

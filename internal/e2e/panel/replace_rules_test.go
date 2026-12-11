@@ -1,18 +1,18 @@
 package panel_test
 
-import formsview "go.feluqa.numerimondes.com/panel/dsl/forms"
-import actionview "go.feluqa.numerimondes.com/panel/dsl/actions"
-import pagebuilder "go.feluqa.numerimondes.com/panel/page"
-import "go.feluqa.numerimondes.com/panel/dsl/wire"
-import "go.feluqa.numerimondes.com/panel/request"
+import formsview "feluqa.com/panel/dsl/forms"
+import actionview "feluqa.com/panel/dsl/actions"
+import pagebuilder "feluqa.com/panel/page"
+import "feluqa.com/panel/dsl/wire"
+import "feluqa.com/panel/request"
 import (
-	actionspkg "go.feluqa.numerimondes.com/actions"
-	formspkg "go.feluqa.numerimondes.com/forms"
+	actionspkg "feluqa.com/actions"
+	formspkg "feluqa.com/forms"
 	"slices"
 	"testing"
 
-	panelpkg "go.feluqa.numerimondes.com/panel"
-	testkit "go.feluqa.numerimondes.com/testkit"
+	panelpkg "feluqa.com/panel"
+	testkit "feluqa.com/testkit"
 )
 
 // swapRequired turns required into required_if:kind,company.

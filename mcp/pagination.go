@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"go.feluqa.numerimondes.com/support/format"
+	"feluqa.com/support/format"
 )
 
 // CheckPerPage validates an MCP page size against the table's advertised options.

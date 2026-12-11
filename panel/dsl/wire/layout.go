@@ -1,8 +1,8 @@
 package wire
 
 import (
-	"go.feluqa.numerimondes.com/panel/dsl/layout"
-	"go.feluqa.numerimondes.com/panel/request"
+	"feluqa.com/panel/dsl/layout"
+	"feluqa.com/panel/request"
 )
 
 // LayoutRenderer binds layout serialization to request services.

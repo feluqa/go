@@ -3,7 +3,7 @@ package forms
 import (
 	"encoding/json"
 	"fmt"
-	querydata "go.feluqa.numerimondes.com/data"
+	querydata "feluqa.com/data"
 	"regexp"
 	"slices"
 	"sort"
@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"github.com/dlclark/regexp2"
-	"go.feluqa.numerimondes.com/schemas"
+	"feluqa.com/schemas"
 )
 
 // HostRule is a rule the host implements, e.g. unique/exists against its own database.

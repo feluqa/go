@@ -1,14 +1,14 @@
 package panel_test
 
-import pagebuilder "go.feluqa.numerimondes.com/panel/page"
-import "go.feluqa.numerimondes.com/panel/dsl/wire"
-import "go.feluqa.numerimondes.com/panel/request"
+import pagebuilder "feluqa.com/panel/page"
+import "feluqa.com/panel/dsl/wire"
+import "feluqa.com/panel/request"
 import (
 	"net/url"
 	"testing"
 
-	panelpkg "go.feluqa.numerimondes.com/panel"
-	widgetspkg "go.feluqa.numerimondes.com/widgets"
+	panelpkg "feluqa.com/panel"
+	widgetspkg "feluqa.com/widgets"
 )
 
 // A polled stat whose value answers a StatResult sends the fresh sparkline

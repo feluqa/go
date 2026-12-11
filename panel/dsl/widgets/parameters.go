@@ -1,7 +1,7 @@
 package widgets
 
 import (
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
+	"feluqa.com/panel/dsl/wire"
 )
 
 // ParamField is the field contract consumed by chart and stat parameters.

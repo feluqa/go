@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"go.feluqa.numerimondes.com/forms"
+	"feluqa.com/forms"
 )
 
 type phoneVerifierStub struct {

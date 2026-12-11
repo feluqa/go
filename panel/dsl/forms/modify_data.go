@@ -1,7 +1,7 @@
 package forms
 
 import (
-	formspkg "go.feluqa.numerimondes.com/forms"
+	formspkg "feluqa.com/forms"
 
 	"reflect"
 	"slices"

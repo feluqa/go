@@ -1,10 +1,10 @@
 package delivery
 
-import formsview "go.feluqa.numerimondes.com/panel/dsl/forms"
-import pagebuilder "go.feluqa.numerimondes.com/panel/page"
-import "go.feluqa.numerimondes.com/panel/request"
+import formsview "feluqa.com/panel/dsl/forms"
+import pagebuilder "feluqa.com/panel/page"
+import "feluqa.com/panel/request"
 import (
-	formspkg "go.feluqa.numerimondes.com/forms"
+	formspkg "feluqa.com/forms"
 	"testing"
 	"time"
 )

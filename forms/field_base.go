@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"strings"
 
-	"go.feluqa.numerimondes.com/schemas"
-	"go.feluqa.numerimondes.com/support"
-	supportformat "go.feluqa.numerimondes.com/support/format"
+	"feluqa.com/schemas"
+	"feluqa.com/support"
+	supportformat "feluqa.com/support/format"
 )
 
 // Base is the pure fluent surface every field kind shares; F is the concrete

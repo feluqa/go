@@ -3,8 +3,8 @@ package panel_test
 import (
 	"testing"
 
-	authpkg "go.feluqa.numerimondes.com/auth"
-	panelpkg "go.feluqa.numerimondes.com/panel"
+	authpkg "feluqa.com/auth"
+	panelpkg "feluqa.com/panel"
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"

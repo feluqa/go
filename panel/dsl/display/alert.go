@@ -1,8 +1,8 @@
 package display
 
 import (
-	"go.feluqa.numerimondes.com/panel/dsl/node"
-	"go.feluqa.numerimondes.com/support"
+	"feluqa.com/panel/dsl/node"
+	"feluqa.com/support"
 )
 
 // Alert is an inline alert/callout; HiddenIf shows it only for some form state.

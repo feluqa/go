@@ -8,17 +8,22 @@ import (
 	"maps"
 	"path/filepath"
 
-	authpkg "go.feluqa.numerimondes.com/auth"
-	"go.feluqa.numerimondes.com/config"
-	mediapkg "go.feluqa.numerimondes.com/media"
-	"go.feluqa.numerimondes.com/permissions"
-	"go.feluqa.numerimondes.com/sdk"
-	testkitcommands "go.feluqa.numerimondes.com/testkit/commands"
+	authpkg "feluqa.com/auth"
+	"feluqa.com/config"
+	mediapkg "feluqa.com/media"
+	"feluqa.com/permissions"
+	"feluqa.com/sdk"
 	laravel "go.laravel.com"
 )
 
-// Run starts a Laravel for Go application.
-func Run(options laravel.Options) {
+// Command is a Laravel Go console command accepted by Feluqa applications.
+type Command = laravel.Command
+
+// Options configures a Feluqa application using Laravel Go's application options.
+type Options = laravel.Options
+
+// Run starts a Feluqa application.
+func Run(options Options) {
 	dir := "config"
 	if options.Config != nil && options.Config.App.BasePath != "" {
 		dir = filepath.Join(options.Config.App.BasePath, dir)
@@ -44,7 +49,7 @@ func Run(options laravel.Options) {
 	// First-party packages register their Laravel lifecycle through the same
 	// package contract as application packages. Their migrations, commands,
 	// routes, services, and other registrations are collected by the host.
-	options.Packages = append(options.Packages, authpkg.Provider(), mediapkg.Provider(), permissions.New(), testkitcommands.Provider())
+	options.Packages = append(options.Packages, authpkg.Provider(), mediapkg.Provider(), permissions.New())
 	for _, extension := range sdk.Extensions() {
 		options.Packages = append(options.Packages, extension)
 	}

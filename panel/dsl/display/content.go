@@ -1,9 +1,9 @@
 package display
 
 import (
-	"go.feluqa.numerimondes.com/panel/dsl/node"
-	"go.feluqa.numerimondes.com/schemas"
-	"go.feluqa.numerimondes.com/support/markup"
+	"feluqa.com/panel/dsl/node"
+	"feluqa.com/schemas"
+	"feluqa.com/support/markup"
 )
 
 // Text is static display text; a heading is Variant("heading").

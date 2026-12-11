@@ -1,8 +1,8 @@
 package panel_test
 
-import formsview "go.feluqa.numerimondes.com/panel/dsl/forms"
+import formsview "feluqa.com/panel/dsl/forms"
 
-import "go.feluqa.numerimondes.com/panel/request"
+import "feluqa.com/panel/request"
 import (
 	"encoding/json"
 	"strings"

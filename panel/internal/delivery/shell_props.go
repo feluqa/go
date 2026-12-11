@@ -3,14 +3,14 @@ package delivery
 import (
 	"encoding/json"
 
-	"go.feluqa.numerimondes.com/panel/dsl/node"
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
+	"feluqa.com/panel/dsl/node"
+	"feluqa.com/panel/dsl/wire"
 
-	pagebuilder "go.feluqa.numerimondes.com/panel/page"
-	"go.feluqa.numerimondes.com/panel/request"
-	"go.feluqa.numerimondes.com/schemas"
-	"go.feluqa.numerimondes.com/support"
-	supportformat "go.feluqa.numerimondes.com/support/format"
+	pagebuilder "feluqa.com/panel/page"
+	"feluqa.com/panel/request"
+	"feluqa.com/schemas"
+	"feluqa.com/support"
+	supportformat "feluqa.com/support/format"
 
 	"go.laravel.com/web"
 	"net/http"

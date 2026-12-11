@@ -5,8 +5,8 @@ import (
 	"slices"
 	"strings"
 
-	"go.feluqa.numerimondes.com/data"
-	supportformat "go.feluqa.numerimondes.com/support/format"
+	"feluqa.com/data"
+	supportformat "feluqa.com/support/format"
 )
 
 var equalityFilterKinds = []string{"select", "radio", "number", "date", "datetime", "time"}

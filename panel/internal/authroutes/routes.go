@@ -5,9 +5,9 @@ import (
 	"net/url"
 	"strings"
 
-	authpkg "go.feluqa.numerimondes.com/auth"
-	"go.feluqa.numerimondes.com/forms"
-	"go.feluqa.numerimondes.com/panel/internal/httpkit"
+	authpkg "feluqa.com/auth"
+	"feluqa.com/forms"
+	"feluqa.com/panel/internal/httpkit"
 	"go.laravel.com/auth"
 	"go.laravel.com/inertia"
 	"go.laravel.com/web"

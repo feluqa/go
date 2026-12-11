@@ -1,8 +1,8 @@
 package tables
 
 import (
-	querydata "go.feluqa.numerimondes.com/data"
-	"go.feluqa.numerimondes.com/schemas"
+	querydata "feluqa.com/data"
+	"feluqa.com/schemas"
 	"go.laravel.com/model"
 	"reflect"
 )

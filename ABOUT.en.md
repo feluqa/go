@@ -24,13 +24,10 @@ Use the apex domain as the canonical URL; `www.feluqa.com` should redirect to
 it. A future Go vanity-import endpoint is a technical resolver, not a second
 website.
 
-The Go implementation currently lives in the GitHub repository `feluqa/go` and
-uses the Go module path `go.feluqa.numerimondes.com`. These are current
-implementation identifiers, not a requirement for the future repository
-layout. Renaming the GitHub repository or changing a Go module path is a
-breaking migration: import paths, release tags, documentation, package
-metadata, and downstream applications must move together. The website domain
-does not change those identifiers by itself.
+The framework uses `feluqa.com` as its Go module path and
+`feluqa/framework` as its GitHub repository name. Package reference pages
+live at `feluqa.com/<package>/docs`. An application's Go imports use paths
+such as `feluqa.com/forms`, without the `/docs` suffix.
 
 ## Product direction
 
@@ -89,16 +86,16 @@ organization layout is:
 
 | Repository | Responsibility | Status |
 | --- | --- | --- |
-| `feluqa/framework` | Framework source, Go packages, and framework documentation | Proposed successor name for the current `feluqa/go` repository |
-| `feluqa/cli` | The installable `feluqa` developer command | Proposed; must be isolated from the production Go module |
-| `feluqa/feluqa` | Versioned application scaffold downloaded by `feluqa new <project-name>` | Proposed starter repository |
-| `feluqa/erp` | ERP application and its CRM and other business modules | Product direction; currently only an experimental module skeleton exists in this repository |
+| `feluqa/framework` | Framework source, Go packages, and framework documentation | Repository name for the framework |
+| `feluqa/cli` | Installable application CLI | Local standalone Go module |
+| `feluqa/framework-cli` | Framework contributor, verification, and release commands | Local standalone Go module |
+| `feluqa/feluqa` | Versioned application scaffold downloaded by `feluqa new <project-name>` | Local starter; a stable remote release is required |
+| `feluqa/erp` | ERP application and its CRM and other business modules | Experimental ERP and CRM skeletons in the separate ERP directory |
 | `feluqa/database` | Visual schema and database-design product, if it becomes independently releasable | Future proposal |
 | `feluqa/studio` | Visual internal-application builder, if it becomes independently releasable | Future proposal |
 | `@feluqa/frontend` | Shared React, Inertia, UI SDK, and Vite tooling | Existing published npm package |
 
-The first two repository names match the intended framework/product boundary.
-They are a naming proposal, not a claim that those repositories already exist.
+These names describe the local layout and proposed remote destinations.
 The framework should be split from a product only when the product has its own
 release lifecycle, documentation, deployment needs, and contributor workflow.
 Until then, a well-bounded module in the framework repository is simpler than
@@ -110,43 +107,20 @@ or repository. Likewise, the database creator and Studio should share
 framework contracts where useful without being forced into the ERP repository
 if their product and release cycles differ.
 
-If the framework repository is renamed, a clean Go import namespace could use
-the feluqa.com domain, for example `feluqa.com/go/framework`, after Go
-vanity-import metadata, redirects, releases, and a migration plan are ready.
-That technical endpoint would resolve Go imports; it would not create another
-public website. Until the migration is deliberately completed, the current
-module path remains authoritative for Go consumers.
+The public Go module paths are `feluqa.com`, `feluqa.com/cli`, `feluqa.com/framework-cli`, and
+`feluqa.com/erp`. The frontend uses the npm package `@feluqa/frontend`
+and has a documentation page at `feluqa.com/frontend/docs`.
 
 ## Developer experience and tooling
 
-Feluqa should have one CLI named `feluqa`, used by application developers and
-Feluqa contributors. It replaces the need for a separate permanent
-`feluqa-tools.sh` interface. Its first application workflow is
-`feluqa new <project-name>`, which downloads a tagged scaffold from
-`feluqa/feluqa`, then gives the developer a clear next step. Other commands can
-cover `doctor`, `dev`, generators, schema checks, build workflows, architecture
-scans, manifests, verification, and release publishing.
+The standalone `feluqa.com/cli` module builds `feluqa` for application
+developers. `feluqa new <project-name>` downloads a web or console starter from a tagged release of the
+`feluqa/feluqa` starter over HTTPS.
 
-The CLI should resolve a published scaffold version, avoid cloning an
-unreviewed moving branch by default, and leave the generated application under
-the developer's control. `doctor` can detect OS and toolchain requirements and
-offer exact remediation commands. Tool installation should be an explicit
-user action; a diagnostic must not silently download runtimes or alter shell
-configuration.
-
-Developer tooling, scaffolding, local environment setup, code generation, and
-maintenance utilities must stay out of production host dependencies and
-binaries. The preferred boundary is a dedicated Go module and repository for
-the installable CLI, with its own dependency file. `feluqa-tools.sh` currently
-launches repository maintenance commands, but is transitional and should be
-retired once those workflows are available through `feluqa`. Its current Go
-implementation lives in the framework root module under
-`internal/commands`; that is existing structure, not proof that the tooling
-isolation rule has been fully applied. Migrate the implementation and its
-maintenance workflows into the isolated CLI module before removing the shell
-launcher. Do not add DX-only third-party modules to the framework's root
-`go.mod`, do not use side-effectful `init` functions, and keep a BuildGuard
-check on the actual host dependency targets.
+The standalone `feluqa.com/framework-cli` module builds `feluqa-framework`
+for contributors. It owns architecture scans, manifests, dependency
+verification, and release recipes. Run BuildGuard against each production
+host target to enforce the boundary between runtime packages and tooling.
 
 ## Runtime tracing
 
@@ -331,15 +305,13 @@ The catalogued Go package areas are:
 | 2 | `forms` (field schemas and validation), `tables` (table contracts), `actions` (action outcomes and handlers), `notifications` (notification contracts), `widgets` (dashboard values), `media` (uploads and library), `auth` (authentication flows) |
 | 3 | `mcp` (Model Context Protocol access to application resources) |
 | 4 | `panel` (application panel assembly and HTTP integration), `testkit` (application testing helpers) |
-| 5 | `modules/common` (shared optional-module foundations), `modules/crm` (experimental CRM module), `modules/erp` (experimental ERP module) |
 | 6 | Root `feluqa` package (application entry point and framework wiring) |
 
 There are also an example billing extension and internal end-to-end test
 application; they are not product packages. The root package catalog and
 package manifests remain the source for the exact package list and metadata.
 
-The CRM and ERP packages are experimental skeletons, not complete business
-applications. The product direction described above is a roadmap, not a claim
+The separate ERP checkout contains experimental ERP and CRM plugin skeletons. The product direction described above is a roadmap, not a claim
 that multi-tenant ERP, database compilation, multi-backend routing, or agentic
 write workflows already ship.
 
@@ -388,12 +360,10 @@ currently integrated backend and is not required for contribution.
 
 Before changing a package, read its `README.md`, `package.json`, and relevant
 architecture documentation. Keep imports within the documented layer rules,
-add focused tests for behavior changes, and describe breaking changes. The
-current repository uses `feluqa-tools.sh` for contributor and release checks;
-the unified CLI is intended to replace it. See [README.md](README.md), [package
+add focused tests for behavior changes, and describe breaking changes. Use the separate `feluqa` CLI for contributor and release checks. See [README.md](README.md), [package
 development](docs/package-development.md), and [release documentation](docs/releasing.md).
 
-The public Go source repository is currently `feluqa/go`. Contributions are
+The public Go source repository is `feluqa/framework`. Contributions are
 made as GitHub pull requests against that repository's `main` branch. The
 project site and repository may evolve toward the product layout proposed
 above, but contributors should use the current repository and module paths
@@ -404,7 +374,7 @@ until an announced migration is complete.
 Install the current published Go module with:
 
 ```sh
-go get go.feluqa.numerimondes.com@v0.3.0
+go get feluqa.com@v0.3.0
 ```
 
 The application entry point is `feluqa.Run`, with application options supplied
@@ -415,7 +385,7 @@ package main
 
 import (
     "app/bootstrap"
-    feluqa "go.feluqa.numerimondes.com"
+    feluqa "feluqa.com"
 )
 
 func main() {
@@ -451,14 +421,14 @@ and breaking changes in their pull request. The current repository accepts
 pull requests against `main`. Go tests, frontend type checking, and frontend
 smoke checks are part of the documented review gate.
 
-The current repository workflow launcher is `feluqa-tools.sh`:
+Run these commands from the framework checkout:
 
 ```sh
-./feluqa-tools.sh
-./feluqa-tools.sh recipe
-./feluqa-tools.sh recipe verify
-./feluqa-tools.sh recipe release:check
-./feluqa-tools.sh recipe release:publish --dry-run
+feluqa-framework
+feluqa-framework recipe
+feluqa-framework recipe verify
+feluqa-framework recipe release:check
+feluqa-framework recipe release:publish --dry-run
 ```
 
 The release check validates Go and frontend code, checks npm security data and
@@ -466,8 +436,7 @@ the pinned Node/npm versions, builds the frontend in a scratch location, and
 regenerates the release timeline. Publishing also inspects the npm tarball and
 publishes `@feluqa/frontend`; `--dry-run` stops before publication. Generated
 timeline files live under `.feluqa/`. This repository does not have a website
-deployment command. These workflows are intended to move into the unified
-`feluqa` CLI, after which the launcher can be removed. Review `WARNINGS.md` and
+deployment command. Review `WARNINGS.md` and
 run `make security` before
 publishing; an unavailable advisory audit is treated as unverified and fails
 strict release mode. A clean audit is not proof that third-party code is

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"go.feluqa.numerimondes.com/forms"
+	"feluqa.com/forms"
 	laravel "go.laravel.com"
 	lauth "go.laravel.com/auth"
 	"go.laravel.com/config"

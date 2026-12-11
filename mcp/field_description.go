@@ -3,7 +3,7 @@ package mcp
 import (
 	"strings"
 
-	supportformat "go.feluqa.numerimondes.com/support/format"
+	supportformat "feluqa.com/support/format"
 )
 
 // FieldDescription is the panel-independent form field data exposed by MCP.

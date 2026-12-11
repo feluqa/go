@@ -1,8 +1,8 @@
 package page
 
 import (
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
-	"go.feluqa.numerimondes.com/panel/request"
+	"feluqa.com/panel/dsl/wire"
+	"feluqa.com/panel/request"
 
 	"go.laravel.com/web"
 )

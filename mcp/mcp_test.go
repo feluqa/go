@@ -1,15 +1,15 @@
 package mcp_test
 
-import "go.feluqa.numerimondes.com/panel/request"
-import pagebuilder "go.feluqa.numerimondes.com/panel/page"
+import "feluqa.com/panel/request"
+import pagebuilder "feluqa.com/panel/page"
 import (
 	"errors"
 	"net/http"
 	"strings"
 	"testing"
 
-	"go.feluqa.numerimondes.com/mcp"
-	panelpkg "go.feluqa.numerimondes.com/panel"
+	"feluqa.com/mcp"
+	panelpkg "feluqa.com/panel"
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"

@@ -1,7 +1,7 @@
 package forms
 
 import (
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
+	"feluqa.com/panel/dsl/wire"
 )
 
 // parent is a builder with child nodes: layouts, tabs, container fields.

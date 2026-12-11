@@ -1,7 +1,7 @@
 package media
 
 import (
-	"go.feluqa.numerimondes.com/media/library"
+	"feluqa.com/media/library"
 	"go.laravel.com/db"
 )
 

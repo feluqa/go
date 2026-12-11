@@ -1,11 +1,11 @@
 package page
 
 import (
-	actionview "go.feluqa.numerimondes.com/panel/dsl/actions"
-	"go.feluqa.numerimondes.com/panel/dsl/layout"
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
-	"go.feluqa.numerimondes.com/panel/request"
-	"go.feluqa.numerimondes.com/schemas"
+	actionview "feluqa.com/panel/dsl/actions"
+	"feluqa.com/panel/dsl/layout"
+	"feluqa.com/panel/dsl/wire"
+	"feluqa.com/panel/request"
+	"feluqa.com/schemas"
 )
 
 // Stack is a vertical flex container.

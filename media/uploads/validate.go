@@ -4,8 +4,8 @@ import (
 	"bytes"
 	"errors"
 
-	filemime "go.feluqa.numerimondes.com/support/mime"
-	svg "go.feluqa.numerimondes.com/support/svg"
+	filemime "feluqa.com/support/mime"
+	svg "feluqa.com/support/svg"
 )
 
 // Policy provides upload limits without coupling this package to the parent

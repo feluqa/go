@@ -1,9 +1,9 @@
 package delivery
 
 import (
-	"go.feluqa.numerimondes.com/panel/internal/httpkit"
-	pagebuilder "go.feluqa.numerimondes.com/panel/page"
-	"go.feluqa.numerimondes.com/panel/request"
+	"feluqa.com/panel/internal/httpkit"
+	pagebuilder "feluqa.com/panel/page"
+	"feluqa.com/panel/request"
 )
 
 func FindPage(pages []*pagebuilder.Page, path string) (*pagebuilder.Page, map[string]string) {

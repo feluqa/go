@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"go.feluqa.numerimondes.com/support/format"
+	"feluqa.com/support/format"
 )
 
 // Link is a link attached to a notification.

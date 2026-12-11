@@ -2,8 +2,7 @@
 
 The shared React and Inertia frontend for Feluqa implementations in Go, Rust, and other
 languages. It provides a language-neutral page runtime, shared UI SDK components, and one Vite
-plugin that discovers frontend extensions from each owning Go package and compiles them with
-application pages.
+plugin that compiles declared frontend extensions with application pages.
 
 ## Install
 
@@ -30,25 +29,32 @@ import { defineConfig } from 'vite'
 import feluqa from '@feluqa/frontend/vite'
 
 export default defineConfig({
-  plugins: [feluqa({ pages: 'resources/js/pages', modules: ['crm'] })],
+  plugins: [feluqa({ pages: 'resources/js/pages', inertiaContract: 1 })],
 })
 ```
 
-Run `vite` or `vite build` from the application root. App pages override enabled module pages,
-which override package-owned Feluqa pages with the same component name. Go packages keep their
-own pages, components, blocks, templates, feature renderers, hooks, and styles under
-`<package>/frontend/`; for example, auth pages live in `auth/frontend/pages/` and table renderers
-in `tables/frontend/features/`. Each Go package's root `package.json` holds standard npm metadata
-and one nested `feluqa` object for its catalog data. Prepack discovers and includes these sources
-under `dist/packages/`.
+Run `vite` or `vite build` from the application root. App pages override enabled
+module pages with the same component name. Include a module in the source
+manifest under an ID such as `modules/crm` before enabling it in Vite.
 
-The Vite plugin does not require Go. When the app root contains `go.mod`, it also checks that the
-Go module version matches this package version; other language implementations use the same
-frontend runtime without a Go toolchain.
+The plugin uses the source manifest bundled in a published npm package. To
+compose a separate release or use additional sources, pass
+`sourceManifest: 'frontend-sources.json'` to the Vite plugin. The manifest
+contains `inertiaContract` and `extensions`, an array of entries with an `id`
+and a source `root` relative to the manifest. Each source root can supply
+`pages/`, `features/`, and `styles/index.css`.
+
+For release packaging, set `FELUQA_FRONTEND_SOURCES` to the manifest of the
+staged source input before running `npm pack`. The framework checkout ships
+a default `sources.json` that lists its checked-in sources. A detached build
+can use an artifact with the same manifest and source directories instead.
+See [the release warning](WARNING.md).
 
 ## Backend contract
 
-The runtime consumes Inertia page data and Feluqa's serialized component names and props. A
+Declare `inertiaContract: 1` in the Vite options for apps using Feluqa contract
+version 1. Vite rejects a different version without invoking Go. The runtime
+consumes Inertia page data and Feluqa's serialized component names and props. A
 language implementation can use the shared runtime by emitting that contract and pointing its
 asset server at the Vite manifest. React page rendering is independent of how the backend is
 implemented.
@@ -64,5 +70,5 @@ From this directory, inspect the package with `npm pack --dry-run`, then publish
 npm publish --access public
 ```
 
-The npm package version follows the Feluqa release version. For release steps, see
+The Inertia contract version is independent of the npm and framework release numbers. For release steps, see
 [`../docs/releasing.md`](../docs/releasing.md).

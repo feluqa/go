@@ -1,13 +1,13 @@
 package panel_test
 
-import pagebuilder "go.feluqa.numerimondes.com/panel/page"
-import "go.feluqa.numerimondes.com/panel/dsl/wire"
+import pagebuilder "feluqa.com/panel/page"
+import "feluqa.com/panel/dsl/wire"
 import (
 	"database/sql"
 	"fmt"
 	"testing"
 
-	panelpkg "go.feluqa.numerimondes.com/panel"
+	panelpkg "feluqa.com/panel"
 	"go.laravel.com/db"
 )
 

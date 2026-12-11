@@ -1,6 +1,6 @@
 package wire
 
-import "go.feluqa.numerimondes.com/schemas"
+import "feluqa.com/schemas"
 
 // ChildList returns the raw node content for traversal.
 func (n *RawNode) ChildList() []any { return NodeChildren(n.Options, false) }

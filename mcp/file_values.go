@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"strconv"
 
-	supportformat "go.feluqa.numerimondes.com/support/format"
+	supportformat "feluqa.com/support/format"
 )
 
 // IsFileKind reports field kinds that carry stored file values.

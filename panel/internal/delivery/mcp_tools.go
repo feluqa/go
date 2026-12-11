@@ -1,12 +1,12 @@
 package delivery
 
 import (
-	mcppkg "go.feluqa.numerimondes.com/mcp"
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
-	"go.feluqa.numerimondes.com/panel/internal/mcpsurface"
-	pagebuilder "go.feluqa.numerimondes.com/panel/page"
-	"go.feluqa.numerimondes.com/panel/request"
-	supportformat "go.feluqa.numerimondes.com/support/format"
+	mcppkg "feluqa.com/mcp"
+	"feluqa.com/panel/dsl/wire"
+	"feluqa.com/panel/internal/mcpsurface"
+	pagebuilder "feluqa.com/panel/page"
+	"feluqa.com/panel/request"
+	supportformat "feluqa.com/support/format"
 	"go.laravel.com/web"
 	"net/url"
 	"strings"

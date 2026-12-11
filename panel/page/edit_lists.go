@@ -1,11 +1,11 @@
 package page
 
 import (
-	actionview "go.feluqa.numerimondes.com/panel/dsl/actions"
-	"go.feluqa.numerimondes.com/panel/dsl/layout"
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
+	actionview "feluqa.com/panel/dsl/actions"
+	"feluqa.com/panel/dsl/layout"
+	"feluqa.com/panel/dsl/wire"
 
-	"go.feluqa.numerimondes.com/panel/request"
+	"feluqa.com/panel/request"
 	"slices"
 	"strings"
 )

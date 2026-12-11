@@ -1,0 +1,11 @@
+{
+  "inertiaContract": 1,
+  "extensions": [
+    { "id": "auth", "root": "../auth/frontend" },
+    { "id": "forms", "root": "../forms/frontend" },
+    { "id": "media", "root": "../media/frontend" },
+    { "id": "panel", "root": "../panel/frontend" },
+    { "id": "tables", "root": "../tables/frontend" },
+    { "id": "widgets", "root": "../widgets/frontend" }
+  ]
+}

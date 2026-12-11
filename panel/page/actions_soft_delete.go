@@ -2,14 +2,14 @@ package page
 
 import (
 	"fmt"
-	actionspkg "go.feluqa.numerimondes.com/actions"
-	actionview "go.feluqa.numerimondes.com/panel/dsl/actions"
+	actionspkg "feluqa.com/actions"
+	actionview "feluqa.com/panel/dsl/actions"
 
-	tableview "go.feluqa.numerimondes.com/panel/dsl/tables"
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
-	"go.feluqa.numerimondes.com/panel/request"
+	tableview "feluqa.com/panel/dsl/tables"
+	"feluqa.com/panel/dsl/wire"
+	"feluqa.com/panel/request"
 
-	tablepkg "go.feluqa.numerimondes.com/tables"
+	tablepkg "feluqa.com/tables"
 )
 
 // RestoreAction restores a trashed row.

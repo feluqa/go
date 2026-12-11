@@ -1,9 +1,9 @@
 package page
 
-import tableview "go.feluqa.numerimondes.com/panel/dsl/tables"
-import "go.feluqa.numerimondes.com/panel/dsl/wire"
+import tableview "feluqa.com/panel/dsl/tables"
+import "feluqa.com/panel/dsl/wire"
 
-import "go.feluqa.numerimondes.com/panel/request"
+import "feluqa.com/panel/request"
 import (
 	"strings"
 	"testing"

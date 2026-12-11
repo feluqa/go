@@ -2,11 +2,11 @@ package page
 
 import (
 	"fmt"
-	formsview "go.feluqa.numerimondes.com/panel/dsl/forms"
-	"go.feluqa.numerimondes.com/panel/dsl/node"
-	widgetview "go.feluqa.numerimondes.com/panel/dsl/widgets"
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
-	"go.feluqa.numerimondes.com/panel/request"
+	formsview "feluqa.com/panel/dsl/forms"
+	"feluqa.com/panel/dsl/node"
+	widgetview "feluqa.com/panel/dsl/widgets"
+	"feluqa.com/panel/dsl/wire"
+	"feluqa.com/panel/request"
 )
 
 // RegionRender is a live region's content: (deps, s) → display nodes.

@@ -1,16 +1,16 @@
 package page
 
-import support "go.feluqa.numerimondes.com/support"
+import support "feluqa.com/support"
 import (
-	actionspkg "go.feluqa.numerimondes.com/actions"
-	querydata "go.feluqa.numerimondes.com/data"
-	formspkg "go.feluqa.numerimondes.com/forms"
-	actionview "go.feluqa.numerimondes.com/panel/dsl/actions"
-	formsview "go.feluqa.numerimondes.com/panel/dsl/forms"
-	tableview "go.feluqa.numerimondes.com/panel/dsl/tables"
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
-	"go.feluqa.numerimondes.com/panel/request"
-	supportformat "go.feluqa.numerimondes.com/support/format"
+	actionspkg "feluqa.com/actions"
+	querydata "feluqa.com/data"
+	formspkg "feluqa.com/forms"
+	actionview "feluqa.com/panel/dsl/actions"
+	formsview "feluqa.com/panel/dsl/forms"
+	tableview "feluqa.com/panel/dsl/tables"
+	"feluqa.com/panel/dsl/wire"
+	"feluqa.com/panel/request"
+	supportformat "feluqa.com/support/format"
 	"go.laravel.com/model"
 	"reflect"
 )

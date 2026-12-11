@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"go.feluqa.numerimondes.com/media/images"
+	"feluqa.com/media/images"
 )
 
 func TestRegenerateValidatesConfigurationAndProfilesBeforeQuerying(t *testing.T) {

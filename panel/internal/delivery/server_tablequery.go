@@ -1,14 +1,14 @@
 package delivery
 
-import tableview "go.feluqa.numerimondes.com/panel/dsl/tables"
+import tableview "feluqa.com/panel/dsl/tables"
 import (
 	"encoding/json"
 	"fmt"
-	querydata "go.feluqa.numerimondes.com/data"
+	querydata "feluqa.com/data"
 
-	"go.feluqa.numerimondes.com/panel/request"
-	supportformat "go.feluqa.numerimondes.com/support/format"
-	"go.feluqa.numerimondes.com/tables"
+	"feluqa.com/panel/request"
+	supportformat "feluqa.com/support/format"
+	"feluqa.com/tables"
 	"math"
 	"slices"
 	"strconv"

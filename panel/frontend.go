@@ -2,7 +2,7 @@ package panel
 
 import (
 	"embed"
-	panelfrontend "go.feluqa.numerimondes.com/panel/frontend"
+	panelfrontend "feluqa.com/panel/frontend"
 	laravel "go.laravel.com"
 	"io/fs"
 	"os"

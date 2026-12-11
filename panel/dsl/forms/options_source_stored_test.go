@@ -1,9 +1,9 @@
 package forms
 
-import "go.feluqa.numerimondes.com/panel/request"
+import "feluqa.com/panel/request"
 import (
 	"context"
-	formspkg "go.feluqa.numerimondes.com/forms"
+	formspkg "feluqa.com/forms"
 	"slices"
 	"testing"
 )

@@ -1,7 +1,7 @@
 package page
 
 import (
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
+	"feluqa.com/panel/dsl/wire"
 )
 
 // MediaLibrary is the client-rendered media library block; it talks to the

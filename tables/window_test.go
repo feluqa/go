@@ -3,7 +3,7 @@ package tables
 import (
 	"testing"
 
-	"go.feluqa.numerimondes.com/data"
+	"feluqa.com/data"
 )
 
 func TestPageWindow(t *testing.T) {

@@ -1,10 +1,10 @@
 package tables
 
 import (
-	querydata "go.feluqa.numerimondes.com/data"
-	formsview "go.feluqa.numerimondes.com/panel/dsl/forms"
-	"go.feluqa.numerimondes.com/panel/request"
-	"go.feluqa.numerimondes.com/tables"
+	querydata "feluqa.com/data"
+	formsview "feluqa.com/panel/dsl/forms"
+	"feluqa.com/panel/request"
+	"feluqa.com/tables"
 )
 
 // ProjectTableRows projects visible table columns and row metadata for the client.

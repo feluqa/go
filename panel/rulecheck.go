@@ -1,7 +1,7 @@
 package panel
 
 import (
-	formspkg "go.feluqa.numerimondes.com/forms"
+	formspkg "feluqa.com/forms"
 )
 
 // hostRules are the database rules under the panel's own, as a fresh map.

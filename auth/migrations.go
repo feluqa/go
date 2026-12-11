@@ -1,7 +1,7 @@
 package auth
 
 import (
-	authmigrations "go.feluqa.numerimondes.com/auth/database/migrations"
+	authmigrations "feluqa.com/auth/database/migrations"
 	"go.laravel.com/db"
 )
 

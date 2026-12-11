@@ -5,8 +5,8 @@ Feluqa Go 0.3.0 is a breaking restructuring release built against Laravel for Go
 
 The Go code is organized into focused packages for schemas, data, forms, tables, actions,
 notifications, widgets, media, authentication, and panel assembly. The former multi-module
-layout is consolidated into `go.feluqa.numerimondes.com`; applications import the
-`go.feluqa.numerimondes.com/panel` package.
+layout is consolidated into `feluqa.com`; applications import the
+`feluqa.com/panel` package.
 
 The shared frontend is published as [`@feluqa/frontend`](https://www.npmjs.com/package/@feluqa/frontend).
 Its Vite plugin resolves app pages before module pages and Feluqa pages. Apps can use the same

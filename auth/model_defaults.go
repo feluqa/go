@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"reflect"
 
-	"go.feluqa.numerimondes.com/forms"
+	"feluqa.com/forms"
 	lauth "go.laravel.com/auth"
 	"go.laravel.com/mail"
 	"go.laravel.com/model"

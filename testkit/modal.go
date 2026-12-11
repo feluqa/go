@@ -1,7 +1,7 @@
 package testkit
 
 import (
-	querydata "go.feluqa.numerimondes.com/data"
+	querydata "feluqa.com/data"
 	"sort"
 )
 

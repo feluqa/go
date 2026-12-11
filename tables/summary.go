@@ -1,6 +1,6 @@
 package tables
 
-import "go.feluqa.numerimondes.com/support"
+import "feluqa.com/support"
 
 // SummaryUsing computes a custom summary from the filtered query.
 type SummaryUsing[C any] func(ctx C, query any) (any, error)

@@ -1,8 +1,8 @@
 package actions
 
 import (
-	"go.feluqa.numerimondes.com/panel/dsl/layout"
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
+	"feluqa.com/panel/dsl/layout"
+	"feluqa.com/panel/dsl/wire"
 )
 
 // EditLists applies an edit to each mutable node list in traversal order.

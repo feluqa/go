@@ -1,7 +1,7 @@
 package page
 
 import (
-	tableview "go.feluqa.numerimondes.com/panel/dsl/tables"
+	tableview "feluqa.com/panel/dsl/tables"
 )
 
 // Table registers a request-aware table by name.

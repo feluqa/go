@@ -3,10 +3,10 @@ package page
 import (
 	"errors"
 
-	actionspkg "go.feluqa.numerimondes.com/actions"
-	actionview "go.feluqa.numerimondes.com/panel/dsl/actions"
+	actionspkg "feluqa.com/actions"
+	actionview "feluqa.com/panel/dsl/actions"
 
-	"go.feluqa.numerimondes.com/panel/request"
+	"feluqa.com/panel/request"
 )
 
 func keyOf(fn func(*request.Ctx, []any) error) RecordFunc {

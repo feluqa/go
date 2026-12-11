@@ -6,10 +6,10 @@ import (
 	"net/http"
 	"path"
 
-	formspkg "go.feluqa.numerimondes.com/forms"
-	mediapkg "go.feluqa.numerimondes.com/media"
-	librarypkg "go.feluqa.numerimondes.com/media/library"
-	uploadspkg "go.feluqa.numerimondes.com/media/uploads"
+	formspkg "feluqa.com/forms"
+	mediapkg "feluqa.com/media"
+	librarypkg "feluqa.com/media/library"
+	uploadspkg "feluqa.com/media/uploads"
 	"go.laravel.com/web"
 )
 

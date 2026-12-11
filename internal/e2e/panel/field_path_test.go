@@ -1,18 +1,18 @@
 package panel_test
 
-import formsview "go.feluqa.numerimondes.com/panel/dsl/forms"
-import pagebuilder "go.feluqa.numerimondes.com/panel/page"
-import "go.feluqa.numerimondes.com/panel/dsl/wire"
-import "go.feluqa.numerimondes.com/panel/request"
+import formsview "feluqa.com/panel/dsl/forms"
+import pagebuilder "feluqa.com/panel/page"
+import "feluqa.com/panel/dsl/wire"
+import "feluqa.com/panel/request"
 import (
 	"encoding/json"
-	formspkg "go.feluqa.numerimondes.com/forms"
+	formspkg "feluqa.com/forms"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 
-	panelpkg "go.feluqa.numerimondes.com/panel"
+	panelpkg "feluqa.com/panel"
 )
 
 // Two repeaters with a same-named field each answer for their own field:

@@ -3,9 +3,9 @@ package delivery
 import (
 	"fmt"
 
-	"go.feluqa.numerimondes.com/panel/internal/sessionroutes"
+	"feluqa.com/panel/internal/sessionroutes"
 
-	"go.feluqa.numerimondes.com/panel/request"
+	"feluqa.com/panel/request"
 
 	"go.laravel.com/web"
 

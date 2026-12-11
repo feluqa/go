@@ -3,8 +3,8 @@ package forms
 import (
 	"fmt"
 
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
-	"go.feluqa.numerimondes.com/panel/request"
+	"feluqa.com/panel/dsl/wire"
+	"feluqa.com/panel/request"
 )
 
 // Embed is a block kind a richtext inserts as a card, edited in a modal form.

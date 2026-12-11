@@ -12,10 +12,10 @@ Before editing Feluqa, read [`../../../RULES.md`](../../../RULES.md). It is bind
 The installed module documentation is authoritative. Inspect it before writing panel code:
 
 ```sh
-go doc go.feluqa.numerimondes.com/panel
-go doc go.feluqa.numerimondes.com/panel Panel
-go doc go.feluqa.numerimondes.com/panel PageBuilder
-go doc -all go.feluqa.numerimondes.com/testkit
+go doc feluqa.com/panel
+go doc feluqa.com/panel Panel
+go doc feluqa.com/panel PageBuilder
+go doc -all feluqa.com/testkit
 ```
 
 The Feluqa source module and runnable examples can be located with:
@@ -71,4 +71,4 @@ Run `scripts/scaffold-resource.sh <singular_snake> <plural_snake> [panel_id]` fr
 
 ## Code and verification
 
-Use ASCII English in Go identifiers, strings, and comments. Test resource endpoints, gates, and validation with `go.feluqa.numerimondes.com/testkit`. Follow host repository test and build instructions.
+Use ASCII English in Go identifiers, strings, and comments. Test resource endpoints, gates, and validation with `feluqa.com/testkit`. Follow host repository test and build instructions.

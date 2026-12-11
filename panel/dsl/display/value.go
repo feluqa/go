@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"time"
 
-	"go.feluqa.numerimondes.com/panel/dsl/node"
-	"go.feluqa.numerimondes.com/schemas"
-	supportformat "go.feluqa.numerimondes.com/support/format"
+	"feluqa.com/panel/dsl/node"
+	"feluqa.com/schemas"
+	supportformat "feluqa.com/support/format"
 )
 
 // Value is one read-only value, formatted like a table column:

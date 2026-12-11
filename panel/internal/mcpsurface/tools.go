@@ -4,7 +4,7 @@ import (
 	"context"
 	"log/slog"
 
-	mcppkg "go.feluqa.numerimondes.com/mcp"
+	mcppkg "feluqa.com/mcp"
 	"go.laravel.com/web"
 )
 

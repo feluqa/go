@@ -7,7 +7,7 @@ import (
 	"slices"
 	"time"
 
-	"go.feluqa.numerimondes.com/media/images"
+	"feluqa.com/media/images"
 )
 
 // Media turns on the media library's API under {prefix}/api/media: the

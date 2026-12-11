@@ -4,7 +4,7 @@ Feluqa packages own code and resources for one concept. A package may keep views
 components, templates, commands, routes, handlers, models, migrations, or policies beside its Go
 implementation. Add subdirectories only when they clarify a real ownership boundary. Keep frontend
 extensions under the owning package's `frontend/`; `@feluqa/frontend` discovers and packages them.
-CRM and ERP source belongs under `modules/crm` and `modules/erp`. Simple sites can use `html/template`
+The separate ERP module owns its CRM and other business features. Simple sites can use `html/template`
 through `site` without installing the React runtime.
 
 Catalogued package roots have one npm-standard `package.json`. npm fields such as `name` and
@@ -61,7 +61,7 @@ with `go get`, select its Feluqa ID in the app's package metadata, and add a gen
 an application Go file:
 
 ```go
-//go:generate go run go.feluqa.numerimondes.com/sdk/cmd/feluqa-gen -output zz_feluqa_extensions_gen.go
+//go:generate go run feluqa.com/sdk/cmd/feluqa-gen -output zz_feluqa_extensions_gen.go
 ```
 
 Then run `go generate ./...` and build. The generator reads direct modules and module directories

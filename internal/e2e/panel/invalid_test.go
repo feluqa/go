@@ -1,16 +1,16 @@
 package panel_test
 
-import actionview "go.feluqa.numerimondes.com/panel/dsl/actions"
-import "go.feluqa.numerimondes.com/panel/request"
-import pagebuilder "go.feluqa.numerimondes.com/panel/page"
-import "go.feluqa.numerimondes.com/panel/dsl/wire"
+import actionview "feluqa.com/panel/dsl/actions"
+import "feluqa.com/panel/request"
+import pagebuilder "feluqa.com/panel/page"
+import "feluqa.com/panel/dsl/wire"
 import (
-	actionspkg "go.feluqa.numerimondes.com/actions"
-	formspkg "go.feluqa.numerimondes.com/forms"
+	actionspkg "feluqa.com/actions"
+	formspkg "feluqa.com/forms"
 	"testing"
 
-	panelpkg "go.feluqa.numerimondes.com/panel"
-	testkit "go.feluqa.numerimondes.com/testkit"
+	panelpkg "feluqa.com/panel"
+	testkit "feluqa.com/testkit"
 	"go.laravel.com/validation"
 	"go.laravel.com/web"
 )

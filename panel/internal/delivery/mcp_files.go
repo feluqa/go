@@ -1,15 +1,15 @@
 package delivery
 
-import support "go.feluqa.numerimondes.com/support"
-import formsview "go.feluqa.numerimondes.com/panel/dsl/forms"
+import support "feluqa.com/support"
+import formsview "feluqa.com/panel/dsl/forms"
 import (
 	"bytes"
 	"errors"
-	querydata "go.feluqa.numerimondes.com/data"
-	mcppkg "go.feluqa.numerimondes.com/mcp"
-	"go.feluqa.numerimondes.com/panel/internal/mcpsurface"
+	querydata "feluqa.com/data"
+	mcppkg "feluqa.com/mcp"
+	"feluqa.com/panel/internal/mcpsurface"
 
-	"go.feluqa.numerimondes.com/panel/request"
+	"feluqa.com/panel/request"
 )
 
 type remoteTarget struct {

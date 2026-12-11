@@ -69,6 +69,17 @@
 
 ## Decisions
 
+- Contributor commands live in the standalone `feluqa.com/framework-cli` module. The application CLI keeps scaffolding. BuildGuard checks the selected host graph, and earlier opt-in build helpers require the `dx` build tag.
+
+
+- Frontend builds and prepack use declared source manifests. A detached release consumes a staged manifest and its assets through `FELUQA_FRONTEND_SOURCES`. Vite validates the Feluqa Inertia contract without invoking the Go toolchain. Frontend source ownership stays with the framework packages until the source artifact and separate repository are ready.
+
+- The framework module uses `feluqa.com`. The CLI and ERP use `feluqa.com/cli` and `feluqa.com/erp`. Public documentation follows `/<package>/docs`.
+
+
+- The CLI and ERP were extracted to sibling modules in `feluqa-home`. ERP owns CRM and its shared module foundations. The standalone CLI owns the maintenance commands and downloads the versioned starter for `feluqa new`.
+
+
 - Maintenance tooling has one entry point: `feluqa-tools.sh`. The standalone `build-manifest.sh` wrapper is removed; manifest generation is `feluqa-tools.sh manifest:build`, available in the same dynamic Go registry as atomic commands and recipes. `feluqa-tools.sh recipe` lists the compositions; `recipe verify` combines Go build/vet/tests, `recipe release:check` combines Go/frontend/security/SDK/timeline checks, and `recipe release:publish` adds npm packaging and publication. The release preflight compares active Node/npm versions with `.nvmrc` and `frontend/package.json`, then prints the mismatch and exits without installing or switching runtimes. Release bundle builds use a scratch output path so they leave `panel/dist/` untouched. Human-facing CLI status output is ASCII-only and uses terminal-aware color.
 
 - Added the public `platform` package for runtime OS and architecture detection, with Linux distribution metadata from `/etc/os-release`. Apps, including desktop apps, share this API; release-tool OS-specific guidance consumes it rather than parsing host files itself.

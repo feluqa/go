@@ -1,6 +1,6 @@
 package layout
 
-import "go.feluqa.numerimondes.com/panel/dsl/node"
+import "feluqa.com/panel/dsl/node"
 
 // Renderer supplies the node operations needed to render a layout in a host.
 type Renderer[C any] struct {

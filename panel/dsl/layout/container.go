@@ -2,8 +2,8 @@ package layout
 
 import (
 	"fmt"
-	"go.feluqa.numerimondes.com/panel/dsl/node"
-	"go.feluqa.numerimondes.com/schemas"
+	"feluqa.com/panel/dsl/node"
+	"feluqa.com/schemas"
 	"maps"
 )
 

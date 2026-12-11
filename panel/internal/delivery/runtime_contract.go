@@ -1,15 +1,15 @@
 package delivery
 
-import formsview "go.feluqa.numerimondes.com/panel/dsl/forms"
+import formsview "feluqa.com/panel/dsl/forms"
 import (
 	context "context"
-	authpkg "go.feluqa.numerimondes.com/auth"
-	data "go.feluqa.numerimondes.com/data"
-	forms "go.feluqa.numerimondes.com/forms"
-	media "go.feluqa.numerimondes.com/media"
-	uploads "go.feluqa.numerimondes.com/media/uploads"
-	notifications "go.feluqa.numerimondes.com/notifications"
-	pagebuilder "go.feluqa.numerimondes.com/panel/page"
+	authpkg "feluqa.com/auth"
+	data "feluqa.com/data"
+	forms "feluqa.com/forms"
+	media "feluqa.com/media"
+	uploads "feluqa.com/media/uploads"
+	notifications "feluqa.com/notifications"
+	pagebuilder "feluqa.com/panel/page"
 	web "go.laravel.com/web"
 	time "time"
 )

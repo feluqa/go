@@ -3,8 +3,8 @@ package forms
 import (
 	"encoding/json"
 
-	"go.feluqa.numerimondes.com/support/enum"
-	supportformat "go.feluqa.numerimondes.com/support/format"
+	"feluqa.com/support/enum"
+	supportformat "feluqa.com/support/format"
 )
 
 // Choice is one entry of a fixed option list. Values ship as strings, as form

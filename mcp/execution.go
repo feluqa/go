@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"go.feluqa.numerimondes.com/actions"
+	"feluqa.com/actions"
 )
 
 var canonicalInteger = regexp.MustCompile(`^(0|-?[1-9]\d*)$`)

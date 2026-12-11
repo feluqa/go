@@ -2,8 +2,8 @@ package forms
 
 import (
 	"encoding/json"
-	formspkg "go.feluqa.numerimondes.com/forms"
-	"go.feluqa.numerimondes.com/panel/request"
+	formspkg "feluqa.com/forms"
+	"feluqa.com/panel/request"
 	"strings"
 )
 

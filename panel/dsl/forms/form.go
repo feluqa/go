@@ -1,14 +1,14 @@
 package forms
 
-import "go.feluqa.numerimondes.com/support"
+import "feluqa.com/support"
 import (
 	"encoding/json"
 	"fmt"
-	actionview "go.feluqa.numerimondes.com/panel/dsl/actions"
-	"go.feluqa.numerimondes.com/panel/dsl/node"
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
-	"go.feluqa.numerimondes.com/panel/request"
-	supportformat "go.feluqa.numerimondes.com/support/format"
+	actionview "feluqa.com/panel/dsl/actions"
+	"feluqa.com/panel/dsl/node"
+	"feluqa.com/panel/dsl/wire"
+	"feluqa.com/panel/request"
+	supportformat "feluqa.com/support/format"
 	"reflect"
 	"regexp"
 	"time"

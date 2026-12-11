@@ -1,9 +1,9 @@
 package forms
 
 import (
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
+	"feluqa.com/panel/dsl/wire"
 
-	"go.feluqa.numerimondes.com/schemas"
+	"feluqa.com/schemas"
 )
 
 // EditLists applies an edit to each mutable node list in traversal order.

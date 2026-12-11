@@ -18,10 +18,13 @@ remain future or exploratory work until they are integrated.
 Feluqa Go `v0.3.x` targets Laravel for Go `v0.3.x`. Their exact versions are tracked independently
 in Go modules; `feluqa.json` declares the supported Laravel for Go series.
 
+Package documentation is published at `feluqa.com/<package>/docs`, such as
+[Feluqa Forms](https://feluqa.com/forms/docs).
+
 ## Install the Go implementation
 
 ```sh
-go get go.feluqa.numerimondes.com@v0.3.0
+go get feluqa.com@v0.3.0
 ```
 
 ```go
@@ -29,7 +32,7 @@ package main
 
 import (
 	"app/bootstrap"
-	feluqa "go.feluqa.numerimondes.com"
+	feluqa "feluqa.com"
 )
 
 func main() {
@@ -67,9 +70,7 @@ package uses `html/template` and does not require React or the shared frontend p
 
 The Go implementation is organized by concept: `panel`, `auth`, `forms`, `tables`, `actions`,
 `schemas`, `data`, `notifications`, `widgets`, `media`, `mcp`, `platform`, and `support` packages.
-`platform` detects runtime and hardware details for server and desktop apps. The CRM and ERP
-modules under `modules/` are experimental skeletons; in the product direction, CRM is an ERP
-capability rather than a separate top-level product.
+`platform` detects runtime and hardware details for server and desktop apps. ERP is maintained separately and owns the experimental CRM plugin.
 
 ## License
 
@@ -87,15 +88,14 @@ strict check. A clean advisory audit does not prove that third-party code is ben
 
 ## Contributor recipes
 
-Until the unified `feluqa` CLI takes over repository maintenance, use the current
-temporary launcher for checks and release work:
+Install the separate `feluqa-framework` contributor CLI and run these commands from the framework root:
 
 ```sh
-./feluqa-tools.sh
-./feluqa-tools.sh recipe
-./feluqa-tools.sh recipe verify
-./feluqa-tools.sh recipe release:check
-./feluqa-tools.sh recipe release:publish --dry-run
+feluqa-framework
+feluqa-framework recipe
+feluqa-framework recipe verify
+feluqa-framework recipe release:check
+feluqa-framework recipe release:publish --dry-run
 ```
 
 `recipe release:check` validates the Go and frontend code, checks the npm security report,

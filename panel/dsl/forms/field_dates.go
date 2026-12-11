@@ -2,12 +2,12 @@ package forms
 
 import (
 	"fmt"
-	formspkg "go.feluqa.numerimondes.com/forms"
-	"go.feluqa.numerimondes.com/panel/dsl/node"
+	formspkg "feluqa.com/forms"
+	"feluqa.com/panel/dsl/node"
 
-	"go.feluqa.numerimondes.com/panel/request"
+	"feluqa.com/panel/request"
 
-	supportformat "go.feluqa.numerimondes.com/support/format"
+	supportformat "feluqa.com/support/format"
 	"regexp"
 	"time"
 )

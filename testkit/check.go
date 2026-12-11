@@ -1,13 +1,13 @@
 package testkit
 
-import pagebuilder "go.feluqa.numerimondes.com/panel/page"
+import pagebuilder "feluqa.com/panel/page"
 import (
 	"fmt"
 	"html"
 	"sort"
 	"strings"
 
-	panelpkg "go.feluqa.numerimondes.com/panel"
+	panelpkg "feluqa.com/panel"
 )
 
 // CheckPages renders every page of panel as the client's user, then loads every

@@ -10,7 +10,7 @@ package main
 import (
 	"fmt"
 
-	"go.feluqa.numerimondes.com/config"
+	"feluqa.com/config"
 )
 
 func main() {

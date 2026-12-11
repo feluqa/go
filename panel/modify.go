@@ -2,7 +2,7 @@ package panel
 
 import (
 	"fmt"
-	pagebuilder "go.feluqa.numerimondes.com/panel/page"
+	pagebuilder "feluqa.com/panel/page"
 	"slices"
 	"strings"
 )

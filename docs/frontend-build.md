@@ -21,25 +21,19 @@ import { defineConfig } from 'vite'
 import feluqa from '@feluqa/frontend/vite'
 
 export default defineConfig({
-  plugins: [feluqa({ pages: 'resources/js/pages', modules: [], outDir: 'public/build' })],
+  plugins: [feluqa({ pages: 'resources/js/pages', inertiaContract: 1, outDir: 'public/build' })],
 })
 ```
 
-Run `npm run build` from the app root. App pages take precedence over an enabled module page,
-which takes precedence over a package-owned Feluqa page with the same component name. In this Go
-repository, each catalog owner package owns its extensions under `<package>/frontend/` (for example,
-`auth/frontend/pages`, `tables/frontend/features`, and `media/frontend/components`). CRM and ERP
-own `modules/<name>/frontend/`. The root `package.json` in each catalog owner package contains standard npm
-metadata and one `feluqa` object for catalog fields. Nested Go subpackages inherit their owner's
-metadata and do not repeat `package.json`. The shared frontend prepack discovers owner directories
-and copies their frontends to generated `dist/packages/`; no package-specific UI is authored in
-`frontend/src/pages` or `frontend/src/modules`.
+Run `npm run build` from the app root. App pages take precedence over enabled
+module pages and package-owned pages. The Vite plugin loads the declared
+frontend inputs rather than scanning the framework repository. See the
+[frontend source manifest](../frontend/README.md#build-with-vite) and
+[release warning](../frontend/WARNING.md).
 
-When the app root contains a Go `go.mod`, the plugin checks that its Feluqa Go version matches the
-npm package. Other language implementations use the same plugin and runtime without a Go
-toolchain. For a local Go checkout, the app may use `file:../feluqa/frontend` while the Go
-workspace resolves `../feluqa`; replace those local links with the released Go module and npm
-package for a standalone install.
+Set `inertiaContract: 1` when the app emits Feluqa contract version 1. The
+plugin verifies this contract against the frontend and source manifest.
+The Vite build does not need Go or compare framework and npm release versions.
 
 ## Backend language contract
 
@@ -93,10 +87,10 @@ the release recipe:
 
 ```sh
 npm login
-./feluqa-tools.sh recipe release:check
+feluqa-framework recipe release:check
 git tag vX.Y.Z
-./feluqa-tools.sh recipe release:publish --dry-run
-./feluqa-tools.sh recipe release:publish
+feluqa-framework recipe release:publish --dry-run
+feluqa-framework recipe release:publish
 ```
 
 The npm account must own or be a member of the `@feluqa` scope. npm requires public access

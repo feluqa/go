@@ -1,15 +1,15 @@
 package delivery
 
-import tableview "go.feluqa.numerimondes.com/panel/dsl/tables"
+import tableview "feluqa.com/panel/dsl/tables"
 import (
-	actionspkg "go.feluqa.numerimondes.com/actions"
-	querydata "go.feluqa.numerimondes.com/data"
-	formspkg "go.feluqa.numerimondes.com/forms"
-	"go.feluqa.numerimondes.com/panel/internal/httpkit"
+	actionspkg "feluqa.com/actions"
+	querydata "feluqa.com/data"
+	formspkg "feluqa.com/forms"
+	"feluqa.com/panel/internal/httpkit"
 
-	"go.feluqa.numerimondes.com/panel/request"
-	supportformat "go.feluqa.numerimondes.com/support/format"
-	"go.feluqa.numerimondes.com/tables"
+	"feluqa.com/panel/request"
+	supportformat "feluqa.com/support/format"
+	"feluqa.com/tables"
 	"go.laravel.com/date"
 	"go.laravel.com/web"
 	"io"

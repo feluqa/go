@@ -1,6 +1,6 @@
 package node
 
-import "go.feluqa.numerimondes.com/support"
+import "feluqa.com/support"
 
 // ReplaceList applies a replacement to each child in order.
 func ReplaceList(list []any, fn func(any) any) {

@@ -1,6 +1,6 @@
 package tables
 
-import "go.feluqa.numerimondes.com/data"
+import "feluqa.com/data"
 
 // PageWindow converts one-based table pagination to a query window.
 func PageWindow(page, perPage int) data.Window {

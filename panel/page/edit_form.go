@@ -3,11 +3,11 @@ package page
 import (
 	"context"
 	"fmt"
-	actionspkg "go.feluqa.numerimondes.com/actions"
-	actionview "go.feluqa.numerimondes.com/panel/dsl/actions"
-	formsview "go.feluqa.numerimondes.com/panel/dsl/forms"
+	actionspkg "feluqa.com/actions"
+	actionview "feluqa.com/panel/dsl/actions"
+	formsview "feluqa.com/panel/dsl/forms"
 
-	"go.feluqa.numerimondes.com/panel/request"
+	"feluqa.com/panel/request"
 	"go.laravel.com/config"
 	"go.laravel.com/db"
 	"maps"

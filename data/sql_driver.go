@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"go.feluqa.numerimondes.com/support"
+	"feluqa.com/support"
 	"go.laravel.com/db"
 )
 

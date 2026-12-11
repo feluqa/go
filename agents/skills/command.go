@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 
 	laravel "go.laravel.com"
-	"go.laravel.com/console"
+	"feluqa.com/console"
 )
 
 // NewInstallCommand returns the command that installs the skills supplied by load.

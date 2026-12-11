@@ -1,10 +1,10 @@
 package page
 
 import (
-	formsview "go.feluqa.numerimondes.com/panel/dsl/forms"
-	tableview "go.feluqa.numerimondes.com/panel/dsl/tables"
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
-	"go.feluqa.numerimondes.com/panel/request"
+	formsview "feluqa.com/panel/dsl/forms"
+	tableview "feluqa.com/panel/dsl/tables"
+	"feluqa.com/panel/dsl/wire"
+	"feluqa.com/panel/request"
 )
 
 // TableEdit is a table a page edit found by name.

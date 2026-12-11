@@ -297,7 +297,7 @@ func render(packageName string, extensions []extension) ([]byte, error) {
 	source.WriteString(packageName)
 	source.WriteString("\n")
 	if len(extensions) > 0 {
-		source.WriteString("\nimport (\n\t\"go.feluqa.numerimondes.com/sdk\"\n")
+		source.WriteString("\nimport (\n\t\"feluqa.com/sdk\"\n")
 		for i, extension := range extensions {
 			fmt.Fprintf(&source, "\tfeluqaext%d %q\n", i, extension.importPath)
 		}

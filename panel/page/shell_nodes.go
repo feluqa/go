@@ -1,8 +1,8 @@
 package page
 
 import (
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
-	"go.feluqa.numerimondes.com/schemas"
+	"feluqa.com/panel/dsl/wire"
+	"feluqa.com/schemas"
 )
 
 // NavMenu is the sidebar navigation from the panel pages.

@@ -1,7 +1,7 @@
 package panel
 
 import (
-	"go.feluqa.numerimondes.com/agents/skills"
+	"feluqa.com/agents/skills"
 )
 
 func (a *Host) packageSkills() ([]skills.Source, error) {

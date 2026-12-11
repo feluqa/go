@@ -3,8 +3,8 @@ package panel
 import (
 	"errors"
 	"fmt"
-	"go.feluqa.numerimondes.com/panel/internal/delivery"
-	"go.feluqa.numerimondes.com/panel/request"
+	"feluqa.com/panel/internal/delivery"
+	"feluqa.com/panel/request"
 	"go.laravel.com/auth"
 	"go.laravel.com/web"
 	"net/http"

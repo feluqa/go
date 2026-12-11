@@ -1,16 +1,16 @@
 package page
 
-import tableview "go.feluqa.numerimondes.com/panel/dsl/tables"
-import formsview "go.feluqa.numerimondes.com/panel/dsl/forms"
+import tableview "feluqa.com/panel/dsl/tables"
+import formsview "feluqa.com/panel/dsl/forms"
 
-import "go.feluqa.numerimondes.com/panel/dsl/wire"
-import "go.feluqa.numerimondes.com/panel/request"
+import "feluqa.com/panel/dsl/wire"
+import "feluqa.com/panel/request"
 import (
 	"encoding/json"
 	"errors"
-	formspkg "go.feluqa.numerimondes.com/forms"
-	supportformat "go.feluqa.numerimondes.com/support/format"
-	tables "go.feluqa.numerimondes.com/tables"
+	formspkg "feluqa.com/forms"
+	supportformat "feluqa.com/support/format"
+	tables "feluqa.com/tables"
 	"strings"
 	"testing"
 	"time"

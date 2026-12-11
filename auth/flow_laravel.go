@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"go.feluqa.numerimondes.com/forms"
+	"feluqa.com/forms"
 	lauth "go.laravel.com/auth"
 	"go.laravel.com/hash"
 	"go.laravel.com/web"

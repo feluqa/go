@@ -4,9 +4,9 @@ import (
 	"errors"
 	"net/http"
 
-	formspkg "go.feluqa.numerimondes.com/forms"
-	librarypkg "go.feluqa.numerimondes.com/media/library"
-	"go.feluqa.numerimondes.com/panel/internal/httpkit"
+	formspkg "feluqa.com/forms"
+	librarypkg "feluqa.com/media/library"
+	"feluqa.com/panel/internal/httpkit"
 	"go.laravel.com/web"
 )
 

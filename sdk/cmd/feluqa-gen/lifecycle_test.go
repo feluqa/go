@@ -20,12 +20,12 @@ func TestGeneratedExtensionRunsThroughHost(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	mod = []byte(strings.Replace(string(mod), "module go.feluqa.numerimondes.com", "module example.test/host", 1))
-	mod = append(mod, []byte("\nrequire (\n go.feluqa.numerimondes.com v0.3.0\n example.com/feluqa/billing v0.0.0\n)\nreplace go.feluqa.numerimondes.com => "+repo+"\nreplace example.com/feluqa/billing => "+filepath.Join(repo, "examples/billing-extension")+"\n")...)
+	mod = []byte(strings.Replace(string(mod), "module feluqa.com", "module example.test/host", 1))
+	mod = append(mod, []byte("\nrequire (\n feluqa.com v0.3.0\n example.com/feluqa/billing v0.0.0\n)\nreplace feluqa.com => "+repo+"\nreplace example.com/feluqa/billing => "+filepath.Join(repo, "examples/billing-extension")+"\n")...)
 	files := map[string][]byte{
 		"go.mod":       mod,
 		"package.json": []byte(`{"feluqa":{"crm":["billing"]}}`),
-		"main.go":      []byte("package main\nimport (\"go.feluqa.numerimondes.com\"; laravel \"go.laravel.com\")\nfunc main() { feluqa.Run(laravel.Options{}) }\n"),
+		"main.go":      []byte("package main\nimport (\"feluqa.com\"; laravel \"go.laravel.com\")\nfunc main() { feluqa.Run(laravel.Options{}) }\n"),
 	}
 	sum, err := os.ReadFile(filepath.Join(repo, "go.sum"))
 	if err != nil {

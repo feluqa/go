@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"go.feluqa.numerimondes.com/data"
+	"feluqa.com/data"
 )
 
 func TestFilterClauses(t *testing.T) {

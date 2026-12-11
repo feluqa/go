@@ -1,8 +1,8 @@
 package page
 
 import (
-	actionspkg "go.feluqa.numerimondes.com/actions"
-	actionview "go.feluqa.numerimondes.com/panel/dsl/actions"
+	actionspkg "feluqa.com/actions"
+	actionview "feluqa.com/panel/dsl/actions"
 )
 
 // Action registers an action by name on this page.

@@ -1,18 +1,20 @@
 import react from '@vitejs/plugin-react'
 import tailwind from '@tailwindcss/vite'
-import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { dirname, extname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Plugin, PluginOption, UserConfig } from 'vite'
+import { checkInertiaContract, readSources } from './sources.js'
+import type { FrontendExtension } from './sources.js'
 
 export type FeluqaOptions = {
   pages?: string
   modules?: string[]
   features?: string[]
   outDir?: string
-  strictVersion?: boolean
+  inertiaContract?: number
+  sourceManifest?: string
 }
 
 function findPackageRoot(start: string): string {
@@ -46,51 +48,18 @@ function featureDependencies(feature: string): string[] {
   return []
 }
 
-type PackageExtension = { id: string; root: string; metadata: Record<string, any> }
-
-function packageExtensions(): PackageExtension[] {
-  const repository = resolve(packageRoot, '..')
-  const localRepository = existsSync(join(repository, 'feluqa.json'))
-  const packagedRoot = join(packageRoot, 'dist', 'packages')
-  const extensions: PackageExtension[] = []
-
-  if (localRepository) {
-    const visit = (directory: string) => {
-      for (const entry of readdirSync(directory, { withFileTypes: true })) {
-        if (!entry.isDirectory() || ['.git', 'node_modules', 'vendor', 'dist', 'frontend'].includes(entry.name)) continue
-        const child = join(directory, entry.name)
-        const manifest = join(child, 'package.json')
-        if (existsSync(manifest)) {
-          const pkg = JSON.parse(readFileSync(manifest, 'utf8'))
-          if (pkg.feluqa?.id) extensions.push({ id: pkg.feluqa.id, root: child, metadata: pkg.feluqa })
-        }
-        visit(child)
-      }
-    }
-    visit(repository)
-  } else if (existsSync(packagedRoot)) {
-    const visit = (directory: string) => {
-      for (const entry of readdirSync(directory, { withFileTypes: true })) {
-        if (!entry.isDirectory() || entry.name === 'frontend') continue
-        const root = join(directory, entry.name)
-        const manifest = join(root, 'package.json')
-        if (existsSync(manifest)) {
-          const pkg = JSON.parse(readFileSync(manifest, 'utf8'))
-          if (pkg.feluqa?.id) extensions.push({ id: pkg.feluqa.id, root, metadata: pkg.feluqa })
-        }
-        visit(root)
-      }
-    }
-    visit(packagedRoot)
-  }
-
-  return extensions.sort((a, b) => a.id.localeCompare(b.id))
+function extensionManifest(root: string, selected?: string): string {
+  if (selected) return resolve(root, selected)
+  if (process.env.FELUQA_FRONTEND_SOURCES) return resolve(process.env.FELUQA_FRONTEND_SOURCES)
+  const packed = join(packageRoot, 'dist', 'packages', 'sources.json')
+  const local = join(packageRoot, 'sources.json')
+  return existsSync(local) ? local : packed
 }
 
-function packageFeatures(extensions = packageExtensions()): Map<string, string> {
+function packageFeatures(extensions: FrontendExtension[]): Map<string, string> {
   const features = new Map<string, string>()
   for (const extension of extensions) {
-    const directory = join(extension.root, 'frontend', 'features')
+    const directory = join(extension.root, 'features')
     if (!existsSync(directory)) continue
     for (const entry of readdirSync(directory, { withFileTypes: true })) {
       if (!entry.isDirectory()) continue
@@ -102,15 +71,9 @@ function packageFeatures(extensions = packageExtensions()): Map<string, string> 
   return features
 }
 
-function isPackageOwnedSource(importer: string): boolean {
+function isPackageOwnedSource(importer: string, extensions: FrontendExtension[]): boolean {
   const file = resolve(importer.split('?')[0])
-  return packageExtensions().some(({ root }) => file.startsWith(join(root, 'frontend') + sep))
-}
-
-function moduleFrontend(name: string): string {
-  const source = resolve(packageRoot, '..', 'modules', name, 'frontend')
-  const packaged = join(packageRoot, 'dist', 'packages', 'modules', name, 'frontend')
-  return existsSync(source) ? source : packaged
+  return extensions.some(({ root }) => file.startsWith(root + sep))
 }
 
 function installedFeatures(root: string, selected: string[] | undefined, available: Map<string, string>): string[] {
@@ -136,13 +99,18 @@ function componentName(file: string, root: string): string {
   return relative(root, file).replaceAll(sep, '/').replace(/\.[^.]+$/, '')
 }
 
-function buildRegistry(root: string, options: FeluqaOptions, features: string[]): { source: string; featuresSource: string; entry: string } {
-  const extensions = packageExtensions()
+function buildRegistry(root: string, options: FeluqaOptions, extensions: FrontendExtension[], features: string[]): { source: string; featuresSource: string; entry: string } {
   const enabledExtensions = extensions.filter(({ id }) => !id.startsWith('modules/') || (options.modules ?? []).includes(id.slice('modules/'.length)))
   const appRoot = resolve(root, options.pages ?? 'resources/js/pages')
   const appFiles = sourceFiles(appRoot)
-  const moduleFiles = (options.modules ?? []).flatMap((name) => sourceFiles(join(moduleFrontend(name), 'pages')).map((file) => ({ file, name, base: moduleFrontend(name) })))
-  const packageFiles = extensions.filter(({ id }) => !id.startsWith('modules/')).flatMap(({ id, root: packageDir }) => sourceFiles(join(packageDir, 'frontend', 'pages')).map((file) => ({ file, id, base: join(packageDir, 'frontend', 'pages') })))
+  const moduleFiles = enabledExtensions.filter(({ id }) => id.startsWith('modules/')).flatMap(({ id, root }) => {
+    const base = join(root, 'pages')
+    return sourceFiles(base).map((file) => ({ file, base, name: id.slice('modules/'.length) }))
+  })
+  const packageFiles = enabledExtensions.filter(({ id }) => !id.startsWith('modules/')).flatMap(({ id, root }) => {
+    const base = join(root, 'pages')
+    return sourceFiles(base).map((file) => ({ file, id, base }))
+  })
   const all = [
     ...appFiles.map((file) => ({ file, base: appRoot, priority: 0, ns: '' })),
     ...moduleFiles.map(({ file, name, base }) => ({ file, base, priority: 1, ns: `feluqa/${name}/` })),
@@ -165,7 +133,7 @@ function buildRegistry(root: string, options: FeluqaOptions, features: string[])
     entries.push(`${JSON.stringify(name)}: ${id}`)
   }
   const appStyles = join(root, 'resources/css/app.css')
-  const packageStyles = enabledExtensions.map(({ root: packageDir }) => join(packageDir, 'frontend', 'styles', 'index.css')).filter(existsSync)
+  const packageStyles = enabledExtensions.map(({ root: packageDir }) => join(packageDir, 'styles', 'index.css')).filter(existsSync)
   const styleImports = [existsSync(appStyles) ? appStyles : '', join(packageRoot, 'src/ui/styles/index.css'), ...packageStyles].filter(Boolean)
     .map((path) => `import ${JSON.stringify(path)};`).join('\n')
   const entry = `${styleImports}\nimport { createFeluqaApp } from ${JSON.stringify(join(packageRoot, 'src/runtime/index.ts'))};\ncreateFeluqaApp();\n`
@@ -177,6 +145,7 @@ function buildRegistry(root: string, options: FeluqaOptions, features: string[])
 }
 
 export default function feluqa(options: FeluqaOptions = {}): PluginOption[] {
+  let extensions: FrontendExtension[] = []
   let registry: ReturnType<typeof buildRegistry> | undefined
   const plugin: Plugin = {
     name: 'feluqa',
@@ -197,37 +166,26 @@ export default function feluqa(options: FeluqaOptions = {}): PluginOption[] {
     },
     configResolved(config) {
       const root = config.root
-      // The package serves multiple Feluqa language implementations. Apply the
-      // Go module lock only when this app actually has a Go module root.
-      if (options.strictVersion !== false && existsSync(join(root, 'go.mod'))) {
-        let goVersion = ''
-        try { goVersion = execFileSync('go', ['list', '-m', '-f', '{{.Version}}', 'go.feluqa.numerimondes.com'], { cwd: root, encoding: 'utf8' }).trim() }
-        catch (error) { throw new Error(`Feluqa version lock could not read go.mod: ${String(error)}`) }
-        // A local module selected by go.work is reported as "(devel)". In
-        // that case, compare against the checked-out module's declared release
-        // version so workspace development keeps the same version lock.
-        if (!goVersion || goVersion === '(devel)') {
-          try {
-            const moduleDir = execFileSync('go', ['list', '-m', '-f', '{{.Dir}}', 'go.feluqa.numerimondes.com'], { cwd: root, encoding: 'utf8' }).trim()
-            const manifestPath = join(moduleDir, 'feluqa.json')
-            if (existsSync(manifestPath)) goVersion = JSON.parse(readFileSync(manifestPath, 'utf8')).version
-          } catch (error) { throw new Error(`Feluqa workspace version lock could not read feluqa.json: ${String(error)}`) }
-        }
-        const npmVersion = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8')).version
-        if (goVersion.replace(/^v/, '') !== npmVersion) throw new Error(`Go module ${goVersion || '(devel)'} but npm package v${npmVersion}: update both`)
+      if (options.inertiaContract !== undefined) {
+        checkInertiaContract(options.inertiaContract, 'application')
       }
-      const extensions = packageExtensions()
+      extensions = readSources(extensionManifest(root, options.sourceManifest))
+      for (const name of options.modules ?? []) {
+        if (!extensions.some(({ id }) => id === `modules/${name}`)) {
+          throw new Error(`Feluqa module "${name}" is missing from the frontend source manifest.`)
+        }
+      }
       const enabledExtensions = extensions.filter(({ id }) => !id.startsWith('modules/') || (options.modules ?? []).includes(id.slice('modules/'.length)))
       const available = packageFeatures(enabledExtensions)
       const features = installedFeatures(root, options.features, available)
       checkFeatureDependencies(root, options.features ?? features, available)
-      registry = buildRegistry(root, options, features)
+      registry = buildRegistry(root, options, extensions, features)
     },
     async resolveId(id, importer) {
       if (id === virtualId) return resolvedVirtualId
       if (id === virtualFeaturesId) return resolvedVirtualFeaturesId
       if (id === 'virtual:feluqa/entry') return '\0virtual:feluqa/entry'
-      if (importer && !id.startsWith('.') && !id.startsWith('/') && !id.startsWith('\0') && isPackageOwnedSource(importer)) {
+      if (importer && !id.startsWith('.') && !id.startsWith('/') && !id.startsWith('\0') && isPackageOwnedSource(importer, extensions)) {
         const resolved = await this.resolve(id, importer, { skipSelf: true })
         if (resolved) return resolved.id
         try { return createRequire(join(packageRoot, 'package.json')).resolve(id) } catch { /* Let Vite resolve host-installed optional peers. */ }

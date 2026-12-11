@@ -1,11 +1,11 @@
 package forms
 
 import (
-	formspkg "go.feluqa.numerimondes.com/forms"
-	"go.feluqa.numerimondes.com/panel/dsl/node"
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
-	"go.feluqa.numerimondes.com/panel/request"
-	"go.feluqa.numerimondes.com/support/enum"
+	formspkg "feluqa.com/forms"
+	"feluqa.com/panel/dsl/node"
+	"feluqa.com/panel/dsl/wire"
+	"feluqa.com/panel/request"
+	"feluqa.com/support/enum"
 )
 
 // RadioField is a fixed-option radio group.

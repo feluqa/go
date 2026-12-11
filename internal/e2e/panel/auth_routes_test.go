@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	authpkg "go.feluqa.numerimondes.com/auth"
-	"go.feluqa.numerimondes.com/forms"
-	panelpkg "go.feluqa.numerimondes.com/panel"
+	authpkg "feluqa.com/auth"
+	"feluqa.com/forms"
+	panelpkg "feluqa.com/panel"
 	laravel "go.laravel.com"
 	lauth "go.laravel.com/auth"
 	"go.laravel.com/config"

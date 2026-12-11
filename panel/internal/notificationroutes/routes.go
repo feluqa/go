@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"strings"
 
-	notificationpkg "go.feluqa.numerimondes.com/notifications"
-	"go.feluqa.numerimondes.com/panel/internal/httpkit"
+	notificationpkg "feluqa.com/notifications"
+	"feluqa.com/panel/internal/httpkit"
 	"go.laravel.com/web"
 )
 

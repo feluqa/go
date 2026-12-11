@@ -2,11 +2,11 @@ package widgets
 
 import (
 	"fmt"
-	"go.feluqa.numerimondes.com/panel/dsl/node"
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
-	"go.feluqa.numerimondes.com/panel/request"
-	"go.feluqa.numerimondes.com/schemas"
-	"go.feluqa.numerimondes.com/support"
+	"feluqa.com/panel/dsl/node"
+	"feluqa.com/panel/dsl/wire"
+	"feluqa.com/panel/request"
+	"feluqa.com/schemas"
+	"feluqa.com/support"
 )
 
 var listColors = []string{"success", "warning", "danger", "muted"}

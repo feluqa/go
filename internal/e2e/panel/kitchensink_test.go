@@ -1,26 +1,26 @@
 package panel_test
 
-import tableview "go.feluqa.numerimondes.com/panel/dsl/tables"
-import formsview "go.feluqa.numerimondes.com/panel/dsl/forms"
-import actionview "go.feluqa.numerimondes.com/panel/dsl/actions"
-import widgetview "go.feluqa.numerimondes.com/panel/dsl/widgets"
-import pagebuilder "go.feluqa.numerimondes.com/panel/page"
-import "go.feluqa.numerimondes.com/panel/dsl/wire"
-import "go.feluqa.numerimondes.com/panel/request"
+import tableview "feluqa.com/panel/dsl/tables"
+import formsview "feluqa.com/panel/dsl/forms"
+import actionview "feluqa.com/panel/dsl/actions"
+import widgetview "feluqa.com/panel/dsl/widgets"
+import pagebuilder "feluqa.com/panel/page"
+import "feluqa.com/panel/dsl/wire"
+import "feluqa.com/panel/request"
 import (
 	"encoding/json"
 	jsonschema "github.com/santhosh-tekuri/jsonschema/v6"
-	actionspkg "go.feluqa.numerimondes.com/actions"
-	formspkg "go.feluqa.numerimondes.com/forms"
+	actionspkg "feluqa.com/actions"
+	formspkg "feluqa.com/forms"
 	"os"
 	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
 
-	"go.feluqa.numerimondes.com/schemas"
-	supportformat "go.feluqa.numerimondes.com/support/format"
-	tablepkg "go.feluqa.numerimondes.com/tables"
+	"feluqa.com/schemas"
+	supportformat "feluqa.com/support/format"
+	tablepkg "feluqa.com/tables"
 )
 
 const contracts = "../testdata/contracts"

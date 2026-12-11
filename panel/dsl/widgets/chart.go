@@ -2,12 +2,12 @@ package widgets
 
 import (
 	"fmt"
-	"go.feluqa.numerimondes.com/panel/dsl/node"
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
-	"go.feluqa.numerimondes.com/panel/request"
-	"go.feluqa.numerimondes.com/schemas"
+	"feluqa.com/panel/dsl/node"
+	"feluqa.com/panel/dsl/wire"
+	"feluqa.com/panel/request"
+	"feluqa.com/schemas"
 
-	widgetspkg "go.feluqa.numerimondes.com/widgets"
+	widgetspkg "feluqa.com/widgets"
 )
 
 // ChartQuery loads a chart's rows from the data endpoint.

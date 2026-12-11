@@ -1,8 +1,8 @@
 package tables_test
 
-import tableview "go.feluqa.numerimondes.com/panel/dsl/tables"
-import pagebuilder "go.feluqa.numerimondes.com/panel/page"
-import "go.feluqa.numerimondes.com/panel/request"
+import tableview "feluqa.com/panel/dsl/tables"
+import pagebuilder "feluqa.com/panel/page"
+import "feluqa.com/panel/request"
 import (
 	"encoding/json"
 	"reflect"

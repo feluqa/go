@@ -1,16 +1,16 @@
 package panel_test
 
-import actionview "go.feluqa.numerimondes.com/panel/dsl/actions"
-import pagebuilder "go.feluqa.numerimondes.com/panel/page"
-import "go.feluqa.numerimondes.com/panel/dsl/wire"
+import actionview "feluqa.com/panel/dsl/actions"
+import pagebuilder "feluqa.com/panel/page"
+import "feluqa.com/panel/dsl/wire"
 import (
-	actionspkg "go.feluqa.numerimondes.com/actions"
-	formspkg "go.feluqa.numerimondes.com/forms"
+	actionspkg "feluqa.com/actions"
+	formspkg "feluqa.com/forms"
 	"testing"
 	"time"
 
-	panelpkg "go.feluqa.numerimondes.com/panel"
-	testkit "go.feluqa.numerimondes.com/testkit"
+	panelpkg "feluqa.com/panel"
+	testkit "feluqa.com/testkit"
 )
 
 func datesPanel(fields func(s *pagebuilder.PageBuilder) []wire.Node) *panelpkg.Panel {

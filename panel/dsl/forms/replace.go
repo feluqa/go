@@ -1,9 +1,9 @@
 package forms
 
 import (
-	"go.feluqa.numerimondes.com/panel/dsl/node"
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
-	"go.feluqa.numerimondes.com/schemas"
+	"feluqa.com/panel/dsl/node"
+	"feluqa.com/panel/dsl/wire"
+	"feluqa.com/schemas"
 )
 
 // childReplacer is a builder whose children can be swapped in place.

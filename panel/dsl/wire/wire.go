@@ -3,11 +3,11 @@ package wire
 import (
 	"encoding/json"
 	"fmt"
-	"go.feluqa.numerimondes.com/panel/dsl/node"
-	"go.feluqa.numerimondes.com/panel/request"
-	"go.feluqa.numerimondes.com/schemas"
-	"go.feluqa.numerimondes.com/support"
-	supporttext "go.feluqa.numerimondes.com/support/text"
+	"feluqa.com/panel/dsl/node"
+	"feluqa.com/panel/request"
+	"feluqa.com/schemas"
+	"feluqa.com/support"
+	supporttext "feluqa.com/support/text"
 	"reflect"
 )
 

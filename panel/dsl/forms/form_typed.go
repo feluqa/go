@@ -2,9 +2,9 @@ package forms
 
 import (
 	"fmt"
-	actionspkg "go.feluqa.numerimondes.com/actions"
-	formspkg "go.feluqa.numerimondes.com/forms"
-	actionview "go.feluqa.numerimondes.com/panel/dsl/actions"
+	actionspkg "feluqa.com/actions"
+	formspkg "feluqa.com/forms"
+	actionview "feluqa.com/panel/dsl/actions"
 	"reflect"
 	"slices"
 )

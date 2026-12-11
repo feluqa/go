@@ -4,9 +4,9 @@ package billing
 import (
 	"context"
 
-	"go.feluqa.numerimondes.com/sdk"
+	"feluqa.com/sdk"
 	laravel "go.laravel.com"
-	"go.laravel.com/console"
+	"feluqa.com/console"
 )
 
 type extension struct{}

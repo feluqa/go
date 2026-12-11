@@ -3,7 +3,7 @@ module example.com/feluqa/billing
 go 1.27.5
 
 require (
-	go.feluqa.numerimondes.com v0.3.0
+	feluqa.com v0.3.0
 	go.laravel.com v0.3.0
 )
 
@@ -41,4 +41,4 @@ require (
 )
 
 // Use the parent checkout while developing this example in the repository.
-replace go.feluqa.numerimondes.com => ../..
+replace feluqa.com => ../..

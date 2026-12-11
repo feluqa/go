@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	formspkg "go.feluqa.numerimondes.com/forms"
+	formspkg "feluqa.com/forms"
 	"go.laravel.com/inertia"
 	"go.laravel.com/session"
 	"go.laravel.com/validation"

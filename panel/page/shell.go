@@ -1,9 +1,9 @@
 package page
 
 import (
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
+	"feluqa.com/panel/dsl/wire"
 
-	"go.feluqa.numerimondes.com/support"
+	"feluqa.com/support"
 )
 
 // Appearance is what CSS alone can't say about the shell.

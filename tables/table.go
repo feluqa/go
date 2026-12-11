@@ -3,8 +3,8 @@ package tables
 import (
 	"fmt"
 
-	"go.feluqa.numerimondes.com/schemas"
-	"go.feluqa.numerimondes.com/support"
+	"feluqa.com/schemas"
+	"feluqa.com/support"
 )
 
 var tableFilterWidths = []string{"sm", "md", "lg", "full"}

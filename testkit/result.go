@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	formspkg "go.feluqa.numerimondes.com/forms"
+	formspkg "feluqa.com/forms"
 )
 
 // Result is the outcome of a form submit or an action call. A form's Inertia

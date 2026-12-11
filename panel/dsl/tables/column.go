@@ -2,15 +2,15 @@ package tables
 
 import (
 	"fmt"
-	actionspkg "go.feluqa.numerimondes.com/actions"
-	formspkg "go.feluqa.numerimondes.com/forms"
-	actionview "go.feluqa.numerimondes.com/panel/dsl/actions"
-	formsview "go.feluqa.numerimondes.com/panel/dsl/forms"
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
-	"go.feluqa.numerimondes.com/panel/request"
-	"go.feluqa.numerimondes.com/schemas"
-	"go.feluqa.numerimondes.com/support/enum"
-	tablepkg "go.feluqa.numerimondes.com/tables"
+	actionspkg "feluqa.com/actions"
+	formspkg "feluqa.com/forms"
+	actionview "feluqa.com/panel/dsl/actions"
+	formsview "feluqa.com/panel/dsl/forms"
+	"feluqa.com/panel/dsl/wire"
+	"feluqa.com/panel/request"
+	"feluqa.com/schemas"
+	"feluqa.com/support/enum"
+	tablepkg "feluqa.com/tables"
 	"strings"
 )
 

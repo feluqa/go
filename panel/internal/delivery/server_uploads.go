@@ -1,18 +1,18 @@
 package delivery
 
-import formsview "go.feluqa.numerimondes.com/panel/dsl/forms"
+import formsview "feluqa.com/panel/dsl/forms"
 import (
 	"bytes"
 	"crypto/rand"
 	"errors"
 	"fmt"
-	formspkg "go.feluqa.numerimondes.com/forms"
-	mcppkg "go.feluqa.numerimondes.com/mcp"
-	uploadspkg "go.feluqa.numerimondes.com/media/uploads"
-	"go.feluqa.numerimondes.com/panel/internal/httpkit"
+	formspkg "feluqa.com/forms"
+	mcppkg "feluqa.com/mcp"
+	uploadspkg "feluqa.com/media/uploads"
+	"feluqa.com/panel/internal/httpkit"
 
-	"go.feluqa.numerimondes.com/panel/request"
-	filemime "go.feluqa.numerimondes.com/support/mime"
+	"feluqa.com/panel/request"
+	filemime "feluqa.com/support/mime"
 	"go.laravel.com/storage"
 	"go.laravel.com/urls"
 	"go.laravel.com/web"

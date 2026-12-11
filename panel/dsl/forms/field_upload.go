@@ -1,12 +1,12 @@
 package forms
 
 import (
-	formspkg "go.feluqa.numerimondes.com/forms"
-	mediapkg "go.feluqa.numerimondes.com/media"
-	"go.feluqa.numerimondes.com/panel/dsl/node"
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
-	"go.feluqa.numerimondes.com/panel/request"
-	"go.feluqa.numerimondes.com/schemas"
+	formspkg "feluqa.com/forms"
+	mediapkg "feluqa.com/media"
+	"feluqa.com/panel/dsl/node"
+	"feluqa.com/panel/dsl/wire"
+	"feluqa.com/panel/request"
+	"feluqa.com/schemas"
 	"mime/multipart"
 	"strings"
 )

@@ -1,14 +1,14 @@
 package panel_test
 
-import pagebuilder "go.feluqa.numerimondes.com/panel/page"
+import pagebuilder "feluqa.com/panel/page"
 import (
 	"errors"
-	"go.feluqa.numerimondes.com/panel/request"
+	"feluqa.com/panel/request"
 	"net/http"
 	"strings"
 	"testing"
 
-	panelpkg "go.feluqa.numerimondes.com/panel"
+	panelpkg "feluqa.com/panel"
 	"go.laravel.com/web"
 )
 

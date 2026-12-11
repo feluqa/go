@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	supportformat "go.feluqa.numerimondes.com/support/format"
+	supportformat "feluqa.com/support/format"
 )
 
 var (

@@ -14,15 +14,15 @@ exact Laravel for Go version and `feluqa.json` declares its supported series.
 3. For each `x.y.0`, write `.feluqa/releases/vX.Y.0/release.json` and `notes.md`. Set
    `release.json.version` to `X.Y.0` and `release.json.schemaVersion` to `1`; the version must match
    the directory name.
-4. Run `./feluqa-tools.sh recipe release:check`. It checks Node/npm against the project pins, syncs
+4. Run `feluqa-framework recipe release:check`. It checks Node/npm against the project pins, syncs
    the frontend package version, runs the strict npm advisory audit, Go build/vet/tests, frontend
    typecheck/smoke/renderer checks, builds the frontend bundle in a scratch directory, verifies
    SDK output, and creates `.feluqa/manifest.json` and `.feluqa/timeline.json` from the newest
    release notes. It leaves `panel/dist/` untouched. The timeline's top-level `version` identifies
    its format.
 5. Commit and tag the Go release as `vX.Y.Z`, then publish the Go module.
-6. Run `./feluqa-tools.sh recipe release:publish --dry-run` to repeat the checks and inspect the npm
-   tarball. Log in with `npm login` if needed, then run `./feluqa-tools.sh recipe release:publish` to
+6. Run `feluqa-framework recipe release:publish --dry-run` to repeat the checks and inspect the npm
+   tarball. Log in with `npm login` if needed, then run `feluqa-framework recipe release:publish` to
    publish the scoped package.
 
 The recipe checks `npm whoami` and publishes with public access. Publishing may require browser

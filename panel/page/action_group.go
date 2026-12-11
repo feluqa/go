@@ -1,8 +1,8 @@
 package page
 
 import (
-	actionview "go.feluqa.numerimondes.com/panel/dsl/actions"
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
+	actionview "feluqa.com/panel/dsl/actions"
+	"feluqa.com/panel/dsl/wire"
 )
 
 // ActionGroup is a button group (default) or dropdown of actions.

@@ -11,7 +11,7 @@ import (
 	laravel "go.laravel.com"
 	"go.laravel.com/laraveltest"
 
-	panelpkg "go.feluqa.numerimondes.com/panel"
+	panelpkg "feluqa.com/panel"
 )
 
 type skilledPackage struct{ skills fs.FS }

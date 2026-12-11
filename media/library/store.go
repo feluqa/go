@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"time"
 
-	"go.feluqa.numerimondes.com/data"
-	"go.feluqa.numerimondes.com/media/images"
+	"feluqa.com/data"
+	"feluqa.com/media/images"
 	"go.laravel.com/db"
 )
 

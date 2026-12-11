@@ -1,7 +1,7 @@
 package display
 
 import (
-	"go.feluqa.numerimondes.com/panel/dsl/node"
+	"feluqa.com/panel/dsl/node"
 )
 
 // Image is a read-only image, or a download link via AsLink.

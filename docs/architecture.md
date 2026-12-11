@@ -14,7 +14,6 @@ L1  schemas, data
 L2  forms, tables, actions, notifications, widgets, media, auth
 L3  mcp
 L4  panel, testkit
-L5  modules/common, modules/crm, modules/erp
 L6  root feluqa entry point
 ```
 
@@ -36,11 +35,7 @@ migration into its own migration directory or list it by hand. `auth` registers 
 and cleanup schedule; `media` registers its library tables. An app that calls `laravel.Run` directly
 can add those providers to `Options.Packages` itself.
 
-Generated extensions register through `sdk` and are appended to the same host package list. The
-`testkit/commands` provider exposes `feluqa:build`; it invokes npm-specific checks owned by
-`frontend/commands`, runs the host's frontend build when configured, and builds the Go packages.
-Strict release mode is enabled with `FELUQA_STRICT_RELEASE=1`. Missing advisory data remains
-unknown and blocks that mode.
+Generated extensions register through `sdk` and are appended to the same host package list. The separate `feluqa-framework` CLI runs repository build and release checks.
 
 `internal/e2e/architecture_test.go` checks import direction, package documentation and metadata,
 directory names, test placement, and forbidden identifiers. File counts inform review but are not a
@@ -72,11 +67,9 @@ serialization, and library listing behavior sit in their media owner packages.
   website catalog and internal dependency graph. Nested Go subpackages have `doc.go` and inherit
   their nearest catalog owner's layer and metadata; they do not create extra catalog entries or
   repeat `package.json`. `frontend/` is the shared runtime, UI SDK, Vite plugin, and build
-  coordinator; it discovers package-owned sources during build/prepack.
-- `modules/crm` and `modules/erp` are plugins. Each owns its frontend source under
-  `modules/<name>/frontend/` and each has its own root `package.json`. The Vite plugin discovers
-  enabled module pages and follows their imports; npm prepack packages these sources with the
-  other Go package extensions.
+  coordinator. Vite and prepack read an explicit source manifest.
+  A detached npm release can use the same manifest with staged source files.
+- ERP and its CRM plugin live in the separate ERP module.
 
 ## Shared frontend
 

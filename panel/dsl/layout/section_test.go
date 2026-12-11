@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"go.feluqa.numerimondes.com/panel/dsl/layout"
+	"feluqa.com/panel/dsl/layout"
 )
 
 func TestSectionUsesHostVisibilityAndRequestMetadata(t *testing.T) {

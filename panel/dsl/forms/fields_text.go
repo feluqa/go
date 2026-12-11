@@ -2,10 +2,10 @@ package forms
 
 import (
 	"fmt"
-	"go.feluqa.numerimondes.com/forms"
-	"go.feluqa.numerimondes.com/panel/dsl/node"
-	"go.feluqa.numerimondes.com/panel/request"
-	supportformat "go.feluqa.numerimondes.com/support/format"
+	"feluqa.com/forms"
+	"feluqa.com/panel/dsl/node"
+	"feluqa.com/panel/request"
+	supportformat "feluqa.com/support/format"
 	"slices"
 	"strconv"
 	"strings"

@@ -1,13 +1,15 @@
-.PHONY: web package manifest test sync security check
+HOST_TARGET ?= .
+
+.PHONY: web package manifest test sync security buildguard check
 
 web:
-	npm --prefix frontend run build
+	FELUQA_OUT_DIR="$(CURDIR)/panel/dist" npm --prefix frontend run build
 
 package:
 	npm --prefix frontend run build:plugin
 
 manifest:
-	./feluqa-tools.sh manifest:build
+	feluqa-framework manifest:build
 
 test:
 	go build ./...
@@ -22,7 +24,10 @@ sync:
 security:
 	node frontend/npm-report.mjs --no-enrich --strict --source frontend
 
-check: sync security test web
+buildguard:
+	feluqa-framework buildguard "$(HOST_TARGET)"
+
+check: buildguard sync security test web
 	git diff --exit-code panel/dist
 	go run ./sdk/cmd/feluqa-gen -dir . -output zz_feluqa_extensions_gen.go -check
-	./feluqa-tools.sh manifest:build
+	feluqa-framework manifest:build

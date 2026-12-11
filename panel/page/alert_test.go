@@ -1,9 +1,9 @@
 package page
 
-import "go.feluqa.numerimondes.com/panel/request"
+import "feluqa.com/panel/request"
 import (
 	"encoding/json"
-	"go.feluqa.numerimondes.com/schemas"
+	"feluqa.com/schemas"
 	"strings"
 	"testing"
 )

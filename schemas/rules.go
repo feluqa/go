@@ -2,8 +2,8 @@ package schemas
 
 import (
 	"fmt"
-	"go.feluqa.numerimondes.com/support"
-	supportformat "go.feluqa.numerimondes.com/support/format"
+	"feluqa.com/support"
+	supportformat "feluqa.com/support/format"
 	"regexp"
 	"slices"
 	"strconv"

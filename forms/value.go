@@ -3,7 +3,7 @@ package forms
 import (
 	"strings"
 
-	"go.feluqa.numerimondes.com/support"
+	"feluqa.com/support"
 )
 
 // IsBlank reports Laravel's not-filled values: nil, blank text, and empty lists.

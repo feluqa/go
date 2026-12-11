@@ -1,19 +1,19 @@
 package panel_test
 
-import formsview "go.feluqa.numerimondes.com/panel/dsl/forms"
-import actionview "go.feluqa.numerimondes.com/panel/dsl/actions"
-import pagebuilder "go.feluqa.numerimondes.com/panel/page"
-import "go.feluqa.numerimondes.com/panel/dsl/wire"
-import "go.feluqa.numerimondes.com/panel/request"
+import formsview "feluqa.com/panel/dsl/forms"
+import actionview "feluqa.com/panel/dsl/actions"
+import pagebuilder "feluqa.com/panel/page"
+import "feluqa.com/panel/dsl/wire"
+import "feluqa.com/panel/request"
 import (
 	"context"
 	"encoding/json"
 	"fmt"
-	actionspkg "go.feluqa.numerimondes.com/actions"
-	authpkg "go.feluqa.numerimondes.com/auth"
+	actionspkg "feluqa.com/actions"
+	authpkg "feluqa.com/auth"
 
-	panelpkg "go.feluqa.numerimondes.com/panel"
-	"go.feluqa.numerimondes.com/schemas"
+	panelpkg "feluqa.com/panel"
+	"feluqa.com/schemas"
 )
 
 // A panel lists its pages; a page builds its tree on every request. The

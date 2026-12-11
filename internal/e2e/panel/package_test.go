@@ -1,17 +1,17 @@
 package panel_test
 
-import formsview "go.feluqa.numerimondes.com/panel/dsl/forms"
-import pagebuilder "go.feluqa.numerimondes.com/panel/page"
-import "go.feluqa.numerimondes.com/panel/dsl/wire"
-import "go.feluqa.numerimondes.com/panel/request"
+import formsview "feluqa.com/panel/dsl/forms"
+import pagebuilder "feluqa.com/panel/page"
+import "feluqa.com/panel/dsl/wire"
+import "feluqa.com/panel/request"
 import (
 	"fmt"
 	"net/http"
 	"strings"
 	"testing"
 
-	panelpkg "go.feluqa.numerimondes.com/panel"
-	testkit "go.feluqa.numerimondes.com/testkit"
+	panelpkg "feluqa.com/panel"
+	testkit "feluqa.com/testkit"
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
 	"go.laravel.com/inertia"

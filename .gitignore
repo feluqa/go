@@ -4,3 +4,4 @@ frontend/dist/
 internal/e2e/app/public/build/
 .cache/
 .tmp/
+/frontend/.build/

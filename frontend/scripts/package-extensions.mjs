@@ -1,43 +1,50 @@
-import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { access, cp, mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { inertiaContractVersion, readSources } from '../dist/vite/sources.js'
 
-const scripts = dirname(fileURLToPath(import.meta.url))
-const frontend = resolve(scripts, '..')
-const repository = resolve(frontend, '..')
-const output = join(frontend, 'dist/packages')
-const ignored = new Set(['.git', 'node_modules', 'vendor', 'dist', '.cache', '.tmp', 'frontend'])
-
-async function packageRoots(directory, inheritedOwner = false) {
-  const found = []
-  for (const entry of await readdir(directory, { withFileTypes: true })) {
-    if (!entry.isDirectory() || ignored.has(entry.name)) continue
-    const root = join(directory, entry.name)
-    let nextOwner = inheritedOwner
-    try {
-      const pkg = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'))
-      if (pkg.feluqa?.id) {
-        if (inheritedOwner) throw new Error(`${root}/package.json: nested Go subpackages inherit owner metadata`)
-        found.push({ root, pkg })
-        nextOwner = true
-      }
-    } catch (error) {
-      if (error?.code !== 'ENOENT' && !(error instanceof SyntaxError)) throw error
-    }
-    found.push(...await packageRoots(root, nextOwner))
-  }
-  return found
+const frontend = fileURLToPath(new URL('..', import.meta.url))
+const input = resolve(process.env.FELUQA_FRONTEND_SOURCES || join(frontend, 'sources.json'))
+const extensions = readSources(input)
+const required = {
+  auth: ['pages/Login.tsx', 'pages/FlowPage.tsx'],
+  forms: ['features/dates/index.tsx', 'features/richtext/index.tsx'],
+  media: ['features/media/index.tsx'],
+  panel: ['pages/Page.tsx', 'pages/ErrorPage.tsx'],
+  tables: ['features/tables/index.tsx'],
+  widgets: ['features/charts/index.tsx'],
 }
-
-await rm(output, { recursive: true, force: true })
-await mkdir(output, { recursive: true })
-for (const { root, pkg } of await packageRoots(repository)) {
-  const destination = join(output, pkg.feluqa.id)
-  await mkdir(destination, { recursive: true })
-  await writeFile(join(destination, 'package.json'), JSON.stringify(pkg, null, 2) + '\n')
-  try {
-    await cp(join(root, 'frontend'), join(destination, 'frontend'), { recursive: true, force: true })
-  } catch (error) {
-    if (error?.code !== 'ENOENT') throw error
+for (const [id, files] of Object.entries(required)) {
+  const source = extensions.find((extension) => extension.id === id)
+  if (!source) throw new Error(`${input}: required Feluqa release source "${id}" is missing`)
+  for (const file of files) {
+    try {
+      await access(join(source.root, file))
+    } catch (cause) {
+      throw new Error(`${input}: "${id}" is missing required release file "${file}"`, { cause })
+    }
   }
+}
+const dist = join(frontend, 'dist')
+const output = join(dist, 'packages')
+await mkdir(dist, { recursive: true })
+const staging = await mkdtemp(join(dist, 'package-sources-'))
+try {
+  const packaged = []
+  for (const { id, root } of extensions) {
+    const relative = `${id}/frontend`
+    const destination = join(staging, relative)
+    await mkdir(dirname(destination), { recursive: true })
+    await cp(root, destination, {
+      recursive: true,
+      filter: (path) => !['.git', 'node_modules', 'dist'].includes(path.split(/[/\\\\]/).at(-1)) &&
+        !path.endsWith('.go'),
+    })
+    packaged.push({ id, root: relative })
+  }
+  await writeFile(join(staging, 'sources.json'), JSON.stringify({ inertiaContract: inertiaContractVersion, extensions: packaged }, null, 2) + '\n')
+  await rm(output, { recursive: true, force: true })
+  await rename(staging, output)
+} finally {
+  await rm(staging, { recursive: true, force: true })
 }

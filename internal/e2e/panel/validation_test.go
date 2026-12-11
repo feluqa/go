@@ -1,8 +1,8 @@
 package panel_test
 
-import formsview "go.feluqa.numerimondes.com/panel/dsl/forms"
-import pagebuilder "go.feluqa.numerimondes.com/panel/page"
-import "go.feluqa.numerimondes.com/panel/request"
+import formsview "feluqa.com/panel/dsl/forms"
+import pagebuilder "feluqa.com/panel/page"
+import "feluqa.com/panel/request"
 import (
 	"reflect"
 	"slices"
@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	formspkg "go.feluqa.numerimondes.com/forms"
+	formspkg "feluqa.com/forms"
 )
 
 func errorsOf(t *testing.T, data map[string]any, rules map[string][]string) formspkg.ValidationErrors {

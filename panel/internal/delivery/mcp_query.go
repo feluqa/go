@@ -1,15 +1,15 @@
 package delivery
 
-import support "go.feluqa.numerimondes.com/support"
-import tableview "go.feluqa.numerimondes.com/panel/dsl/tables"
-import formsview "go.feluqa.numerimondes.com/panel/dsl/forms"
+import support "feluqa.com/support"
+import tableview "feluqa.com/panel/dsl/tables"
+import formsview "feluqa.com/panel/dsl/forms"
 import (
 	"fmt"
-	mcppkg "go.feluqa.numerimondes.com/mcp"
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
+	mcppkg "feluqa.com/mcp"
+	"feluqa.com/panel/dsl/wire"
 
-	supportformat "go.feluqa.numerimondes.com/support/format"
-	"go.feluqa.numerimondes.com/tables"
+	supportformat "feluqa.com/support/format"
+	"feluqa.com/tables"
 	"slices"
 	"strings"
 )

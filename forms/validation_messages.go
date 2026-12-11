@@ -1,8 +1,8 @@
 package forms
 
 import (
-	querydata "go.feluqa.numerimondes.com/data"
-	supportformat "go.feluqa.numerimondes.com/support/format"
+	querydata "feluqa.com/data"
+	supportformat "feluqa.com/support/format"
 	"regexp"
 	"strconv"
 	"strings"

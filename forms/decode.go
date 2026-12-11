@@ -4,7 +4,7 @@ import (
 	"encoding"
 	"encoding/json"
 	"fmt"
-	supportformat "go.feluqa.numerimondes.com/support/format"
+	supportformat "feluqa.com/support/format"
 	"math"
 	"reflect"
 	"strconv"

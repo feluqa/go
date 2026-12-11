@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.feluqa.numerimondes.com/actions"
+	"feluqa.com/actions"
 )
 
 func TestPanelToolSchemas(t *testing.T) {

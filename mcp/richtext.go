@@ -1,6 +1,6 @@
 package mcp
 
-import "go.feluqa.numerimondes.com/forms"
+import "feluqa.com/forms"
 
 // ValidateRichtextDocuments checks every submitted Lexical editor state at a
 // form rule path, including repeated and translatable fields.

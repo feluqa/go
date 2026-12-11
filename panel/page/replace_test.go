@@ -1,8 +1,8 @@
 package page
 
-import formsview "go.feluqa.numerimondes.com/panel/dsl/forms"
+import formsview "feluqa.com/panel/dsl/forms"
 
-import "go.feluqa.numerimondes.com/panel/dsl/wire"
+import "feluqa.com/panel/dsl/wire"
 import (
 	"testing"
 )

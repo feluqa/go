@@ -1,17 +1,17 @@
 package delivery
 
-import support "go.feluqa.numerimondes.com/support"
-import formsview "go.feluqa.numerimondes.com/panel/dsl/forms"
-import actionview "go.feluqa.numerimondes.com/panel/dsl/actions"
+import support "feluqa.com/support"
+import formsview "feluqa.com/panel/dsl/forms"
+import actionview "feluqa.com/panel/dsl/actions"
 import (
 	"fmt"
-	querydata "go.feluqa.numerimondes.com/data"
-	"go.feluqa.numerimondes.com/forms"
-	mcppkg "go.feluqa.numerimondes.com/mcp"
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
-	"go.feluqa.numerimondes.com/panel/internal/mcpsurface"
+	querydata "feluqa.com/data"
+	"feluqa.com/forms"
+	mcppkg "feluqa.com/mcp"
+	"feluqa.com/panel/dsl/wire"
+	"feluqa.com/panel/internal/mcpsurface"
 
-	supportformat "go.feluqa.numerimondes.com/support/format"
+	supportformat "feluqa.com/support/format"
 	"slices"
 	"strings"
 )

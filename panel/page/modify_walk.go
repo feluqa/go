@@ -1,13 +1,13 @@
 package page
 
 import (
-	actionview "go.feluqa.numerimondes.com/panel/dsl/actions"
-	formsview "go.feluqa.numerimondes.com/panel/dsl/forms"
-	"go.feluqa.numerimondes.com/panel/dsl/layout"
-	tableview "go.feluqa.numerimondes.com/panel/dsl/tables"
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
-	"go.feluqa.numerimondes.com/panel/internal/modify"
-	"go.feluqa.numerimondes.com/panel/request"
+	actionview "feluqa.com/panel/dsl/actions"
+	formsview "feluqa.com/panel/dsl/forms"
+	"feluqa.com/panel/dsl/layout"
+	tableview "feluqa.com/panel/dsl/tables"
+	"feluqa.com/panel/dsl/wire"
+	"feluqa.com/panel/internal/modify"
+	"feluqa.com/panel/request"
 )
 
 // Lookup kinds beside the registry kinds (kindForm, kindTable, kindAction).

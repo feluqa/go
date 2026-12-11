@@ -1,11 +1,11 @@
 package forms
 
 import (
-	formspkg "go.feluqa.numerimondes.com/forms"
+	formspkg "feluqa.com/forms"
 
-	"go.feluqa.numerimondes.com/panel/dsl/node"
+	"feluqa.com/panel/dsl/node"
 
-	"go.feluqa.numerimondes.com/schemas"
+	"feluqa.com/schemas"
 )
 
 // MediaField is a media-library picker; the value is an id or a list of ids.

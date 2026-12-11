@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"go.feluqa.numerimondes.com/support/format"
+	"feluqa.com/support/format"
 )
 
 var choiceKinds = []string{"select", "radio", "checkboxlist", "togglebuttons", "in"}

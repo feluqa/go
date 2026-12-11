@@ -1,8 +1,8 @@
 package uploads
 
 import (
-	"go.feluqa.numerimondes.com/media/images"
-	svgclean "go.feluqa.numerimondes.com/support/svg"
+	"feluqa.com/media/images"
+	svgclean "feluqa.com/support/svg"
 )
 
 // Config sets upload-specific conversion and SVG sanitization behavior.

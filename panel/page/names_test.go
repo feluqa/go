@@ -1,9 +1,9 @@
 package page
 
-import actionview "go.feluqa.numerimondes.com/panel/dsl/actions"
+import actionview "feluqa.com/panel/dsl/actions"
 
 import (
-	actionspkg "go.feluqa.numerimondes.com/actions"
+	actionspkg "feluqa.com/actions"
 	"strings"
 	"testing"
 )

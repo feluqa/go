@@ -3,9 +3,9 @@ package panel
 import (
 	"context"
 	"errors"
-	mediapkg "go.feluqa.numerimondes.com/media"
-	librarypkg "go.feluqa.numerimondes.com/media/library"
-	uploadspkg "go.feluqa.numerimondes.com/media/uploads"
+	mediapkg "feluqa.com/media"
+	librarypkg "feluqa.com/media/library"
+	uploadspkg "feluqa.com/media/uploads"
 )
 
 // AddMedia adds a local file to the media library with an upload's checks and

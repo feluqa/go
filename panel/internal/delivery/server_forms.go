@@ -1,15 +1,15 @@
 package delivery
 
-import formsview "go.feluqa.numerimondes.com/panel/dsl/forms"
-import actionview "go.feluqa.numerimondes.com/panel/dsl/actions"
+import formsview "feluqa.com/panel/dsl/forms"
+import actionview "feluqa.com/panel/dsl/actions"
 import (
-	actionspkg "go.feluqa.numerimondes.com/actions"
-	querydata "go.feluqa.numerimondes.com/data"
-	formspkg "go.feluqa.numerimondes.com/forms"
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
-	"go.feluqa.numerimondes.com/panel/internal/httpkit"
+	actionspkg "feluqa.com/actions"
+	querydata "feluqa.com/data"
+	formspkg "feluqa.com/forms"
+	"feluqa.com/panel/dsl/wire"
+	"feluqa.com/panel/internal/httpkit"
 
-	"go.feluqa.numerimondes.com/panel/request"
+	"feluqa.com/panel/request"
 	"go.laravel.com/web"
 	"net/http"
 	"regexp"

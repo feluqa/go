@@ -1,7 +1,7 @@
 package wire
 
 import (
-	"go.feluqa.numerimondes.com/schemas"
+	"feluqa.com/schemas"
 )
 
 // ActionListKeys names the wire options containing action lists.

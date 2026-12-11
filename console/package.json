@@ -1,0 +1,14 @@
+{
+  "name": "@feluqa/console",
+  "description": "Feluqa import path for the Laravel Go console API.",
+  "private": true,
+  "feluqa": {
+    "id": "console",
+    "icon": "lucide:terminal",
+    "status": "beta",
+    "layer": 0,
+    "since": "0.3.0",
+    "dependsOn": [],
+    "name": "Console"
+  }
+}

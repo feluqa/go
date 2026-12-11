@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"testing"
 
-	supportformat "go.feluqa.numerimondes.com/support/format"
+	supportformat "feluqa.com/support/format"
 )
 
 func itoa(i int) string { return strconv.Itoa(i) }

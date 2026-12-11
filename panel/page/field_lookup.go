@@ -2,12 +2,12 @@ package page
 
 import (
 	"fmt"
-	actionview "go.feluqa.numerimondes.com/panel/dsl/actions"
-	formsview "go.feluqa.numerimondes.com/panel/dsl/forms"
-	tableview "go.feluqa.numerimondes.com/panel/dsl/tables"
-	widgetview "go.feluqa.numerimondes.com/panel/dsl/widgets"
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
-	"go.feluqa.numerimondes.com/panel/request"
+	actionview "feluqa.com/panel/dsl/actions"
+	formsview "feluqa.com/panel/dsl/forms"
+	tableview "feluqa.com/panel/dsl/tables"
+	widgetview "feluqa.com/panel/dsl/widgets"
+	"feluqa.com/panel/dsl/wire"
+	"feluqa.com/panel/request"
 
 	"strings"
 )

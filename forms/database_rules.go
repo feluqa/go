@@ -1,7 +1,7 @@
 package forms
 
 import (
-	"go.feluqa.numerimondes.com/data"
+	"feluqa.com/data"
 )
 
 // DatabaseHostRules returns unique and exists rules backed by the request's

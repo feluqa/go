@@ -14,9 +14,9 @@ import (
 	"strconv"
 	"strings"
 
-	"go.feluqa.numerimondes.com/data"
-	"go.feluqa.numerimondes.com/forms"
-	filemime "go.feluqa.numerimondes.com/support/mime"
+	"feluqa.com/data"
+	"feluqa.com/forms"
+	filemime "feluqa.com/support/mime"
 )
 
 // MaxRemotePerCall caps remote file references accepted by one tool call.

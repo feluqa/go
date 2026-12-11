@@ -1,8 +1,8 @@
 package page
 
 import (
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
-	"go.feluqa.numerimondes.com/panel/internal/modify"
+	"feluqa.com/panel/dsl/wire"
+	"feluqa.com/panel/internal/modify"
 
 	"slices"
 	"strings"

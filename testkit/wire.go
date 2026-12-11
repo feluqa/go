@@ -1,6 +1,6 @@
 package testkit
 
-import "go.feluqa.numerimondes.com/panel/page"
+import "feluqa.com/panel/page"
 import (
 	"sort"
 	"strings"

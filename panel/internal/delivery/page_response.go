@@ -1,11 +1,11 @@
 package delivery
 
 import (
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
-	"go.feluqa.numerimondes.com/panel/internal/httpkit"
+	"feluqa.com/panel/dsl/wire"
+	"feluqa.com/panel/internal/httpkit"
 
-	pagebuilder "go.feluqa.numerimondes.com/panel/page"
-	"go.feluqa.numerimondes.com/panel/request"
+	pagebuilder "feluqa.com/panel/page"
+	"feluqa.com/panel/request"
 
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"

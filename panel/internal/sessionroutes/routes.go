@@ -5,8 +5,8 @@ import (
 	"slices"
 	"strings"
 
-	formspkg "go.feluqa.numerimondes.com/forms"
-	"go.feluqa.numerimondes.com/panel/internal/httpkit"
+	formspkg "feluqa.com/forms"
+	"feluqa.com/panel/internal/httpkit"
 	"go.laravel.com/auth"
 	"go.laravel.com/web"
 )

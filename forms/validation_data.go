@@ -1,7 +1,7 @@
 package forms
 
 import (
-	querydata "go.feluqa.numerimondes.com/data"
+	querydata "feluqa.com/data"
 	"slices"
 	"sort"
 	"strconv"

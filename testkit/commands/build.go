@@ -1,3 +1,5 @@
+//go:build dx
+
 package commands
 
 import (
@@ -7,9 +9,9 @@ import (
 	"os/exec"
 	"path/filepath"
 
-	frontendchecks "go.feluqa.numerimondes.com/frontend/commands"
+	frontendchecks "feluqa.com/frontend/commands"
 	"go.laravel.com"
-	"go.laravel.com/console"
+	"feluqa.com/console"
 )
 
 // Provider registers the Feluqa build validation command with Laravel.

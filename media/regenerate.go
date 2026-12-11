@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"time"
 
-	"go.feluqa.numerimondes.com/media/images"
-	"go.feluqa.numerimondes.com/media/library"
+	"feluqa.com/media/images"
+	"feluqa.com/media/library"
 	"go.laravel.com/storage"
 )
 

@@ -1,7 +1,7 @@
 package tables
 
 import (
-	"go.feluqa.numerimondes.com/support/format"
+	"feluqa.com/support/format"
 )
 
 // ProjectionColumn describes one client-facing column without depending on the

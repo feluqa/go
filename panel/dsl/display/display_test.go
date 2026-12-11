@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"go.feluqa.numerimondes.com/panel/dsl/display"
+	"feluqa.com/panel/dsl/display"
 )
 
 func TestValueUsesTheHostTimezone(t *testing.T) {

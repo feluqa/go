@@ -7,8 +7,8 @@ import (
 	"testing"
 	"testing/fstest"
 
-	panelpkg "go.feluqa.numerimondes.com/panel"
-	panelfrontend "go.feluqa.numerimondes.com/panel/frontend"
+	panelpkg "feluqa.com/panel"
+	panelfrontend "feluqa.com/panel/frontend"
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
 	"go.laravel.com/inertia"

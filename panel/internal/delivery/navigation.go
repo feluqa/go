@@ -1,11 +1,11 @@
 package delivery
 
 import (
-	"go.feluqa.numerimondes.com/panel/dsl/node"
+	"feluqa.com/panel/dsl/node"
 
-	pagebuilder "go.feluqa.numerimondes.com/panel/page"
-	"go.feluqa.numerimondes.com/panel/request"
-	"go.feluqa.numerimondes.com/schemas"
+	pagebuilder "feluqa.com/panel/page"
+	"feluqa.com/panel/request"
+	"feluqa.com/schemas"
 
 	"go.laravel.com/web"
 

@@ -3,9 +3,9 @@ package page
 import (
 	"fmt"
 
-	"go.feluqa.numerimondes.com/panel/dsl/wire"
+	"feluqa.com/panel/dsl/wire"
 
-	"go.feluqa.numerimondes.com/panel/request"
+	"feluqa.com/panel/request"
 )
 
 // View is one request's page tree as a page edit sees it (Page.EditView).
