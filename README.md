@@ -1,13 +1,19 @@
 # Feluqa
 
-Feluqa is a framework for building back offices, internal tools, and business applications.
-Its language implementations share an Inertia and React frontend package while keeping their
-backend integrations in their own repositories and runtimes.
+Feluqa is an open-source framework for building back offices, internal tools, and business
+applications. Go is the primary implementation. A shared Inertia and React frontend package is
+designed to support this and future Feluqa implementations while each backend keeps its own
+runtime and integration.
+
+See [ABOUT.en.md](ABOUT.en.md) for the unified project vision, current implementation status,
+product boundaries, and proposed repository naming. It distinguishes the shipped framework and
+experimental CRM/ERP skeletons from the longer-term ERP, database creator, and visual app builder
+direction.
 
 This repository contains the Go implementation, built on Laravel for Go. Feluqa's frontend is
-published separately as [`@feluqa/frontend`](https://www.npmjs.com/package/@feluqa/frontend) and
-can be used by Go, Rust, and future Feluqa implementations that emit the shared Inertia page and
-component contract.
+published separately as [`@feluqa/frontend`](https://www.npmjs.com/package/@feluqa/frontend). It
+provides the shared Inertia page and component contract; Rust and other backend implementations
+remain future or exploratory work until they are integrated.
 
 Feluqa Go `v0.3.x` targets Laravel for Go `v0.3.x`. Their exact versions are tracked independently
 in Go modules; `feluqa.json` declares the supported Laravel for Go series.
@@ -61,8 +67,9 @@ package uses `html/template` and does not require React or the shared frontend p
 
 The Go implementation is organized by concept: `panel`, `auth`, `forms`, `tables`, `actions`,
 `schemas`, `data`, `notifications`, `widgets`, `media`, `mcp`, `platform`, and `support` packages.
-`platform` detects the runtime OS and architecture for server and desktop apps. CRM and ERP are
-optional plugin skeletons under `modules/`.
+`platform` detects runtime and hardware details for server and desktop apps. The CRM and ERP
+modules under `modules/` are experimental skeletons; in the product direction, CRM is an ERP
+capability rather than a separate top-level product.
 
 ## License
 
