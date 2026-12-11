@@ -5,10 +5,7 @@ applications. Go is the primary implementation. A shared Inertia and React front
 designed to support this and future Feluqa implementations while each backend keeps its own
 runtime and integration.
 
-See [ABOUT.en.md](ABOUT.en.md) for the unified project vision, current implementation status,
-product boundaries, and proposed repository naming. It distinguishes the shipped framework and
-experimental CRM/ERP skeletons from the longer-term ERP, database creator, and visual app builder
-direction.
+See the [Feluqa project vision](https://feluqa.com/prologue/vision) and [framework roadmap](https://feluqa.com/contributing/framework-roadmap) for product boundaries and remaining engineering work.
 
 This repository contains the Go implementation, built on Laravel for Go. Feluqa's frontend is
 published separately as [`@feluqa/frontend`](https://www.npmjs.com/package/@feluqa/frontend). It
