@@ -8,11 +8,11 @@
     "type": {
       "kind": "package",
       "target": "server",
-      "category": "core"
+      "category": "core",
+      "layer": 2
     },
     "icon": "lucide:table",
     "status": "beta",
-    "layer": 2,
     "since": "0.3.0",
     "dependsOn": [],
     "name": "Tables"

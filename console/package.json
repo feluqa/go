@@ -8,11 +8,11 @@
     "type": {
       "kind": "package",
       "target": "server",
-      "category": "core"
+      "category": "core",
+      "layer": 0
     },
     "icon": "lucide:terminal",
     "status": "beta",
-    "layer": 0,
     "since": "0.4.0",
     "dependsOn": [],
     "name": "Console"

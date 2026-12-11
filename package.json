@@ -10,11 +10,11 @@
     "type": {
       "kind": "framework",
       "target": "server",
-      "category": "core"
+      "category": "core",
+      "layer": 6
     },
     "icon": "lucide:layers-3",
     "status": "beta",
-    "layer": 6,
     "since": "0.3.0",
     "dependsOn": [],
     "name": "Feluqa"

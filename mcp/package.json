@@ -8,11 +8,11 @@
     "type": {
       "kind": "package",
       "target": "server",
-      "category": "core"
+      "category": "core",
+      "layer": 3
     },
     "icon": "lucide:bot",
     "status": "beta",
-    "layer": 3,
     "since": "0.3.0",
     "dependsOn": [],
     "name": "Model Context Protocol"

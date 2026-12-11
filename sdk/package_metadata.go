@@ -125,13 +125,22 @@ func AllCategories() []Category {
 	return result
 }
 
+// PackageLayer is the declared architecture level of a Feluqa unit.
+type PackageLayer int
+
+// Valid reports whether layer is between 0 and 6, inclusive.
+func (layer PackageLayer) Valid() bool {
+	return layer >= 0 && layer <= 6
+}
+
 // PackageType groups the structural kind, runtime target, ecosystem category,
-// and optional discovery tags in package.json's feluqa.type object.
+// and optional architecture layer and discovery tags in feluqa.type.
 type PackageType struct {
-	Kind     PackageKind `json:"kind"`
-	Target   Target      `json:"target,omitempty"`
-	Category Category    `json:"category"`
-	Tags     []string    `json:"tags,omitempty"`
+	Kind     PackageKind   `json:"kind"`
+	Target   Target        `json:"target,omitempty"`
+	Category Category      `json:"category"`
+	Layer    *PackageLayer `json:"layer,omitempty"`
+	Tags     []string      `json:"tags,omitempty"`
 }
 
 // Valid reports whether every declared value in the package type is supported.
@@ -139,5 +148,8 @@ func (packageType PackageType) Valid() bool {
 	if !packageType.Kind.Valid() || !packageType.Category.Valid() {
 		return false
 	}
-	return packageType.Target == "" || packageType.Target.Valid()
+	if packageType.Target != "" && !packageType.Target.Valid() {
+		return false
+	}
+	return packageType.Layer == nil || packageType.Layer.Valid()
 }

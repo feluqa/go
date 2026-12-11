@@ -69,6 +69,12 @@
 
 ## Decisions
 
+- Package manifests declare architecture position once, at `feluqa.type.layer`.
+  Structural kind, runtime target, and ecosystem category still answer different
+  questions. The SDK, architecture gate, and generated catalog share the
+  declaration. Zero is an explicit layer, and out-of-architecture entries can
+  omit it. Agent Skills declares its existing same-layer dependency on Console.
+
 - Contributor commands live in the standalone `feluqa.com/framework-cli` module. The application CLI keeps scaffolding. BuildGuard checks the selected host graph, and earlier opt-in build helpers require the `dx` build tag.
 
 

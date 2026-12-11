@@ -8,11 +8,11 @@
     "type": {
       "kind": "package",
       "target": "server",
-      "category": "core"
+      "category": "core",
+      "layer": 0
     },
     "icon": "lucide:layers-3",
     "status": "beta",
-    "layer": 0,
     "since": "0.3.0",
     "dependsOn": [],
     "name": "Support"

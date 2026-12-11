@@ -20,7 +20,12 @@ Catalogued package roots have one npm-standard `package.json`. npm fields such a
     "description": "Billing capabilities.",
     "icon": "lucide:receipt",
     "status": "experimental",
-    "layer": 5,
+    "type": {
+      "kind": "package",
+      "target": "server",
+      "category": "erp",
+      "layer": 5
+    },
     "dependsOn": []
   }
 }

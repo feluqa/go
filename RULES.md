@@ -4,7 +4,7 @@
 2. Layering: L0 support config i18n icons permissions; L1 schemas data; L2 forms tables actions notifications widgets media auth; L3 mcp; L4 panel testkit; L5 modules. Packages import lower layers, plus the L2 edges tables->forms, actions->forms, media->forms, auth->forms, and the declared `testkit -> panel` edge used by HTTP-level test helpers. internal/e2e/architecture_test.go enforces this.
 3. Naming: the word "admin" is forbidden in identifiers, paths, routes and component names. Use "panel".
 4. File size: aim under 400 lines. One concept per file; the file name is the concept (field_text.go).
-5. Every Go package has `doc.go`. Each catalog owner root has one npm-standard `package.json` with a nested `feluqa` object; nested Go subpackages inherit the nearest owner's metadata and layer and do not repeat `package.json`. Standard fields (name, description, license, version) stay at the owner root.
+5. Every Go package has `doc.go`. Each catalog owner root has one npm-standard `package.json` with a nested `feluqa` object and its layer at `feluqa.type.layer`; nested Go subpackages inherit the nearest owner's metadata and layer and do not repeat `package.json`. Standard fields (name, description, license, version) stay at the owner root.
 6. No backward compatibility: no shims, aliases, deprecated wrappers, old-path re-exports. Delete, don't deprecate.
 7. Moves and edits should remain mechanically clear. Import rewrites are verified.
 8. Every completed change passes: go build ./... && go vet ./... && go test ./...; during a large coordinated refactor, run the full gate at the end and record focused checks.

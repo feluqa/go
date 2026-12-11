@@ -13,6 +13,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"feluqa.com/sdk"
 )
 
 type goPackage struct {
@@ -29,7 +31,8 @@ type goPackage struct {
 type packageMetadata struct {
 	Name        string          `json:"name"`
 	ID          string          `json:"id"`
-	Layer       int             `json:"layer"`
+	Type        sdk.PackageType `json:"type"`
+	LegacyLayer json.RawMessage `json:"layer"`
 	DependsOn   []string        `json:"dependsOn"`
 	Provides    []string        `json:"provides"`
 	Description json.RawMessage `json:"description"`
@@ -98,6 +101,12 @@ func TestArchitectureRules(t *testing.T) {
 		if meta.ID == "" {
 			return nil
 		}
+		if len(meta.LegacyLayer) != 0 {
+			return fmt.Errorf("%s: declare the architecture layer under feluqa.type.layer", path)
+		}
+		if !meta.Type.Valid() {
+			return fmt.Errorf("%s: invalid feluqa.type", path)
+		}
 		if len(meta.Provides) > 0 {
 			return nil // Third-party extension identity is consumed by feluqa-gen, not the Go catalog.
 		}
@@ -115,7 +124,7 @@ func TestArchitectureRules(t *testing.T) {
 	}
 
 	var violations []string
-	packageLayers := map[string]int{}
+	packageLayers := map[string]sdk.PackageLayer{}
 	packageDirs := map[string]string{}
 	packageOwners := map[string]string{}
 	packageOwnerMetadata := map[string]packageMetadata{}
@@ -128,17 +137,20 @@ func TestArchitectureRules(t *testing.T) {
 		rel = filepath.ToSlash(rel)
 		packageDirs[p.ImportPath] = rel
 		meta, ownerDir, hasOwner := metadataForDir(rel, metadataByDir)
-		layer, ok := packageLayer(rel, metadataByDir)
-		if !ok && !strings.Contains(rel, "/internal/") && !strings.HasPrefix(rel, "internal/") {
-			violations = append(violations, rel+": missing architecture layer")
+		internal := rel == "internal" || strings.HasPrefix(rel, "internal/") || strings.Contains(rel, "/internal/")
+		switch {
+		case hasOwner && meta.Type.Layer != nil:
+			packageLayers[p.ImportPath] = *meta.Type.Layer
+		case !hasOwner && internal:
+			packageLayers[p.ImportPath] = 6
+		case hasOwner:
+			violations = append(violations, ownerDir+": missing feluqa.type.layer")
 		}
-		packageLayers[p.ImportPath] = layer
 		if hasOwner {
 			packageOwners[p.ImportPath] = ownerDir
 			packageOwnerMetadata[p.ImportPath] = meta
 		}
 
-		internal := rel == "internal" || strings.HasPrefix(rel, "internal/") || strings.Contains(rel, "/internal/")
 		if !internal {
 			if !hasNamedFile(p.GoFiles, "doc.go") && !hasNamedFile(p.CgoFiles, "doc.go") {
 				violations = append(violations, rel+": missing doc.go")
@@ -171,7 +183,10 @@ func TestArchitectureRules(t *testing.T) {
 	}
 
 	for _, p := range packages {
-		fromLayer := packageLayers[p.ImportPath]
+		fromLayer, hasLayer := packageLayers[p.ImportPath]
+		if !hasLayer {
+			continue
+		}
 		fromDir := packageDirs[p.ImportPath]
 		meta := packageOwnerMetadata[p.ImportPath]
 		for _, imported := range p.Imports {
@@ -251,36 +266,6 @@ func TestArchitectureRules(t *testing.T) {
 
 	if len(violations) != 0 {
 		t.Fatalf("architecture violations (%d):\n%s", len(violations), strings.Join(violations, "\n"))
-	}
-}
-
-func packageLayer(dir string, metadata map[string]packageMetadata) (int, bool) {
-	if meta, _, ok := metadataForDir(dir, metadata); ok {
-		return meta.Layer, true
-	}
-	switch {
-	case dir == ".":
-		return 6, true
-	case dir == "site":
-		return 0, true
-	case dir == "config", dir == "i18n", dir == "icons", dir == "permissions", dir == "support":
-		return 0, true
-	case dir == "schemas", dir == "data":
-		return 1, true
-	case dir == "forms", dir == "tables", dir == "actions", dir == "notifications", dir == "widgets", dir == "media", dir == "auth":
-		return 2, true
-	case dir == "mcp":
-		return 3, true
-	case dir == "panel", dir == "testkit":
-		return 4, true
-	case strings.HasPrefix(dir, "modules/"):
-		return 5, true
-	case dir == "agents/skills":
-		return 0, true
-	case strings.HasPrefix(dir, "internal/") || strings.Contains(dir, "/internal/"):
-		return 6, true
-	default:
-		return 0, false
 	}
 }
 

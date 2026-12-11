@@ -8,13 +8,13 @@
     "type": {
       "kind": "package",
       "target": "server",
-      "category": "core"
+      "category": "core",
+      "layer": 0
     },
     "icon": "lucide:brain-circuit",
     "status": "beta",
-    "layer": 0,
     "since": "0.3.0",
-    "dependsOn": [],
+    "dependsOn": ["console"],
     "name": "Agent Skills"
   },
   "repository": {

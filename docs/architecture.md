@@ -17,10 +17,14 @@ L4  panel, testkit
 L6  root feluqa entry point
 ```
 
+Each catalog owner declares its position under `feluqa.type.layer` in its
+`package.json`. Go subpackages inherit that position from their nearest catalog
+owner. The architecture check reads those declarations directly.
 Lower layers define the contracts consumed above them. The exceptions at L2 are `tables -> forms`,
 `actions -> forms`, `media -> forms`, and `auth -> forms`. `auth` does not import `panel`; `panel`
 adapts auth requests and registers routes. `testkit -> panel` is a declared L4 edge because test
-helpers exercise the actual panel HTTP stack. Core packages do not import optional modules. Module
+helpers exercise the actual panel HTTP stack. The L0 agent-skills package declares its use of
+the console command API. Core packages do not import optional modules. Module
 dependencies are declared in each module's `package.json` under `feluqa.dependsOn`.
 
 ## Host lifecycle

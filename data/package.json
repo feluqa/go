@@ -8,11 +8,11 @@
     "type": {
       "kind": "package",
       "target": "server",
-      "category": "core"
+      "category": "core",
+      "layer": 1
     },
     "icon": "lucide:database",
     "status": "beta",
-    "layer": 1,
     "since": "0.3.0",
     "dependsOn": [],
     "name": "Data"

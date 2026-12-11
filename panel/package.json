@@ -8,11 +8,11 @@
     "type": {
       "kind": "package",
       "target": "server",
-      "category": "core"
+      "category": "core",
+      "layer": 4
     },
     "icon": "lucide:panels-top-left",
     "status": "beta",
-    "layer": 4,
     "since": "0.3.0",
     "dependsOn": [],
     "name": "Panel"
