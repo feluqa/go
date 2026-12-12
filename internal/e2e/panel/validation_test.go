@@ -206,7 +206,7 @@ func TestCollectRulesKeys(t *testing.T) {
 	want := map[string][]string{
 		"title": {"nullable", "array"}, "title.en": {"required"}, "title.uk": {"nullable"},
 		"tags": {"array", "required"}, "tags.*": {"in:a,b"},
-		"rows": {"nullable"}, "rows.*.h": {"required"}, "n": {"nullable"},
+		"rows": {"nullable", "array"}, "rows.*.h": {"required"}, "n": {"nullable"},
 	}
 	if !reflect.DeepEqual(rules, want) {
 		t.Fatalf("rules:\n got %v\nwant %v", rules, want)

@@ -8,6 +8,6 @@ export const explicitRendererKinds = [
 
 export const fallbackRendererKinds = ['displayRichtext'] as const
 
-export function StructureRenderer({ structure, data = {}, apiBase = '', errors = {} }: { structure: WireNode[]; data?: Record<string, Record<string, any>>; apiBase?: string; errors?: Record<string, string> }) {
-  return <PageContext.Provider value={{ data, apiBase, errors }}><div className="fu-structure">{(structure ?? []).map((node, index) => <NodeRenderer key={`${node.kind}-${node.name ?? index}`} node={node} />)}</div></PageContext.Provider>
+export function StructureRenderer({ structure, data = {}, apiBase = '', errors = {} }: { structure?: WireNode; data?: Record<string, Record<string, any>>; apiBase?: string; errors?: Record<string, string> }) {
+  return <PageContext.Provider value={{ data, apiBase, errors }}><div className="fu-structure">{structure && <NodeRenderer node={structure} />}</div></PageContext.Provider>
 }

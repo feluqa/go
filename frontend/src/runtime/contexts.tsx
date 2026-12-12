@@ -1,11 +1,15 @@
 import { createContext } from 'react'
 
-export type WireNode = { kind: string; name?: string; options?: Record<string, any>; meta?: Record<string, any> }
+import type { FormData, FormErrors, WireNode } from './contract'
+export type { WireNode } from './contract'
+
+export type FormScope = { data: FormData; path: string; fieldPath: string }
+export const FormScopeContext = createContext<FormScope | null>(null)
 export type RenderContext = { apiBase: string; data: Record<string, Record<string, any>>; errors: Record<string, string> }
 export type FormState = {
   name: string
-  data: Record<string, any>
-  errors: Record<string, string>
+  data: FormData
+  errors: FormErrors
   setData: (key: string, value: any) => void
   submit: (url: string) => void
   action: (url: string, name: string) => void

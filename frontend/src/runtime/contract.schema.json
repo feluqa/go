@@ -1,0 +1,258 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Condition": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "anyOf": [
+                {
+                  "const": "all"
+                },
+                {
+                  "const": "any"
+                }
+              ]
+            },
+            "conds": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Condition"
+              }
+            }
+          },
+          "required": [
+            "op",
+            "conds"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "not"
+            },
+            "cond": {
+              "$ref": "#/$defs/Condition"
+            }
+          },
+          "required": [
+            "op",
+            "cond"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "server"
+            }
+          },
+          "required": [
+            "op"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "anyOf": [
+                {
+                  "const": "eq"
+                },
+                {
+                  "const": "neq"
+                },
+                {
+                  "const": "in"
+                },
+                {
+                  "const": "notIn"
+                },
+                {
+                  "const": "empty"
+                },
+                {
+                  "const": "notEmpty"
+                },
+                {
+                  "const": "truthy"
+                },
+                {
+                  "const": "gt"
+                },
+                {
+                  "const": "gte"
+                },
+                {
+                  "const": "lt"
+                },
+                {
+                  "const": "lte"
+                }
+              ]
+            },
+            "field": {
+              "type": "string"
+            },
+            "value": {}
+          },
+          "required": [
+            "op",
+            "field"
+          ]
+        }
+      ]
+    },
+    "WireNode": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "options": {
+          "type": "object",
+          "additionalProperties": {}
+        },
+        "meta": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "hidden": {
+              "type": "boolean"
+            },
+            "disabled": {
+              "type": "boolean"
+            },
+            "hiddenIf": {
+              "$ref": "#/$defs/Condition"
+            },
+            "disabledIf": {
+              "$ref": "#/$defs/Condition"
+            },
+            "requiredIf": {
+              "$ref": "#/$defs/Condition"
+            },
+            "omitIf": {
+              "$ref": "#/$defs/Condition"
+            }
+          },
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "FormData": {
+      "type": "object",
+      "additionalProperties": {}
+    },
+    "FormErrors": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "JSONFormErrors": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "PanelPageProps": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "structure": {
+          "$ref": "#/$defs/WireNode"
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/FormData"
+          }
+        },
+        "errors": {
+          "$ref": "#/$defs/FormErrors"
+        },
+        "feluqa": {
+          "type": "object",
+          "properties": {
+            "apiBase": {
+              "type": "string"
+            },
+            "brand": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "nav": {
+              "type": "array",
+              "items": {}
+            }
+          }
+        }
+      }
+    },
+    "Choice": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "label"
+      ]
+    },
+    "SelectOptionsResponse": {
+      "type": "object",
+      "properties": {
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Choice"
+          }
+        }
+      },
+      "required": [
+        "options"
+      ]
+    }
+  }
+}

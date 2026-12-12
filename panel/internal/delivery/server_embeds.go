@@ -45,7 +45,10 @@ func (c *endpointCtx) validateEmbed(embed *formsview.Embed, data map[string]any,
 	rules := c.bindUploads(formsview.CollectRules(c.ctx(), fields), fields, stored, hostRules)
 	input := bag(formspkg.EmptyToNull(c.panel.trim(data)))
 
-	return formspkg.Validate(c.ctx(), input, rules, formspkg.ValidateOptions{Attributes: formsview.CollectAttributes(c.ctx(), fields), HostRules: hostRules})
+	if err := formsview.ApplyProtectedInput(c.ctx(), fields, input); err != nil {
+		return nil, nil, err
+	}
+	return formspkg.Validate(c.ctx(), input, rules, formspkg.ValidateOptions{Attributes: formsview.CollectAttributes(c.ctx(), fields), HostRules: hostRules, Conditions: formsview.CollectInputConditions(fields)})
 }
 
 // bindEmbeds adds the embeds rule to every richtext with embeds: well-formed nodes at

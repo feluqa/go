@@ -2,10 +2,10 @@ package delivery
 
 import formsview "feluqa.com/panel/dsl/forms"
 import (
-	"fmt"
 	querydata "feluqa.com/data"
 	formspkg "feluqa.com/forms"
 	"feluqa.com/panel/internal/httpkit"
+	"fmt"
 
 	"feluqa.com/panel/request"
 	supportformat "feluqa.com/support/format"
@@ -42,6 +42,18 @@ func selectOptions(c *endpointCtx) (any, error) {
 // respondOptions answers three modes by body: {search} → options, {value} → option,
 // {values} → options. Keys are looked up by key: a capped search never lends a label.
 func respondOptions(ctx *request.Ctx, field *formsview.SelectField, body map[string]any) (any, error) {
+	if search, exists := body["search"]; exists {
+		s, ok := search.(string)
+		if !ok || len(s) > 1024 {
+			return nil, request.Invalid(formspkg.ValidationErrors{"search": {"The search must be a string of at most 1024 bytes."}})
+		}
+	}
+	if raw, exists := body["values"]; exists {
+		keys, ok := raw.([]any)
+		if !ok || len(keys) > 100 {
+			return nil, request.Invalid(formspkg.ValidationErrors{"values": {"Supply at most 100 choice keys."}})
+		}
+	}
 	lookup := formspkg.OptionLookup{Deps: deps(body, field), Limit: field.SearchLimitValue()}
 	if raw, ok := body["values"]; ok {
 		list, _ := raw.([]any)
@@ -119,8 +131,11 @@ func (c *endpointCtx) miniForm(fields []formsview.Field) (map[string]any, error)
 	input := normalizeDatetimeInput(c.ctx(), bag(formspkg.EmptyToNull(c.body())), children)
 	rules, hostRules := formsview.CollectRules(c.ctx(), children), c.panel.Services.HostRules()
 	formsview.BindSources(c.ctx(), rules, children, nil, hostRules)
-	fr := formRules{rules: rules, attributes: formsview.CollectAttributes(c.ctx(), children), hostRules: hostRules}
+	fr := formRules{rules: rules, attributes: formsview.CollectAttributes(c.ctx(), children), hostRules: hostRules, conditions: formsview.CollectInputConditions(children)}
 
+	if err := formsview.ApplyProtectedInput(c.ctx(), children, input); err != nil {
+		return nil, err
+	}
 	return c.validated(input, fr)
 }
 
@@ -341,5 +356,5 @@ func (c *endpointCtx) params(fields []formsview.Field) (map[string]any, error) {
 		hostRules[k] = v
 	}
 
-	return c.validated(input, formRules{rules: rules, hostRules: hostRules})
+	return c.validated(input, formRules{rules: rules, hostRules: hostRules, conditions: formsview.CollectInputConditions(children)})
 }

@@ -1,6 +1,9 @@
 package forms
 
-import "maps"
+import (
+	"maps"
+	"strconv"
+)
 
 // RuleField is the part of a field builder rule collection reads: its kind,
 // label, declared rules and choice options. Field builders stay in the
@@ -42,6 +45,17 @@ func FieldRules(ctx RuleContext, field RuleField, key string) map[string][]strin
 		// its declared rules otherwise keep applying to the whole value.
 		if field.FieldKind() == "select" || len(entries) > len(field.RuleList()) {
 			return SplitRules(key, entries, nil)
+		}
+	}
+	if field.FieldKind() == "repeater" {
+		if len(entries) == 0 {
+			entries = []string{"nullable"}
+		}
+		entries = append(entries, "array")
+		for _, limit := range []struct{ option, rule string }{{"minItems", "min"}, {"maxItems", "max"}} {
+			if n, ok := field.Option(limit.option).(int); ok {
+				entries = append(entries, limit.rule+":"+strconv.Itoa(n))
+			}
 		}
 	}
 	if len(entries) == 0 {

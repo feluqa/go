@@ -12,5 +12,6 @@ export function ActionRenderer({ node }: { node: WireNode }) {
     else if (spec.type === 'submit' && form) form.submit(`${page.apiBase}/forms/${encodeURIComponent(String(spec.form ?? form.name))}`)
     else if (spec.type === 'server' && form) form.action(`${page.apiBase}/actions/${encodeURIComponent(node.name ?? '')}`, node.name ?? '')
   }
-  return <button className="fu-button" type="button" disabled={form?.processing} onClick={onClick}>{label}</button>
+  const error = node.name ? form?.errors[node.name] : undefined
+  return <><button className="fu-button" type="button" disabled={form?.processing} onClick={onClick}>{label}</button>{error && <p role="alert">{error}</p>}</>
 }

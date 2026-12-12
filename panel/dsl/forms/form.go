@@ -3,12 +3,12 @@ package forms
 import "feluqa.com/support"
 import (
 	"encoding/json"
-	"fmt"
 	actionview "feluqa.com/panel/dsl/actions"
 	"feluqa.com/panel/dsl/node"
 	"feluqa.com/panel/dsl/wire"
 	"feluqa.com/panel/request"
 	supportformat "feluqa.com/support/format"
+	"fmt"
 	"reflect"
 	"regexp"
 	"time"
@@ -68,8 +68,11 @@ func (f *FormBuilder) SeedSecrets() error { return seedSecrets(f.RecordValue, f.
 
 // Wire implements Node.
 func (f *FormBuilder) Wire(ctx *request.Ctx) (any, error) {
-	f.assertInput()
 	children := f.IncludedChildren()
+	if err := CheckInputPaths(children); err != nil {
+		return nil, err
+	}
+	f.assertInput()
 	if err := assertNoEmbedCollisions(children); err != nil {
 		return nil, err
 	}

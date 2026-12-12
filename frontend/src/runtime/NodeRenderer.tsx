@@ -1,6 +1,9 @@
 import React, { useContext } from 'react'
 import { FieldRenderer } from './FieldRenderer'
-import { childrenOf, PageContext, type WireNode } from './contexts'
+import { childrenOf, FormContext, FormScopeContext, PageContext, type WireNode } from './contexts'
+import { matches } from './conditions'
+import { nodeIdentity } from './contract'
+import { RepeaterRenderer } from './renderers/RepeaterRenderer'
 import { ActionRenderer } from './renderers/ActionRenderer'
 import { DisplayRenderer } from './renderers/DisplayRenderer'
 import { FeatureRenderer } from './renderers/FeatureRenderer'
@@ -20,21 +23,31 @@ const layoutKinds = new Set(['section', 'flex', 'row', 'actionGroup', 'tabs', 's
 const shellKinds = new Set(['stat', 'list', 'spacer', 'logo', 'navMenu', 'notifications', 'themeToggle', 'userMenu', 'localeSwitcher', 'liveRegion', 'unsavedIndicator'])
 
 function renderFormChildren(node: WireNode): React.ReactNode {
-  return childrenOf(node).map((child, index) => <NodeRenderer key={`${child.kind}-${child.name ?? index}`} node={child} />)
+  return childrenOf(node).map((child, index) => <NodeRenderer key={nodeIdentity(child, index)} node={child} />)
 }
 
 function renderLayoutChildren(node: WireNode): React.ReactNode {
-  return childrenOf(node).map((child, index) => <NodeRenderer key={index} node={child} />)
+  return childrenOf(node).map((child, index) => <NodeRenderer key={nodeIdentity(child, index)} node={child} />)
 }
 
 export function NodeRenderer({ node }: { node: WireNode }) {
   const page = useContext(PageContext)
+  const form = useContext(FormContext)
+  const scope = useContext(FormScopeContext)
+  const root = form?.data ?? {}
+  const state = scope?.data ?? root
+  if (node.meta?.hidden || matches(node.meta?.hiddenIf, state, root)) return null
+  const disabled = node.meta?.disabled || matches(node.meta?.disabledIf, state, root)
+  if (node.kind === 'repeater') return <RepeaterRenderer node={node} disabled={disabled} renderChild={(child) => <NodeRenderer node={child} />} />
   if (node.kind === 'form') return <FormRenderer node={node} renderChildren={renderFormChildren} />
-  if (fieldKinds.has(node.kind)) return <FieldRenderer node={node} />
+  if (fieldKinds.has(node.kind)) return <FieldRenderer node={node} disabled={disabled} />
   if (node.kind === 'action') return <ActionRenderer node={node} />
   if (displayKinds.has(node.kind)) return <DisplayRenderer node={node} />
   if (featureKinds.has(node.kind)) return <FeatureRenderer node={node} apiBase={page.apiBase} />
-  if (layoutKinds.has(node.kind)) return <LayoutRenderer node={node} renderChildren={renderLayoutChildren} />
+  if (layoutKinds.has(node.kind)) {
+    const layout = <LayoutRenderer node={node} renderChildren={renderLayoutChildren} />
+    return disabled ? <fieldset disabled>{layout}</fieldset> : layout
+  }
   if (shellKinds.has(node.kind)) return <ShellRenderer node={node} />
 
   return <div className="fu-unsupported" role="note"><strong>Unsupported component: {node.kind}</strong><pre>{JSON.stringify(node.options ?? {}, null, 2)}</pre></div>

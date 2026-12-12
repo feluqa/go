@@ -8,9 +8,9 @@ import "feluqa.com/panel/request"
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 	actionspkg "feluqa.com/actions"
 	authpkg "feluqa.com/auth"
+	"fmt"
 
 	panelpkg "feluqa.com/panel"
 	"feluqa.com/schemas"
@@ -77,11 +77,12 @@ func ExampleIf() {
 	wired, _ := wire.Materialize(ctx, field)
 	meta, _ := json.Marshal(wired.(map[string]any)["meta"])
 	fmt.Println(string(meta))
-	// RequiredIf also adds the server rule; HiddenIf does not.
-	fmt.Println(formsview.CollectRules(ctx, []any{field})["company"])
+	// RequiredIf also sets a server validation condition.
+	condition := formsview.CollectInputConditions([]any{field})["company"].Required
+	fmt.Println(condition.Match(func(string) any { return "business" }))
 	// Output:
 	// {"hiddenIf":{"field":"kind","op":"eq","value":"person"},"requiredIf":{"field":"kind","op":"eq","value":"business"}}
-	// [required_if:kind,business]
+	// true
 }
 
 // actionspkg.Effects run on the client in call order after a handler returns them.

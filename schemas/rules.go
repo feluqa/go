@@ -1,7 +1,6 @@
 package schemas
 
 import (
-	"fmt"
 	"feluqa.com/support"
 	supportformat "feluqa.com/support/format"
 	"regexp"
@@ -135,52 +134,4 @@ func barePattern(value string) string {
 	}
 
 	return value[1:end]
-}
-
-// RequiredRule returns the Laravel rule that reproduces a field comparison.
-func RequiredRule(cond Cond) string {
-	f := cond.Field()
-	value := cond.Data()["value"]
-	switch cond.Operator() {
-	case "eq":
-		return "required_if:" + f + "," + ruleValue(value)
-	case "in":
-		return "required_if:" + f + "," + ruleList(value)
-	case "neq":
-		return "required_unless:" + f + "," + ruleValue(value)
-	case "notIn":
-		return "required_unless:" + f + "," + ruleList(value)
-	case "notEmpty":
-		return "required_with:" + f
-	case "truthy":
-		return "required_if_accepted:" + f
-	case "empty":
-		return "required_without:" + f
-	}
-	panic(fmt.Sprintf("schemas: RequiredIf: operator %q is not supported server-side", cond.Operator()))
-}
-
-func ruleValue(value any) string {
-	text := "null"
-	switch v := value.(type) {
-	case nil:
-	case bool:
-		text = strconv.FormatBool(v)
-	default:
-		text = supportformat.ToString(v)
-	}
-	if strings.Contains(text, ",") {
-		panic(fmt.Sprintf("panel: RequiredIf: value %q contains a comma, which a Laravel rule string cannot encode", text))
-	}
-
-	return text
-}
-
-func ruleList(values any) string {
-	parts := []string{}
-	for _, value := range anyList(values) {
-		parts = append(parts, ruleValue(value))
-	}
-
-	return strings.Join(parts, ",")
 }

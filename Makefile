@@ -17,6 +17,7 @@ test:
 	go test ./...
 	npm --prefix frontend run typecheck
 	npm --prefix frontend run test:renderers
+	npm --prefix frontend run test:conformance
 
 sync:
 	node frontend/scripts/sync-package-versions.mjs "$$(jq -r .version feluqa.json)"

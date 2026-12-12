@@ -70,6 +70,13 @@ type Core struct {
 	meta metaBag
 }
 
+// InputConditions returns the conditional validation rules of this field.
+func (c *Core) InputConditions() InputConditions {
+	required, _ := c.meta.entries["requiredIf"].(schemas.Cond)
+	omit, _ := c.meta.entries["omitIf"].(schemas.Cond)
+	return InputConditions{Required: required, Omit: omit}
+}
+
 // FieldName is the field's name: its key in form data.
 func (c *Core) FieldName() string { return c.Name }
 

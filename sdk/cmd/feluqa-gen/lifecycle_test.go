@@ -9,7 +9,7 @@ import (
 )
 
 // TestGeneratedExtensionRunsThroughHost exercises discovery, generated imports,
-// static registration, and Feluqa's package lifecycle with a temporary module.
+// static registration, and Feluqa's package lifecycle with an isolated fixture module.
 func TestGeneratedExtensionRunsThroughHost(t *testing.T) {
 	repo, err := filepath.Abs(filepath.Join("..", "..", ".."))
 	if err != nil {
@@ -83,6 +83,12 @@ func (statusCommand) Run(_ context.Context, out *console.Console) error {
 	}
 	if err := os.WriteFile(filepath.Join(root, "go.sum"), sum, 0o644); err != nil {
 		t.Fatal(err)
+	}
+	prepare := exec.Command("go", "list", "-mod=mod", "-deps", ".")
+	prepare.Dir = root
+	prepare.Env = append(os.Environ(), "GOWORK=off")
+	if output, err := prepare.CombinedOutput(); err != nil {
+		t.Fatalf("prepare fixture module: %v\n%s", err, output)
 	}
 	if err := generate(root, "zz_feluqa_extensions_gen.go"); err != nil {
 		t.Fatal(err)

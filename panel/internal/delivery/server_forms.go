@@ -32,6 +32,7 @@ type formRules struct {
 	rules      map[string][]string
 	attributes map[string]string
 	hostRules  map[string]formspkg.HostRule
+	conditions map[string]formspkg.InputConditions
 	apply      func(map[string]any) map[string]any
 }
 
@@ -43,20 +44,24 @@ func (c *endpointCtx) rulesFor(children []any, records []any) formRules {
 	apply := c.bindEmbeds(rules, children, records, hostRules)
 	formsview.BindSources(ctx, rules, children, records, hostRules)
 
-	return formRules{rules: rules, attributes: formsview.CollectAttributes(ctx, children), hostRules: hostRules, apply: apply}
+	return formRules{rules: rules, attributes: formsview.CollectAttributes(ctx, children), hostRules: hostRules, conditions: formsview.CollectInputConditions(children), apply: apply}
 }
 
 func (c *endpointCtx) formRules(form *formsview.FormBuilder, loaded []any) (formRules, error) {
+	children := form.IncludedChildren()
+	if err := formsview.CheckInputPaths(children); err != nil {
+		return formRules{}, err
+	}
 	if err := form.SeedSecrets(); err != nil {
 		return formRules{}, err
 	}
 	records := append([]any{form.RecordData(c.ctx())}, loaded...)
 
-	return c.rulesFor(form.IncludedChildren(), records), nil
+	return c.rulesFor(children, records), nil
 }
 
 func (c *endpointCtx) validate(input map[string]any, fr formRules) (map[string]any, formspkg.ValidationErrors, error) {
-	return formspkg.Validate(c.ctx(), input, fr.rules, formspkg.ValidateOptions{Attributes: fr.attributes, HostRules: fr.hostRules})
+	return formspkg.Validate(c.ctx(), input, fr.rules, formspkg.ValidateOptions{Attributes: fr.attributes, HostRules: fr.hostRules, Conditions: fr.conditions})
 }
 
 // validated validates or answers Laravel's 422.
@@ -115,6 +120,9 @@ func (c *endpointCtx) submitFormOutcome(name string, body map[string]any) (*Form
 	}
 	children := form.IncludedChildren()
 	input := normalizeDatetimeInput(c.ctx(), form.ApplySecretInput(bag(formspkg.EmptyToNull(body))), children)
+	if err := formsview.ApplyProtectedInput(c.ctx(), children, input); err != nil {
+		return nil, err
+	}
 	data, errs, err := c.validate(input, fr)
 	if err != nil {
 		return nil, err
@@ -242,6 +250,9 @@ func (c *endpointCtx) actionForm(name string, payload map[string]any, gate bool)
 		return nil, nil
 	}
 	input := normalizeDatetimeInput(c.ctx(), form.ApplySecretInput(bag(formspkg.EmptyToNull(bag(payload["form"])))), form.IncludedChildren())
+	if err := formsview.ApplyProtectedInput(c.ctx(), form.IncludedChildren(), input); err != nil {
+		return nil, err
+	}
 	if !gate {
 		return declaredKeysOnly(input, fr.rules), nil
 	}

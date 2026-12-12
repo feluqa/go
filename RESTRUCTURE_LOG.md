@@ -69,6 +69,12 @@
 
 ## Decisions
 
+- Actualization uses Feluqa's Inertia and named request endpoints with a
+  generated React wire contract and shared conditions. Quote conformance
+  exercises real routes through typed form submission. The ERP quote operation
+  owns the SQLite transaction, authorization, audit, outbox, and replay rules.
+  Browser coverage checks dependent choices and keyed repeater changes.
+
 - Package manifests declare architecture position once, at `feluqa.type.layer`.
   Structural kind, runtime target, and ecosystem category still answer different
   questions. The SDK, architecture gate, and generated catalog share the

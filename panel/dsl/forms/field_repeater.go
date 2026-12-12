@@ -15,11 +15,15 @@ func (f *RepeaterField) Fields(fields ...wire.Node) *RepeaterField {
 	return f.Set("fields", wire.ToAnyList(fields))
 }
 
-// MaxItems caps the row count on the client.
-func (f *RepeaterField) MaxItems(max int) *RepeaterField { return f.Set("maxItems", max) }
+// MaxItems caps the row count in the browser and at validation.
+func (f *RepeaterField) MaxItems(max int) *RepeaterField {
+	return f.Set("maxItems", max)
+}
 
-// MinItems is the client-enforced row floor.
-func (f *RepeaterField) MinItems(min int) *RepeaterField { return f.Set("minItems", min) }
+// MinItems sets the row floor in the browser and at validation.
+func (f *RepeaterField) MinItems(min int) *RepeaterField {
+	return f.Set("minItems", min)
+}
 
 // DefaultItems seeds this many rows when the record has no key for the repeater.
 func (f *RepeaterField) DefaultItems(count int) *RepeaterField { return f.Set("defaultItems", count) }

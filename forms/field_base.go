@@ -52,14 +52,12 @@ func (b *Base[F]) Required() F {
 	return b.Rules("required")
 }
 
-// RequiredIf requires the field while the condition holds: meta.requiredIf
-// for the client plus the matching server rule. Only =, !=, in, not in,
-// empty, not empty and truthy have one: any other condition panics.
-func (b *Base[F]) RequiredIf(cond schemas.Cond) F {
-	b.core.meta.Put("requiredIf", cond)
+// RequiredIf requires the field when the condition holds in its form or repeater row.
+func (b *Base[F]) RequiredIf(cond schemas.Cond) F { return b.SetMeta("requiredIf", cond) }
 
-	return b.Rules(schemas.RequiredRule(cond))
-}
+// OmitIf removes the field from validated input when the condition holds.
+// It can be paired with HiddenIf when the browser should hide the same field.
+func (b *Base[F]) OmitIf(cond schemas.Cond) F { return b.SetMeta("omitIf", cond) }
 
 // MarkAsRequired shows the required marker without adding a rule.
 func (b *Base[F]) MarkAsRequired(state ...bool) F { return b.Set("required", flag(state)) }

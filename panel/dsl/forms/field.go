@@ -1,13 +1,13 @@
 package forms
 
 import (
-	"fmt"
 	formspkg "feluqa.com/forms"
 	"feluqa.com/panel/dsl/display"
 	"feluqa.com/panel/dsl/node"
 	"feluqa.com/panel/dsl/wire"
 	"feluqa.com/panel/request"
 	"feluqa.com/schemas"
+	"fmt"
 	"slices"
 )
 
@@ -25,6 +25,7 @@ type Field interface {
 type FieldCore struct {
 	formspkg.Core
 	disabledFn func(*request.Ctx) bool
+	lockedFn   func(*request.Ctx) (any, error)
 	gate       node.Visibility
 	filter     FilterFunc
 	// beforeWire lets a kind refresh its options from server state (a secret's
@@ -116,6 +117,9 @@ func (c *FieldCore) Wire(ctx *request.Ctx) (any, error) {
 		meta["disabled"] = c.disabledFn(ctx)
 	}
 
+	if c.lockedFn != nil {
+		meta["disabled"] = true
+	}
 	return wire.NewNamedNode(c.Kind, options, c.Name, meta).Wire(ctx)
 }
 
@@ -154,6 +158,16 @@ func (f *FieldBase[F]) FilterUsing(fn FilterFunc) F {
 func (f *FieldBase[F]) DisabledUsing(fn func(ctx *request.Ctx) bool) F {
 	f.disabledFn = fn
 
+	return f.Self()
+}
+
+// LockedUsing resolves a protected value from trusted request context. The
+// callback never receives client input. It is evaluated for every submission.
+func (f *FieldBase[F]) LockedUsing(fn func(*request.Ctx) (any, error)) F {
+	if fn == nil {
+		panic("panel: LockedUsing requires a value callback")
+	}
+	f.lockedFn = fn
 	return f.Self()
 }
 

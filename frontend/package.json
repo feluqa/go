@@ -42,7 +42,8 @@
   "files": [
     "src",
     "dist",
-    "WARNING.md"
+    "WARNING.md",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "exports": {
     ".": "./src/runtime/index.ts",
@@ -62,7 +63,9 @@
     "prepack": "npm run build:plugin && node ./scripts/package-extensions.mjs",
     "typecheck": "tsc --noEmit",
     "test:smoke": "node ./scripts/smoke.mjs",
-    "test:renderers": "node ./scripts/check-renderers.mjs"
+    "test:renderers": "node ./scripts/check-renderers.mjs",
+    "test:conformance": "node ./scripts/wire-schema.mjs && node ./scripts/conformance.mjs",
+    "contract:generate": "node ./scripts/wire-schema.mjs --write"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.2.2",

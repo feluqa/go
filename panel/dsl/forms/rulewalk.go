@@ -17,6 +17,18 @@ func CollectRules(ctx *request.Ctx, nodes []any) map[string][]string {
 	return rules
 }
 
+// CollectInputConditions returns the field conditions keyed by validation path.
+func CollectInputConditions(nodes []any) map[string]formspkg.InputConditions {
+	conditions := map[string]formspkg.InputConditions{}
+	for key, field := range FieldsByKey(nodes, "") {
+		condition := field.CoreState().InputConditions()
+		if condition.Required.Operator() != "" || condition.Omit.Operator() != "" {
+			conditions[key] = condition
+		}
+	}
+	return conditions
+}
+
 // CollectAttributes is key → label for every labelled field, keyed as CollectRules keys it.
 func CollectAttributes(ctx *request.Ctx, nodes []any) map[string]string {
 	return attributesUnder(ctx, nodes, "")

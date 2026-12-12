@@ -2,16 +2,16 @@ package forms
 
 import (
 	"encoding/json"
-	"fmt"
 	querydata "feluqa.com/data"
+	"fmt"
 	"regexp"
 	"slices"
 	"sort"
 	"strings"
 	"time"
 
-	"github.com/dlclark/regexp2"
 	"feluqa.com/schemas"
+	"github.com/dlclark/regexp2"
 )
 
 // HostRule is a rule the host implements, e.g. unique/exists against its own database.
@@ -25,6 +25,8 @@ type HostRule struct {
 
 // ValidateOptions tunes one Validate run.
 type ValidateOptions struct {
+	// Conditions apply Go and browser condition semantics to the declared keys.
+	Conditions map[string]InputConditions
 	// Attributes are field labels by rule key: they replace :attribute in messages.
 	Attributes map[string]string
 	// HostRules are rules the host implements (unique, exists, …).
@@ -46,10 +48,23 @@ func Validate(ctx Context, data map[string]any, rules map[string][]string, opts 
 	sort.Strings(patterns)
 	errs := ValidationErrors{}
 	validated := map[string]any{}
+	omitted := omittedInputs(opts.Conditions, data)
 	for _, pattern := range patterns {
 		list := rules[pattern]
 		for _, key := range ExpandKey(data, pattern) {
+			if len(omitted) > 0 && inputOmitted(omitted, key) {
+				continue
+			}
 			present := DataHas(data, key)
+			condition := opts.Conditions[pattern]
+			if condition.Required.Operator() != "" && condition.Required.Match(conditionInput(data, pattern, key)) {
+				value := querydata.Get(data, key)
+				in := ruleInput{key: key, name: "required", value: value, data: data, sizeKind: sizeKind(list, value)}
+				if !checks["required"](in) {
+					errs[key] = []string{ruleMessage(ctx, in, target{key: key, pattern: pattern, list: list}, opts)}
+					continue
+				}
+			}
 			if !present && Contains(list, "sometimes") {
 				continue
 			}

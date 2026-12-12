@@ -1,0 +1,32 @@
+[
+	{ "name": "missing equals null", "condition": { "op": "eq", "field": "type", "value": null }, "data": {}, "match": true },
+	{ "name": "zero is falsy", "condition": { "op": "truthy", "field": "quantity" }, "data": { "quantity": 0 }, "match": false },
+	{ "name": "false is not empty", "condition": { "op": "empty", "field": "enabled" }, "data": { "enabled": false }, "match": false },
+	{ "name": "an empty list is empty", "condition": { "op": "empty", "field": "lines" }, "data": { "lines": [] }, "match": true },
+	{ "name": "an empty list is truthy", "condition": { "op": "truthy", "field": "lines" }, "data": { "lines": [] }, "match": true },
+	{
+		"name": "number and text are distinct",
+		"condition": { "op": "eq", "field": "quantity", "value": 2 },
+		"data": { "quantity": "2" },
+		"match": false
+	},
+	{
+		"name": "strict comparison",
+		"condition": { "op": "gt", "field": "quantity", "value": 2 },
+		"data": { "quantity": 3 },
+		"match": true
+	},
+	{
+		"name": "combination",
+		"condition": {
+			"op": "all",
+			"conds": [
+				{ "op": "in", "field": "type", "value": ["business", "public"] },
+				{ "op": "not", "cond": { "op": "empty", "field": "country" } }
+			]
+		},
+		"data": { "type": "business", "country": "MA" },
+		"match": true
+	},
+	{ "name": "server-only marks do not match", "condition": { "op": "server" }, "data": {}, "match": false }
+]
